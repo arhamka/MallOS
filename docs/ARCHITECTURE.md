@@ -75,3 +75,43 @@ The zeroed remainder covers BSS. The user heap begins at 0x10000000.
 Each user thread gets a private 4 KiB NX stack separated by a guard page,
 an initial SysV-aligned RSP and the entry argument in RDI. Threads share
 their process root. See the [syscall reference](SYSCALLS.md).
+
+## M3 boot and drivers
+
+The root bus driver binds a writable transitional VirtIO block function
+only in Q35 slot 5. The EFI image remains read-only. The legacy port
+transport uses one polling split queue, FLUSH and a pinned bounce buffer.
+The timeout resets the device and quarantines its static DMA memory.
+No user process can issue raw requests. Device IDs increase at boot.
+Probe status, vector, capacity and optional read, write, IRQ and control
+callbacks live in device.h. /dev entries expose the numeric IDs only.
+ISA overrides are applied to both i8042 ports. They share a 128-entry
+FIFO under IRQ exclusion. Overflow evicts the oldest event.
+
+Limine loads one USTAR module. scripts/initrd.py sorts regular files below
+bin and assets, fixes times and permissions, and puts eight lowercase hex
+digits of FNV-1a in each file's uname. The kernel checks header sums,
+payload checks, lengths, paths and two end blocks before starting init.
+Checksums detect corruption and provide no authentication. The VFS mounts
+the archive at /boot and uses a 96-node static cache. Executable indexes
+now resolve to read-only /boot/bin paths. M2's ELF checks still apply.
+
+## MallFS v1
+
+The image is a dedicated 4 MiB raw file with 512-byte sectors. All
+integers are little endian. scripts/qemu.py creates new empty images
+exclusively. The kernel never reformats invalid media. Sector 0 consists
+of MLFS, version 1, allocation bitmap and generation (four u32 words),
+eight 48-byte directory entries (name[32], kind, mode, UID, length),
+eight u32 block checksums, 76 reserved bytes and FNV-1a of bytes 0–507.
+The flat /data directory binds inode i to one block in sectors 16+8i
+through 23+8i. Each allocated block is read ahead into a resident cache
+and checked in full. File mode is 0600 for UID 1000.
+
+Before write-back, flush the new metadata in sector 2 and block in 3–10.
+Flush sector 1 containing LOG1, index and generation, zero padding and
+the same record checksum. Then write and flush home locations and finally
+clear and flush sector 1. Recovery validates the committed pair before
+idempotent replay. This assumes atomic sector writes and working flush.
+The last three sectors are reserved for disposable test controls and
+block probes. No database or multi-file transaction is provided.

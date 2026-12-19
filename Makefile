@@ -71,3 +71,7 @@ $(BUILD)/duration.h: FORCE
 
 $(BUILD)/kernel/task.o: $(BUILD)/duration.h
 $(BUILD)/kernel/task.o: CFLAGS += -I$(BUILD)
+
+.PHONY: recovery
+recovery: all $(BUILD)/probe.img
+	python3 scripts/qemu.py --test --recover $(BUILD)/probe.img

@@ -6,6 +6,7 @@ from pathlib import Path
 import re
 import shutil
 import subprocess
+import struct
 import tempfile
 import time
 
@@ -145,7 +146,26 @@ def check_screen(path, role):
         raise RuntimeError(f"Unexpected {role} framebuffer glyph {actual}")
 
 
-def smoke_test(cmd, image):
+def format_data(disk):
+    block=bytearray(512)
+    struct.pack_into("<4sI",block,0,b"MLFS",1)
+    check=2166136261
+    for byte in block[:508]:
+        check=((check^byte)*16777619)&0xffffffff
+    struct.pack_into("<I",block,508,check)
+    with disk.open("xb") as f:
+        f.write(block)
+        f.seek(8191*512)
+        f.write(bytes(range(256))*2)
+
+
+def data_drive(disk):
+    return ["-drive",f"file={disk},format=raw,if=none,id=data",
+            "-device","virtio-blk-pci,drive=data,disable-modern=on,addr=5"]
+
+
+def smoke_test(cmd, image, cut=False):
+    cmd=cmd.copy()
     role = "server" if image.stem=="probe" else image.stem
     sent = False
     serial = image.with_suffix(".log")
@@ -173,6 +193,13 @@ def smoke_test(cmd, image):
                         vm.stdin.flush()
                         time.sleep(0.1)
                     sent = True
+                if cut and "Durable MallFS commit before home write" in log:
+                    if "persistent value one" not in log:
+                        raise RuntimeError("Missing reboot read")
+                    vm.kill()
+                    vm.wait(timeout=3)
+                    print("PASS persisted value after reboot, power cut at log commit")
+                    return
                 if vm.poll() is not None:
                     debug = trace.read_text(errors="replace") if trace.exists() else ""
                     if "triple fault" in debug.lower():
@@ -196,6 +223,8 @@ def smoke_test(cmd, image):
                 raise RuntimeError(f"QEMU exited with status {vm.returncode}")
             check_serial(serial.read_text(errors="replace"), role)
             if image.stem=="probe" and "input verified" not in log: raise RuntimeError("Missing input result")
+            if cut or (image.stem=="probe" and "MallFS verified" not in log):
+                raise RuntimeError("Storage probe incomplete")
             check_screen(screen, role)
             if not preview.is_file():
                 raise RuntimeError("Missing PNG preview")
@@ -210,6 +239,7 @@ def smoke_test(cmd, image):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--recover",action="store_true")
     parser.add_argument("--test", action="store_true")
     parser.add_argument("images", type=Path, nargs="+")
     args = parser.parse_args()
@@ -218,19 +248,43 @@ def main():
             variables = Path(tmp) / "vars.fd"
             shutil.copyfile(OVMF / "OVMF_VARS_4M.fd", variables)
             cmd = command(image, variables)
-            if image.stem=="probe":
-                disk=Path(tmp)/"data.raw"
-                with disk.open("wb") as f:
-                    f.seek(8191*512)
-                    f.write(bytes(range(256))*2)
-                cmd+=["-drive",f"file={disk},format=raw,if=none,id=data",
-                      "-device","virtio-blk-pci,drive=data,disable-modern=on,addr=5"]
+            disk=Path(tmp)/"data.raw" if args.test else image.with_suffix(".raw")
+            if not disk.exists():
+                format_data(disk)
+            if disk.is_symlink() or not disk.is_file() or disk.stat().st_size!=4194304:
+                raise ValueError("Need a dedicated 4 MiB regular file")
+            cmd+=data_drive(disk)
             if args.test:
                 smoke_test(cmd, image)
                 if image.stem=="probe":
                     data=disk.read_bytes()
                     if len(data)!=4194304 or data[-1024:]!=b"W"*512+bytes(range(256))*2:
                         raise RuntimeError("Unexpected disk contents")
+                    if args.recover:
+                        with disk.open("r+b") as f:
+                            f.seek(8189*512)
+                            f.write(bytes([1]))
+                        smoke_test(cmd, image, cut=True)
+                        shutil.copyfile(image.with_suffix(".log"),"build/powercut.log")
+                        data=disk.read_bytes()
+                        if data[512:516]!=b"LOG1" or data[8192]!=1 or data[1536]!=2:
+                            raise RuntimeError("Invalid write ordering")
+                        with disk.open("r+b") as f:
+                            f.seek(8189*512)
+                            f.write(bytes(1))
+                        smoke_test(cmd,image)
+                        log=image.with_suffix(".log").read_text()
+                        if "PASS MallFS replay" not in log or "persistent value two" not in log:
+                            raise RuntimeError("Did not recover committed file")
+                        with disk.open("r+b") as f:
+                            f.seek(8)
+                            f.write(bytes([255]))
+                        server=Path("build/server.img")
+                        before=disk.read_bytes()
+                        smoke_test(command(server,variables)+data_drive(disk),server)
+                        if "WARN MallFS rejected" not in server.with_suffix(".log").read_text() or before!=disk.read_bytes():
+                            raise RuntimeError("Corrupted metadata accepted")
+                        print("PASS replay and fail-closed metadata validation")
             else:
                 subprocess.run(cmd + ["-serial", "stdio"], check=True)
 

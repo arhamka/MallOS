@@ -22,3 +22,4 @@ long resolve(const char *,struct node **);
 long file_call(struct frame *);
 void vfs_init(void);
 void initrd(const u8 *,size_t);
+void mallfs_init(void);

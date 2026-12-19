@@ -131,6 +131,7 @@ _Noreturn void kernel_main(void) {
     KASSERT(modules.response && modules.response->module_count==1 && modules.response->modules && modules.response->modules[0]);
     const struct limine_file *rd=modules.response->modules[0];
     initrd(rd->address,rd->size);
+    mallfs_init();
     thread_test();
     scheduler_test();
     process_test();

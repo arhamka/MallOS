@@ -13,6 +13,7 @@ void _start(long status) {
     long pid = call(PID,0,0), tid = call(TID,0,0);
     CHECK(pid > 0 && tid > 0 && !shared);
     CHECK(call(CLOSE,0,0)==BAD_FD);
+    CHECK(call(OPEN,(long)"/data/state",F_WRITE)==DENIED);
     CHECK(call(INPUT,0,0)==DENIED);
     CHECK(call(OUTPUT,0,1) == BAD_ADDRESS && call(OUTPUT,-1,2) == BAD_ADDRESS);
     CHECK(call(OUTPUT,0xffffffff80000000UL,1) == BAD_ADDRESS);

@@ -30,11 +30,34 @@ static void probe(void){
     }
     PRINT("input verified");
 }
+static void storage(void){
+    const char *path="/data/state";
+    long fd=call(OPEN,(long)path,F_WRITE);
+    unsigned value=0;
+    if(fd==MISSING){
+        CHECK(call(OPEN,(long)path,F_WRITE|F_CREATE)==0);
+    }else{
+        CHECK(fd==0&&call3(READ,0,(long)&value,4)==4);
+        CHECK(value==1||value==2);
+        if(value==1)PRINT("persistent value one");
+        else PRINT("persistent value two");
+        CHECK(!call(CLOSE,0,0)&&call(OPEN,(long)path,F_WRITE)==0);
+    }
+    value++;
+    CHECK(call3(SAVE,0,(long)&value,4)==4&&call(UNLINK,(long)path,0)==BUSY);
+    CHECK(!call(CLOSE,0,0));
+    char tmp[]="/data/temp";
+    CHECK(call(OPEN,(long)tmp,F_WRITE|F_CREATE)==0);
+    CHECK(call3(SAVE,0,0x400000,4096)==4096&&call3(SAVE,0,(long)&value,1)==FULL);
+    CHECK(!call(CLOSE,0,0)&&!call(UNLINK,(long)tmp,0)&&call(OPEN,(long)tmp,0)==MISSING);
+    PRINT("MallFS verified");
+}
 void _start(long test) {
     unsigned short cs;
     __asm__ volatile("mov %%cs,%0" : "=r"(cs));
     CHECK((cs & 3) == 3);
     PRINT("init entered ring 3");
+    if(test)storage();
     struct info m;
     CHECK(call(OPEN,(long)"/boot/assets/station",0)==0);
     char title[32];

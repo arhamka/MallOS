@@ -62,7 +62,7 @@ long spawn(struct process *parent, u64 index, u64 arg) {
     if (index >= sizeof(images)/sizeof(images[0]) || (parent && !index)) return INVALID;
     struct node *file;
     if(resolve(images[index],&file)||file->meta.kind!=REG||!(file->meta.mode&1))return MISSING;
-    struct process *p = process_new(parent,CAP_OUTPUT | (parent ? 0 : CAP_SPAWN | (probe_mode ? CAP_INPUT : 0)));
+    struct process *p = process_new(parent,CAP_OUTPUT | (parent ? 0 : CAP_SPAWN | (probe_mode ? CAP_INPUT | CAP_FILES : 0)));
     if (!p) return AGAIN;
     long result=load(p,file->data,file->meta.size,arg);
     if (result < 0) {
