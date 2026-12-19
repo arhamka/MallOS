@@ -6,7 +6,7 @@ KERNEL := $(BUILD)/mallos.elf
 ROLES := server workstation
 IMAGES := $(addprefix $(BUILD)/,$(addsuffix .img,$(ROLES)))
 C_SOURCES := $(wildcard kernel/*.c kernel/drivers/*.c kernel/arch/x86_64/*.c)
-OBJECTS := $(C_SOURCES:%.c=$(BUILD)/%.o) $(BUILD)/kernel/arch/x86_64/entry.o
+OBJECTS := $(C_SOURCES:%.c=$(BUILD)/%.o) $(BUILD)/kernel/arch/x86_64/entry.o $(BUILD)/kernel/arch/x86_64/programs.o
 LINKER := kernel/arch/x86_64/linker.ld
 CFLAGS := --target=x86_64-elf -std=c11 -O2 -g -Wall -Wextra -Werror \
           -ffreestanding -nostdinc -isystem $(shell $(CC) -print-resource-dir)/include \
@@ -46,3 +46,12 @@ clean:
 	rm -rf $(BUILD)
 
 -include $(OBJECTS:.o=.d)
+
+PROGRAMS := init worker fault
+USER_ELFS := $(addprefix $(BUILD)/user/,$(addsuffix .elf,$(PROGRAMS)))
+$(BUILD)/user/%.elf: user/%.c user/runtime.h kernel/include/abi.h user/linker.ld Makefile
+	@mkdir -p $(@D)
+	$(CC) $(filter-out -mcmodel=kernel -MMD -MP,$(CFLAGS)) -c $< -o $(@:.elf=.o)
+	$(LD) -m elf_x86_64 -static -z max-page-size=4096 -T user/linker.ld $(@:.elf=.o) -o $@
+
+$(BUILD)/kernel/arch/x86_64/programs.o: $(USER_ELFS)

@@ -126,6 +126,7 @@ _Noreturn void kernel_main(void) {
     isolation_test();
     ring_test();
     syscall_test();
+    program_test();
     log_start("PASS", "Core checks complete\n");
     halt();
 }

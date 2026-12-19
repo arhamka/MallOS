@@ -57,11 +57,30 @@ static long exit_thread(struct frame *f) {
     return 0;
 }
 
+static long launch(struct frame *f) {
+    return spawn(current->owner,f->rdi,f->rsi);
+}
+
+static long child_control(struct frame *f) {
+    for (struct process *p = processes; p < processes+PROCESSES; ++p) {
+        if (p->pid != f->rdi || p->parent != current->owner->pid) continue;
+        if (f->rax == KILL) {
+            if (state_of(p) == ZOMBIE) return INVALID;
+            terminate(p,9);
+            return 0;
+        }
+        int status;
+        return collect(current->owner->pid,p->pid,&status) ? status : AGAIN;
+    }
+    return INVALID;
+}
+
 static const struct { handler *fn; u64 cap; } calls[] = {
     [PID]={pid,0}, [TID]={tid,0}, [OUTPUT]={output,CAP_OUTPUT},
     [YIELD]={relinquish,0}, [SLEEP]={sleep,0}, [EXIT]={exit_group,0},
     [GROW]={grow,0}, [THREAD]={create,0}, [THREAD_EXIT]={exit_thread,0},
-    [CLOCK]={clock_read,0}
+    [CLOCK]={clock_read,0}, [SPAWN]={launch,CAP_SPAWN},
+    [WAIT]={child_control,0}, [KILL]={child_control,CAP_SPAWN}
 };
 
 struct frame *syscall(struct frame *f) {

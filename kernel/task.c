@@ -88,6 +88,7 @@ static struct thread *pick(void) {
 
 static bool timer(void) {
     ++current->run;
+    if (current->owner) ++current->owner->runtime;
     bool rotate = false;
     if (current != idle && ++current->slice >= quantum[current->level]) {
         if (current->level < 3) {
@@ -118,7 +119,10 @@ struct frame *schedule(struct frame *f) {
     struct thread *next = pick();
     KASSERT(next && next->state == READY);
     next->wait += ticks-next->since;
-    if (current != next && f->vector == 32 && current != idle) ++preemptions;
+    if (current != next && f->vector == 32 && current != idle) {
+        ++preemptions;
+        if (current->owner) ++current->owner->preempted;
+    }
     if (current != next) {
         ++switches;
         __asm__ volatile("fxsave64 %0" : "=m"(current->fx));

@@ -45,3 +45,5 @@ struct thread *user_thread(struct process *p, u64 ip, u64 arg);
 void ring_test(void);
 struct frame *syscall(struct frame *f);
 void syscall_test(void);
+long spawn(struct process *parent, u64 program, u64 arg);
+void program_test(void);

@@ -1,0 +1,99 @@
+#include "task.h"
+#include "abi.h"
+
+struct header {
+    u8 ident[16];
+    u16 type, machine;
+    u32 version;
+    u64 entry, phoff, shoff;
+    u32 flags;
+    u16 size, phsize, count, shsize, sections, names;
+};
+struct segment {
+    u32 type, flags;
+    u64 offset, va, pa, filesz, memsz, align;
+};
+_Static_assert(sizeof(struct header)==64 && sizeof(struct segment)==56, "ELF64");
+
+extern const u8 init_start[], init_end[], worker_start[], worker_end[], fault_start[], fault_end[];
+static const struct { const u8 *start, *end; } images[] = {
+    {init_start,init_end}, {worker_start,worker_end}, {fault_start,fault_end}
+};
+
+static bool valid(const struct segment *s, size_t n) {
+    return s->type == 1 && s->align == PAGE && !(s->va%PAGE) && !(s->offset%PAGE) &&
+           s->va >= 0x400000 && s->va < 0x800000 && s->memsz &&
+           s->memsz <= 0x800000-s->va && s->filesz <= s->memsz &&
+           s->offset <= n && s->filesz <= n-s->offset &&
+           (s->flags == 4 || s->flags == 5 || s->flags == 6);
+}
+
+// The caller discards the whole unpublished address space on any error.
+static long load(struct process *p, const u8 *file, size_t n, u64 arg) {
+    struct header h;
+    if (n < sizeof(h)) return INVALID;
+    memcpy(&h,file,sizeof(h));
+    static const u8 ident[] = {127,'E','L','F',2,1,1};
+    for (unsigned i = 0; i < sizeof(ident); ++i)
+        if (h.ident[i] != ident[i]) return INVALID;
+    if (h.type != 2 || h.machine != 62 || h.version != 1 || h.size != sizeof(h) ||
+        h.phsize != sizeof(struct segment) || !h.count || h.count > 8 ||
+        h.phoff < sizeof(h) || h.phoff > n || h.count*h.phsize > n-h.phoff) return INVALID;
+    bool executable = false;
+    for (unsigned i = 0; i < h.count; ++i) {
+        struct segment s;
+        memcpy(&s,file+h.phoff+i*h.phsize,sizeof(s));
+        if (!valid(&s,n)) return INVALID;
+        if (s.flags == 5 && h.entry >= s.va && h.entry-s.va < s.filesz) executable = true;
+        unsigned perm = USER | (s.flags == 5 ? EXEC : s.flags == 6 ? WRITE : 0);
+        for (u64 j = 0; j < s.memsz; j += PAGE) {
+            if (translate(p->space,s.va+j,0)) return INVALID;
+            if (!page_new(p->space,s.va+j,perm)) return NO_MEMORY;
+            if (j < s.filesz) {
+                u64 phys = translate(p->space,s.va+j,USER);
+                size_t bytes = s.filesz-j;
+                memcpy((void *)(hhdm+phys),file+s.offset+j,bytes < PAGE ? bytes : PAGE);
+            }
+        }
+    }
+    if (!executable) return INVALID;
+    return user_thread(p,h.entry,arg) ? (long)p->pid : AGAIN;
+}
+
+long spawn(struct process *parent, u64 index, u64 arg) {
+    if (index >= sizeof(images)/sizeof(images[0]) || (parent && !index)) return INVALID;
+    struct process *p = process_new(parent,CAP_OUTPUT | (parent ? 0 : CAP_SPAWN));
+    if (!p) return AGAIN;
+    const u8 *start = images[index].start;
+    long result = load(p,start,(u64)images[index].end-(u64)start,arg);
+    if (result < 0) {
+        int status;
+        terminate(p,1);
+        KASSERT(collect(p->parent,p->pid,&status));
+    }
+    return result;
+}
+
+void program_test(void) {
+    u64 before = free_pages, used = heap_used, faults = vectors[14];
+    struct process *test = process_new(NULL,0);
+    KASSERT(test && load(test,init_start,63,0) == INVALID);
+    KASSERT(load(test,init_start,128,0) == INVALID);
+    struct segment bad = {.type=1,.flags=7,.align=PAGE,.va=0x400000,.memsz=1};
+    KASSERT(!valid(&bad,PAGE));
+    bad.flags = 5;
+    bad.offset = UINT64_MAX-PAGE+1;
+    KASSERT(!valid(&bad,PAGE));
+    terminate(test,0);
+    int status;
+    KASSERT(collect(0,test->pid,&status));
+    long pid = spawn(NULL,0,0);
+    KASSERT(pid > 0);
+    while (!collect(0,pid,&status)) sleep_ticks(4);
+    log_start("INFO","init status=");
+    serial_number(status);
+    serial_write("\n");
+    KASSERT(!status && vectors[14] == faults+4);
+    KASSERT(before == free_pages && used == heap_used);
+    log_start("PASS", "ELF workers isolation and fault containment\n");
+}
