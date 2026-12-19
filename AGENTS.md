@@ -276,3 +276,13 @@ tag v0.3.0-m3 (6ae71f7). Preserve all earlier checkpoints. Keep the LAN
 isolated, persistent volumes separate and development secrets out of Git.
 Run tests only on disposable media. Do not merge to main or start M5
 without explicit authorization. The final one-hour soak is still required.
+
+## 19. Verified M4 boundary
+
+M4 guest code is checkpointed at 407de79 on feature/network-authentication.
+Use docs/TEST_REPORT.md for evidence and docs/NETWORK.md for isolated
+execution. Preserve both no-NIC and networked boots. Recheck changes
+with make regression on TCG and accessible KVM, plus make reproducible.
+Use disposable test media and keep private provisioning material out of
+Git. Preserve the project-wide one-hour soak. No merge or M5 work is
+authorized by this checkpoint.

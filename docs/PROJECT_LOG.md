@@ -340,3 +340,17 @@ The state, parent, exit status, resource and sixteen-tick completion
 assertions remain active. Both TCG and KVM session groups passed after
 the correction. The original failure and CPU reset trace were retained
 locally as build/kvm/before-process-fix.log and .cpu.
+
+### M4 gate, 20 December 2026
+
+Final guest code 407de79 and launcher 03c73ed passed the applicable
+M4 checks in the [test report](TEST_REPORT.md). TCG completed make
+regression. KVM completed the equivalent grouped checks with the
+documented lifecycle rerun. Both final kernels passed extended
+scheduler boots from disposable clean trees. The five-role runs
+observed tenant submission to administrator framebuffer capture in
+0.54 s on TCG and 0.35 s on KVM. Actual TCG captures are retained
+under docs/evidence/m4. The final images matched two independent
+clean builds and the extracted boot payloads matched their inputs.
+No QEMU process remained after the final runs. Main, M3 and the M3 tag
+remain at 6ae71f7. M5 and the one-hour project soak have not started.

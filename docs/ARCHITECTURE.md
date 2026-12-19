@@ -161,7 +161,8 @@ returns a button index on keyboard activation or matching press and
 release. Text controls track insertion points with a 64-byte bound.
 The shell reads assets/station via the VFS. The wider layout shows
 the floor illustration, while smaller screens center the form alone.
-The submission path clears the secret and never accepts credentials.
+Submission clears the secret. In the legacy no-NIC profile login stays
+unavailable. The networked path is described below.
 
 ## MallFS v2
 

@@ -1,4 +1,38 @@
-# M3 scope and limitations
+# M4 operating limits
+
+- The target is single-vCPU Q35 under QEMU, OVMF, PS/2, 1280 by 720
+  RGB and transitional VirtIO block and network adapters. No physical
+  hardware, external network, device gateway or production deployment
+  is supported. Legacy no-NIC boots retain the original local screens.
+- IPv4 is static on one isolated subnet. The server holds 12 connection
+  slots. The registry supports 31 issued workstations. Five simultaneous
+  graphical workstations have been exercised. All parsing, hashing,
+  authorization and drawing run in the guests. Argon2id verification
+  serializes the listener briefly. This is a bounded simulation with
+  no claim of resistance to denial of service.
+- The trusted host supplies UTC at boot and fresh entropy. Delivered
+  timer ticks can lag during VM suspension or heavy I/O. Never clone a
+  running session or use real credentials. Development certificates
+  expire after 90 days. Enrollment changes enable or revoke pre-issued
+  identities. There is no online CA, automatic rotation or independent
+  security assessment.
+- Account edits, registry administration and redacted audit reads use
+  MallProto. The landing pages display permissions and events. Planned
+  routes are disabled. The event feed holds five rows and resumes from
+  a same-account in-memory cursor across a link loss. A full workstation
+  reboot discards this cache. Replay covers 256 recent summaries before
+  the current-state snapshot takes over.
+- MallFS v2 commits synchronously. An overloaded VM host can exceed the
+  bounded block timeout, including during flush. Avoid overlapping whole
+  suites. A failed write requires a fresh mount. An exhausted audit
+  volume fails closed and needs operator recovery. No automatic archive,
+  trusted external hash anchor, rollback protection or disk encryption
+  is present. See [MallDB](DATABASE.md).
+- Automated graphics use QEMU monitor input and framebuffer reads.
+  Interactive windows require GTK and a graphical session. The final
+  one-hour soak and future simulated device load are outstanding.
+
+# Historical M3 scope and limitations
 
 - The verified platform is single-vCPU QEMU Q35 with OVMF, xAPIC,
   IOAPIC, PIT, a 1280 × 720 × 32 RGB framebuffer, PS/2 input and a

@@ -7,6 +7,9 @@ QEMU LAN. Guests implement VirtIO networking, lwIP, mutual TLS,
 central authentication, permissions, presence, audit and event sync.
 Only simulated development deployments are supported.
 
+[View the captured administrator workspace](docs/evidence/m4/activity.png)
+or [browse all role, outage and recovery screenshots](docs/TEST_REPORT.md#graphical-login-demonstration).
+
 ## Networked login
 
 Install the [build and test dependencies](ENVIRONMENT.md). From the

@@ -1,3 +1,92 @@
+# MallOS M4 verification
+
+Verified 20 December 2026 on feature/network-authentication, based on the verified
+M3 commit 6ae71f7. The M3 and M2 sections below are historical evidence.
+For subsystem detail see [M4 verification](#m4-subsystem-verification).
+The [network guide](NETWORK.md) covers running the demonstration.
+
+## Acceptance record
+
+Run `make -j8 images`, `make reproducible` and `make regression ACCEL=tcg`.
+Use ACCEL=kvm for the same targets on a KVM host. Run `make stress`
+separately and restore the normal workload with `make -j8 images`.
+The KVM evidence was collected in groups, including targeted reruns.
+The TCG regression completed as a single invocation. The process
+self-test timing fix was then checked on both accelerators. The final
+guest code checkpoint is 407de79. Timings below are local samples.
+
+| Gate | Evidence |
+|---|---|
+| M1 | Both UEFI roles, serial and framebuffer probes, invalid role panic |
+| M2 | Scheduler accounting, resource reclamation, protected address spaces, four expected user page faults and capability checks |
+| M3 | IPC, synchronization, v1 power cut and replay, corrupt initrd, disk error, input, masking and focus. Both normal runs recorded 110 key events, 8 pointer events and 190 paints |
+| Normal login ready | TCG 8.59 s, KVM 7.18 s in the final standalone checks |
+| Network | Two-driver exchange and bounds, link recovery, ARP, ICMP, UDP, dropped TCP segment, FIN, partial I/O and independent three-client streams |
+| Cryptography and protocol | In-guest known answers, pinned TLS success, unknown, untrusted, expired, name mismatch, pin mismatch and altered ciphertext cases. In-guest codec and host sanitizer checks |
+| Authority | Valid and disabled users, lockout, five roles and 120 module checks, tenant isolation, enrollment changes, live revocation, idle and absolute limits, logout and reconnect |
+| Media and audit | v2 migration and multi-block recovery, stale and corrupt records, reboot, authorized query, unauthorized read and modification denial, full-volume refusal |
+| Distributed state | Heartbeats, independent peer, authorized subscription, duplicate handling, replay, snapshot and retained launch volumes |
+
+Both TCG and KVM passed the listed gates and the five-workstation
+GUI suite. Separate 12,000-tick scheduler runs on the final kernel
+passed both roles, input, the invalid-role case and the storage probe.
+Stress login readiness was 29.66 s on TCG and 29.08 s on KVM. The
+project-wide one-hour soak remains reserved for final project testing.
+A host process check after shutdown found no running QEMU guests.
+
+The original credential-free boot paths remain available. The launcher
+test used two runs of one server with three stations and proved ordered
+shutdown by checking child PIDs and the data prefix. A separate offline
+provisioning run produced six distinct node files for a five-station LAN,
+checked private file modes, and rejected a repeat invocation without
+changing any output. Inspect build/tcg/regression.txt, build/kvm/platform-suite.txt,
+build/kvm/network-suite.txt and build/kvm/session-retest.txt for local
+run history. The KVM network log includes the diagnosed boot assertion
+described at the end of this report. Final standalone serial tests and
+stress logs are under the respective build directories.
+
+## Graphical login demonstration
+
+These are original 1280 × 720 QEMU framebuffer captures from the TCG
+run of scripts/gui.py. It drove PS/2 input on the workstation image.
+The server VM authenticated each account, assigned its role and
+published committed events. The temporary handout remained on the host.
+
+| Interaction | Capture |
+|---|---|
+| Connect using the issued identity | [Verified connection and login](evidence/m4/login.png) |
+| Enter invalid credentials | [Masked input](evidence/m4/masked.png) and [rejection](evidence/m4/denied.png) |
+| Sign in with a registered user | [System Administrator](evidence/m4/activity.png) |
+| Compare authorized module lists | [Mall Manager](evidence/m4/manager.png), [Security Operator](evidence/m4/security.png), [Facilities Operator](evidence/m4/facilities.png), [Tenant](evidence/m4/tenant.png) |
+| Inspect the server VM | [Five simultaneous sessions](evidence/m4/server.png) |
+| Suppress packets, then remove carrier | [Stale event feed](evidence/m4/stale.png) and [offline login screen](evidence/m4/offline.png) |
+| Restore carrier and reauthenticate | [Reconnected](evidence/m4/reconnected.png) and [missed events](evidence/m4/recovered.png) |
+| End access | [Mouse logout](evidence/m4/logout.png), [idle expiration](evidence/m4/expired.png), [unenrolled peer](evidence/m4/unenrolled.png) |
+
+The administrator saw sign-ins 20–24. With WS-02 isolated, the tenant
+on WS-06 signed out. Login was required after reconnection. The feed
+then displayed the missed logout (25), station disconnect and session
+loss (26–27), new station connection (28) and sign-in (29), without
+duplicate IDs. The TCG harness measured 0.54 seconds from pressing
+Enter for the tenant to capturing the administrator's updated activity
+table. The measurement includes login, polling and screen capture.
+The corresponding KVM sample took 0.35 seconds. These are individual
+local samples that include the capture delay.
+
+## Reproducibility
+
+`make reproducible` compared this build and two new clean directories
+with the same toolchain. Both ESPs were read back through mcopy and
+checked byte for byte against the standalone kernel and initrd.
+The kernel is 654,648 bytes and the initrd is 6,635,520 bytes.
+
+| File | SHA-256 |
+|---|---|
+| mallos.elf | `bc3e30802656abea43bc1792edeb8d51b5c675b4f0d845a700021e1d4493f7cc` |
+| initrd.tar | `a9971d1b5f75102b079be9e3af69800c5af6e6184f6235e909fb1c603c93597f` |
+| server.img | `2245def6890389b7437c77a5380bbf314f3b5a71d79ce11518c638229795b814` |
+| workstation.img | `c45d81156d0e5e007d64f54fcdf0645e0028904357d5363668bde120c308cf37` |
+
 # MallOS M3 verification
 
 Verified 19 December 2026 on feature/userland-gui at code checkpoint
@@ -227,7 +316,7 @@ collects registers and interrupt state on timeout and terminates VMs.
 No unexplained resets, triple faults, hangs or panics occurred in the
 reported passing runs. See [known limitations](KNOWN_ISSUES.md).
 
-# M4 progress
+# M4 subsystem verification
 
 The baseline in PROJECT_LOG.md and the M4 storage changes passed
 `make -s -j2 recovery negative ACCEL=tcg` followed by
@@ -439,3 +528,13 @@ and proved the previous token unusable. The other active workstation
 was revoked and disconnected. TCG make sessions verified the absolute
 limit with eight periodic user queries, in addition to idle expiry and
 five repeated secure reconnects.
+
+## Process lifecycle timing
+
+A KVM client reached the boot assertion for BLOCKED before session
+startup. See the [project log](PROJECT_LOG.md) for the former timing
+dependency and semaphore correction. The failing KVM group and the
+equivalent TCG group passed on the rebuilt kernel. Both produced
+PASS Process lifecycle ownership and limits in sessions-check-3.log
+and the session suite passed idle expiry, absolute expiry and five
+fresh reconnects. The initial failed run is excluded from these results.

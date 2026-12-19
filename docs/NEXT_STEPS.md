@@ -1,8 +1,19 @@
-# M4 in progress
+# After M4
 
-The baseline and MallFS v2 are verified. Preserve both versions of
-storage and their capacity and recovery tests. The four-node transport probe passed. Next develop
-session and presence tests and role-specific MallShell.
-Keep the M3 login regression until network authentication passes.
-Do not merge or start M5. Preserve the project-wide soak, scheduler
-comparison and all life-safety exclusions.
+Keep feature/network-authentication separate from main. M5 is outside
+the current authorization. Retain the M1, M2, M3 and M4 checkpoints and
+use the M4 [verification guide](TEST_REPORT.md) before dependent work.
+
+The first proposed M5 task is to define the simulated device gateway
+contract and restricted second network. Specify device identity, allowed
+telemetry, routing, fault states, Core-only command authorization and
+audit before adding a simulator. Keep workstation sockets confined to
+Core. Future CCTV, doors, lighting, energy, inventory, incidents, PA and
+shop modules currently have permission categories only. Never add
+control paths to protected life-safety systems or real equipment.
+
+Retain the project-wide one-hour multi-VM reliability soak, scheduler
+comparison and performance measurements for final project testing.
+Before larger simulated deployments, plan log archival, offline key
+rotation, capacity alerts, and load tests beyond the verified five
+interactive workstations.

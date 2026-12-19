@@ -74,8 +74,17 @@ def run(lan):
         user,password = accounts[i]
         n = nodes[i]
         prior = n.log().count("MallShell synchronized")
-        keys(lan,n,"esc",*user,"tab",*password,"ret")
+        keys(lan,n,"esc",*user,"tab",*password)
+        start = time.monotonic()
+        keys(lan,n,"ret")
         count(lan,n,"MallShell synchronized",prior+1)
+        if n == tenant:
+            lan.until("source=6 action=8",[admin])
+            pixels = shot(lan,admin,"activity")
+            assert bytes.fromhex("5eead4") in region(pixels,348,433+4*49,100,28)
+            elapsed = time.monotonic()-start
+            print(f"Tenant submit to remote activity capture {elapsed:.2f}s",flush=True)
+            assert elapsed < 2
         assert f"MallShell authenticated role={i+1}" in n.log() and "action=8" in n.log()
     nav = set()
     for i,node in enumerate(nodes):
@@ -87,7 +96,6 @@ def run(lan):
         assert bytes.fromhex("5eead4") in region(data,348,433,100,28)
     assert len(nav)==5 and "Core concurrent=5" in server.log()
     assert "source=6 action=8" in admin.log()
-    shot(lan,admin,"activity")
     lan.until("secure=5 enrolled=5 online=5 sessions=5 stale=0 success=5 failures=1",[server])
     stats = shot(lan,server,"server")
     color(stats,855,51,"22c55e")

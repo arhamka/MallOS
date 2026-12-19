@@ -56,7 +56,7 @@ tracks the latest sample in memory and checkpoints at one-minute
 intervals while connected. A returning node must perform TLS, HELLO and
 AUTH again to access any protected data.
 
-### Event delivery and sync
+## Event delivery and sync
 
 After LOGIN the result cursor is the committed sign-in sequence.
 SUBSCRIBE and SYNC_REQ carry the session, a scope (value 0 for own
@@ -70,3 +70,35 @@ Beyond the last 256 summaries SNAPSHOT returns the current station,
 role, UTC and cursor. This resets the live view. Older history is
 available separately to authorized auditors. SESSION_END invalidates
 the active view. A new connection always requires authentication.
+
+## Operation and error values
+
+| Op | Family | Request or meaning |
+|---|---|---|
+| 1 LOGIN | AUTH | Name and secret. Result returns role in value, shop in target, new session bytes, cursor and UTC |
+| 2 LOGOUT | COMMAND | End current user session |
+| 3 GET_STATUS | QUERY | Read role, scope, UTC and event sequence |
+| 4 GET_AUDIT | QUERY | Read one [redacted audit summary](DATABASE.md#audit-reads-and-authorization) by sequence |
+| 5 SET_ACCOUNT | COMMAND | Admin confirmation, role, enabled flag and shop |
+| 6 SET_ENROLLMENT | COMMAND | Admin confirmation, station ID and enabled flag |
+| 7 VIEW_MODULE | QUERY | Protected future operation |
+| 8 EDIT_MODULE | COMMAND | Protected future operation |
+| 9 GET_PERMISSION | QUERY | Read effective module access |
+| 1000 SNAPSHOT | SYNC_RESP or EVENT | Replace stale cache with current station state |
+| 1001 CAUGHT_UP | SYNC_RESP | No later visible item |
+| 1002 SESSION_END | EVENT | EXPIRED for timeout, NO_AUTH for account change |
+
+Status codes in order from zero are SUCCESS, BAD_FRAME, BAD_STATE,
+NO_AUTH, FORBIDDEN, UNSUPPORTED, REPEATED, LOGIN_FAILED, LOCKED,
+EXPIRED, UNENROLLED, CONFLICT and UNAVAILABLE. A fatal framing error
+closes the stream without attempting to resynchronize or echo input.
+A new stream starts with HELLO naming the certificate-bound station
+in target. Client correlations are positive and strictly increasing.
+The server serializes replies in request order and uses zero correlation
+for unsolicited events. No automatic retry of a mutation is supported.
+
+Event and audit action IDs follow user/db.h in order from 1. They are
+CONFIGURED, ACCOUNT, ENROLLED, REVOKED, STARTED, ONLINE_EVENT,
+OFFLINE_EVENT, SIGNED_IN, FAILED_LOGIN, SIGNED_OUT, REFUSED,
+TIMED_OUT_EVENT, LOST, SEEN, INVALID_PEER, AUDIT_READ and SESSION_REVOKED.
+SEEN and AUDIT_READ are journal-only actions.
