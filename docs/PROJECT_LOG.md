@@ -294,3 +294,49 @@ replay, expiration and logout. TCG standalone regression passed after
 the warning indicator fix. The client and role views share one tested
 login transition. Next add the networked Core status display.
 TCG graphical tests passed end to end with the native server console and protected kernel counters. Next verify the persistent LAN launcher and full suites.
+
+### Integrated launcher and regression recovery
+
+The persistent launcher passed two independent boot cycles with four
+guests each. The second launch attempt during each run was refused.
+The test confirmed all child PIDs exited, separate disks remained and
+the previous audit prefix survived. Added bounded grouped tests to
+Make. Separate suites started together had overloaded the host. The
+logs showed simultaneous VirtIO status type 4 flush timeouts on the
+storage probe and three servers. The resulting unavailable reply broke
+the test client's expected HELLO rejection. Preserved all assertions
+and the kernel timeout. Limited parallel test groups and TLS workers
+and registered all LAN shutdown callbacks with an ExitStack. Reran the
+original storage, Ethernet and service cases in the bounded groups.
+
+NASM 2.x embedded the checkout directory in DW_AT_comp_dir despite
+--reproducible. Retained the local entry.o.debug for assembly debugging
+and removed that object's debug sections from the linked image. Clang
+records a relative compilation directory. The current kernel, initrd
+and both images matched two independent builds in new directories.
+
+### Account revocation review
+
+An account edit cleared the server token but an idle client could keep
+displaying its former rights because identified station heartbeats
+remain available after logout. The server now clears the subscription
+and sends SESSION_END, or disconnects if notification cannot be queued.
+TCG phase one exercised concurrent account and station revocation.
+The account guest received NO_AUTH, reauthenticated with the new role
+and rechecked the old token. A new absolute lifetime test renews idle
+time for eight seconds, then requires expiry under the ten-second limit.
+
+### Boot-state timing under KVM
+
+One KVM session client stopped in process_test immediately after SYNC,
+before the socket service started. The serial panic was state_of(p) ==
+BLOCKED. The old test created a ready child, slept two ticks and assumed
+that the child had entered its ten-tick sleep. It had no ordering
+guarantee between timer delivery and the first dispatch of the worker.
+The revised test uses the existing semaphore implementation and IRQ
+exclusion to publish the owner, observe an actual blocked child on the
+expected wait queue, then separately start and check the ten-tick timer.
+The state, parent, exit status, resource and sixteen-tick completion
+assertions remain active. Both TCG and KVM session groups passed after
+the correction. The original failure and CPU reset trace were retained
+locally as build/kvm/before-process-fix.log and .cpu.

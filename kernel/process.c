@@ -1,4 +1,4 @@
-#include "task.h"
+#include "sync.h"
 
 // Single CPU. Lifecycle operations run under the scheduler's IRQ exclusion.
 // Derive the aggregate state so a sleeping sibling cannot hide a runnable one.
@@ -86,11 +86,19 @@ bool collect(u64 parent, u64 pid, int *status) {
     return false;
 }
 
+// The test parent must observe a real blocked child even if timer
+// interrupts preempt the trampoline before its first instruction.
+static struct semaphore entered, resume_child, sleeping;
 static void lifecycle(void) {
     irq_save();
     struct process *p = current->owner;
     KASSERT(state_of(p) == RUNNING && root() == p->space);
+    up(&entered);
+    down(&resume_child);
+    u64 start = ticks;
+    up(&sleeping);
     sleep_ticks(10);
+    KASSERT(ticks - start >= 10);
     terminate(p, 42);
 }
 
@@ -99,17 +107,22 @@ void process_test(void) {
     struct process *p = process_new(NULL, CAP_OUTPUT);
     KASSERT(p && state_of(p) == NEW);
     u64 pid = p->pid;
+    u64 flags = irq_save();
     struct thread *t = thread_start(lifecycle);
     KASSERT(t);
     t->owner = p;
     KASSERT(state_of(p) == READY);
     int status;
     KASSERT(!collect(0, pid, &status));
+    down(&entered);
     sleep_ticks(2);
-    KASSERT(state_of(p) == BLOCKED);
+    KASSERT(state_of(p) == BLOCKED && t->waiting == &resume_child);
+    up(&resume_child);
+    down(&sleeping);
     sleep_ticks(16);
     KASSERT(state_of(p) == ZOMBIE && !collect(pid, pid, &status));
     KASSERT(collect(0, pid, &status) && status == 42 && !collect(0, pid, &status));
+    irq_restore(flags);
     p = process_new(NULL, 0);
     KASSERT(p && p->pid > pid);
     for (int i = 1; i < PROCESSES; ++i) {
