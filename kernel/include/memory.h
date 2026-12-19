@@ -25,3 +25,4 @@ void heap_init(void);
 extern size_t heap_used;
 void *kmalloc(size_t n);
 bool kfree(void *ptr);
+bool page_share(u64 root,u64 va,u64 physical);

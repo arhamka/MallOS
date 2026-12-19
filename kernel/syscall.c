@@ -78,6 +78,9 @@ static long child_control(struct frame *f) {
 }
 
 static const struct { handler *fn; u64 cap; } calls[] = {
+    [CONNECT]={ipc,CAP_IPC},[SEND]={ipc,CAP_IPC},[RECEIVE]={ipc,CAP_IPC},
+    [PIPE_PUSH]={ipc,CAP_IPC},[PIPE_PULL]={ipc,CAP_IPC},[SHARE]={ipc,CAP_IPC},
+    [SIGNAL]={ipc,CAP_IPC},[OBSERVE]={ipc,CAP_IPC},
     [INPUT]={input,CAP_INPUT},
     [OPEN]={file_call,0},[READ]={file_call,0},[SAVE]={file_call,0},[STAT]={file_call,0},
     [CLOSE]={file_call,0},[LIST]={file_call,0},[UNLINK]={file_call,CAP_FILES},

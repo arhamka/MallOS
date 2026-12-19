@@ -102,6 +102,7 @@ def check_serial(log, role):
             "PASS Syscall return validation and denial",
             r"USER pid=\d+ runtime config 22",
             r"USER pid=\d+ VFS verified",
+            "PASS IPC delivered=1024",
             "PASS ELF workers isolation and fault containment",
             "PASS Core checks complete",
         ]

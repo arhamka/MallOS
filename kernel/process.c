@@ -34,6 +34,7 @@ struct process *process_new(struct process *parent, u64 caps) {
 void terminate(struct process *p, int status) {
     KASSERT(p->pid && p->status == -1 && status >= 0);
     p->status = status;
+    disconnect(p);
     memset(p->fd,0,sizeof(p->fd));
     for (struct thread *t = threads; t < threads+THREADS; ++t)
         if (t->owner == p) t->state = ZOMBIE;

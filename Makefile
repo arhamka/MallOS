@@ -47,7 +47,7 @@ clean:
 
 -include $(OBJECTS:.o=.d)
 
-PROGRAMS := init worker fault
+PROGRAMS := init worker fault peer
 USER_ELFS := $(addprefix $(BUILD)/user/,$(addsuffix .elf,$(PROGRAMS)))
 $(BUILD)/user/%.elf: user/%.c $(BUILD)/user/runtime.o user/runtime.h kernel/include/abi.h user/linker.ld Makefile
 	@mkdir -p $(@D)

@@ -1,5 +1,6 @@
 #include "memory.h"
 
+#define BORROWED 512
 #define PRESENT 1
 #define HUGE 128
 #define NX (1ULL<<63)
@@ -23,7 +24,7 @@ static void release(u64 p, unsigned depth, unsigned count) {
     if (depth) {
         for (unsigned i = 0; i < count; ++i) {
             u64 e = table(p)[i];
-            if (e & PRESENT) release(e & ADDRESS, depth-1, 512);
+            if ((e & PRESENT) && !(e & BORROWED)) release(e & ADDRESS, depth-1, 512);
         }
     }
     KASSERT(frame_free(p));
@@ -49,9 +50,9 @@ u64 translate(u64 p, u64 va, unsigned need) {
     return 0;
 }
 
-// Every leaf in the managed regions owns a unique frame. Keep the shared
+// Every non-borrowed leaf in the managed regions owns a unique frame. Keep the shared
 // kernel PDPT pinned so edits are visible through all existing roots.
-static bool edit(u64 p, u64 va, unsigned perm, bool add) {
+static bool edit(u64 p, u64 va, unsigned perm, bool add,u64 shared) {
     bool user = va >= PAGE && va < UEND;
     if (!p || va % PAGE || (user ? p == kernel_root :
         (p != kernel_root || va < KBASE || va >= KBASE+(1ULL<<39)))) return false;
@@ -64,10 +65,10 @@ static bool edit(u64 p, u64 va, unsigned perm, bool add) {
         u64 *slot = path[level] = &table(p)[(va >> (39-level*9)) & 511];
         if (level == 3) {
             if (add) {
-                if (*slot || !(p = fresh())) break;
+                if (*slot || !(p = shared ? shared|BORROWED : fresh())) break;
                 *slot = p | PRESENT | (perm & (WRITE|USER)) | (perm & EXEC ? 0 : NX);
             } else {
-                if (!*slot) break;
+                if (!*slot || (*slot&BORROWED)) break;
                 p = *slot & ADDRESS;
                 *slot = 0;
             }
@@ -95,7 +96,7 @@ static bool edit(u64 p, u64 va, unsigned perm, bool add) {
 
 static bool update(u64 p, u64 va, unsigned perm, bool add) {
     u64 flags = irq_save();
-    bool result = edit(p,va,perm,add);
+    bool result = edit(p,va,perm,add,0);
     irq_restore(flags);
     return result;
 }
@@ -160,4 +161,9 @@ void vm_init(void) {
     probe_write(KBASE);
     KASSERT(!expected && page_drop(root(),KBASE) && free_pages == before);
     log_start("PASS", "Paging and controlled page faults\n");
+}
+
+// Channel owns the frame. Process teardown drops only its page tables.
+bool page_share(u64 p,u64 va,u64 physical){
+    return physical && !(physical%PAGE) && edit(p,va,USER|WRITE,true,physical);
 }

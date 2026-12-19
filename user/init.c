@@ -86,6 +86,18 @@ void application(long test) {
     for (int i = 0; i < 4; ++i) CHECK(wait_for(call(SPAWN,2,i)) == 142);
     CHECK(wait_for(a) == 41 && wait_for(b) == 42);
     CHECK(call(WAIT,a,0) == INVALID);
+    CHECK(!call(CONNECT,77,1));
+    volatile unsigned *page=(void*)call(SHARE,0,0);
+    CHECK((long)page>0&&!page[0]);page[0]=777;
+    CHECK(call(SEND,0,1)==BAD_ADDRESS&&call(SEND,0,65)==INVALID);
+    long peer=call(SPAWN,3,77);
+    CHECK(peer>0&&call(PIPE_PUSH,(long)"abc",3)==3);
+    long start=now();
+    for(unsigned i=0;i<1024;i++)CHECK(call(SEND,(long)&i,4)==4);
+    CHECK(call(OBSERVE,1,0)==1&&page[1]==999);
+    CHECK(!wait_for(peer));
+    CHECK(!call(PIPE_PULL,(long)title,1)&&call(SEND,(long)title,1)==IO_ERROR);
+    CHECK(print("IPC 1024 messages ticks=%u",(unsigned)(now()-start))>0);
     PRINT("init collected children");
     if(test)probe();
     stop(0);

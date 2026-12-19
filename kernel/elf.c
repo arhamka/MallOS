@@ -16,7 +16,7 @@ struct segment {
 };
 _Static_assert(sizeof(struct header)==64 && sizeof(struct segment)==56, "ELF64");
 
-static const char *images[]={"/boot/bin/init.elf","/boot/bin/worker.elf","/boot/bin/fault.elf"};
+static const char *images[]={"/boot/bin/init.elf","/boot/bin/worker.elf","/boot/bin/fault.elf","/boot/bin/peer.elf"};
 
 static bool valid(const struct segment *s, size_t n) {
     return s->type == 1 && s->align == PAGE && !(s->va%PAGE) && !(s->offset%PAGE) &&
@@ -62,7 +62,7 @@ long spawn(struct process *parent, u64 index, u64 arg) {
     if (index >= sizeof(images)/sizeof(images[0]) || (parent && !index)) return INVALID;
     struct node *file;
     if(resolve(images[index],&file)||file->meta.kind!=REG||!(file->meta.mode&1))return MISSING;
-    struct process *p = process_new(parent,CAP_OUTPUT | (parent ? 0 : CAP_SPAWN | (probe_mode ? CAP_INPUT | CAP_FILES : 0)));
+    struct process *p = process_new(parent,CAP_OUTPUT | (parent ? (index==3 ? CAP_IPC : 0) : CAP_SPAWN | CAP_IPC | (probe_mode ? CAP_INPUT | CAP_FILES : 0)));
     if (!p) return AGAIN;
     long result=load(p,file->data,file->meta.size,arg);
     if (result < 0) {
@@ -98,6 +98,7 @@ void program_test(void) {
     log_start("INFO","init status=");
     serial_number(status);
     serial_write("\n");
+    ipc_check();
     KASSERT(!status && vectors[14] == faults+4);
     KASSERT(before == free_pages && used == heap_used);
     log_start("PASS", "ELF workers isolation and fault containment\n");
