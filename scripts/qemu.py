@@ -51,6 +51,7 @@ def check_serial(log, role):
             "PASS Paging and controlled page faults",
             "PASS Heap stress and coalescing",
             "PASS Thread stacks registers and cleanup",
+            "PASS Preemptive MLFQ fairness boosts and idle",
             "PASS Core checks complete",
         ]
         if "PANIC" in log:

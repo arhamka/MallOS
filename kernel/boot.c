@@ -121,6 +121,7 @@ _Noreturn void kernel_main(void) {
     vm_init();
     heap_init();
     thread_test();
+    scheduler_test();
     log_start("PASS", "Core checks complete\n");
     halt();
 }

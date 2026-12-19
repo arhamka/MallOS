@@ -2,7 +2,25 @@
 
 struct thread threads[THREADS], *current;
 static u64 next_id;
-u64 switches;
+u64 switches, preemptions, boosts, demotions;
+static struct thread *idle;
+static u64 sequence;
+static const unsigned quantum[] = {1, 2, 4, 8};
+enum { BOOST = 64 };
+
+void ready(struct thread *t) {
+    t->state = READY;
+    t->since = ticks;
+    t->stamp = ++sequence;
+}
+
+void sleep_ticks(u64 n) {
+    u64 flags = irq_save();
+    current->wake = ticks+n;
+    current->state = BLOCKED;
+    yield();
+    irq_restore(flags);
+}
 
 void yield(void) {
     __asm__ volatile("int $129" ::: "memory");
@@ -39,7 +57,8 @@ struct thread *thread_start(void (*entry)(void)) {
     t->fx[1] = 3;
     t->fx[25] = 0x1f;
     t->fx[24] = 0x80;
-    t->state = READY;
+    t->level = 2;
+    ready(t);
     irq_restore(flags);
     return t;
 }
@@ -53,13 +72,51 @@ static void reap(void) {
     }
 }
 
+// Four logical FIFO queues indexed by level. A bounded scan lets a boost
+// merge queues in arrival order without moving blocked or dying threads.
+static struct thread *pick(void) {
+    struct thread *best = idle;
+    for (struct thread *t = threads; t < threads+THREADS; ++t) {
+        if (t->state != READY || t == idle) continue;
+        if (best == idle || t->level < best->level ||
+            (t->level == best->level && t->stamp < best->stamp)) best = t;
+    }
+    return best;
+}
+
+static bool timer(void) {
+    ++current->run;
+    bool rotate = false;
+    if (current != idle && ++current->slice >= quantum[current->level]) {
+        if (current->level < 3) {
+            ++current->level;
+            ++demotions;
+        }
+        current->slice = 0;
+        rotate = true;
+    }
+    bool boost = ticks%BOOST == 0;
+    for (struct thread *t = threads; t < threads+THREADS; ++t) {
+        if (t->state == BLOCKED && t->wake && ticks >= t->wake) {
+            t->wake = 0;
+            ready(t);
+        }
+        if (boost && t != idle && t->state != UNUSED) t->level = t->slice = 0;
+    }
+    if (boost) ++boosts;
+    struct thread *best = pick();
+    return rotate || boost || (best != idle && (current == idle || best->level < current->level));
+}
+
 struct frame *schedule(struct frame *f) {
+    if (f->vector == 32 && (!idle || !timer())) return f;
     reap();
     current->frame = f;
-    if (current->state == RUNNING) current->state = READY;
-    unsigned i = current-threads;
-    do i = (i+1)%THREADS; while (threads[i].state != READY);
-    struct thread *next = &threads[i];
+    if (current->state == RUNNING) ready(current);
+    struct thread *next = pick();
+    KASSERT(next && next->state == READY);
+    next->wait += ticks-next->since;
+    if (current != next && f->vector == 32 && current != idle) ++preemptions;
     if (current != next) {
         ++switches;
         __asm__ volatile("fxsave64 %0" : "=m"(current->fx));
@@ -92,6 +149,7 @@ void thread_test(void) {
     cr4 = (cr4 | 0x600) & ~0x50000ULL;
     __asm__ volatile("mov %0,%%cr0; mov %1,%%cr4; fninit" :: "r"(cr0),"r"(cr4) : "memory");
     current = threads;
+    current->level = 2;
     current->id = ++next_id;
     current->state = RUNNING;
     size_t initial = heap_used;
@@ -100,9 +158,46 @@ void thread_test(void) {
     a->state = BLOCKED;
     yield();
     KASSERT(a->state == BLOCKED && !finished);
-    a->state = READY;
+    ready(a);
     while (finished < 2) yield();
     reap();
     KASSERT(initial == heap_used && switches >= 20000);
     log_start("PASS", "Thread stacks registers and cleanup\n");
+}
+
+static void idle_loop(void) {
+    for (;;) __asm__ volatile("sti; hlt");
+}
+
+static volatile u64 until;
+static volatile unsigned completed;
+static u64 service[THREADS];
+static void burn(void) {
+    volatile u64 id = current->id;
+    while (ticks < until) KASSERT(current->id == id);
+    irq_save();
+    service[current-threads] = current->run;
+    ++completed;
+}
+
+void scheduler_test(void) {
+    idle = thread_start(idle_loop);
+    KASSERT(idle);
+    sleep_ticks(4);
+    KASSERT(idle->run >= 4);
+    size_t initial = heap_used;
+    u64 start = ticks;
+    until = start+1200;
+    struct thread *a = thread_start(burn), *b = thread_start(burn), *c = thread_start(burn);
+    KASSERT(a && b && c);
+    a->level = b->level = 0;
+    c->level = 3;
+    current->level = 0;
+    sleep_ticks(2);
+    KASSERT(ticks-start <= 10);
+    while (completed != 3) sleep_ticks(16);
+    reap();
+    KASSERT(heap_used == initial && boosts >= 18 && demotions >= 100 && preemptions >= 150);
+    for (int i = 2; i <= 4; ++i) KASSERT(service[i] > 300 && service[i] < 500);
+    log_start("PASS", "Preemptive MLFQ fairness boosts and idle\n");
 }

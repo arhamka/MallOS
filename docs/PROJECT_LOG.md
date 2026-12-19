@@ -50,3 +50,4 @@ Each checkpoint runs `make -s -j4 test ACCEL=tcg` including earlier checks.
 - Own four-level roots and verify translation, invalidation and supervisor write faults. TCG suite passed on both roles and the invalid-role regression.
 - Map a coalescing kernel heap and verify 8192 allocations and full recovery. TCG suite passed on both roles and the invalid-role regression.
 - Switch interrupt frames and x87/SSE state across independent kernel stacks. TCG suite passed on both roles and the invalid-role regression.
+- Preempt on IRQ0 with four FIFO priority levels, timed wakeups and periodic boosts. TCG suite passed on both roles and the invalid-role regression.

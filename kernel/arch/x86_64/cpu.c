@@ -34,7 +34,7 @@ struct frame *interrupt(struct frame *f) {
     if (f->vector == 32) {
         ++ticks;
         eoi();
-        return f;
+        return schedule(f);
     }
     if (f->vector == 255 || (probe && f->vector == 3)) return f;
     log_start("FAULT", "vector=");
