@@ -38,3 +38,5 @@ enum state state_of(struct process *p);
 void terminate(struct process *p, int status);
 bool collect(u64 parent, u64 pid, int *status);
 void process_test(void);
+bool copy_user(struct process *p, void *dst, u64 src, size_t len);
+void isolation_test(void);

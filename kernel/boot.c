@@ -123,6 +123,7 @@ _Noreturn void kernel_main(void) {
     thread_test();
     scheduler_test();
     process_test();
+    isolation_test();
     log_start("PASS", "Core checks complete\n");
     halt();
 }

@@ -92,3 +92,49 @@ void process_test(void) {
     KASSERT(free_pages == before && heap_used == used);
     log_start("PASS", "Process lifecycle ownership and limits\n");
 }
+
+// No direct user dereference. The caller holds IRQ exclusion across the copy
+// and publishes nothing on failure, even after a valid prefix.
+bool copy_user(struct process *p, void *dst, u64 src, size_t len) {
+    if (src < PAGE || src >= UEND || len > UEND-src) return false;
+    while (len) {
+        u64 phys = translate(p->space,src,USER);
+        if (!phys) return false;
+        size_t chunk = PAGE-src%PAGE;
+        if (chunk > len) chunk = len;
+        memcpy(dst,(void *)(phys+hhdm),chunk);
+        src += chunk;
+        dst = (u8 *)dst+chunk;
+        len -= chunk;
+    }
+    return true;
+}
+
+void isolation_test(void) {
+    u64 before = free_pages;
+    struct process *a = process_new(NULL,0), *b = process_new(NULL,0);
+    KASSERT(a && b);
+    u64 x = 0x400000;
+    KASSERT(!page_new(a->space,x,USER|WRITE|EXEC) && !page_new(a->space,KBASE,USER));
+    KASSERT(page_new(a->space,x,USER|WRITE) && page_new(b->space,x,USER|WRITE));
+    KASSERT(translate(a->space,x,USER) != translate(b->space,x,USER));
+    KASSERT(!translate(b->space,(u64)isolation_test,USER));
+    volatile u64 *ptr = (void *)x;
+    activate(a->space);
+    *ptr = 77;
+    activate(b->space);
+    KASSERT(!*ptr);
+    *ptr = 99;
+    activate(a->space);
+    KASSERT(*ptr == 77);
+    activate(kernel_root);
+    u8 bytes[2];
+    KASSERT(!copy_user(a,bytes,x+PAGE-1,2) && !copy_user(a,bytes,UEND-1,2));
+    KASSERT(page_new(a->space,x+PAGE,USER) && copy_user(a,bytes,x+PAGE-1,2));
+    KASSERT(!translate(b->space,x+PAGE,USER) && !translate(a->space,x+PAGE,WRITE));
+    int status;
+    terminate(a,0);
+    terminate(b,0);
+    KASSERT(collect(0,a->pid,&status) && collect(0,b->pid,&status) && before == free_pages);
+    log_start("PASS", "Private address spaces and user ranges\n");
+}

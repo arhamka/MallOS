@@ -52,3 +52,4 @@ Each checkpoint runs `make -s -j4 test ACCEL=tcg` including earlier checks.
 - Switch interrupt frames and x87/SSE state across independent kernel stacks. TCG suite passed on both roles and the invalid-role regression.
 - Preempt on IRQ0 with four FIFO priority levels, timed wakeups and periodic boosts. TCG suite passed on both roles and the invalid-role regression.
 - Track process ownership, parent permissions, lifecycle and bounded collection. TCG suite passed on both roles and the invalid-role regression.
+- Verify CR3 isolation and validate user copies page by page. TCG suite passed on both roles and the invalid-role regression.
