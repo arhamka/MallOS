@@ -26,3 +26,6 @@ void ps2_init(unsigned w,unsigned h);
 long input(struct frame *);
 extern struct device disk;
 void disk_init(void);
+extern u64 keys,pointers,dropped;
+void service_stats(bool detail);
+extern u64 screen_width,screen_height,screen_bytes,updates;

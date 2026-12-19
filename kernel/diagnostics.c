@@ -66,3 +66,49 @@ void diagnostics(void) {
                  queues[0]+queues[1]+queues[2]+queues[3]);
     irq_restore(flags);
 }
+
+#include "sync.h"
+#include "device.h"
+#include "vfs.h"
+void service_stats(bool detail){
+    u64 flags=irq_save(),fds=0,surface=0,apps=0;
+    for(unsigned i=0;i<PROCESSES;i++){
+        struct process *p=processes+i;
+        if(!p->pid||p->status!=-1)continue;
+        for(int j=0;j<FD_LIMIT;j++)fds+=p->fd[j].node!=NULL;
+        if(p->application){
+            apps++;
+            log_start("APP",p->application);
+            field(" pid=",p->pid);
+            field(" state=",state_of(p));
+            serial_write("\n");
+        }
+        if(p->caps&CAP_VIDEO)surface+=p->brk-0x10000000;
+    }
+    unsigned mounts=0;
+    for(unsigned i=1;i<96;i++)if(nodes[i].parent==nodes){
+        mounts++;
+        if(detail){
+            log_start("FS",nodes[i].fs->name);serial_write(" /");
+            serial_write(nodes[i].meta.name);serial_write("\n");
+        }
+    }
+    if(detail)for(unsigned i=0;i<ndevices;i++){
+        struct device *d=devices[i];
+        log_start("DRIVER",d->name);
+        field(" id=",d->id);field(" kind=",d->kind);
+        field(" status=",d->status);field(" vector=",d->vector);
+        field(" units=",d->units);field(" reads=",d->reads);field(" writes=",d->writes);
+        field(" errors=",d->errors);serial_write("\n");
+    }
+    log_start("SERVICES","devices=");serial_number(ndevices);
+    field(" keys=",keys);field(" pointer=",pointers);field(" dropped=",dropped);
+    field(" mounts=",mounts);field(" descriptors=",fds);
+    field(" channels=",channels);field(" messages=",messages);field(" mappings=",shared_maps);
+    field(" locks=",acquires);field(" waits=",blocks);field(" violations=",violations);
+    field(" apps=",apps);field(" width=",screen_width);field(" height=",screen_height);
+    field(" framebuffer=",screen_bytes);field(" backbuffer=",surface);field(" paints=",updates);
+    field(" free=",free_pages);field(" heap=",heap_used);
+    serial_write("\n");
+    irq_restore(flags);
+}

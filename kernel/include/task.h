@@ -36,6 +36,7 @@ struct process {
     struct file_descriptor {struct node *node; unsigned pos,flags;} fd[FD_LIMIT];
     u64 pid, parent, space, uid, caps;
     const char *role;
+    const char *application;
     int status;
     u64 runtime, preempted, brk;
 };

@@ -1,3 +1,5 @@
+#include "device.h"
+u64 screen_width,screen_height,screen_bytes,updates;
 #include "task.h"
 #include <limine.h>
 #include "console.h"
@@ -43,6 +45,7 @@ void display_init(const struct limine_framebuffer *fb) {
     KASSERT(fb->red_mask_size == 8 && fb->green_mask_size == 8 && fb->blue_mask_size == 8);
     KASSERT(fb->red_mask_shift <= 24 && fb->green_mask_shift <= 24 && fb->blue_mask_shift <= 24);
     screen = fb;
+    screen_width=fb->width;screen_height=fb->height;screen_bytes=fb->height*fb->pitch;
 }
 
 static void rect(uint64_t x, uint64_t y, uint64_t w, uint64_t h, uint32_t rgb) {
@@ -148,6 +151,7 @@ long video_call(struct frame *f){
        (u64)a.y+a.h>screen->height)return INVALID;
     u64 base=0x10000000;
     if(base+screen->width*screen->height*4>p->brk)return BAD_ADDRESS;
+    updates++;
     for(int y=a.y;y<a.y+a.h;y++){
         if(!copy_user(p,row,base+4*(y*screen->width+a.x),4*a.w))return BAD_ADDRESS;
         volatile u32 *dst=(volatile u32*)screen->address+y*(screen->pitch/4)+a.x;

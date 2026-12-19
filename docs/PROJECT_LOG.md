@@ -109,3 +109,5 @@ Checkpoint notes below include both normal role boots under TCG unless specified
 - Compose MallUI controls and verify focus, disabled navigation, masking and pointer activation. Regression suite passed.
 
 - Launch native workstation MallShell and verify masked entry and honest M4 response on click. Regression suite passed.
+
+- Report live application, driver, mount, IPC, synchronization and display counters. Regression suite passed.

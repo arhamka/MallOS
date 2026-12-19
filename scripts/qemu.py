@@ -104,6 +104,9 @@ def check_serial(log, role):
             r"USER pid=\d+ VFS verified",
             "PASS IPC delivered=1024",
             "PASS ELF workers isolation and fault containment",
+            "FS devices /dev",
+            "FS ustar /boot",
+            r"SERVICES devices=\d+ .*descriptors=0 .*channels=0 messages=0 mappings=0 .*apps=0 width=1280 height=720 .*",
             "PASS Core checks complete",
         ]
         if "PANIC" in log:
@@ -238,6 +241,8 @@ def smoke_test(cmd, image, cut=False):
                     time.sleep(0.12)
                 if "Login unavailable" not in serial.read_text():
                     raise RuntimeError("Login submit failed")
+                if "APP /boot/bin/shell.elf" not in serial.read_text() or "backbuffer=3686400" not in serial.read_text():
+                    raise RuntimeError("Missing live shell counters")
                 capture="screendump build/unavailable.png -f png\nquit\n"
             vm.communicate(capture.encode(),
                            timeout=max(0.1, deadline - time.monotonic()))

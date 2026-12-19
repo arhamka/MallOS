@@ -5,7 +5,7 @@
 #define RING 128
 static struct event queue[RING];
 static unsigned head,count;
-static u64 dropped;
+u64 dropped;
 static bool held[256],caps,ext;
 static unsigned skip;
 static struct device keyboard,mouse;
@@ -122,6 +122,6 @@ void ps2_init(unsigned w,unsigned h){
     count=head=dropped=caps=0;
     memset(held,0,sizeof(held));
     keys=pointers=0;
-    KASSERT(attach(&keyboard));
-    KASSERT(attach(&mouse));
+    if(!attach(&keyboard)){log_start("WARN","PS2 keyboard unavailable\n");return;}
+    if(!attach(&mouse))log_start("WARN","PS2 mouse unavailable\n");
 }

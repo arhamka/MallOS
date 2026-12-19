@@ -1,3 +1,4 @@
+#include "device.h"
 #include "vfs.h"
 #include "task.h"
 #include "abi.h"
@@ -65,6 +66,7 @@ long spawn(struct process *parent, u64 index, u64 arg) {
     u64 caps=index==5?(CAP_VIDEO|CAP_INPUT):index==4?CAP_VIDEO: (parent ? (index==3 ? CAP_IPC : 0) : CAP_SPAWN | CAP_IPC | (probe_mode ? CAP_INPUT | CAP_FILES : 0));
     struct process *p=process_new(parent,CAP_OUTPUT|caps);
     if (!p) return AGAIN;
+    p->application=images[index];
     long result=load(p,file->data,file->meta.size,arg);
     if (result < 0) {
         int status;
@@ -93,8 +95,10 @@ void program_test(void) {
     long pid = spawn(NULL,0,probe_mode);
     KASSERT(pid > 0);
     diagnostics();
+    service_stats(false);
     sleep_ticks(8);
     diagnostics();
+    service_stats(false);
     while (!collect(0,pid,&status)) sleep_ticks(4);
     log_start("INFO","init status=");
     serial_number(status);
