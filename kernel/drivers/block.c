@@ -1,4 +1,4 @@
-#include "ports.h"
+#include "pci.h"
 #include "device.h"
 #include "task.h"
 
@@ -6,11 +6,6 @@
 // DMA uses pinned kernel storage, never caller memory (even on timeout).
 static u16 port;
 static unsigned size, used;
-struct desc {
-    u64 addr;
-    u32 len;
-    u16 flags, next;
-};
 static _Alignas(4096) union {
     struct desc table[256];
     u16 words[6144];
@@ -23,13 +18,6 @@ static _Alignas(4096) struct {
     volatile u8 status;
 } req;
 
-static u32 pci(unsigned fn, unsigned reg) {
-    outl(0xcf8, 0x80000000 | (fn << 8) | reg);
-    return inl(0xcfc);
-}
-static u64 dma(const void *p) {
-    return translate(kernel_root, (u64)p, WRITE);
-}
 static bool start(struct device *d) {
     outb(port + 18, 0);
     if (inb(port + 18))

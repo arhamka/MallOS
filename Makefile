@@ -90,3 +90,7 @@ negative: all
 .PHONY: storage
 storage: all $(BUILD)/probe.img
 	python3 scripts/storage.py
+
+.PHONY: ethernet
+ethernet: $(BUILD)/nettest.img
+	python3 scripts/lan.py

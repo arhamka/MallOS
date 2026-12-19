@@ -182,3 +182,11 @@ probe used strcmp on a four-byte nonterminated payload after reusing
 a buffer. Exit status 92 identified the failing check. Comparing all
 four bytes directly fixed the test. See TEST_REPORT.md and ARCHITECTURE.md.
 Host KVM also passed storage, recovery, negative and test with login at 6.03 s.
+
+### VirtIO Ethernet
+
+Shared the root-bus PCI and DMA helpers, added polling RX/TX in slot 6
+and a private inherited-socket relay. The raw two-guest test passed
+under both accelerators, including link toggling and oversize injection.
+TCG storage, negative, recovery and test passed with the driver changes.
+Next integrate lwIP and verify loss recovery before exposing sockets.

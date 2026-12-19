@@ -1,7 +1,7 @@
 #pragma once
 #include "cpu.h"
 #include "abi.h"
-enum kind { SERIAL, DISPLAY, KEYBOARD, MOUSE, BLOCK };
+enum kind { SERIAL, DISPLAY, KEYBOARD, MOUSE, BLOCK, NETWORK };
 enum health { OFFLINE, ONLINE, FAILED };
 struct device {
     const char *name;

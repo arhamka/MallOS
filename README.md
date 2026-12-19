@@ -92,3 +92,6 @@ directory. To copy a clean offline v1 disk instead, use
 The destination must be new. The importer rejects a pending journal.
 Recover a separate copy through the v1 guest before importing in that
 case. Preserve the original and check the imported records before use.
+
+Run `make ethernet ACCEL=tcg` (or `ACCEL=kvm`) to boot two dedicated
+test guests on a private Ethernet segment. Inspect build/lan-{1,2}.log.

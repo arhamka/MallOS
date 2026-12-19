@@ -195,3 +195,22 @@ including unlink of a fragmented chain. Any uncertain commit disables
 writes until remount. The same atomic-sector and flush assumptions as
 v1 apply. Checksums are for accidental corruption. The resident tables
 and staged copy trade 640 KiB and linear verification for simple recovery.
+
+## M4 Ethernet
+
+Q35 slot 6 accepts the transitional 1af4:1000 transport. The driver
+negotiates MAC and STATUS only, using the 10-byte header and two polling
+split queues of at most 256 entries each. Pinned 2 KiB slots never
+cross a page. The guest checks ring continuity, submitted descriptors,
+completion counts and frame lengths before dispatch, and recycles RX
+storage after the callback. TX returns AGAIN until polling frees space.
+Invalid queue state or three seconds without TX completion resets the
+adapter. Reset failure takes the device offline. The serialized poll
+owner must bound work and call net_poll regularly. nettest is a separate
+boot selection for raw Ethernet tests only.
+
+The private frame relay in scripts/lan.py uses inherited Unix socket
+pairs, a bounded output buffer per port and no host TCP/IP endpoint.
+Each QEMU has separate UEFI variables, a v2 data disk, monitor, CPU trace
+and serial output. A deadline and context manager bound the test and
+reap child processes. The relay has no physical or device LAN uplink.

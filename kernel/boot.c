@@ -1,3 +1,4 @@
+#include "net.h"
 #include "sync.h"
 #include "vfs.h"
 #include "device.h"
@@ -47,10 +48,14 @@ static int equal(const char *a, const char *b) {
     return *a == *b;
 }
 
-bool probe_mode;
+bool probe_mode, net_test;
 static const char *boot_role(void) {
     KASSERT(executable.response && executable.response->executable_file);
     const char *cmdline = executable.response->executable_file->cmdline;
+    if (cmdline && equal(cmdline, "role=nettest")) {
+        net_test = true;
+        return "server";
+    }
     if (cmdline && equal(cmdline, "role=probe")) {
         probe_mode = true;
         return "server";
@@ -134,6 +139,7 @@ _Noreturn void kernel_main(void) {
     devices_init();
     ps2_init(fb->width, fb->height);
     disk_init();
+    net_init();
     vfs_init();
     KASSERT(modules.response && modules.response->module_count == 1 && modules.response->modules &&
             modules.response->modules[0]);
@@ -159,6 +165,8 @@ _Noreturn void kernel_main(void) {
     diagnostics();
     service_stats(true);
     log_start("PASS", "Core checks complete\n");
+    if (net_test)
+        ethernet_test();
     if (equal(role, "workstation")) {
         sleep_ticks(HZ / 2);
         long pid = spawn(NULL, 5, 0);

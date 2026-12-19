@@ -1,0 +1,143 @@
+"""Bounded QEMU LAN on private inherited socket pairs, no host IP stack."""
+from pathlib import Path
+import selectors
+import shutil
+import socket
+import struct
+import subprocess
+import tempfile
+import time
+
+from qemu import command, data_drive, OVMF
+from mallfs import create
+
+
+class Node:
+    def __init__(self, root, node, image):
+        self.id = node
+        self.base = Path("build") / f"lan-{node}"
+        self.serial = self.base.with_suffix(".log")
+        self.serial.write_text("")
+        variables = root / f"{node}.fd"
+        shutil.copyfile(OVMF / "OVMF_VARS_4M.fd", variables)
+        disk = root / f"{node}.raw"
+        if not disk.exists():
+            create(disk)
+        self.sock, guest = socket.socketpair()
+        self.buf = bytearray()
+        self.send = bytearray()
+        with guest, self.base.with_suffix(".monitor").open("wb") as monitor:
+            fd = guest.fileno()
+            args = command(image, variables) + data_drive(disk) + [
+                "-display", "none", "-monitor", "stdio", "-serial", f"file:{self.serial}",
+                "-d", "cpu_reset", "-D", str(self.base.with_suffix(".cpu")),
+                "-netdev", f"socket,id=lan,fd={fd}",
+                "-device", f"virtio-net-pci,id=nic,addr=6,disable-modern=on,netdev=lan,mac=52:54:00:4d:34:{node:02x}"]
+            self.vm = subprocess.Popen(args, pass_fds=(fd,), stdin=subprocess.PIPE, stdout=monitor)
+        self.sock.setblocking(False)
+
+    def monitor(self, cmd):
+        self.vm.stdin.write((cmd+"\n").encode())
+        self.vm.stdin.flush()
+
+    def log(self):
+        log = self.serial.read_text(errors="replace")
+        if self.vm.poll() is not None or "PANIC" in log:
+            reason = "panic" if "PANIC" in log else "unexpected shutdown/reset"
+            if "triple fault" in self.base.with_suffix(".cpu").read_text().lower():
+                reason = "triple fault"
+            raise RuntimeError(f"VM {self.id} {reason}\n{log[-900:]}")
+        return log
+
+    def stop(self):
+        self.sock.close()
+        if self.vm.poll() is None:
+            self.vm.terminate()
+            try:
+                self.vm.wait(timeout=3)
+            except subprocess.TimeoutExpired:
+                self.vm.kill()
+                self.vm.wait(timeout=3)
+        self.vm.stdin.close()
+
+
+class LAN:
+    def __init__(self, root, timeout=45):
+        self.root = root
+        self.nodes = []
+        self.selector = selectors.DefaultSelector()
+        self.deadline = time.monotonic()+timeout
+        self.filter = lambda node, data: True
+
+    def add(self, image):
+        node = Node(self.root, len(self.nodes)+1, Path("build") / image)
+        self.nodes.append(node)
+        self.selector.register(node.sock, selectors.EVENT_READ, node)
+        return node
+
+    def pump(self):
+        if time.monotonic() > self.deadline:
+            for n in self.nodes:
+                n.monitor("info registers\ninfo irq")
+                print(n.log()[-600:])
+            time.sleep(.1)
+            raise TimeoutError("LAN deadline exceeded")
+        for key, events in self.selector.select(.01):
+            n = key.data
+            data = n.sock.recv(65536)
+            if not data:
+                n.log()
+                raise RuntimeError("Unexpected port closure")
+            n.buf.extend(data)
+            while len(n.buf) >= 4:
+                length, = struct.unpack_from(">I", n.buf)
+                if length > 65536:
+                    raise ValueError("Invalid socket frame")
+                if len(n.buf) < length+4:
+                    break
+                packet = bytes(n.buf[:length+4])
+                del n.buf[:length+4]
+                if self.filter(n, packet[4:]):
+                    for peer in self.nodes:
+                        if peer != n and len(peer.send) < 1048576:
+                            peer.send.extend(packet)
+        for n in self.nodes:
+            if n.send:
+                try:
+                    del n.send[:n.sock.send(n.send)]
+                except BlockingIOError:
+                    pass
+
+    def until(self, marker, nodes=None):
+        while True:
+            self.pump()
+            logs = [n.log() for n in self.nodes]
+            if all(marker in logs[n.id-1] for n in (nodes or self.nodes)):
+                return
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *_):
+        self.selector.close()
+        for n in self.nodes:
+            n.stop()
+
+
+def ethernet():
+    with tempfile.TemporaryDirectory() as tmp, LAN(Path(tmp)) as lan:
+        a, b = [lan.add("nettest.img") for _ in range(2)]
+        lan.until("PASS TX backpressure and bounds")
+        lan.until("PASS Ethernet exchange")
+        a.monitor("set_link nic off")
+        lan.until("NET link down", [a])
+        a.monitor("set_link nic on")
+        lan.until("NET link up", [a])
+        a.send.extend(struct.pack(">I", 1600) + b"\xff"*6 + bytes(1594))
+        lan.until("PASS RX bounds and link recovery", [a])
+        for n in a, b:
+            print(*[line for line in n.log().splitlines() if " NET " in line or "Ethernet" in line], sep="\n")
+
+
+if __name__ == "__main__":
+    ethernet()

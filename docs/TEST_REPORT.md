@@ -243,3 +243,12 @@ unlogged home metadata independently prevented mounting without writes.
 Replay restored generation 48, 12 free blocks and both bytes. See
 build/storage.log. These tests operate entirely on temporary images.
 Host KVM also passed storage, recovery, negative and test with login at 6.03 s.
+
+## Ethernet
+
+`make ethernet` passed on TCG and KVM. Both 256-entry queue pairs
+rejected TX number 257 before polling. Each node verified 256 peer
+frames at the exchange marker on both runs. Node 1 reported link down
+and up under QEMU monitor control and rejected an injected 1600-byte
+frame while receiving fresh valid traffic. The harness exits by
+terminating and waiting for both guests. No host network route is used.
