@@ -97,3 +97,5 @@ Checkpoint notes below include both normal role boots under TCG unless specified
 - Boot deterministic checked USTAR modules and load isolated ELFs through the VFS. Regression suite passed.
 
 - Persist MallFS inodes through a flushed redo log and verify reboot, power loss and corruption. Regression suite passed.
+
+- Link freestanding application startup, bounded formatting, file, configuration and event APIs. Regression suite passed.

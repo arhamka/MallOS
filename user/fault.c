@@ -1,6 +1,6 @@
 #include "runtime.h"
 
-void _start(long which) {
+void application(long which) {
     switch (which) {
     case 0: // Other processes' heap VA
         *(volatile long *)0x10000000 = 1;

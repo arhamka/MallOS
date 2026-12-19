@@ -9,7 +9,7 @@ static void peer(long arg) {
     __builtin_trap();
 }
 
-void _start(long status) {
+void application(long status) {
     long pid = call(PID,0,0), tid = call(TID,0,0);
     CHECK(pid > 0 && tid > 0 && !shared);
     CHECK(call(CLOSE,0,0)==BAD_FD);

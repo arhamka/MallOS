@@ -52,7 +52,7 @@ static void storage(void){
     CHECK(!call(CLOSE,0,0)&&!call(UNLINK,(long)tmp,0)&&call(OPEN,(long)tmp,0)==MISSING);
     PRINT("MallFS verified");
 }
-void _start(long test) {
+void application(long test) {
     unsigned short cs;
     __asm__ volatile("mov %%cs,%0" : "=r"(cs));
     CHECK((cs & 3) == 3);
@@ -61,6 +61,11 @@ void _start(long test) {
     struct info m;
     CHECK(call(OPEN,(long)"/boot/assets/station",0)==0);
     char title[32];
+    CHECK(config("/boot/assets/station",title,4)==FULL);
+    CHECK(config("/boot/assets/station",title,sizeof(title))==22);
+    CHECK(!strcmp(title,"Operations workstation") && strlen(title)==22);
+    CHECK(print("runtime %s %u","config",(unsigned)strlen(title))==17);
+    CHECK(print("%x")==INVALID);
     CHECK(call3(READ,0,(long)title,32)==23 && title[0]==79 && !call(CLOSE,0,0));
     CHECK(call(OPEN,(long)"//",0)==INVALID && call(OPEN,(long)"/../dev",0)==INVALID);
     CHECK(call(OPEN,(long)"/absent",0)==MISSING && call(OPEN,(long)"/dev/kbd",F_WRITE)==DENIED);

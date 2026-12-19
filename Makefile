@@ -49,10 +49,10 @@ clean:
 
 PROGRAMS := init worker fault
 USER_ELFS := $(addprefix $(BUILD)/user/,$(addsuffix .elf,$(PROGRAMS)))
-$(BUILD)/user/%.elf: user/%.c user/runtime.h kernel/include/abi.h user/linker.ld Makefile
+$(BUILD)/user/%.elf: user/%.c $(BUILD)/user/runtime.o user/runtime.h kernel/include/abi.h user/linker.ld Makefile
 	@mkdir -p $(@D)
 	$(CC) $(filter-out -mcmodel=kernel -MMD -MP,$(CFLAGS)) -c $< -o $(@:.elf=.o)
-	$(LD) -m elf_x86_64 -static -z max-page-size=4096 -T user/linker.ld $(@:.elf=.o) -o $@
+	$(LD) -m elf_x86_64 -static -z max-page-size=4096 -T user/linker.ld $(@:.elf=.o) $(BUILD)/user/runtime.o -o $@
 
 $(BUILD)/initrd.tar: $(USER_ELFS) $(wildcard assets/*) scripts/initrd.py
 	python3 scripts/initrd.py
@@ -75,3 +75,5 @@ $(BUILD)/kernel/task.o: CFLAGS += -I$(BUILD)
 .PHONY: recovery
 recovery: all $(BUILD)/probe.img
 	python3 scripts/qemu.py --test --recover $(BUILD)/probe.img
+$(BUILD)/user/runtime.o: user/runtime.h kernel/include/abi.h
+$(BUILD)/user/runtime.o: CFLAGS := $(filter-out -mcmodel=kernel,$(CFLAGS))
