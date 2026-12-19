@@ -235,3 +235,13 @@ did not log the exact failure. The driver now rechecks completion,
 logs status and timeout details and allows up to 12 billion cycles.
 The same parallel workload passed that write on rerun.
 KVM passed all seven TLS cases with the same rejection codes. TCG passed recovery, storage, negative, test, cluster, sockets and crypto.
+
+### MallProto
+
+The first TCG protocol probe passed but the parallel TLS regression
+caught a client exit at the extra poll after the final response.
+An already delivered close_notify made this poll report closed. The
+reader now drains buffered bytes before polling for more data. The probe
+explicitly verifies a clean TLS close and both process exit statuses.
+The repeated TCG test passed with all rejection cases, plus sanitized
+host mutation tests, sockets and crypto.

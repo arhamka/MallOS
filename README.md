@@ -114,3 +114,6 @@ Run `make tls ACCEL=tcg` for disposable mutual TLS checks or
 `make provision` to create a fresh private development CA and distinct
 node credentials. Read [the security and provisioning notes](docs/SECURITY.md)
 before use. Never commit or share the private directory.
+
+`make protocol` runs the [MallProto](docs/MALLPROTO.md) codec tests
+under host sanitizers and in two isolated TLS guests.

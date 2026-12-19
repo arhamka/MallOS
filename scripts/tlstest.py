@@ -40,6 +40,8 @@ def exercise(scenario):
         lan.filter = inspect
         if scenario == "valid":
             lan.until("TLS authenticated echo")
+            lan.until("CRYPTO probe exit=0")
+            assert all("MallProto verified" in n.log() for n in lan.nodes)
             assert 1 in records and 2 in records
         else:
             target = client if scenario in ("name", "pin") else host

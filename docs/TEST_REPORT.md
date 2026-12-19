@@ -303,3 +303,13 @@ rejected an incorrect server DNS identity with 56 and a missing server
 pin with 62. Flipping one encrypted payload byte, repairing only TCP
 and delivering the frame produced BearSSL error 7 (bad MAC).
 KVM passed all seven TLS cases with the same rejection codes. TCG passed recovery, storage, negative, test, cluster, sockets and crypto.
+
+## MallProto codec
+
+`make protocol ACCEL=tcg` passed. The sanitized host executable
+processed 50,000 mutated inputs. Both guests tested every split point
+for 13 types, invalid lengths and versions, unknown types, duplicates,
+string termination and state gates. A real TLS client split HELLO after
+three bytes, then sent its remainder and QUERY together. The server
+returned correlated ACK and NO_AUTH. The client checked both.
+KVM passed make protocol including clean termination of both peers.

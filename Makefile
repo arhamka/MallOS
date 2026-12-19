@@ -143,12 +143,21 @@ crypto: build/cryptotest.img
 
 build/user/tls.o: $(CRYPTO) user/tls.h user/secure.h user/runtime.h
 build/user/tls.o: private CFLAGS := $(filter-out -mcmodel=kernel,$(CFLAGS)) $(CRYPTO_INC)
-TLS_LIBS := build/user/tls.o build/user/secure.o $(CRYPTO)
-build/user/tlsprobe.elf: $(TLS_LIBS)
+TLS_LIBS := build/user/proto.o build/user/wire.o build/user/tls.o build/user/secure.o $(CRYPTO)
+build/user/tlsprobe.elf: $(TLS_LIBS) build/tests/proto.o
 build/user/tlsprobe.elf: private CFLAGS += $(CRYPTO_INC)
-build/user/tlsprobe.elf: LIBS = $(TLS_LIBS)
+build/user/tlsprobe.elf: LIBS = $(TLS_LIBS) build/tests/proto.o
 .PHONY: tls provision
 tls: build/tlstest.img
 	python3 scripts/tlstest.py
 provision:
 	python3 scripts/provision.py private
+
+build/user/proto.o build/user/wire.o build/tests/proto.o: private CFLAGS := $(filter-out -mcmodel=kernel,$(CFLAGS)) $(CRYPTO_INC) -Iuser -DGUEST
+build/user/wire.o: $(CRYPTO)
+-include $(wildcard build/user/*.d build/tests/*.d)
+.PHONY: protocol
+protocol: build/tlstest.img
+	clang -std=c11 -Wall -Wextra -Werror -Iuser -fsanitize=address,undefined tests/proto.c user/proto.c -o build/prototest
+	build/prototest
+	python3 scripts/tlstest.py valid
