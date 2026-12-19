@@ -1,3 +1,4 @@
+#include "ui.h"
 #include "graphics.h"
 void application(long arg){
     (void)arg;
@@ -11,5 +12,23 @@ void application(long arg){
     label(6,4,"OS",BOLD,0xffffff);
     cursor(38,43);
     for(int i=0;i<64;i++)present((box){-1,-1,71,71});
+    struct stack stack={120,80,320,8};
+    struct control fields[]={
+        {.kind=SECRET,.bounds=row(&stack,48),.caption="Password"},
+        {.kind=NAV,.bounds=row(&stack,48),.caption="Disabled",.disabled=true},
+        {.kind=BUTTON,.bounds=row(&stack,48),.caption="Apply"}};
+    struct view v={fields,3,0,-1,-1,0};
+    struct event e={.type=KEY,.down=1,.ch=65};
+    for(int i=0;i<1024;i++)dispatch(&v,e);
+    CHECK(fields[0].length==64);
+    clear(fields);
+    dispatch(&v,e);e.ch=9;dispatch(&v,e);CHECK(v.focus==2);
+    e.ch=10;CHECK(dispatch(&v,e)==2);
+    e=(struct event){.type=POINTER,.x=125,.y=204,.buttons=1};
+    dispatch(&v,e);e.buttons=0;CHECK(dispatch(&v,e)==2);
+    draw_controls(&v);CHECK(canvas.pixels[102*canvas.w+139]==0xe6edf7);
+    dialog((box){120,260,320,90},"Panel","Dialog");
+    CHECK(canvas.pixels[260*canvas.w+120]==EDGE);
+    PRINT("MallUI verified");
     PRINT("graphics verified");
 }

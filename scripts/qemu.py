@@ -226,6 +226,7 @@ def smoke_test(cmd, image, cut=False):
                 raise RuntimeError(f"QEMU exited with status {vm.returncode}")
             check_serial(serial.read_text(errors="replace"), role)
             if image.stem=="probe" and "input verified" not in log: raise RuntimeError("Missing input result")
+            if image.stem=="probe" and "MallUI verified" not in log: raise RuntimeError("UI probe missing")
             if cut or (image.stem=="probe" and "MallFS verified" not in log):
                 raise RuntimeError("Storage probe incomplete")
             check_screen(screen, role)

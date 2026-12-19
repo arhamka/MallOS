@@ -78,7 +78,7 @@ recovery: all $(BUILD)/probe.img
 $(BUILD)/user/runtime.o: user/runtime.h kernel/include/abi.h
 $(BUILD)/user/runtime.o: CFLAGS := $(filter-out -mcmodel=kernel,$(CFLAGS))
 
-$(BUILD)/user/graphics.o: CFLAGS := $(filter-out -mcmodel=kernel,$(CFLAGS))
-$(BUILD)/user/graphics.o: $(wildcard user/*.h) kernel/include/abi.h
-$(BUILD)/user/draw.elf: $(BUILD)/user/graphics.o
-$(BUILD)/user/draw.elf: LIBS = $(BUILD)/user/graphics.o
+$(BUILD)/user/ui.o $(BUILD)/user/graphics.o: CFLAGS := $(filter-out -mcmodel=kernel,$(CFLAGS))
+$(BUILD)/user/ui.o $(BUILD)/user/graphics.o: $(wildcard user/*.h) kernel/include/abi.h
+$(BUILD)/user/draw.elf: $(BUILD)/user/graphics.o $(BUILD)/user/ui.o
+$(BUILD)/user/draw.elf: LIBS = $(BUILD)/user/graphics.o $(BUILD)/user/ui.o
