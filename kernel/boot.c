@@ -48,10 +48,18 @@ static int equal(const char *a, const char *b) {
     return *a == *b;
 }
 
-bool probe_mode, net_test, ip_test, socket_probe;
+bool probe_mode, net_test, ip_test, socket_probe, lan_probe;
 static const char *boot_role(void) {
     KASSERT(executable.response && executable.response->executable_file);
     const char *cmdline = executable.response->executable_file->cmdline;
+    if (cmdline && equal(cmdline, "role=lantest")) {
+        lan_probe = true;
+        return "server";
+    }
+    if (cmdline && equal(cmdline, "role=lantest-client")) {
+        lan_probe = true;
+        return "workstation";
+    }
     if (cmdline && equal(cmdline, "role=socktest")) {
         socket_probe = true;
         return "server";
@@ -175,8 +183,13 @@ _Noreturn void kernel_main(void) {
     log_start("PASS", "Core checks complete\n");
     if (net_test)
         ethernet_test();
-    if (socket_probe)
-        socket_test();
+    if (socket_probe || lan_probe) {
+        if (lan_probe)
+            KASSERT((mac[5] == 1) == equal(role, "server"));
+        socket_test(lan_probe);
+        for (;;)
+            sleep_ticks(HZ);
+    }
     if (ip_test)
         stack_test();
     if (equal(role, "workstation")) {

@@ -15,7 +15,7 @@ from mallfs import create
 class Node:
     def __init__(self, root, node, image):
         self.id = node
-        self.base = Path("build") / f"lan-{node}"
+        self.base = Path("build") / f"{image.stem.split('-')[0]}-{node}"
         self.serial = self.base.with_suffix(".log")
         self.serial.write_text("")
         variables = root / f"{node}.fd"
@@ -99,7 +99,8 @@ class LAN:
                 del n.buf[:length+4]
                 if self.filter(n, packet[4:]):
                     for peer in self.nodes:
-                        if peer != n and len(peer.send) < 1048576:
+                        if (peer != n and (peer.id == 1 or n.id == 1)
+                                and len(peer.send) < 1048576):
                             peer.send.extend(packet)
         for n in self.nodes:
             if n.send:

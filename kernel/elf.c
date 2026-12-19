@@ -86,7 +86,7 @@ long spawn(struct process *parent, u64 index, u64 arg) {
         caps = CAP_VIDEO;
         break;
     case 6:
-        caps = CAP_NET | (arg == 1 ? CAP_LISTEN : 0);
+        caps = CAP_NET | (arg == 1 || arg == 101 ? CAP_LISTEN : 0) | (arg > 100 ? CAP_FILES : 0);
         break;
     case 5:
         caps = CAP_VIDEO | CAP_INPUT;

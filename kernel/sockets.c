@@ -256,9 +256,9 @@ void sockets_start(void) {
     stack_start();
     KASSERT(thread_start(poller));
 }
-void socket_test(void) {
+void socket_test(bool lan) {
     sockets_start();
-    long pid = spawn(NULL, 6, mac[5]);
+    long pid = spawn(NULL, 6, mac[5] + (lan ? 100 : 0));
     KASSERT(pid > 0);
     int status;
     while (!last_id && !collect(0, pid, &status))

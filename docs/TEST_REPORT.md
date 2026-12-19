@@ -271,3 +271,13 @@ endpoint ownership across processes, capability denial, server-only
 routing, EOF, double close and filling the pool through TOO_MANY.
 The supervisor checked zero occupied slots after both test programs
 exited. KVM also passed the earlier transport and Ethernet checks.
+
+## Four-node LAN
+
+TCG and host KVM passed `make cluster`. The guest listener waited for
+three concurrent accepts before handling the first stream. Each client
+and the server validated data and EOF. The harness checked the
+10.77.0.1–4 identities, guest roles, separate on-disk node numbers and
+four child exit statuses. TCG also passed concurrent ethernet, transport
+and sockets targets. The switch suppresses workstation-to-workstation
+forwarding. No other segment is connected.

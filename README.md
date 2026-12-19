@@ -94,9 +94,16 @@ Recover a separate copy through the v1 guest before importing in that
 case. Preserve the original and check the imported records before use.
 
 Run `make ethernet ACCEL=tcg` (or `ACCEL=kvm`) to boot two dedicated
-test guests on a private Ethernet segment. Inspect build/lan-{1,2}.log.
+test guests on a private Ethernet segment. Inspect build/nettest-{1,2}.log.
 
 Use `make transport ACCEL=tcg` for the isolated lwIP echo and loss test.
 
 `make sockets ACCEL=tcg` runs the protected Ring 3 TCP suite. See
 [the socket ABI](docs/SYSCALLS.md) for calls 33–42.
+
+`make cluster ACCEL=tcg` launches a test server and three workstation
+VMs, waits for concurrent Ring 3 streams and verifies independent
+persistent writes before exit. Logs and monitors are under build/lantest-*.
+The command owns and stops all QEMU children on completion or Ctrl+C.
+Use only disposable media. The cluster test carries synthetic probe
+bytes and does not submit credentials.

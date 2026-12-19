@@ -28,6 +28,12 @@ void application(long id) {
         CHECK(own > 1 && call(SOCK_CLOSE, 1, 0) == BAD_FD);
         return;
     }
+    bool lan = id > 100;
+    if (lan) {
+        id -= 100;
+        int file = open_file("/data/identity", F_CREATE | F_WRITE);
+        CHECK(file == 0 && write_file(file, &id, sizeof(id)) == sizeof(id) && !close_file(file));
+    }
     for (unsigned i = 0; i < sizeof(bytes); i++)
         bytes[i] = i*53 + i/23;
     long fd = call(SOCK_OPEN, 0, 0);
@@ -40,10 +46,24 @@ void application(long id) {
         CHECK(call(SOCK_ACCEPT, fd, 0) == TIMED_OUT && now()-start >= 8);
         CHECK(!call(SOCK_TIMEOUT, fd, 12000));
         PRINT("socket listener ready");
-        fd = call(SOCK_ACCEPT, fd, 0);
-        CHECK(fd > 0 && !call(SOCK_TIMEOUT, fd, 4000));
-        read_all(fd);
-        send_all(fd);
+        long peers[3];
+        int count = lan ? 3 : 1;
+        for (int i = 0; i < count; i++) {
+            peers[i] = call(SOCK_ACCEPT, fd, 0);
+            CHECK(peers[i] > 0 && !call(SOCK_TIMEOUT, peers[i], 8000));
+        }
+        if (lan)
+            PRINT("three simultaneous streams");
+        for (int i = 0; i < count; i++) {
+            fd = peers[i];
+            read_all(fd);
+            send_all(fd);
+            if (i+1 < count) {
+                CHECK(!call(SOCK_SHUTDOWN, fd, 0));
+                CHECK(!call3(SOCK_RECV, fd, (long)received, 1));
+                CHECK(!call(SOCK_CLOSE, fd, 0));
+            }
+        }
     } else {
         CHECK(call(SOCK_BIND, fd, 8443) == DENIED);
         CHECK(call3(SOCK_CONNECT, fd, 2, 8443) == INVALID);

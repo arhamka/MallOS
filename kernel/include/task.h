@@ -71,4 +71,4 @@ long video_call(struct frame *);
 long socket_call(struct frame *);
 void release_sockets(struct process *);
 void sockets_start(void);
-void socket_test(void);
+void socket_test(bool lan);

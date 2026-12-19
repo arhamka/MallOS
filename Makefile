@@ -121,3 +121,7 @@ transport: $(BUILD)/iptest.img
 .PHONY: sockets
 sockets: $(BUILD)/socktest.img
 	python3 scripts/sockets.py
+
+.PHONY: cluster
+cluster: $(BUILD)/lantest.img $(BUILD)/lantest-client.img
+	python3 scripts/cluster.py

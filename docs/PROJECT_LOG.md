@@ -206,3 +206,11 @@ Added calls 33–42, a scheduler-driven poll thread, per-process stream
 ownership and capability tests. Two-VM sockets passed on TCG and KVM,
 alongside KVM transport and ethernet and TCG recovery, negative, storage
 and test. Next verify three simultaneous clients and isolated media.
+
+### Isolated LAN
+
+Verified three simultaneous Ring 3 peers against one listener on both
+accelerators, with independent writable media, role selection, MAC,
+address, log and monitor. TCG also passed all earlier network targets,
+storage, recovery, negative and test. Next verify cryptographic library
+ports, entropy and time in the guests before starting TLS.
