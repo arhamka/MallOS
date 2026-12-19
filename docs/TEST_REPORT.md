@@ -429,3 +429,13 @@ init and BAD_ADDRESS in the authorized process. The same run passed
 the stale, offline, typed input, recovered logout, expiry and unknown
 workstation checks. An earlier TCG process ended with signal 15 during
 offline testing and was excluded. Its temporary volume was discarded.
+
+## Additional session tests
+
+TCG make registry passed all three phases with a fourth VM in phase
+one. An administrator changed a live account assignment, the affected
+client received SESSION_END with NO_AUTH, signed in with the new role
+and proved the previous token unusable. The other active workstation
+was revoked and disconnected. TCG make sessions verified the absolute
+limit with eight periodic user queries, in addition to idle expiry and
+five repeated secure reconnects.

@@ -108,3 +108,9 @@ Updates are durable before changing the live trust list. The server
 drops revoked connections on the next service pass. An operator must
 plan spare offline identities when provisioning this development set.
 Online CA operations and arbitrary new key imports are unavailable.
+
+Active account changes also clear subscriptions and send SESSION_END.
+An affected station must sign in again to acquire its new role. An
+admin attempting a malformed role or inconsistent tenant/shop mapping
+receives a denial. See [audit constraints](DATABASE.md) for the
+privileged rewrite and rollback limitations of this local design.

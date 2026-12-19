@@ -205,8 +205,17 @@ static void login_test(struct fixture *f) {
             }
             PRINT("uninterrupted peer verified");
         }
-        if (f->mode == 8) {
-            long deadline = now()+4000;
+        if (f->mode == 8 || f->mode == 17 || f->mode == 18) {
+            if (f->mode == 17)
+                PRINT("waiting for account change");
+            if (f->mode == 18) {
+                // Renew idle time for eight seconds. Absolute lifetime is ten.
+                for (int j=0; j<8; ++j) {
+                    delay(500);
+                    CHECK(exchange(QUERY,q,RESPONSE).value == f->role);
+                }
+            }
+            long deadline = now()+(f->mode == 17 ? 6000 : 4000);
             while (now() < deadline) {
                 CHECK(pump(&w));
                 int rc = receive(&w);
@@ -216,9 +225,16 @@ static void login_test(struct fixture *f) {
                 delay(1);
             }
             CHECK(w.decoder.m.h.type == EVENT && w.decoder.m.b.op == SESSION_END &&
-                  w.decoder.m.b.status == EXPIRED);
+                  w.decoder.m.b.status == (unsigned)(f->mode == 17 ? NO_AUTH : EXPIRED));
             CHECK(exchange(QUERY,q,ERROR_MSG).status == NO_AUTH);
-            PRINT("idle expiration verified");
+            if (f->mode == 17) {
+                CHECK(exchange(AUTH,b,RESULT).value == FACILITIES);
+                CHECK(exchange(QUERY,q,ERROR_MSG).status == NO_AUTH);
+                PRINT("live account change verified");
+            } else if (f->mode == 18)
+                PRINT("absolute expiration verified");
+            else
+                PRINT("idle expiration verified");
             return;
         }
         if (f->mode == 9) {

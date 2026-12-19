@@ -98,8 +98,13 @@ static bool process(struct message *m) {
             return false;
         if (b->op == SESSION_END) {
             reset_session();
-            client.notice = "Session expired. Log in again.";
-            PRINT("MallShell expired");
+            if (b->status == EXPIRED) {
+                client.notice = "Session expired. Log in again.";
+                PRINT("MallShell expired");
+            } else {
+                client.notice = "Access changed. Log in again.";
+                PRINT("MallShell revoked");
+            }
         } else
             event(b);
         return true;

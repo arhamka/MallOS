@@ -14,7 +14,10 @@ def run(root, phase):
         lan.until("Core listening")
         if phase == 1:
             fixture(root,3,accounts[2],3,7)
+            fixture(root,4,accounts[1],2,17)
             peer = lan.add("check.img",3)
+            user = lan.add("check.img",4)
+            lan.until("waiting for account change",[user])
             lan.until("waiting for revocation",[peer])
         if phase == 2:
             fixture(root,3,accounts[2],3,5)
@@ -29,6 +32,7 @@ def run(root, phase):
             lan.until("admin transaction verified",[admin])
             if phase == 1:
                 lan.until("active revocation verified",[peer])
+                lan.until("live account change verified",[user])
         else:
             fixture(root,3,accounts[1],2,0)
             peer = lan.add("check.img",3)

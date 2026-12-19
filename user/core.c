@@ -59,6 +59,7 @@ static bool enrollment(struct client *c, struct record *r, unsigned enable) {
     print("Registry node=%u enabled=%u",id,enable);
     return reply(c,RESULT,(struct body){.op=SET_ENROLLMENT,.target=id,.value=enable});
 }
+static void disconnect(struct client *c);
 static bool manage(struct client *c, struct body *b) {
     struct account *admin = users+c->session.user;
     if (admin->role != ADMIN || strcmp(b->name,"confirm") || !confirm(c->session.user,b,c->node))
@@ -76,11 +77,20 @@ static bool manage(struct client *c, struct body *b) {
     r.data.user.role = b->value & 255;
     r.data.user.enabled = b->value >> 8;
     r.data.user.shop = b->after;
+    if (!r.data.user.role || r.data.user.role > TENANT ||
+        ((r.data.user.role == TENANT) != !!r.data.user.shop))
+        return denied(c,FORBIDDEN);
     if (!commit(&r))
         return reject(c,UNAVAILABLE);
-    for (unsigned i=0; i<CLIENTS; i++)
-        if (peers[i].session.user == b->target)
-            invalidate(&peers[i].session,peers[i].node,SESSION_REVOKED);
+    for (unsigned i=0; i<CLIENTS; i++) {
+        struct client *other = peers+i;
+        if (other->session.user != b->target)
+            continue;
+        other->subscribed = false;
+        if (!invalidate(&other->session,other->node,SESSION_REVOKED) ||
+            !enqueue(&other->wire,EVENT,0,(struct body){.op=SESSION_END,.status=NO_AUTH}))
+            disconnect(other);
+    }
     return reply(c,RESULT,(struct body){.op=b->op,.target=b->target});
 }
 static bool handle(struct client *c, struct message *m) {
