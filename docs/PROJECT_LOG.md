@@ -74,3 +74,14 @@ supervisor mapping window needed before physical allocation, and the
 [ABI](SYSCALLS.md) describes the embedded programs' kernel interface.
 Review [limits](KNOWN_ISSUES.md) and [next steps](NEXT_STEPS.md).
 M3 and merging to main remain unauthorized.
+
+## M3 on feature/userland-gui
+
+Started from clean main 955d5b4 with explicit M3 authorization. Forced
+TCG rebuild and M1/M2 regressions passed (server 6.18 s, workstation
+6.13 s, expected panic 3.12 s). The same images passed host KVM
+(5.37, 5.42 and 2.56 s). This includes both workers' preemptions,
+private memory, four page faults, syscall validation and display glyphs.
+Checkpoint notes below include both normal role boots under TCG unless specified.
+
+- Register devices, dispatch ISA IRQs and check invalid operations. Regression suite passed.

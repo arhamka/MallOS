@@ -90,6 +90,7 @@ def check_serial(log, role):
             "PASS Frame exhaustion and reuse",
             "PASS Paging and controlled page faults",
             "PASS Heap stress and coalescing",
+            "PASS Device registry and IO guards",
             "PASS Thread stacks registers and cleanup",
             "PASS Preemptive MLFQ fairness boosts and idle",
             "PASS Process lifecycle ownership and limits",

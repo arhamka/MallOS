@@ -1,3 +1,4 @@
+#include "device.h"
 #include "task.h"
 #include "memory.h"
 #include "cpu.h"
@@ -37,6 +38,7 @@ struct frame *interrupt(struct frame *f) {
         eoi();
         return schedule(f);
     }
+    if (f->vector >= 33 && device_irq(f->vector)) {eoi(); return f;}
     if (f->vector == 255 || (probe && f->vector == 3)) return f;
     log_start("FAULT", "vector=");
     serial_number(f->vector);

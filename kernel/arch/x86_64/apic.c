@@ -1,3 +1,4 @@
+#include "device.h"
 #include "cpu.h"
 
 // Limine base revision 3 excludes MMIO and ACPI tables from the direct map.
@@ -50,6 +51,13 @@ static void io_write(unsigned reg, u32 value) {
 
 void eoi(void) { lapic[0xb0/4] = 0; }
 
+static u32 gsi[16],flags[16],last;
+void isa_route(unsigned i,unsigned vector){
+    KASSERT(i<16 && gsi[i]<=last);
+    io_write(17+2*gsi[i],lapic[0x20/4] & 0xff000000);
+    io_write(16+2*gsi[i],vector | ((flags[i] & 10)<<12));
+}
+
 void route_timer(u64 rsdp, u64 delta) {
     u64 *pml4 = (void *)(hhdm + root());
     KASSERT(!pml4[510]);
@@ -70,16 +78,16 @@ void route_timer(u64 rsdp, u64 delta) {
         }
     }
     KASSERT(m && get(m+4,4) >= 44);
-    u32 gsi = 0, flags = 0;
+    for(unsigned i=0;i<16;i++)gsi[i]=i;
     lapic = window(get(m+36,4),4096,true);
     for (unsigned i = 44; i < get(m+4,4); ) {
         const u8 *p = m+i;
         KASSERT(i+2 <= get(m+4,4) && p[1] >= 2 && i+p[1] <= get(m+4,4));
         if (*p == 1 && p[1] >= 12 && !get(p+8,4))
             io = window(get(p+4,4),4096,true);
-        if (*p == 2 && p[1] >= 10 && !p[2] && !p[3]) {
-            gsi = get(p+4,4);
-            flags = get(p+8,2);
+        if (*p == 2 && p[1] >= 10 && !p[2] && p[3]<16) {
+            gsi[p[3]] = get(p+4,4);
+            flags[p[3]] = get(p+8,2);
         }
         i += p[1];
     }
@@ -89,11 +97,9 @@ void route_timer(u64 rsdp, u64 delta) {
     lapic[0xf0/4] = 0x1ff;
     lapic[0x80/4] = 0;
     io[0] = 1;
-    unsigned last = (io[4] >> 16) & 255;
-    KASSERT(gsi <= last);
+    last = (io[4] >> 16) & 255;
     for (unsigned i = 0; i <= last; ++i) io_write(16+2*i, 1<<16);
-    io_write(17+2*gsi, lapic[0x20/4] & 0xff000000);
-    io_write(16+2*gsi, 32 | ((flags & 2) << 12) | ((flags & 8) << 12));
+    isa_route(0,32);
     unsigned divisor = 1193182/HZ;
     out(0x43,0x34);
     out(0x40,divisor);

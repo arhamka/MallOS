@@ -1,3 +1,4 @@
+#include "device.h"
 #include "task.h"
 #include "memory.h"
 #include "cpu.h"
@@ -120,6 +121,7 @@ _Noreturn void kernel_main(void) {
     physical_init(memory.response);
     vm_init();
     heap_init();
+    devices_init();
     thread_test();
     scheduler_test();
     process_test();
