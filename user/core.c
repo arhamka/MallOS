@@ -1,5 +1,6 @@
 #include "wire.h"
 #include "auth.h"
+#include "events.h"
 #include "permissions.h"
 #include <string.h>
 
@@ -9,7 +10,8 @@ struct client {
     struct session session;
     long last;
     unsigned node, heartbeats;
-    bool stale;
+    bool stale, subscribed, global;
+    uint64_t cursor;
     long checkpoint;
     uint64_t request;
 };
@@ -109,6 +111,7 @@ static bool handle(struct client *c, struct message *m) {
     case AUTH: {
         if (b->op != LOGIN)
             return reject(c,UNSUPPORTED);
+        c->subscribed = false;
         int rc = authenticate(s,c->node,b);
         c->last = now();
         if (rc)
@@ -118,6 +121,25 @@ static bool handle(struct client *c, struct message *m) {
         memcpy(result.session,s->token,32);
         return reply(c,RESULT,result);
     }
+    case SUBSCRIBE:
+    case SYNC_REQ: {
+        bool global = b->value == 1;
+        if (b->value > 1 || (global && users[s->user].role != ADMIN))
+            return denied(c,FORBIDDEN);
+        if (b->after > sequence)
+            return reject(c,CONFLICT);
+        if (m->h.type == SUBSCRIBE) {
+            c->subscribed = true;
+            c->global = global;
+            c->cursor = b->after;
+            return reply(c,ACK,(struct body){.op=SUBSCRIBE,.after=sequence});
+        }
+        struct body event;
+        uint64_t cursor = b->after;
+        if (!next_event_after(&event,&cursor,c->node,s->user,global))
+            event = (struct body){.op=CAUGHT_UP,.after=sequence,.timestamp=utc()};
+        return reply(c,SYNC_RESP,event);
+    }
     case COMMAND:
         s->active = now();
         if (b->op == SET_ACCOUNT || b->op == SET_ENROLLMENT)
@@ -125,6 +147,7 @@ static bool handle(struct client *c, struct message *m) {
         if (b->op == EDIT_MODULE)
             return module_request(c,b,true);
         if (b->op == LOGOUT) {
+            c->subscribed = false;
             bool ok = invalidate(s,c->node,SIGNED_OUT);
             return ok ? reply(c,RESULT,(struct body){.op=LOGOUT}) : reject(c,UNAVAILABLE);
         }
@@ -175,8 +198,15 @@ static bool step(struct client *c) {
     if (now()-c->last > interval*6*500 || !pump(&c->wire))
         return false;
     if (expired(&c->session)) {
+        c->subscribed = false;
         if (!invalidate(&c->session,c->node,TIMED_OUT_EVENT) ||
             !enqueue(&c->wire,EVENT,0,(struct body){.op=SESSION_END,.status=EXPIRED}))
+            return false;
+    }
+    if (c->subscribed && c->session.user && c->wire.queued < 1024) {
+        struct body event;
+        if (next_event_after(&event,&c->cursor,c->node,c->session.user,c->global) &&
+            !enqueue(&c->wire,EVENT,0,event))
             return false;
     }
     for (unsigned i = 0; i < 4; i++) {

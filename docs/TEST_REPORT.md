@@ -379,3 +379,11 @@ recorded online, stale, offline and online in that order. The reconnected
 station had to authenticate again. Node 3 continued heartbeats without
 a stale transition. TCG sessions and core regressions passed alongside.
 See build/tcg/presence-server-1.log and presence-check-2.log.
+
+## Event bus and synchronization
+
+TCG and KVM passed make events. Two clients verified a shared login
+event and private scope enforcement. A repeated read returned the same
+sequence. A reconnect rejected the prior token and replayed committed
+transitions after fresh login. A third station caused 260 denied queries,
+then verified SNAPSHOT and CAUGHT_UP. TCG sessions and protocol passed.

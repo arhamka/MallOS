@@ -165,10 +165,10 @@ protocol: build/tlstest.img
 build/user/core.elf build/user/check.elf: $(TLS_LIBS)
 build/user/core.elf build/user/check.elf: private CFLAGS += $(CRYPTO_INC)
 build/user/check.elf: LIBS = $(TLS_LIBS)
-build/user/core.elf: build/user/auth.o build/user/db.o
-build/user/core.elf: LIBS = build/user/auth.o build/user/db.o $(TLS_LIBS)
-build/user/auth.o build/user/db.o: $(CRYPTO)
-build/user/auth.o build/user/db.o: private CFLAGS := $(filter-out -mcmodel=kernel,$(CFLAGS)) $(CRYPTO_INC)
+build/user/core.elf: build/user/events.o build/user/auth.o build/user/db.o
+build/user/core.elf: LIBS = build/user/events.o build/user/auth.o build/user/db.o $(TLS_LIBS)
+build/user/events.o build/user/auth.o build/user/db.o: $(CRYPTO)
+build/user/events.o build/user/auth.o build/user/db.o: private CFLAGS := $(filter-out -mcmodel=kernel,$(CFLAGS)) $(CRYPTO_INC)
 .PHONY: core
 core: all build/check.img
 	python3 scripts/coretest.py
@@ -195,3 +195,7 @@ sessions: all build/check.img
 .PHONY: presence
 presence: all build/check.img
 	python3 scripts/presence.py
+
+.PHONY: events
+events: all build/check.img
+	python3 scripts/events.py

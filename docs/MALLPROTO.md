@@ -55,3 +55,18 @@ the session. A closed transport is offline immediately. The registry
 tracks the latest sample in memory and checkpoints at one-minute
 intervals while connected. A returning node must perform TLS, HELLO and
 AUTH again to access any protected data.
+
+### Event delivery and sync
+
+After LOGIN the result cursor is the committed sign-in sequence.
+SUBSCRIBE and SYNC_REQ carry the session, a scope (value 0 for own
+station and account, 1 for administrators across stations) and an
+exclusive cursor in after. Clients repeat SYNC_REQ using SYNC_RESP.after
+until CAUGHT_UP then SUBSCRIBE from that cursor. Publication rechecks
+visibility. Each EVENT carries action, result, source station, actor,
+sequence, UTC seconds and a server-generated description. Skip already
+applied sequences. Gaps include private entries and housekeeping.
+Beyond the last 256 summaries SNAPSHOT returns the current station,
+role, UTC and cursor. This resets the live view. Older history is
+available separately to authorized auditors. SESSION_END invalidates
+the active view. A new connection always requires authentication.

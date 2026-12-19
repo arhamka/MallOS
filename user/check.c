@@ -1,5 +1,6 @@
 #include <string.h>
 #include "wire.h"
+#include "db.h"
 static struct wire w;
 static uint64_t request;
 static struct body exchange(unsigned type, struct body b, unsigned expect) {
@@ -52,6 +53,62 @@ static void role_test(unsigned role,struct body q) {
     }
     print("role matrix verified role=%u",role);
 }
+static void event_test(struct body q, struct body b, struct body session, unsigned mode) {
+    q.after = session.after-1;
+    q.value = 1;
+    if (mode == 13) {
+        CHECK(exchange(SUBSCRIBE,q,ERROR_MSG).status == FORBIDDEN);
+        CHECK(exchange(SYNC_REQ,q,ERROR_MSG).status == FORBIDDEN);
+        q.value = 0;
+    }
+    struct body ev = exchange(SYNC_REQ,q,SYNC_RESP);
+    CHECK(ev.op == SIGNED_IN && ev.after == session.after && ev.target == node_id);
+    CHECK(exchange(SYNC_REQ,q,SYNC_RESP).after == ev.after);
+    CHECK(exchange(SUBSCRIBE,q,ACK).after >= ev.after);
+    uint64_t last = 0;
+    long deadline = now()+10000;
+    while (now() < deadline) {
+        CHECK(pump(&w));
+        int rc = receive(&w);
+        CHECK(rc >= 0);
+        if (!rc) {
+            delay(1);
+            continue;
+        }
+        struct message *m = &w.decoder.m;
+        CHECK(m->h.type == EVENT && m->b.after > last);
+        last = m->b.after;
+        if (mode == 13 || (m->b.target != node_id && m->b.op == SIGNED_IN))
+            break;
+        if (last == session.after)
+            PRINT("waiting for remote event");
+    }
+    CHECK(last >= session.after && now() < deadline);
+    PRINT("subscription verified");
+    if (mode == 12) {
+        drop(&w);
+        delay(800);
+        request = 0;
+        CHECK(tls_start(&w.tls,connect_core(3000)));
+        CHECK(exchange(HELLO,(struct body){.target=node_id},ACK).target == node_id);
+        CHECK(exchange(SYNC_REQ,q,ERROR_MSG).status == NO_AUTH);
+        session = exchange(AUTH,b,RESULT);
+        memcpy(q.session,session.session,32);
+        q.after = last;
+        unsigned recovered = 0;
+        for (unsigned j=0; j<32; ++j) {
+            ev = exchange(SYNC_REQ,q,SYNC_RESP);
+            if (ev.op == CAUGHT_UP)
+                break;
+            CHECK(ev.after > q.after);
+            q.after = ev.after;
+            if (ev.op == OFFLINE_EVENT)
+                recovered++;
+        }
+        CHECK(recovered && ev.op == CAUGHT_UP);
+        PRINT("authorized replay verified");
+    }
+}
 static void login_test(struct fixture *f) {
     struct body b = {.op=LOGIN};
     memcpy(b.name,f->name,sizeof(b.name));
@@ -73,6 +130,27 @@ static void login_test(struct fixture *f) {
         CHECK(exchange(QUERY,q,ERROR_MSG).status == NO_AUTH);
         memcpy(q.session,session.session,32);
         CHECK(exchange(QUERY,q,RESPONSE).value == f->role);
+        if (f->mode == 14) {
+            q.op = GET_PERMISSION;
+            q.value = 11;
+            for (int i=0; i<260; i++) {
+                CHECK(exchange(QUERY,q,ERROR_MSG).status == FORBIDDEN);
+                if (i%20 == 0)
+                    CHECK(exchange(HEARTBEAT,q,HEARTBEAT).timestamp > 0);
+            }
+            q.value = 0;
+            q.after = session.after;
+            struct body snapshot = exchange(SYNC_REQ,q,SYNC_RESP);
+            CHECK(snapshot.op == SNAPSHOT && snapshot.after > q.after+256 &&
+                  snapshot.target == node_id && snapshot.value == f->role);
+            q.after = snapshot.after;
+            CHECK(exchange(SYNC_REQ,q,SYNC_RESP).op == CAUGHT_UP);
+            PRINT("history fallback verified");
+        }
+        if (f->mode == 12 || f->mode == 13) {
+            event_test(q,b,session,f->mode);
+            return;
+        }
         if (f->mode == 10) {
             PRINT("presence interruption ready");
             delay(7500);
