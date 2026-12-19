@@ -46,6 +46,8 @@ def check_serial(log, role):
             r"INFO Memory map entries=[1-9]\d* usable_bytes=[1-9]\d*",
             r"INFO HHDM=0x[0-9a-f]+ RSDP=0x[0-9a-f]+ modules=0",
             r"INFO MallOS first boot complete",
+            "PASS IST breakpoint and periodic IRQ0",
+            "PASS Core checks complete",
         ]
         if "PANIC" in log:
             raise RuntimeError("Unexpected kernel panic")
@@ -104,7 +106,7 @@ def smoke_test(cmd, image):
                 log = serial.read_text(errors="replace")
                 if vm.poll() is not None:
                     raise RuntimeError("QEMU exited before completing boot")
-                if "first boot complete\n" in log or "PANIC CPU halted\n" in log:
+                if "Core checks complete\n" in log or "PANIC CPU halted\n" in log:
                     break
                 time.sleep(0.05)
             else:

@@ -5,7 +5,7 @@ BUILD := build
 KERNEL := $(BUILD)/mallos.elf
 ROLES := server workstation
 IMAGES := $(addprefix $(BUILD)/,$(addsuffix .img,$(ROLES)))
-C_SOURCES := kernel/boot.c kernel/drivers/serial.c kernel/drivers/display.c
+C_SOURCES := $(wildcard kernel/*.c kernel/drivers/*.c kernel/arch/x86_64/*.c)
 OBJECTS := $(C_SOURCES:%.c=$(BUILD)/%.o) $(BUILD)/kernel/arch/x86_64/entry.o
 LINKER := kernel/arch/x86_64/linker.ld
 CFLAGS := --target=x86_64-elf -std=c11 -O2 -g -Wall -Wextra -Werror \

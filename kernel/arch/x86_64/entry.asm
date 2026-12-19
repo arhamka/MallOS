@@ -14,3 +14,82 @@ _start:
     cli
     hlt
     jmp .halt
+
+global tables_load
+tables_load:
+    lgdt [rdi]
+    push 8
+    lea rax, [rel .reload]
+    push rax
+    retfq
+.reload:
+    mov ax, 16
+    mov ss, ax
+    mov ds, ax
+    mov es, ax
+    xor eax, eax
+    mov fs, ax
+    mov gs, ax
+    mov ax, 40
+    ltr ax
+    lidt [rsi]
+    ret
+
+extern interrupt
+%assign n 0
+%rep 256
+isr%+n:
+%if n != 8 && (n < 10 || n > 14) && n != 17 && n != 21 && n != 29 && n != 30
+    push 0
+%endif
+    push n
+    jmp isr_save
+%assign n n+1
+%endrep
+
+isr_save:
+    cld
+    push rax
+    push rbx
+    push rcx
+    push rdx
+    push rbp
+    push rsi
+    push rdi
+    push r8
+    push r9
+    push r10
+    push r11
+    push r12
+    push r13
+    push r14
+    push r15
+    mov rdi, rsp
+    call interrupt
+    mov rsp, rax
+    pop r15
+    pop r14
+    pop r13
+    pop r12
+    pop r11
+    pop r10
+    pop r9
+    pop r8
+    pop rdi
+    pop rsi
+    pop rbp
+    pop rdx
+    pop rcx
+    pop rbx
+    pop rax
+    add rsp, 16
+    iretq
+
+section .rodata
+global stubs
+stubs:
+%assign n 0
+%rep 256
+    dq isr%+n
+%assign n n+1
+%endrep

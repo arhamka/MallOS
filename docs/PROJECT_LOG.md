@@ -40,3 +40,9 @@ and the invalid role triggered the expected panic. The kernel extracted
 from each image matched the rebuilt ELF byte for byte.
 
 M2 remains unstarted pending explicit user authorization.
+
+## M2 implementation checkpoints
+
+Each checkpoint runs `make -s -j4 test ACCEL=tcg` including earlier checks.
+
+- Install GDT, TSS and IDT and verify PIT interrupts via MADT and APIC. TCG suite passed on both roles and the invalid-role regression.

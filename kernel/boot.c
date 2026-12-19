@@ -1,3 +1,4 @@
+#include "cpu.h"
 #include <limine.h>
 #include "console.h"
 
@@ -17,12 +18,14 @@ BOOT_REQUEST(memmap, memory, LIMINE_MEMMAP_REQUEST);
 BOOT_REQUEST(hhdm, direct_map, LIMINE_HHDM_REQUEST);
 BOOT_REQUEST(rsdp, rsdp, LIMINE_RSDP_REQUEST);
 BOOT_REQUEST(module, modules, LIMINE_MODULE_REQUEST);
+BOOT_REQUEST(executable_address, location, LIMINE_EXECUTABLE_ADDRESS_REQUEST);
 
 static _Noreturn void halt(void) {
     for (;;) __asm__ volatile ("cli; hlt");
 }
 
 _Noreturn void panic(const char *reason) {
+    irq_save();
     log_start("PANIC", reason);
     serial_write("\n");
     display_panic(reason);
@@ -109,5 +112,9 @@ _Noreturn void kernel_main(void) {
 
     display_boot(role, usable >> 20);
     log_start("INFO", "MallOS first boot complete\n");
+    KASSERT(location.response);
+    cpu_init(rsdp.response->address, direct_map.response->offset,
+             location.response->virtual_base - location.response->physical_base);
+    log_start("PASS", "Core checks complete\n");
     halt();
 }
