@@ -73,6 +73,39 @@ static void login_test(struct fixture *f) {
         CHECK(exchange(QUERY,q,ERROR_MSG).status == NO_AUTH);
         memcpy(q.session,session.session,32);
         CHECK(exchange(QUERY,q,RESPONSE).value == f->role);
+        if (f->mode == 8) {
+            long deadline = now()+4000;
+            while (now() < deadline) {
+                CHECK(pump(&w));
+                int rc = receive(&w);
+                CHECK(rc >= 0);
+                if (rc)
+                    break;
+                delay(1);
+            }
+            CHECK(w.decoder.m.h.type == EVENT && w.decoder.m.b.op == SESSION_END &&
+                  w.decoder.m.b.status == EXPIRED);
+            CHECK(exchange(QUERY,q,ERROR_MSG).status == NO_AUTH);
+            PRINT("idle expiration verified");
+            return;
+        }
+        if (f->mode == 9) {
+            for (int i=0; i<5; i++) {
+                drop(&w);
+                delay(50);
+                request = 0;
+                CHECK(tls_start(&w.tls,connect_core(3000)));
+                CHECK(exchange(HELLO,(struct body){.target=node_id},ACK).target == node_id);
+                CHECK(exchange(QUERY,q,ERROR_MSG).status == NO_AUTH);
+                struct body fresh = exchange(AUTH,b,RESULT);
+                CHECK(crypto_verify32(fresh.session,q.session));
+                CHECK(exchange(QUERY,q,ERROR_MSG).status == NO_AUTH);
+                memcpy(q.session,fresh.session,32);
+                CHECK(exchange(QUERY,q,RESPONSE).value == f->role);
+                crypto_wipe(&fresh,sizeof(fresh));
+            }
+            PRINT("session reconnect verified");
+        }
         if (f->mode == 3)
             role_test(f->role,q);
         if (f->mode == 4 || f->mode == 6) {

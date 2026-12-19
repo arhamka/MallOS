@@ -284,3 +284,4 @@ Applied durable administrator enrollment changes to the TLS trust list.
 TCG registry passed across three boots, including live disconnection,
 with auth, roles and core regressions. Next stress session lifetimes
 and presence.
+TCG sessions and auth passed, including five fresh TLS reconnects and idle expiry. Next exercise link interruption and presence.

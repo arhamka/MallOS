@@ -187,3 +187,7 @@ roles: all build/check.img
 .PHONY: registry
 registry: all build/check.img
 	python3 scripts/registry.py
+
+.PHONY: sessions
+sessions: all build/check.img
+	python3 scripts/sessions.py

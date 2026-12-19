@@ -362,3 +362,12 @@ revoked TLS handshake and verified the new role on a different node.
 The admin restored the previous role and enrollment, with duplicate
 requests rejected. A third boot allowed the restored login. TCG auth,
 roles and core passed.
+
+## Session lifecycle
+
+`make sessions ACCEL=tcg` used a three-second idle limit in test
+configuration. A guest received SESSION_END and could no longer use its
+token. A second guest reconnected five times, verifying the old token
+both before and after fresh authentication, independent token generation
+and logout. Six real TLS connections were observed for that station.
+The auth regression passed alongside it.
