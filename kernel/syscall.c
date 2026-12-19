@@ -1,3 +1,4 @@
+#include "device.h"
 #include "task.h"
 #include "abi.h"
 
@@ -76,6 +77,7 @@ static long child_control(struct frame *f) {
 }
 
 static const struct { handler *fn; u64 cap; } calls[] = {
+    [INPUT]={input,CAP_INPUT},
     [PID]={pid,0}, [TID]={tid,0}, [OUTPUT]={output,CAP_OUTPUT},
     [YIELD]={relinquish,0}, [SLEEP]={sleep,0}, [EXIT]={exit_group,0},
     [GROW]={grow,0}, [THREAD]={create,0}, [THREAD_EXIT]={exit_thread,0},

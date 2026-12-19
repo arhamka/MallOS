@@ -44,9 +44,11 @@ static int equal(const char *a, const char *b) {
     return *a == *b;
 }
 
+bool probe_mode;
 static const char *boot_role(void) {
     KASSERT(executable.response && executable.response->executable_file);
     const char *cmdline = executable.response->executable_file->cmdline;
+    if (cmdline && equal(cmdline,"role=probe")) {probe_mode=true;return "server";}
     if (cmdline && equal(cmdline, "role=server")) return "server";
     if (cmdline && equal(cmdline, "role=workstation")) return "workstation";
     panic("Invalid boot role");
@@ -122,6 +124,7 @@ _Noreturn void kernel_main(void) {
     vm_init();
     heap_init();
     devices_init();
+    ps2_init(fb->width,fb->height);
     thread_test();
     scheduler_test();
     process_test();

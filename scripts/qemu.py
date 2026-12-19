@@ -144,7 +144,8 @@ def check_screen(path, role):
 
 
 def smoke_test(cmd, image):
-    role = image.stem
+    role = "server" if image.stem=="probe" else image.stem
+    sent = False
     serial = image.with_suffix(".log")
     screen = image.with_suffix(".ppm")
     preview = image.with_suffix(".png")
@@ -162,6 +163,12 @@ def smoke_test(cmd, image):
         try:
             while time.monotonic() < deadline:
                 log = serial.read_text(errors="replace")
+                if image.stem=="probe" and not sent and "inject input" in log:
+                    for key in ["shift-a","left","ctrl-alt-x"]:
+                        vm.stdin.write(f"sendkey {key} 30\n".encode())
+                        vm.stdin.flush()
+                        time.sleep(0.1)
+                    sent = True
                 if vm.poll() is not None:
                     debug = trace.read_text(errors="replace") if trace.exists() else ""
                     if "triple fault" in debug.lower():
@@ -184,6 +191,7 @@ def smoke_test(cmd, image):
             if vm.returncode:
                 raise RuntimeError(f"QEMU exited with status {vm.returncode}")
             check_serial(serial.read_text(errors="replace"), role)
+            if image.stem=="probe" and "input verified" not in log: raise RuntimeError("Missing input result")
             check_screen(screen, role)
             if not preview.is_file():
                 raise RuntimeError("Missing PNG preview")

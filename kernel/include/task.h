@@ -26,7 +26,7 @@ void ready(struct thread *t);
 extern u64 preemptions, boosts, demotions;
 void reap(void);
 #define PROCESSES 16
-enum { CAP_OUTPUT = 1, CAP_SPAWN = 2 };
+enum { CAP_OUTPUT = 1, CAP_SPAWN = 2, CAP_INPUT=4 };
 struct process {
     u64 pid, parent, space, uid, caps;
     const char *role;
@@ -50,3 +50,5 @@ void program_test(void);
 void diagnostics(void);
 void display_core(u64 ticks, u64 switches, u64 pages, u64 calls, u64 faults, u64 queued);
 struct thread *idle_thread(void);
+bool store_user(struct process *,u64,const void *,size_t);
+extern bool probe_mode;

@@ -17,8 +17,8 @@ def build(role, output):
     config = Path("boot/limine.conf").read_text()
     if role == "workstation":
         config = config.replace("default_entry: 1", "default_entry: 2")
-    elif role == "invalid":
-        config = config.replace("role=server", "role=invalid")
+    elif role in ("invalid","probe"):
+        config = config.replace("role=server", f"role={role}")
 
     with TemporaryDirectory(dir=output.parent) as directory:
         disk = Path(directory) / "disk.img"
@@ -44,7 +44,7 @@ def build(role, output):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("role", choices=["server", "workstation", "invalid"])
+    parser.add_argument("role", choices=["server", "workstation", "invalid", "probe"])
     parser.add_argument("output", type=Path)
     args = parser.parse_args()
     build(args.role, args.output)

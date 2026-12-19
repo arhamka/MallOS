@@ -149,3 +149,18 @@ void isolation_test(void) {
     KASSERT(collect(0,a->pid,&status) && collect(0,b->pid,&status) && before == free_pages);
     log_start("PASS", "Private address spaces and user ranges\n");
 }
+
+bool store_user(struct process *p,u64 va,const void *src,size_t size){
+    if(va<PAGE || va>=UEND || size>UEND-va)return false;
+    for(u64 page=va&~(PAGE-1);page<va+size;page+=PAGE)
+        if(!translate(p->space,page,USER|WRITE))return false;
+    while(size && src){
+        size_t n=PAGE-va%PAGE;
+        if(n>size)n=size;
+        memcpy((void*)(hhdm+translate(p->space,va,USER|WRITE)),src,n);
+        src=(const u8*)src+n;
+        size-=n;
+        va+=n;
+    }
+    return true;
+}

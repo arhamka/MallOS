@@ -7,7 +7,25 @@ static long wait_for(long child) {
     return status;
 }
 
-void _start(void) {
+static void probe(void){
+    struct event e;
+    CHECK(call(INPUT,0,0)==BAD_ADDRESS);
+    PRINT("inject input");
+    unsigned stage=0;
+    while(stage<4){
+        long n=call(INPUT,(long)&e,0);
+        if(n==AGAIN){call(SLEEP,1,0);continue;}
+        CHECK(n==sizeof(e));
+        if(e.type==KEY){
+            if(stage==0&&e.ch=='A'&&e.mods==SHIFT)stage++;
+            else if(stage==1&&e.code==30&&!e.down)stage++;
+            else if(stage==2&&e.code==203&&e.down)stage++;
+            else if(stage==3&&e.ch=='x'&&e.mods==(CTRL|ALT))stage++;
+        }
+    }
+    PRINT("input verified");
+}
+void _start(long test) {
     unsigned short cs;
     __asm__ volatile("mov %%cs,%0" : "=r"(cs));
     CHECK((cs & 3) == 3);
@@ -21,5 +39,6 @@ void _start(void) {
     CHECK(wait_for(a) == 41 && wait_for(b) == 42);
     CHECK(call(WAIT,a,0) == INVALID);
     PRINT("init collected children");
+    if(test)probe();
     stop(0);
 }

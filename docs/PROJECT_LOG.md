@@ -85,3 +85,5 @@ private memory, four page faults, syscall validation and display glyphs.
 Checkpoint notes below include both normal role boots under TCG unless specified.
 
 - Register devices, dispatch ISA IRQs and check invalid operations. Regression suite passed.
+
+- Decode PS2 IRQ1 input, bound overflow and verify Ring 3 modifier and release events. Regression suite passed.

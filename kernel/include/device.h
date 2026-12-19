@@ -22,3 +22,5 @@ bool device_irq(unsigned vector);
 long transfer(struct device *d,bool write,u64 unit,void *buf,size_t n);
 void devices_init(void);
 void isa_route(unsigned line,unsigned vector);
+void ps2_init(unsigned w,unsigned h);
+long input(struct frame *);

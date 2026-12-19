@@ -39,8 +39,8 @@ run: run-server
 run-server run-workstation: run-%: $(BUILD)/%.img
 	python3 scripts/qemu.py $<
 
-test: all $(BUILD)/invalid.img
-	python3 scripts/qemu.py --test $(IMAGES) $(BUILD)/invalid.img
+test: all $(BUILD)/invalid.img $(BUILD)/probe.img
+	python3 scripts/qemu.py --test $(IMAGES) $(BUILD)/invalid.img $(BUILD)/probe.img
 
 clean:
 	rm -rf $(BUILD)

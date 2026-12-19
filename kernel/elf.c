@@ -62,7 +62,7 @@ static long load(struct process *p, const u8 *file, size_t n, u64 arg) {
 
 long spawn(struct process *parent, u64 index, u64 arg) {
     if (index >= sizeof(images)/sizeof(images[0]) || (parent && !index)) return INVALID;
-    struct process *p = process_new(parent,CAP_OUTPUT | (parent ? 0 : CAP_SPAWN));
+    struct process *p = process_new(parent,CAP_OUTPUT | (parent ? 0 : CAP_SPAWN | (probe_mode ? CAP_INPUT : 0)));
     if (!p) return AGAIN;
     const u8 *start = images[index].start;
     long result = load(p,start,(u64)images[index].end-(u64)start,arg);
@@ -87,7 +87,7 @@ void program_test(void) {
     terminate(test,0);
     int status;
     KASSERT(collect(0,test->pid,&status));
-    long pid = spawn(NULL,0,0);
+    long pid = spawn(NULL,0,probe_mode);
     KASSERT(pid > 0);
     diagnostics();
     sleep_ticks(8);
