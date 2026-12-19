@@ -99,3 +99,5 @@ Checkpoint notes below include both normal role boots under TCG unless specified
 - Persist MallFS inodes through a flushed redo log and verify reboot, power loss and corruption. Regression suite passed.
 
 - Link freestanding application startup, bounded formatting, file, configuration and event APIs. Regression suite passed.
+
+- Exercise IRQ-safe spinlocks, sleeping locks, semaphores, conditions and rank checks under MLFQ. Regression suite passed.

@@ -95,6 +95,7 @@ def check_serial(log, role):
             "PASS USTAR validation and mount",
             "PASS Thread stacks registers and cleanup",
             "PASS Preemptive MLFQ fairness boosts and idle",
+            r"SYNC unlocked=\d+ locked=1024 waits=[1-9]\d*",
             "PASS Process lifecycle ownership and limits",
             "PASS Private address spaces and user ranges",
             "PASS Ring three invalid opcode and privileged instruction",

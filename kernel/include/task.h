@@ -8,6 +8,9 @@ struct thread {
     u64 id;
     struct process *owner;
     u64 user_stack;
+    const void *waiting;
+    struct rwlock *held[4];
+    unsigned depth;
     u64 run, wait, wake, stamp, since;
     unsigned level, slice;
     enum state state;

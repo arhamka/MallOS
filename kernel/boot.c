@@ -1,3 +1,4 @@
+#include "sync.h"
 #include "vfs.h"
 #include "device.h"
 #include "task.h"
@@ -134,6 +135,7 @@ _Noreturn void kernel_main(void) {
     mallfs_init();
     thread_test();
     scheduler_test();
+    sync_test();
     process_test();
     isolation_test();
     ring_test();
