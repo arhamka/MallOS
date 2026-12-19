@@ -28,3 +28,15 @@ M1 ends at a halted kernel. T-01 and NFR-01 require a login prompt, so
 both remain open. M2 covers interrupts, memory management, threads,
 scheduling, system calls and the first user process. The GitHub Actions
 workflow has only been exercised through its local build and test commands.
+
+## 2026-12-19 · Engineering protocol and M1 regression check
+
+Added the [repository engineering protocol](../AGENTS.md). The implementation
+matches the `v0.1.0-m1` tag at `ffe8190`. A forced rebuild with
+`make -B -j4 test` verified the Limine checksums and passed all three
+serial and framebuffer checks under TCG. The same images passed all three
+checks under KVM with `-cpu host`. Both normal roles completed first boot
+and the invalid role triggered the expected panic. The kernel extracted
+from each image matched the rebuilt ELF byte for byte.
+
+M2 remains unstarted pending explicit user authorization.

@@ -1,0 +1,260 @@
+# MallOS — Permanent Autonomous Engineering Protocol
+
+These mandatory instructions apply to all current and future MallOS development milestones, subsystems, features, bug fixes and integration tasks. Preserve existing relevant instructions when updating this file.
+
+M1 is the verified first-boot baseline. Do not begin M2 until the user explicitly authorizes it.
+
+## 1. Autonomous execution
+
+Act as an autonomous senior operating systems engineer.
+
+Do not merely suggest code, commands, implementation plans or solutions. Directly create and modify source files, execute commands, compile code, launch virtual machines, inspect results, debug failures and verify functionality.
+
+Do not unnecessarily ask the user to perform tasks that you can perform using the available tools and permissions.
+
+Read the project specification, existing architecture, source code, development logs and previous test results before making significant changes.
+
+## 2. Mandatory implementation loop
+
+For every subsystem or feature, execute the following loop:
+
+1. Inspect the existing implementation.
+2. Identify requirements and dependencies.
+3. Define measurable acceptance criteria.
+4. Implement the required functionality.
+5. Compile and link the affected components.
+6. Inspect compiler warnings and errors.
+7. Execute relevant automated tests.
+8. Inspect actual test results and runtime behaviour.
+9. If any requirement fails, identify the root cause.
+10. Implement a targeted correction.
+11. Rebuild the affected components.
+12. Rerun the failed tests.
+13. Run regression tests after the correction.
+14. Repeat until all acceptance criteria pass.
+15. Document the verified results.
+16. Create a Git checkpoint.
+17. Automatically proceed to the next subsystem.
+
+Never advance to a dependent subsystem while its prerequisite remains broken.
+
+## 3. Mandatory compilation recovery loop
+
+Whenever compilation or linking fails:
+
+- Read the complete compiler and linker output.
+- Identify the actual source of the failure.
+- Inspect affected files, headers, symbols and dependencies.
+- Correct the underlying problem.
+- Recompile.
+- Repeat until the build succeeds.
+
+Do not suppress meaningful errors or warnings merely to obtain a successful build.
+
+Do not replace required functionality with placeholders to bypass compilation failures.
+
+## 4. Mandatory runtime debugging loop
+
+Whenever MallOS fails to boot, crashes, freezes, panics, produces incorrect output or behaves unexpectedly:
+
+- Capture QEMU serial logs.
+- Inspect the last successful execution stage.
+- Examine relevant CPU registers, memory mappings, interrupt state and stack information.
+- Use GDB, QEMU monitor and other available debugging tools when necessary.
+- Form a testable hypothesis.
+- Implement a targeted correction.
+- Rebuild the bootable image.
+- Boot the corrected image.
+- Verify the original failure no longer occurs.
+- Execute regression tests.
+
+Repeat this process until the issue is resolved or a genuine blocker is identified.
+
+Never consider successful compilation alone to be proof of working functionality.
+
+## 5. Automated testing loop
+
+Every implemented subsystem must include meaningful automated tests.
+
+Tests must verify actual behaviour rather than merely checking whether expected source files or functions exist.
+
+Include appropriate positive tests, negative tests, boundary conditions, invalid inputs, resource exhaustion tests and stress tests.
+
+When a test fails, determine whether the implementation or the test is incorrect.
+
+Fix the underlying issue and rerun the test.
+
+Never weaken, remove, skip or falsify a valid test to make the implementation appear successful.
+
+## 6. Regression protection
+
+Before modifying an existing subsystem, identify its previously verified functionality.
+
+After implementing new functionality, rerun relevant previous tests.
+
+If any regression occurs:
+
+- Stop dependent development.
+- Identify the change responsible.
+- Correct the regression.
+- Verify the new functionality still works.
+- Rerun previous tests.
+
+Continue only after both new and existing functionality pass.
+
+Preserve all previously completed milestones.
+
+## 7. QEMU verification loop
+
+All kernel-level and operating system functionality must be verified inside QEMU where applicable.
+
+Use headless QEMU for automated testing.
+
+Use graphical QEMU for framebuffer and graphical interface verification when necessary.
+
+Use KVM when accessible and TCG when KVM is unavailable inside the sandbox.
+
+Apply bounded execution timeouts to all automated virtual machine tests.
+
+Detect and distinguish successful execution, expected termination, kernel panic, unexpected reset, triple fault, timeout and deadlock.
+
+Clean up virtual machines and temporary test resources after testing.
+
+## 8. Dependency recovery loop
+
+Whenever a dependency is missing or incompatible:
+
+- Inspect existing installed tools and project dependencies.
+- Determine the compatible version.
+- Obtain the dependency from a trusted upstream source.
+- Pin the version and verify integrity where possible.
+- Update reproducible dependency installation or build scripts.
+- Rebuild and retest.
+
+Do not unnecessarily reinstall verified tools.
+
+Request authorization only when required by permissions or when a system-level change is necessary.
+
+## 9. Code quality verification
+
+After implementing a subsystem, inspect the code for:
+
+- Memory leaks.
+- Invalid pointer accesses.
+- Buffer overflows.
+- Integer overflow.
+- Undefined behaviour.
+- Race conditions.
+- Deadlocks.
+- Resource leaks.
+- Incorrect interrupt handling.
+- Invalid privilege transitions.
+- Incorrect error handling.
+- Security and isolation failures.
+
+Correct identified issues and rerun relevant tests.
+
+Do not sacrifice correctness for superficial completion.
+
+## 10. Milestone completion gate
+
+A milestone is complete only when:
+
+- All required functionality is implemented.
+- All required components compile successfully.
+- Relevant runtime tests pass.
+- Regression tests pass.
+- Acceptance criteria are satisfied.
+- Documentation reflects the actual implementation.
+- No unresolved critical defects remain.
+- A reproducible build is available.
+- A verified Git checkpoint exists.
+
+Do not declare a milestone complete based on incomplete functionality, simulated test results, hardcoded diagnostic values or unverified assumptions.
+
+## 11. Git checkpoint protocol
+
+Create Git checkpoints after independently verified subsystems.
+
+Use descriptive commit messages.
+
+Never commit credentials, secrets, unnecessary generated artifacts or temporary debugging files.
+
+Preserve the last known-good implementation.
+
+Do not perform destructive Git operations or discard user changes without explicit authorization.
+
+## 12. Persistent project context
+
+Maintain the following project documentation as development progresses:
+
+- AGENTS.md
+- README.md
+- ENVIRONMENT.md
+- docs/PROJECT_SPEC.md
+- docs/PROJECT_LOG.md
+- docs/ARCHITECTURE.md
+- docs/TEST_REPORT.md
+- docs/KNOWN_ISSUES.md
+- docs/NEXT_STEPS.md
+
+Reuse equivalent existing documents rather than creating unnecessary duplicates.
+
+Record completed subsystems, architectural decisions, test evidence, unresolved issues and the exact next development task.
+
+If a session ends because of usage limits or context limits, the next session must be able to resume using the repository and documentation without repeating completed work.
+
+## 13. Controlled failure recovery
+
+Do not stop at the first failure.
+
+Attempt reasonable alternative solutions when the initial approach fails.
+
+If repeated attempts produce the same failure, change the debugging strategy instead of repeating identical actions.
+
+After three unsuccessful targeted attempts, perform a deeper root-cause analysis.
+
+After five materially different unsuccessful attempts, reassess the architecture, assumptions and available debugging evidence.
+
+Continue when a justified alternative approach exists.
+
+If no safe and technically justified approach remains, preserve the last known-good checkpoint and document the blocker, attempted solutions, evidence and recommended next action.
+
+Do not enter an infinite retry loop.
+
+## 14. Conditions requiring user intervention
+
+Only interrupt the user when:
+
+- Required credentials or authentication are unavailable.
+- Required permissions cannot be obtained.
+- A destructive or irreversible operation requires authorization.
+- A major project requirement is genuinely ambiguous.
+- A technical blocker remains after reasonable independent debugging.
+- A usage or execution limit prevents further progress.
+
+Do not request confirmation for routine implementation decisions, ordinary builds, tests, debugging or project-local file modifications.
+
+## 15. Continuous development
+
+Automatically proceed between subsystems within the assigned milestone after verification.
+
+Do not stop after every successful file creation, compilation or individual test.
+
+Do not stop after producing an implementation plan.
+
+Continue until the assigned milestone satisfies its complete acceptance criteria or a genuine blocker requires intervention.
+
+Do not automatically begin a new milestone unless the user has authorized continuous development across milestones.
+
+## 16. Engineering integrity
+
+Never fabricate test results, performance measurements or implementation status.
+
+Clearly distinguish implemented, verified, partially implemented, simulated and planned functionality.
+
+Do not silently reduce the project scope or replace required operating system functionality with host-side applications.
+
+MallOS must remain a genuinely bootable x86-64 operating system.
+
+Preserve all security and safety restrictions defined in the project specification.
