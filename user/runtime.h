@@ -27,6 +27,19 @@ void *memcpy(void *, const void *, size_t);
 void *memset(void *, int, size_t);
 size_t strlen(const char *);
 int strcmp(const char *, const char *);
+// Caller reserves at least 11 bytes.
+static inline char *decimal(char *p, unsigned value) {
+    char digits[10];
+    unsigned n = 0;
+    do {
+        digits[n++] = '0' + value%10;
+        value /= 10;
+    } while (value);
+    while (n)
+        *p++ = digits[--n];
+    *p = 0;
+    return p;
+}
 long print(const char *fmt, ...);
 static inline long open_file(const char *p, unsigned flags) {
     return call(OPEN, (long)p, flags);

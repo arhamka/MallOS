@@ -130,6 +130,39 @@ static void login_test(struct fixture *f) {
         CHECK(exchange(QUERY,q,ERROR_MSG).status == NO_AUTH);
         memcpy(q.session,session.session,32);
         CHECK(exchange(QUERY,q,RESPONSE).value == f->role);
+        if (f->mode == 15) {
+            q.op = GET_AUDIT;
+            q.after = session.after;
+            if (f->role == ADMIN) {
+                struct body row = exchange(QUERY,q,RESPONSE);
+                CHECK(row.after == q.after && row.op == SIGNED_IN && row.target == node_id &&
+                      row.timestamp <= session.timestamp && row.timestamp > 0 && row.value == 1 && !row.status &&
+                      !strcmp(row.name,"1/1") && !row.secret[0] &&
+                      !crypto_verify32(row.session,(uint8_t[32]){0}));
+                q.after = 0;
+                CHECK(exchange(QUERY,q,ERROR_MSG).status == CONFLICT);
+                PRINT("audit query verified");
+            } else {
+                CHECK(exchange(QUERY,q,ERROR_MSG).status == FORBIDDEN);
+                PRINT("audit denial verified");
+            }
+        }
+        if (f->mode == 16) {
+            q.op = GET_PERMISSION;
+            q.value = 11;
+            for (unsigned j=0; j<130; j++) {
+                struct body r = exchange(QUERY,q,ERROR_MSG);
+                if (r.status == UNAVAILABLE) {
+                    CHECK(j > 90 && exchange(COMMAND,(struct body){0},ERROR_MSG).status == UNAVAILABLE);
+                    PRINT("audit full verified");
+                    return;
+                }
+                CHECK(r.status == FORBIDDEN);
+                if (!(j%10))
+                    CHECK(exchange(HEARTBEAT,q,HEARTBEAT).timestamp > 0);
+            }
+            stop(1);
+        }
         if (f->mode == 14) {
             q.op = GET_PERMISSION;
             q.value = 11;

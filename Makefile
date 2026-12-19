@@ -199,3 +199,7 @@ presence: all build/check.img
 .PHONY: events
 events: all build/check.img
 	python3 scripts/events.py
+
+.PHONY: audit
+audit: all build/check.img
+	python3 scripts/audit.py

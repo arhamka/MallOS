@@ -21,9 +21,19 @@ def inspect(disk):
         meta = f.read(64)
         assert meta[:5] == b"core\0"
         size, = struct.unpack_from("<I", meta, 44)
-        assert 0 < size <= 4096 and not size % 256
-        f.seek(DATA*512)
-        rows = f.read(size)
+        assert 0 < size <= 128*1024*1024 and not size % 256
+        block, = struct.unpack_from("<I",meta,52)
+        rows = bytearray()
+        while len(rows) < size:
+            assert 1 <= block <= 32768
+            f.seek(HOME*512+65536+8*(block-1))
+            link, check = struct.unpack("<II",f.read(8))
+            f.seek(DATA*512+4096*(block-1))
+            data = f.read(4096)
+            assert checksum(data) == check
+            rows.extend(data[:size-len(rows)])
+            block = link
+        assert block == 0xffffffff
     tip = bytes(32)
     for off in range(0,size,256):
         r = rows[off:off+256]

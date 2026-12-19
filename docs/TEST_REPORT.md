@@ -387,3 +387,14 @@ event and private scope enforcement. A repeated read returned the same
 sequence. A reconnect rejected the prior token and replayed committed
 transitions after fresh login. A third station caused 260 denied queries,
 then verified SNAPSHOT and CAUGHT_UP. TCG sessions and protocol passed.
+
+## Audit enforcement
+
+TCG make audit booted a server and three guest clients with a successful
+admin read, manager refusal and disabled login. An independent reader
+followed the file chain, verified each sequence and SHA-256 link, checked
+actions, denial metadata and password absence, and verified an identical
+prefix after reboot. A second run filled all 128 slots on an eight-block
+volume. Further entries failed with UNAVAILABLE. A reboot refused to
+listen and preserved all rows. The init suite tests VFS write and unlink
+denial. See also make database for deliberate corruption.

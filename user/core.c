@@ -101,7 +101,7 @@ static bool handle(struct client *c, struct message *m) {
             return denied(c, UNENROLLED);
         for (unsigned i = 0; i < CLIENTS; i++)
             if (peers[i].node == b->target)
-                return reject(c, CONFLICT);
+                return denied(c, CONFLICT);
         if (!commit(&(struct record){.action=ONLINE_EVENT,.station=b->target}))
             return false;
         c->node = b->target;
@@ -154,6 +154,22 @@ static bool handle(struct client *c, struct message *m) {
         return reject(c,UNSUPPORTED);
     case QUERY:
         s->active = now();
+        if (b->op == GET_AUDIT) {
+            if (users[s->user].role != ADMIN)
+                return denied(c,FORBIDDEN);
+            struct entry e;
+            if (!audit_lookup(b->after,&e))
+                return denied(c,CONFLICT);
+            if (!commit(&(struct record){.action=AUDIT_READ,.actor=s->user,.station=c->node,
+                                         .target=e.seq,.operation=GET_AUDIT}))
+                return reject(c,UNAVAILABLE);
+            struct body row = event_data(&e);
+            // Two decimal identifiers, no private mutation or session bytes.
+            char *end = decimal(row.name,e.target);
+            *end++ = '/';
+            decimal(end,e.operation);
+            return reply(c,RESPONSE,row);
+        }
         if (b->op == GET_PERMISSION || b->op == VIEW_MODULE)
             return module_request(c,b,false);
         if (b->op != GET_STATUS)
@@ -177,6 +193,9 @@ static bool handle(struct client *c, struct message *m) {
     }
 }
 static void disconnect(struct client *c) {
+    if (!c->node && c->wire.tls.verify.error &&
+        !commit(&(struct record){.action=INVALID_PEER,.result=UNENROLLED}))
+        PRINT("MallDB unavailable");
     if (c->node) {
         if (!commit(&(struct record){.action=OFFLINE_EVENT,.station=c->node}))
             PRINT("MallDB unavailable");

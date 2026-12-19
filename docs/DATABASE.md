@@ -30,3 +30,24 @@ state without the bootstrap file. New domains can add typed mutations
 or separate files without adding filesystem nodes per product or
 event. An otherwise empty pool holds at most 524,288 records. There is
 no automatic deletion of audit history. Plan archival before exhaustion.
+
+## Audit reads and authorization
+
+QUERY GET_AUDIT uses the requested positive record number in after.
+Only a current administrator can read it. The server opens a separate
+read descriptor, checks digest and number, appends an AUDIT_READ entry
+and sends a redacted RESPONSE using the event layout with target and
+operation IDs separated by a slash in name. No query can write an entry.
+The VFS rejects direct writes by other processes and unlink by anyone.
+Authorization is encoded by action. REFUSED is an authorization denial,
+FAILED_LOGIN and INVALID_PEER are identity failures, and completed
+changes imply grant. Result records the operation status. Actor zero
+means no authenticated user. Target zero indicates no known target.
+TLS failures without a trusted peer have station zero. Secrets, salts
+and password verifiers are excluded from the read interface.
+
+Write failures leave committed in-memory state unchanged. Logins and
+administrative changes then fail closed. Session invalidation still
+clears live secrets even when its audit append cannot complete. There
+is no persistent emergency reserve. A full volume requires offline
+operator recovery and cannot accept a new STARTED record.
