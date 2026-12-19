@@ -82,3 +82,7 @@ $(BUILD)/user/ui.o $(BUILD)/user/graphics.o: CFLAGS := $(filter-out -mcmodel=ker
 $(BUILD)/user/ui.o $(BUILD)/user/graphics.o: $(wildcard user/*.h) kernel/include/abi.h
 $(BUILD)/user/shell.elf $(BUILD)/user/draw.elf: $(BUILD)/user/graphics.o $(BUILD)/user/ui.o
 $(BUILD)/user/shell.elf $(BUILD)/user/draw.elf: LIBS = $(BUILD)/user/graphics.o $(BUILD)/user/ui.o
+
+.PHONY: negative
+negative: all
+	python3 scripts/negative.py

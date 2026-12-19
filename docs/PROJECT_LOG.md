@@ -126,3 +126,5 @@ redo generation 19. Creating an extra file at eight allocated inodes
 returned FULL. Deleting the nonempty directory returned BUSY.
 
 - Persist nested MallFS directories and verify namespace and inode limits through recovery. Regression suite passed.
+
+- Reject corrupted boot modules and verify QEMU block read errors leave media untouched. Regression suite passed.

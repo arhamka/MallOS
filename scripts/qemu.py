@@ -78,7 +78,11 @@ def check_serial(log, role):
         r"INFO Framebuffer 1280x720x32 pitch=5120",
         r"INFO UEFI64 via Limine 8\.7\.0",
     ]
-    if role == "invalid":
+    if role == "corrupt":
+        patterns += [r"PANIC unpack\(p, ?n\)", "PANIC CPU halted"]
+        if "init entered" in log:
+            raise RuntimeError("Executed a corrupt archive")
+    elif role == "invalid":
         patterns += ["PANIC Invalid boot role", "PANIC CPU halted"]
         if "first boot complete" in log:
             raise RuntimeError("Invalid role reached normal boot")
@@ -135,7 +139,7 @@ def check_screen(path, role):
             return "#" if pixels[pos:pos + 3] == bytes.fromhex(color) else "."
         return ["".join(sample(c, r) for c in range(5)) for r in range(7)]
 
-    if role == "invalid":
+    if role in ("invalid","corrupt"):
         actual = glyph(32, 40, 4, "ef4444")  # M in red panic banner
         expected = ["#...#", "##.##", "#.#.#", "#.#.#", "#...#", "#...#", "#...#"]
     else:
@@ -273,7 +277,12 @@ def main():
             variables = Path(tmp) / "vars.fd"
             shutil.copyfile(OVMF / "OVMF_VARS_4M.fd", variables)
             cmd = command(image, variables)
-            disk=Path(tmp)/"data.raw" if args.test else image.with_suffix(".raw")
+            if args.test:
+                disk = Path(tmp) / "data.raw"
+            else:
+                directory = Path("disks")
+                directory.mkdir(exist_ok=True)
+                disk = directory / (image.stem + ".raw")
             if not disk.exists():
                 format_data(disk)
             if disk.is_symlink() or not disk.is_file() or disk.stat().st_size!=4194304:
