@@ -93,7 +93,7 @@ void service_stats(bool detail) {
             surface += p->brk - 0x10000000;
     }
     unsigned mounts = 0;
-    for (unsigned i = 1; i < 96; i++)
+    for (unsigned i = 1; i < NODE_LIMIT; i++)
         if (nodes[i].parent == nodes) {
             mounts++;
             if (detail) {

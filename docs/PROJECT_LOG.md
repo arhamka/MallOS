@@ -172,3 +172,13 @@ verified framebuffer pixels, 110 key and eight pointer events, editing,
 masking, 190 paints, MLFQ, fault containment, locked increments, 1,024
 IPC messages, reboot persistence, kill after flush, replay, rejected
 corruption and block error without modification.
+
+### MallFS v2
+
+Expanded the VFS, added capacity and seek calls, staged FAT and inode
+updates and verified copy migration, exhaustion, corruption and replay
+in QEMU TCG alongside all M3 regression targets. The first migration
+probe used strcmp on a four-byte nonterminated payload after reusing
+a buffer. Exit status 92 identified the failing check. Comparing all
+four bytes directly fixed the test. See TEST_REPORT.md and ARCHITECTURE.md.
+Host KVM also passed storage, recovery, negative and test with login at 6.03 s.

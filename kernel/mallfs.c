@@ -145,7 +145,7 @@ static long remove_file(struct node *n) {
     memset(n, 0, sizeof(*n));
     return 0;
 }
-static const struct filesystem mall = {"mallfs", change, create, remove_file};
+static const struct filesystem mall = {"mallfs", change, create, remove_file, NULL};
 static bool load_disk(void) {
     struct record r;
     if (disk.units != 8192 || !io(false, 1, &r, 1))
@@ -174,6 +174,11 @@ static bool load_disk(void) {
 void mallfs_init(void) {
     if (disk.status != ONLINE)
         return;
+    if (disk.units != 8192) {
+        if (!mount_v2())
+            log_start("WARN", "MallFS rejected\n");
+        return;
+    }
     if (!load_disk()) {
         log_start("WARN", "MallFS rejected\n");
         return;

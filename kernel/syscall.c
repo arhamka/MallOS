@@ -115,6 +115,8 @@ static const struct {
              [SCREEN] = {video_call, CAP_VIDEO},
              [PRESENT] = {video_call, CAP_VIDEO},
              [INPUT] = {input, CAP_INPUT},
+             [CAPACITY] = {capacity, 0},
+             [SEEK_FILE] = {file_call, 0},
              [OPEN] = {file_call, 0},
              [READ] = {file_call, 0},
              [SAVE] = {file_call, 0},

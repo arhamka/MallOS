@@ -39,7 +39,65 @@ static void probe(void) {
     }
     PRINT("input verified");
 }
+static void large_storage(struct capacity cap) {
+    static unsigned char bytes[12345], buf[12345];
+    CHECK(cap.version == 2 && cap.block_size == 4096 && cap.inodes >= 16);
+    CHECK(call(CAPACITY, 0, 0) == BAD_ADDRESS);
+    for (unsigned i = 0; i < sizeof(bytes); i++)
+        bytes[i] = i * 71 + i / 29;
+    long fd = open_file("/data/records", F_WRITE | F_CREATE);
+    CHECK(!fd);
+    struct info m;
+    CHECK(!stat_file(fd, &m));
+    if (!m.size) {
+        CHECK(write_file(fd, bytes, 4093) == 4093);
+        CHECK(write_file(fd, bytes+4093, 4096) == 4096);
+        CHECK(write_file(fd, bytes+8189, 4096) == 4096);
+        CHECK(write_file(fd, bytes+12285, 60) == 60);
+    } else {
+        CHECK(m.size == sizeof(bytes) && read_file(fd, buf, 4096) == 4096);
+        if (buf[4095] == bytes[4095]) {
+            PRINT("persistent value one");
+            CHECK(call(SEEK_FILE, fd, 4095) == 4095);
+            CHECK(write_file(fd, "TX", 2) == 2);
+        } else
+            PRINT("persistent value two");
+        memcpy(bytes + 4095, "TX", 2);
+    }
+    CHECK(call(SEEK_FILE, fd, sizeof(bytes)+1) == INVALID && !close_file(fd));
+    CHECK(load_file("/data/records", buf, sizeof(buf)) == sizeof(buf));
+    for (unsigned i = 0; i < sizeof(bytes); i++)
+        CHECK(bytes[i] == buf[i]);
+    if (cap.blocks == 16) {
+        char path[] = "/data/a";
+        for (unsigned i = 0; i < cap.inodes-1; i++) {
+            path[6] = 'a'+i;
+            CHECK(!open_file(path, F_WRITE|F_CREATE) && !close_file(0));
+        }
+        CHECK(open_file("/data/full", F_WRITE|F_CREATE) == FULL);
+        CHECK(!open_file(path, F_WRITE));
+        for (unsigned i = 0; i < cap.blocks-4; i++)
+            CHECK(write_file(0, buf, 4096) == 4096);
+        CHECK(write_file(0, buf, 1) == FULL && !close_file(0));
+        CHECK(!call(CAPACITY, (long)&cap, 0) && !cap.free_blocks && !cap.free_inodes);
+        for (unsigned i = 0; i < cap.inodes-1; i++) {
+            path[6] = 'a'+i;
+            CHECK(!erase(path));
+        }
+        CHECK(!call(CAPACITY, (long)&cap, 0) && cap.free_blocks == 12 && cap.free_inodes == 15);
+        PRINT("MallFS exhaustion verified");
+    } else {
+        CHECK(load_file("/data/config/state", buf, sizeof(buf)) == 4);
+        CHECK(buf[0] == 'b' && buf[1] == 'o' && buf[2] == 'o' && buf[3] == 't');
+        PRINT("MallFS migration verified");
+    }
+    PRINT("MallFS verified");
+}
+
 static void storage(void) {
+    struct capacity cap;
+    if (!call(CAPACITY, (long)&cap, 0))
+        return large_storage(cap);
     const char *path = "/data/state";
     long fd = call(OPEN, (long)path, F_WRITE);
     unsigned value = 0;

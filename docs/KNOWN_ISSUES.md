@@ -28,3 +28,11 @@
   outstanding. The 12,000-tick stress run is shorter than the soak.
   QEMU reset traces cannot always distinguish the underlying hardware
   cause if the accelerator reports only shutdown.
+
+## M4 storage update
+
+The v1 limits above apply to legacy media. New v2 volumes use a bounded
+pool of up to 128 MiB. File bytes are checked on read. Writes still mask
+interrupts and flush synchronously. Large unlinks can delay timer service.
+A failed flush requires a reboot to re-establish certainty. The kernel
+does not authenticate disk contents or provide multi-call transactions.

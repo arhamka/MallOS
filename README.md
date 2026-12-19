@@ -81,3 +81,14 @@ Recovery overwrites server.log with the intentional rejection case.
 The [CI workflow](.github/workflows/boot.yml) targets TCG.
 
 See the [project log](docs/PROJECT_LOG.md) and [test report](docs/TEST_REPORT.md).
+
+## M4 development branch
+
+Run `make storage ACCEL=tcg` for disposable MallFS v2 migration, capacity
+and recovery tests. Create a separate volume with
+`python3 scripts/mallfs.py disks/server-v2.raw` after creating the disks
+directory. To copy a clean offline v1 disk instead, use
+`python3 scripts/mallfs.py disks/server-v2.raw --import-v1 disks/server.raw`.
+The destination must be new. The importer rejects a pending journal.
+Recover a separate copy through the v1 guest before importing in that
+case. Preserve the original and check the imported records before use.

@@ -162,3 +162,36 @@ release. Text controls track insertion points with a 64-byte bound.
 The shell reads assets/station via the VFS. The wider layout shows
 the floor illustration, while smaller screens center the form alone.
 The submission path clears the secret and never accepts credentials.
+
+## MallFS v2
+
+The v1 path remains available on 8,192-sector volumes. Other sizes require
+v2 metadata. Neither mount path formats media. Use scripts/mallfs.py for
+offline creation or copy migration to a new file. The default v2 data
+pool is 128 MiB, shared by 1,024 inodes with 31-byte components. For
+example, 30 shops with 5,000 inventory rows of 256 bytes each would use
+about 37 MiB, leaving room for account, registry and history files.
+One file may use the entire available pool. Budget retention separately.
+The VFS keeps 96 additional slots for the other mounts.
+
+Sector 0 holds MLFS, version, inode and block counts, generation, table
+checksum and padding with an FNV-1a checksum of the first 508 bytes.
+The 640 sectors at 672 hold 1,024 64-byte inodes and 32,768 pairs of
+next block and data hash. Each inode contains the ABI info, parent ID,
+first and last block numbers and a reserved word. Links are one-based
+with zero for free and UINT32_MAX for the last allocated block. Blocks
+start at sector 1312. Eight trailing sectors are reserved. The kernel
+validates parent and block chains, checks for aliases and rebuilds the
+allocation bitmap on mount. Data is fetched and checked on demand.
+
+A single SAVE of at most 4096 bytes may span two blocks. The kernel
+stages the new header at sector 2, changed table sectors starting at 3
+and data at 643 and 651, flushes, then commits and flushes LOG2 at 1.
+The checksummed commit identifies the generation, dirty sectors and
+destination blocks. Replay overlays the journal on home tables, checks
+the complete candidate and logged data before writing home, flushes
+and clears the journal with another flush. This covers one operation,
+including unlink of a fragmented chain. Any uncertain commit disables
+writes until remount. The same atomic-sector and flush assumptions as
+v1 apply. Checksums are for accidental corruption. The resident tables
+and staged copy trade 640 KiB and linear verification for simple recovery.

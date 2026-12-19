@@ -110,3 +110,12 @@ define application(long), and returning exits with zero. print accepts
 
 Additional errors are MISSING (-2), IO_ERROR (-5), BAD_FD (-9),
 BUSY (-16), NOT_DIR (-20), TOO_MANY (-24) and FULL (-28).
+
+## M4 storage
+
+31 CAPACITY takes a writable pointer in RDI to six u32 fields (version,
+inode count, free inodes, block count, free blocks, block bytes). Returns
+zero or MISSING without v2. 32 SEEK_FILE takes fd and absolute byte
+offset in RDI and RSI. Returns the new position, INVALID for directories
+or positions beyond EOF, or BAD_FD. SAVE and READ retain the 4096-byte
+per-call limit. Repeated calls can span all available v2 blocks.

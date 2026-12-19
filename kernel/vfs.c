@@ -1,6 +1,6 @@
 #include "vfs.h"
 #include "device.h"
-struct node nodes[96];
+struct node nodes[NODE_LIMIT];
 static const struct filesystem rootfs = {.name = "root"}, devfs = {.name = "devices"};
 bool same(const char *a, const char *b) {
     while (*a && *a == *b) {
@@ -18,7 +18,7 @@ static bool component(const char *name) {
     return true;
 }
 static struct node *child(struct node *p, const char *name) {
-    for (unsigned i = 1; i < 96; i++)
+    for (unsigned i = 1; i < NODE_LIMIT; i++)
         if (nodes[i].parent == p && same(nodes[i].meta.name, name))
             return &nodes[i];
     return NULL;
@@ -26,7 +26,7 @@ static struct node *child(struct node *p, const char *name) {
 struct node *publish(struct node *parent, struct info meta, const void *data) {
     if (!parent || parent->meta.kind != DIR || !component(meta.name) || child(parent, meta.name))
         return NULL;
-    for (unsigned i = 1; i < 96; i++)
+    for (unsigned i = 1; i < NODE_LIMIT; i++)
         if (!nodes[i].parent) {
             nodes[i] = (struct node){meta, parent, parent->fs, data, 0};
             return &nodes[i];
@@ -118,7 +118,7 @@ static long path_call(struct process *p, struct frame *f) {
     if (!unlink && flags && n->meta.kind != (flags & F_DIRECTORY ? DIR : REG))
         return INVALID;
     if (unlink) {
-        for (int i = 1; i < 96; i++)
+        for (int i = 1; i < NODE_LIMIT; i++)
             if (nodes[i].parent == n)
                 return BUSY;
         if (!n->fs->remove)
@@ -144,6 +144,10 @@ long file_call(struct frame *f) {
         return BAD_FD;
     u64 dst = f->rsi, len = f->rdx;
     switch (f->rax) {
+    case SEEK_FILE:
+        if (n->meta.kind != REG || dst > n->meta.size)
+            return INVALID;
+        return d->pos = dst;
     case CLOSE:
         *d = (struct file_descriptor){0};
         return 0;
@@ -152,7 +156,7 @@ long file_call(struct frame *f) {
     case LIST:
         if (n->meta.kind != DIR)
             return NOT_DIR;
-        for (unsigned i = d->pos; i < 96; i++)
+        for (unsigned i = d->pos; i < NODE_LIMIT; i++)
             if (nodes[i].parent == n) {
                 if (!store_user(p, dst, &nodes[i].meta, sizeof(struct info)))
                     return BAD_ADDRESS;
@@ -178,7 +182,15 @@ long file_call(struct frame *f) {
         return 0;
     if (len > n->meta.size - d->pos)
         len = n->meta.size - d->pos;
-    if (!store_user(p, dst, n->data + d->pos, len))
+    u8 tmp[4096];
+    const u8 *src;
+    if (n->fs->read) {
+        if (!n->fs->read(n, d->pos, tmp, len))
+            return IO_ERROR;
+        src = tmp;
+    } else
+        src = n->data + d->pos;
+    if (!store_user(p, dst, src, len))
         return BAD_ADDRESS;
     d->pos += len;
     return len;

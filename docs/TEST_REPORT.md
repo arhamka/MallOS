@@ -226,3 +226,20 @@ next test. The harness disables reboot, records QEMU CPU reset traces,
 collects registers and interrupt state on timeout and terminates VMs.
 No unexplained resets, triple faults, hangs or panics occurred in the
 reported passing runs. See [known limitations](KNOWN_ISSUES.md).
+
+# M4 progress
+
+The baseline in PROJECT_LOG.md and the M4 storage changes passed
+`make -s -j2 recovery negative ACCEL=tcg` followed by
+`make -s test ACCEL=tcg`. The separate `make storage ACCEL=tcg`
+imported a real probe disk without changing its bytes and read the nested
+record in Ring 3 on a full-size v2 volume. The guest wrote and compared
+12,345 pattern bytes using unaligned writes. On a 16-inode, 16-block
+fixture the guest exhausted both resources, checked FULL and reclaimed
+all temporary allocations. A fresh VM read the old file before the
+harness killed QEMU after commit. The host found TX only in redo at the
+4095/4096 boundary. Damage to the logged data, commit checksum and
+unlogged home metadata independently prevented mounting without writes.
+Replay restored generation 48, 12 free blocks and both bytes. See
+build/storage.log. These tests operate entirely on temporary images.
+Host KVM also passed storage, recovery, negative and test with login at 6.03 s.

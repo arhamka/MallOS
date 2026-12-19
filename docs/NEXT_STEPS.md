@@ -1,7 +1,7 @@
 # M4 in progress
 
-The baseline is verified. Next expand MallFS with versioned multi-block
-storage, separate v2 volumes, capacity and recovery tests. Then verify
+The baseline and MallFS v2 are verified. Preserve both versions of
+storage and their capacity and recovery tests. Next verify
 VirtIO networking, lwIP, sockets and an isolated LAN before developing
 mutual TLS, MallProto, the Core Server, MallDB and role-specific MallShell.
 Keep the M3 login regression until network authentication passes.

@@ -6,6 +6,7 @@ struct filesystem {
     long (*change)(struct node *, unsigned, const void *, unsigned);
     long (*create)(struct node *, const char *, struct node **, unsigned);
     long (*remove)(struct node *);
+    bool (*read)(struct node *, unsigned, void *, unsigned);
 };
 struct node {
     struct info meta;
@@ -14,7 +15,10 @@ struct node {
     const u8 *data;
     unsigned index;
 };
-extern struct node nodes[96];
+#define NODE_LIMIT (1024 + 96)
+extern struct node nodes[NODE_LIMIT];
+bool mount_v2(void);
+long capacity(struct frame *);
 bool same(const char *, const char *);
 struct node *publish(struct node *, struct info, const void *);
 struct node *mount(const char *, const struct filesystem *);

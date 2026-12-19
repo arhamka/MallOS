@@ -131,16 +131,16 @@ void disk_init(void) {
         serial_write("\n");
         if (probe_mode) {
             u8 sector[512];
-            KASSERT(disk.units == 8192 && transfer(&disk, false, 8191, sector, 512) == 512);
+            KASSERT(disk.units >= 3 && transfer(&disk, false, disk.units - 1, sector, 512) == 512);
             for (int i = 0; i < 512; i++)
                 KASSERT(sector[i] == (u8)i);
-            KASSERT(transfer(&disk, true, 8192, sector, 512) == INVALID &&
+            KASSERT(transfer(&disk, true, disk.units, sector, 512) == INVALID &&
                     transfer(&disk, true, UINT64_MAX, sector, 512) == INVALID &&
                     transfer(&disk, true, 0, sector, 511) == INVALID);
             memset(sector, 0x57, 512);
-            KASSERT(transfer(&disk, true, 8190, sector, 512) == 512 && !flush(0));
+            KASSERT(transfer(&disk, true, disk.units - 2, sector, 512) == 512 && !flush(0));
             memset(sector, 0, 512);
-            KASSERT(transfer(&disk, false, 8190, sector, 512) == 512);
+            KASSERT(transfer(&disk, false, disk.units - 2, sector, 512) == 512);
             for (int i = 0; i < 512; i++)
                 KASSERT(sector[i] == 0x57);
             log_start("PASS", "Block IO bounds and readback\n");

@@ -30,7 +30,12 @@ enum call {
     SIGNAL,
     OBSERVE,
     SCREEN,
-    PRESENT
+    PRESENT,
+    CAPACITY,
+    SEEK_FILE
+};
+struct capacity {
+    unsigned version, inodes, free_inodes, blocks, free_blocks, block_size;
 };
 enum error {
     IO_ERROR = -5,

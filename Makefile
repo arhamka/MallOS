@@ -86,3 +86,7 @@ $(BUILD)/user/shell.elf $(BUILD)/user/draw.elf: LIBS = $(BUILD)/user/graphics.o 
 .PHONY: negative
 negative: all
 	python3 scripts/negative.py
+
+.PHONY: storage
+storage: all $(BUILD)/probe.img
+	python3 scripts/storage.py
