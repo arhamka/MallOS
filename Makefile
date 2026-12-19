@@ -6,7 +6,7 @@ KERNEL := $(BUILD)/mallos.elf
 ROLES := server workstation
 IMAGES := $(addprefix $(BUILD)/,$(addsuffix .img,$(ROLES)))
 C_SOURCES := $(wildcard kernel/*.c kernel/drivers/*.c kernel/arch/x86_64/*.c)
-OBJECTS := $(C_SOURCES:%.c=$(BUILD)/%.o) $(BUILD)/kernel/arch/x86_64/entry.o $(BUILD)/kernel/arch/x86_64/programs.o
+OBJECTS := $(C_SOURCES:%.c=$(BUILD)/%.o) $(BUILD)/kernel/arch/x86_64/entry.o
 LINKER := kernel/arch/x86_64/linker.ld
 CFLAGS := --target=x86_64-elf -std=c11 -O2 -g -Wall -Wextra -Werror \
           -ffreestanding -nostdinc -isystem $(shell $(CC) -print-resource-dir)/include \
@@ -32,7 +32,7 @@ $(BUILD)/%.o: %.asm Makefile
 $(KERNEL): $(OBJECTS) $(LINKER)
 	$(LD) -m elf_x86_64 -static -z max-page-size=4096 -T $(LINKER) $(OBJECTS) -o $@
 
-$(BUILD)/%.img: $(KERNEL) vendor/limine/BOOTX64.EFI boot/limine.conf scripts/image.py Makefile | verify
+$(BUILD)/%.img: $(KERNEL) $(BUILD)/initrd.tar vendor/limine/BOOTX64.EFI boot/limine.conf scripts/image.py Makefile | verify
 	python3 scripts/image.py $* $@
 
 run: run-server
@@ -54,7 +54,8 @@ $(BUILD)/user/%.elf: user/%.c user/runtime.h kernel/include/abi.h user/linker.ld
 	$(CC) $(filter-out -mcmodel=kernel -MMD -MP,$(CFLAGS)) -c $< -o $(@:.elf=.o)
 	$(LD) -m elf_x86_64 -static -z max-page-size=4096 -T user/linker.ld $(@:.elf=.o) -o $@
 
-$(BUILD)/kernel/arch/x86_64/programs.o: $(USER_ELFS)
+$(BUILD)/initrd.tar: $(USER_ELFS) $(wildcard assets/*) scripts/initrd.py
+	python3 scripts/initrd.py
 
 # Rebuild just the scheduler when switching workload length.
 STRESS_TICKS := 1200

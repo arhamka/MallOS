@@ -21,3 +21,4 @@ struct node *mount(const char *,const struct filesystem *);
 long resolve(const char *,struct node **);
 long file_call(struct frame *);
 void vfs_init(void);
+void initrd(const u8 *,size_t);

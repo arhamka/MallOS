@@ -1,3 +1,4 @@
+#include "vfs.h"
 #include "task.h"
 #include "abi.h"
 
@@ -15,10 +16,7 @@ struct segment {
 };
 _Static_assert(sizeof(struct header)==64 && sizeof(struct segment)==56, "ELF64");
 
-extern const u8 init_start[], init_end[], worker_start[], worker_end[], fault_start[], fault_end[];
-static const struct { const u8 *start, *end; } images[] = {
-    {init_start,init_end}, {worker_start,worker_end}, {fault_start,fault_end}
-};
+static const char *images[]={"/boot/bin/init.elf","/boot/bin/worker.elf","/boot/bin/fault.elf"};
 
 static bool valid(const struct segment *s, size_t n) {
     return s->type == 1 && s->align == PAGE && !(s->va%PAGE) && !(s->offset%PAGE) &&
@@ -62,10 +60,11 @@ static long load(struct process *p, const u8 *file, size_t n, u64 arg) {
 
 long spawn(struct process *parent, u64 index, u64 arg) {
     if (index >= sizeof(images)/sizeof(images[0]) || (parent && !index)) return INVALID;
+    struct node *file;
+    if(resolve(images[index],&file)||file->meta.kind!=REG||!(file->meta.mode&1))return MISSING;
     struct process *p = process_new(parent,CAP_OUTPUT | (parent ? 0 : CAP_SPAWN | (probe_mode ? CAP_INPUT : 0)));
     if (!p) return AGAIN;
-    const u8 *start = images[index].start;
-    long result = load(p,start,(u64)images[index].end-(u64)start,arg);
+    long result=load(p,file->data,file->meta.size,arg);
     if (result < 0) {
         int status;
         terminate(p,1);
@@ -77,6 +76,9 @@ long spawn(struct process *parent, u64 index, u64 arg) {
 void program_test(void) {
     u64 before = free_pages, used = heap_used, faults = vectors[14];
     struct process *test = process_new(NULL,0);
+    struct node *file;
+    KASSERT(!resolve(images[0],&file)&&file->meta.size>=128);
+    const u8 *init_start=file->data;
     KASSERT(test && load(test,init_start,63,0) == INVALID);
     KASSERT(load(test,init_start,128,0) == INVALID);
     struct segment bad = {.type=1,.flags=7,.align=PAGE,.va=0x400000,.memsz=1};

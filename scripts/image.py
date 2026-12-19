@@ -38,6 +38,7 @@ def build(role, output):
         run(["mmd", "-i", esp, "::/EFI", "::/EFI/BOOT", "::/boot"], check=True)
         run(["mcopy", "-i", esp, "vendor/limine/BOOTX64.EFI", "::/EFI/BOOT/"], check=True)
         run(["mcopy", "-i", esp, "build/mallos.elf", "::/boot/"], check=True)
+        run(["mcopy", "-i", esp, "build/initrd.tar", "::/boot/"], check=True)
         run(["mcopy", "-i", esp, conf, "::/"], check=True)
         disk.replace(output)
 

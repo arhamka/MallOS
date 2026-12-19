@@ -36,6 +36,9 @@ void _start(long test) {
     CHECK((cs & 3) == 3);
     PRINT("init entered ring 3");
     struct info m;
+    CHECK(call(OPEN,(long)"/boot/assets/station",0)==0);
+    char title[32];
+    CHECK(call3(READ,0,(long)title,32)==23 && title[0]==79 && !call(CLOSE,0,0));
     CHECK(call(OPEN,(long)"//",0)==INVALID && call(OPEN,(long)"/../dev",0)==INVALID);
     CHECK(call(OPEN,(long)"/absent",0)==MISSING && call(OPEN,(long)"/dev/kbd",F_WRITE)==DENIED);
     CHECK(call(OPEN,(long)"/dev",0)==0 && call(LIST,0,(long)&m)==1 && m.kind==REG);

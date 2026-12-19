@@ -128,6 +128,9 @@ _Noreturn void kernel_main(void) {
     ps2_init(fb->width,fb->height);
     disk_init();
     vfs_init();
+    KASSERT(modules.response && modules.response->module_count==1 && modules.response->modules && modules.response->modules[0]);
+    const struct limine_file *rd=modules.response->modules[0];
+    initrd(rd->address,rd->size);
     thread_test();
     scheduler_test();
     process_test();
