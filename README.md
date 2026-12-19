@@ -117,3 +117,6 @@ before use. Never commit or share the private directory.
 
 `make protocol` runs the [MallProto](docs/MALLPROTO.md) codec tests
 under host sanitizers and in two isolated TLS guests.
+
+`make core` boots the networked server image and three independent
+guest clients to test authenticated workstation identity and liveness.

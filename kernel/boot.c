@@ -49,11 +49,15 @@ static int equal(const char *a, const char *b) {
     return *a == *b;
 }
 
-static bool crypto_probe, tls_probe;
+static bool crypto_probe, tls_probe, check;
 bool probe_mode, net_test, ip_test, socket_probe, lan_probe;
 static const char *boot_role(void) {
     KASSERT(executable.response && executable.response->executable_file);
     const char *cmdline = executable.response->executable_file->cmdline;
+    if (cmdline && equal(cmdline, "role=check")) {
+        check = true;
+        return "workstation";
+    }
     if (cmdline && equal(cmdline, "role=tlstest")) {
         tls_probe = true;
         return "server";
@@ -216,6 +220,23 @@ _Noreturn void kernel_main(void) {
     }
     if (ip_test)
         stack_test();
+    if (check || (nic.status == ONLINE && equal(role, "server") && !net_test && !ip_test &&
+                  !crypto_probe && !tls_probe && !probe_mode)) {
+        sockets_start();
+        long pid = spawn(NULL, check ? 10 : 9, mac[5]);
+        KASSERT(pid > 0);
+        int status;
+        while (!collect(0, pid, &status)) {
+            sleep_ticks(HZ);
+            service_stats(false);
+        }
+        log_start("SERVICE", "exit=");
+        serial_number(status);
+        serial_write("\n");
+        KASSERT(check && !status);
+        for (;;)
+            sleep_ticks(HZ);
+    }
     if (equal(role, "workstation")) {
         sleep_ticks(HZ / 2);
         long pid = spawn(NULL, 5, 0);

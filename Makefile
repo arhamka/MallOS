@@ -67,7 +67,7 @@ clean:
 
 -include $(OBJECTS:.o=.d)
 
-PROGRAMS := init worker fault peer draw shell socketprobe cryptoprobe tlsprobe
+PROGRAMS := init worker fault peer draw shell socketprobe cryptoprobe tlsprobe core check
 USER_ELFS := $(addprefix $(BUILD)/user/,$(addsuffix .elf,$(PROGRAMS)))
 $(BUILD)/user/%.elf: user/%.c $(wildcard user/*.h) $(BUILD)/user/runtime.o user/runtime.h kernel/include/abi.h user/linker.ld Makefile
 	@mkdir -p $(@D)
@@ -161,3 +161,10 @@ protocol: build/tlstest.img
 	clang -std=c11 -Wall -Wextra -Werror -Iuser -fsanitize=address,undefined tests/proto.c user/proto.c -o build/prototest
 	build/prototest
 	python3 scripts/tlstest.py valid
+
+build/user/core.elf build/user/check.elf: $(TLS_LIBS)
+build/user/core.elf build/user/check.elf: private CFLAGS += $(CRYPTO_INC)
+build/user/core.elf build/user/check.elf: LIBS = $(TLS_LIBS)
+.PHONY: core
+core: all build/check.img
+	python3 scripts/coretest.py

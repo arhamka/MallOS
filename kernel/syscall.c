@@ -58,7 +58,7 @@ static long grow(struct frame *f) {
     struct process *p = current->owner;
     if (f->rdi != PAGE)
         return INVALID;
-    if (p->brk >= ((p->caps & CAP_VIDEO) ? 0x11000000 : 0x10100000) ||
+    if (p->brk >= ((p->caps & CAP_SERVER) ? 0x12000000 : (p->caps & CAP_VIDEO) ? 0x11000000 : 0x10100000) ||
         !page_new(p->space, p->brk, USER | WRITE))
         return NO_MEMORY;
     p->brk += PAGE;

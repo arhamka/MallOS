@@ -2,7 +2,7 @@
 
 The baseline and MallFS v2 are verified. Preserve both versions of
 storage and their capacity and recovery tests. The four-node transport probe passed. Next develop
-the Core Server, MallDB and role-specific MallShell.
+MallDB, server-side authentication and role-specific MallShell.
 Keep the M3 login regression until network authentication passes.
 Do not merge or start M5. Preserve the project-wide soak, scheduler
 comparison and all life-safety exclusions.

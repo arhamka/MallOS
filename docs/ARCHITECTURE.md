@@ -250,3 +250,16 @@ cleared after use. Do not resume cloned snapshots of an initialized
 guest. Time comes from Limine's boot epoch plus delivered PIT ticks.
 A paused VM or prolonged IRQ masking can cause clock drift. This is a
 development environment without a trusted anti-rollback clock.
+
+## Native Core Server listener
+
+When the server image sees slot 6 the kernel starts the network poller
+and launches /boot/bin/core.elf at CPL 3 after the standard checks.
+The kernel alone can grant this service private configuration, listening,
+file and server rights. The service owns the listener and up to twelve
+independent nonblocking TLS engines. It limits work per peer per pass,
+times out inactive connections and releases state on disconnect.
+HELLO must name the certificate-derived peer ID. A second active
+connection with the same ID is refused. Correlations must increase
+within each direction of request flow. The test-only check profile is
+an independent Ring 3 TLS client with no listener or file authority.

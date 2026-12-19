@@ -313,3 +313,12 @@ string termination and state gates. A real TLS client split HELLO after
 three bytes, then sent its remainder and QUERY together. The server
 returned correlated ACK and NO_AUTH. The client checked both.
 KVM passed make protocol including clean termination of both peers.
+
+## Native listener
+
+TCG and KVM passed `make core`. The server logged the core.elf process
+and three concurrent verified HELLO exchanges. Each guest first tested
+a false node ID and a protected query without login. Node 2 disconnected
+early and both remaining peers finished their heartbeat probes. All
+three clients exited zero. TCG protocol, negative, storage, recovery and
+M1–M3 test passed after boot integration.

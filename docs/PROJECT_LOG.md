@@ -245,3 +245,10 @@ reader now drains buffered bytes before polling for more data. The probe
 explicitly verifies a clean TLS close and both process exit statuses.
 The repeated TCG test passed with all rejection cases, plus sanitized
 host mutation tests, sockets and crypto.
+
+### Core Server listener
+
+The server now starts a real Ring 3 listener when a NIC is attached.
+Both accelerators passed the three-client core target. TCG boot, storage,
+fault and protocol regressions passed. Next add the protected persistent
+registry and accounts before implementing authentication and authorization.
