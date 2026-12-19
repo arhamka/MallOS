@@ -71,7 +71,8 @@ long platform_call(struct frame *f) {
     } else {
         if (!f->rsi || f->rsi > sizeof(buffer))
             return INVALID;
-        rc = firmware(f->rax == BOOTSTRAP ? "opt/mallos/accounts" : "opt/mallos/node",
+        rc = firmware(f->rax == TEST_INPUT ? "opt/mallos/check" :
+                      f->rax == BOOTSTRAP ? "opt/mallos/accounts" : "opt/mallos/node",
                       buffer, f->rsi);
     }
     if (rc > 0 && !store_user(current->owner, f->rdi, buffer, rc))

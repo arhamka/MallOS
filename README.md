@@ -94,7 +94,7 @@ Recover a separate copy through the v1 guest before importing in that
 case. Preserve the original and check the imported records before use.
 
 Run `make ethernet ACCEL=tcg` (or `ACCEL=kvm`) to boot two dedicated
-test guests on a private Ethernet segment. Inspect build/nettest-{1,2}.log.
+test guests on a private Ethernet segment. Inspect build/<accelerator>/nettest-{1,2}.log.
 
 Use `make transport ACCEL=tcg` for the isolated lwIP echo and loss test.
 
@@ -103,7 +103,7 @@ Use `make transport ACCEL=tcg` for the isolated lwIP echo and loss test.
 
 `make cluster ACCEL=tcg` launches a test server and three workstation
 VMs, waits for concurrent Ring 3 streams and verifies independent
-persistent writes before exit. Logs and monitors are under build/lantest-*.
+persistent writes before exit. Logs and monitors are under build/<accelerator>/lantest-*.
 The command owns and stops all QEMU children on completion or Ctrl+C.
 Use only disposable media. The cluster test carries synthetic probe
 bytes and does not submit credentials.
@@ -121,3 +121,8 @@ under host sanitizers and in two isolated TLS guests.
 `make core` boots the networked server image and three independent
 guest clients to test authenticated workstation identity and liveness.
 Run `make database` for [MallDB](docs/DATABASE.md) reboot and fault tests.
+
+Use `make auth ACCEL=tcg` for centralized login, disabled-account,
+lockout, token and logout checks in disposable VMs. Development
+provisioning writes a private operator handout under private/accounts.txt.
+Keep it on the host and never use real passwords.

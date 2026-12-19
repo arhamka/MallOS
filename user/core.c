@@ -1,10 +1,11 @@
 #include "wire.h"
-#include "db.h"
+#include "auth.h"
 #include <string.h>
 
 #define CLIENTS 12
 struct client {
     struct wire wire;
+    struct session session;
     long last;
     unsigned node;
     uint64_t request;
@@ -23,7 +24,11 @@ static bool handle(struct client *c, struct message *m) {
     if (m->h.correlation <= c->request)
         return false;
     c->request = m->h.correlation;
-    int error = allowed(m->h.type, c->node != 0, false);
+    struct session *s = &c->session;
+    int error = allowed(m->h.type, c->node != 0, s->user != 0);
+    if (!error && m->h.type != HELLO && m->h.type != AUTH &&
+        (m->h.type != HEARTBEAT || s->user))
+        error = authorize(s,b);
     if (error)
         return reject(c, error);
     switch (m->h.type) {
@@ -38,6 +43,30 @@ static bool handle(struct client *c, struct message *m) {
         c->node = b->target;
         print("Core online node=%u", c->node);
         return reply(c, ACK, (struct body){.target=c->node,.timestamp=utc()});
+    case AUTH: {
+        if (b->op != LOGIN)
+            return reject(c,UNSUPPORTED);
+        int rc = authenticate(s,c->node,b);
+        c->last = now();
+        if (rc)
+            return reject(c,rc);
+        struct body result = {.op=LOGIN,.target=users[s->user].shop,.value=users[s->user].role,
+                              .timestamp=utc(),.after=sequence};
+        memcpy(result.session,s->token,32);
+        return reply(c,RESULT,result);
+    }
+    case COMMAND:
+        if (b->op == LOGOUT) {
+            bool ok = invalidate(s,c->node,SIGNED_OUT);
+            return ok ? reply(c,RESULT,(struct body){.op=LOGOUT}) : reject(c,UNAVAILABLE);
+        }
+        return reject(c,UNSUPPORTED);
+    case QUERY:
+        if (b->op != GET_STATUS)
+            return reject(c,UNSUPPORTED);
+        s->active = now();
+        return reply(c,RESPONSE,(struct body){.op=GET_STATUS,.target=users[s->user].shop,
+                     .value=users[s->user].role,.timestamp=utc(),.after=sequence});
     case HEARTBEAT:
         c->last = now();
         return reply(c, HEARTBEAT, (struct body){.timestamp=utc()});
@@ -51,12 +80,18 @@ static void disconnect(struct client *c) {
             PRINT("MallDB unavailable");
         print("Core offline node=%u", c->node);
     }
+    invalidate(&c->session,c->node,LOST);
     drop(&c->wire);
     crypto_wipe(c, sizeof(*c));
 }
 static bool step(struct client *c) {
     if (now()-c->last > 6000 || !pump(&c->wire))
         return false;
+    if (expired(&c->session)) {
+        if (!invalidate(&c->session,c->node,TIMED_OUT_EVENT) ||
+            !enqueue(&c->wire,EVENT,0,(struct body){.op=SESSION_END,.status=EXPIRED}))
+            return false;
+    }
     for (unsigned i = 0; i < 4; i++) {
         int n = receive(&c->wire);
         if (n <= 0)
@@ -76,6 +111,7 @@ void application(long id) {
         for (;;)
             delay(500);
     }
+    CHECK(auth_init());
     long listener = listen_core();
     CHECK(listener > 0);
     PRINT("Core listening 10.77.0.1 port 8443");

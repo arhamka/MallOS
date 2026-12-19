@@ -31,7 +31,7 @@ void ready(struct thread *t);
 extern u64 preemptions, boosts, demotions;
 void reap(void);
 #define PROCESSES 16
-enum { CAP_OUTPUT = 1, CAP_SPAWN = 2, CAP_INPUT = 4, CAP_FILES = 8, CAP_IPC = 16, CAP_VIDEO = 32, CAP_NET = 64, CAP_LISTEN = 128, CAP_PRIVATE = 256, CAP_SERVER = 512 };
+enum { CAP_OUTPUT = 1, CAP_SPAWN = 2, CAP_INPUT = 4, CAP_FILES = 8, CAP_IPC = 16, CAP_VIDEO = 32, CAP_NET = 64, CAP_LISTEN = 128, CAP_PRIVATE = 256, CAP_SERVER = 512, CAP_TEST = 1024 };
 struct process {
     struct channel *channel;
     struct file_descriptor {

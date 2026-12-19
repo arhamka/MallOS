@@ -333,3 +333,14 @@ appended number 14. Changing an account byte and repairing only MallFS
 checksums allowed a v2 mount but prevented MallDB from opening the
 listener. Init checked denied open, creation, unlink and bootstrap
 access. TCG core, storage, protocol, recovery, negative and test passed.
+
+## Central login
+
+TCG and KVM passed `make auth` with three simultaneous guests. One
+authenticated with a valid Argon2id account, tried a fabricated token,
+read its true role despite claiming admin, logged out and tried to reuse
+the token. Another failed three times and was refused even with a valid
+password while locked. The third supplied a disabled account. The relay
+searched captured bytes for the generated credentials and logs for the
+passwords. No match. Both database accelerators passed with isolated
+logs. TCG storage, negative, recovery, protocol, core and test passed.

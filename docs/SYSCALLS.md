@@ -163,3 +163,8 @@ No ordinary process can select arbitrary firmware data.
 hashed account file. Requires CAP_SERVER. CAP_SERVER also permits
 growth up to 32 MiB for memory-hard password checking. Guest programs
 outside the trusted server cannot open or delete /data/core.
+
+47 TEST_INPUT copies a disposable fixture from opt/mallos/check only for
+the separate check boot profile with CAP_TEST. No normal server or
+workstation application has that permission. The test launcher supplies
+only synthetic input, on a temporary virtual machine.

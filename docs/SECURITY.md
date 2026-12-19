@@ -54,3 +54,15 @@ server-only accounts.bin holds hashes computed using Argon2id with
 fits a 256 MiB VM and follows the [OWASP parameter guidance](https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html).
 The initial names are admin, manager, security, facilities, tenant and
 disabled. See [the database format](DATABASE.md).
+
+The guest computes the same hash with Monocypher, compares 32 bytes in
+constant time, and uses a dummy salt on unknown names. Usernames are
+lowercase alphanumeric with underscore and hyphen, 1–31 characters.
+A third failed attempt starts a persistent 30-second lockout. Disabled
+accounts cannot authenticate. The user record and audit result advance
+in one append. The memory-hard operation is serialized on the server
+and can delay other clients. A connection has at most one user session.
+The server generates a new 256-bit token for each successful login and
+checks it against that connection's in-memory session. Normal idle and
+absolute limits are 300 and 1800 seconds. Heartbeats do not renew user
+activity. No session is restored on reboot.

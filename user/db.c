@@ -40,6 +40,9 @@ static bool valid(const struct record *r) {
         return r->seq == 1 && r->data.config.interval == 2 &&
                r->data.config.idle && r->data.config.idle <= 3600 &&
                r->data.config.lifetime >= r->data.config.idle && r->data.config.lifetime <= 86400;
+    case SIGNED_IN: case FAILED_LOGIN:
+        return id < USERS && (id == 0 ? r->action == FAILED_LOGIN : !!users[id].name[0]) &&
+               r->data.login.failures < 3;
     case ACCOUNT:
         if (!id || id >= USERS || !username(a->name) || !a->role || a->role > TENANT ||
             a->enabled > 1 || ((a->role == TENANT) != !!a->shop))
@@ -82,8 +85,12 @@ static void apply(const struct record *r) {
         stations[r->target] = r->data.device;
         break;
     case SIGNED_IN: case FAILED_LOGIN:
-        if (r->target && r->target < USERS)
-            users[r->target] = r->data.user;
+        if (r->target) {
+            users[r->target].failures = r->data.login.failures;
+            users[r->target].locked = r->data.login.locked;
+            if (r->action == SIGNED_IN)
+                users[r->target].login = r->time;
+        }
         break;
     }
 }

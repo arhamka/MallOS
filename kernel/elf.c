@@ -91,7 +91,7 @@ long spawn(struct process *parent, u64 index, u64 arg) {
         caps = CAP_PRIVATE | CAP_NET | CAP_LISTEN | CAP_FILES | CAP_SERVER;
         break;
     case 10:
-        caps = CAP_PRIVATE | CAP_NET;
+        caps = CAP_PRIVATE | CAP_NET | CAP_TEST;
         break;
     case 8:
         caps = CAP_PRIVATE | CAP_NET | (arg == 1 ? CAP_LISTEN : 0);

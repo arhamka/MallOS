@@ -260,3 +260,13 @@ bootstrap. The first blkdebug injection triggered a sector-zero read
 instead of a home write (one successful read, zero writes). Specifying
 iotype=write isolated the commit window. The database and earlier TCG
 suites passed. Next verify user sign-in against these records.
+
+### Centralized authentication
+
+The server verifies provisioned accounts with guest Argon2id and
+persists failed attempts and lockout with a single journalled append.
+Simultaneous TCG and KVM database tests initially shared a live log.
+The mixed log showed generation zero and a replay count of 13 in the
+same boot. Moved live logs to the per-test private directory. Save only
+the serial and reset evidence under build/<accelerator> after shutdown.
+No monitor key injection is copied to reports.

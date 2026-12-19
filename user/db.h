@@ -28,6 +28,7 @@ struct record {
     union {
         struct station device;
         struct account user;
+        struct { uint64_t locked; uint32_t failures; } login;
         struct { uint32_t interval, idle, lifetime; } config;
         uint8_t raw[144];
     } data;

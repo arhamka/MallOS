@@ -1,6 +1,7 @@
 """Bounded QEMU LAN on private inherited socket pairs, no host IP stack."""
 from pathlib import Path
 import selectors
+import os
 import secrets
 import shutil
 import socket
@@ -16,7 +17,7 @@ from mallfs import create
 class Node:
     def __init__(self, root, node, image, prefix):
         self.id = node
-        self.base = Path("build") / f"{prefix}{image.stem.split('-')[0]}-{node}"
+        self.base = root / f"{prefix}{image.stem.split('-')[0]}-{node}"
         self.serial = self.base.with_suffix(".log")
         self.serial.write_text("")
         variables = root / f"{node}.fd"
@@ -46,6 +47,9 @@ class Node:
             bootstrap = root / "accounts.bin"
             if node == 1 and bootstrap.exists():
                 args += ["-fw_cfg", f"name=opt/mallos/accounts,file={bootstrap}"]
+            check = root / f"{node}.test"
+            if image.stem == "check" and check.exists():
+                args += ["-fw_cfg", f"name=opt/mallos/check,file={check}"]
             if "tcg" in args:
                 args += ["-cpu", "qemu64,+rdrand"]
             self.vm = subprocess.Popen(args, pass_fds=(fd,), stdin=subprocess.PIPE, stdout=monitor)
@@ -74,6 +78,12 @@ class Node:
                 self.vm.kill()
                 self.vm.wait(timeout=3)
         self.vm.stdin.close()
+        reports = Path("build") / os.getenv("ACCEL","auto")
+        reports.mkdir(exist_ok=True)
+        for ext in (".log", ".cpu"):
+            source = self.base.with_suffix(ext)
+            if source.exists():
+                shutil.copyfile(source, reports/source.name)
 
 
 class LAN:

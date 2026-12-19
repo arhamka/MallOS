@@ -46,7 +46,8 @@ enum call {
     SEED,
     WALL_TIME,
     NODE_CONFIG,
-    BOOTSTRAP
+    BOOTSTRAP,
+    TEST_INPUT
 };
 struct capacity {
     unsigned version, inodes, free_inodes, blocks, free_blocks, block_size;
