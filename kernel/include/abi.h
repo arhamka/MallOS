@@ -32,12 +32,23 @@ enum call {
     SCREEN,
     PRESENT,
     CAPACITY,
-    SEEK_FILE
+    SEEK_FILE,
+    SOCK_OPEN,
+    SOCK_BIND,
+    SOCK_LISTEN,
+    SOCK_ACCEPT,
+    SOCK_CONNECT,
+    SOCK_SEND,
+    SOCK_RECV,
+    SOCK_SHUTDOWN,
+    SOCK_CLOSE,
+    SOCK_TIMEOUT
 };
 struct capacity {
     unsigned version, inodes, free_inodes, blocks, free_blocks, block_size;
 };
 enum error {
+    TIMED_OUT = -110,
     IO_ERROR = -5,
     DENIED = -1,
     AGAIN = -11,

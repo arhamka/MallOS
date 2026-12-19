@@ -227,3 +227,12 @@ poll owner enters ethernet_input and sys_check_timeouts. Socket callbacks
 must share the single CPU interrupt exclusion with this poller. sys_now
 uses the 500 Hz tick counter in milliseconds. iptest exercises the raw
 API before user-space integration and has no access to credentials.
+
+## TCP endpoints
+
+A kernel thread polls the NIC every tick when sockets are active.
+The socket layer buffers one receive window per endpoint, acknowledges
+consumption to lwIP only after a successful protected copy and sends
+using TCP_WRITE_FLAG_COPY. Accepted streams remain private to the
+listener until accepted. Monotonic handles are checked against the PCB
+after each sleep. See SYSCALLS.md for the ABI and limits.

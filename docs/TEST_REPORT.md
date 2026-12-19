@@ -260,3 +260,14 @@ exchanged ARP request and reply, ICMP echo and UDP probe bytes. The LAN
 relay discarded the first client TCP data segment, then observed a
 retransmission with the same TCP sequence. Both guests checked exact
 payload bytes and received FIN. This is a kernel transport test only.
+
+## Socket checks
+
+`make sockets` passed with TCG and KVM. Separate Ring 3 processes
+exchanged 24,579 pattern bytes each way using sends up to 4 KiB and
+receives up to 317 bytes. Tests covered an empty nonblocking accept,
+an eight-tick timeout, invalid sources and read-only destinations,
+endpoint ownership across processes, capability denial, server-only
+routing, EOF, double close and filling the pool through TOO_MANY.
+The supervisor checked zero occupied slots after both test programs
+exited. KVM also passed the earlier transport and Ethernet checks.

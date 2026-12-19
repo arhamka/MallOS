@@ -199,3 +199,10 @@ Restricting it to the declared objects fixed that. The port supplies
 the freestanding include surface and PIT sys_now. Both TCG and KVM
 passed transport including forced loss. TCG passed storage, recovery,
 negative, test and ethernet. Next expose process-owned TCP endpoints.
+
+### Ring 3 sockets
+
+Added calls 33–42, a scheduler-driven poll thread, per-process stream
+ownership and capability tests. Two-VM sockets passed on TCG and KVM,
+alongside KVM transport and ethernet and TCG recovery, negative, storage
+and test. Next verify three simultaneous clients and isolated media.

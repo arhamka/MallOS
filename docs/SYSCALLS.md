@@ -119,3 +119,32 @@ zero or MISSING without v2. 32 SEEK_FILE takes fd and absolute byte
 offset in RDI and RSI. Returns the new position, INVALID for directories
 or positions beyond EOF, or BAD_FD. SAVE and READ retain the 4096-byte
 per-call limit. Repeated calls can span all available v2 blocks.
+
+## TCP sockets
+
+The stream ABI uses a separate 32-entry system pool with process-owned
+positive IDs. CAP_NET is required throughout. CAP_LISTEN is additionally
+required for bind, listen and accept. All errors are negative. The user
+register order is RDI, RSI, RDX. Only TCP over the isolated LAN is exposed.
+
+| Number | Call | Arguments | Result |
+|---|---|---|---|
+|33|SOCK_OPEN|none|new socket or TOO_MANY|
+|34|SOCK_BIND|id, port 1024–65535|zero or BUSY|
+|35|SOCK_LISTEN|id, backlog 1–16|zero|
+|36|SOCK_ACCEPT|id|new nonblocking stream|
+|37|SOCK_CONNECT|id, node 1, port|zero when connected, repeat after AGAIN|
+|38|SOCK_SEND|id, source, 1–4096|positive bytes copied, possibly partial|
+|39|SOCK_RECV|id, destination, 1–4096|bytes copied, zero on EOF|
+|40|SOCK_SHUTDOWN|id|close write half|
+|41|SOCK_CLOSE|id|release handle|
+|42|SOCK_TIMEOUT|id, ticks 0–30000|set wait limit for each call|
+
+Default nonblocking operations return AGAIN. Positive wait limits park
+the caller in one-tick increments and return TIMED_OUT (-110) at expiry.
+Close a timed-out connection to cancel the underlying TCP attempt.
+Connection failure reports IO_ERROR. Foreign or closed handles return
+BAD_FD. Termination closes even unaccepted streams. A failed receive
+copy leaves queued bytes intact. The kernel poll thread serializes raw
+callbacks with syscalls using single-CPU interrupt exclusion. It only
+starts for socket-enabled boot profiles.

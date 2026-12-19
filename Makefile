@@ -66,7 +66,7 @@ clean:
 
 -include $(OBJECTS:.o=.d)
 
-PROGRAMS := init worker fault peer draw shell
+PROGRAMS := init worker fault peer draw shell socketprobe
 USER_ELFS := $(addprefix $(BUILD)/user/,$(addsuffix .elf,$(PROGRAMS)))
 $(BUILD)/user/%.elf: user/%.c $(wildcard user/*.h) $(BUILD)/user/runtime.o user/runtime.h kernel/include/abi.h user/linker.ld Makefile
 	@mkdir -p $(@D)
@@ -117,3 +117,7 @@ ethernet: $(BUILD)/nettest.img
 .PHONY: transport
 transport: $(BUILD)/iptest.img
 	python3 scripts/transport.py
+
+.PHONY: sockets
+sockets: $(BUILD)/socktest.img
+	python3 scripts/sockets.py

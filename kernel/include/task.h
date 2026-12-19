@@ -31,7 +31,7 @@ void ready(struct thread *t);
 extern u64 preemptions, boosts, demotions;
 void reap(void);
 #define PROCESSES 16
-enum { CAP_OUTPUT = 1, CAP_SPAWN = 2, CAP_INPUT = 4, CAP_FILES = 8, CAP_IPC = 16, CAP_VIDEO = 32 };
+enum { CAP_OUTPUT = 1, CAP_SPAWN = 2, CAP_INPUT = 4, CAP_FILES = 8, CAP_IPC = 16, CAP_VIDEO = 32, CAP_NET = 64, CAP_LISTEN = 128 };
 struct process {
     struct channel *channel;
     struct file_descriptor {
@@ -68,3 +68,7 @@ long ipc(struct frame *);
 void ipc_check(void);
 extern u64 channels, messages, shared_maps;
 long video_call(struct frame *);
+long socket_call(struct frame *);
+void release_sockets(struct process *);
+void sockets_start(void);
+void socket_test(void);

@@ -97,3 +97,6 @@ Run `make ethernet ACCEL=tcg` (or `ACCEL=kvm`) to boot two dedicated
 test guests on a private Ethernet segment. Inspect build/lan-{1,2}.log.
 
 Use `make transport ACCEL=tcg` for the isolated lwIP echo and loss test.
+
+`make sockets ACCEL=tcg` runs the protected Ring 3 TCP suite. See
+[the socket ABI](docs/SYSCALLS.md) for calls 33–42.
