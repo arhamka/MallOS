@@ -52,10 +52,10 @@ static void io_write(unsigned reg, u32 value) {
 void eoi(void) { lapic[0xb0/4] = 0; }
 
 static u32 gsi[16],flags[16],last;
-void isa_route(unsigned i,unsigned vector){
-    KASSERT(i<16 && gsi[i]<=last);
-    io_write(17+2*gsi[i],lapic[0x20/4] & 0xff000000);
-    io_write(16+2*gsi[i],vector | ((flags[i] & 10)<<12));
+void isa_route(unsigned i, unsigned vector) {
+    KASSERT(i < 16 && gsi[i] <= last);
+    io_write(17 + 2 * gsi[i], lapic[0x20 / 4] & 0xff000000);
+    io_write(16 + 2 * gsi[i], vector | ((flags[i] & 10) << 12));
 }
 
 void route_timer(u64 rsdp, u64 delta) {

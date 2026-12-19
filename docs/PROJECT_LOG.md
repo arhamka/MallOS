@@ -128,3 +128,21 @@ returned FULL. Deleting the nonempty directory returned BUSY.
 - Persist nested MallFS directories and verify namespace and inode limits through recovery. Regression suite passed.
 
 - Reject corrupted boot modules and verify QEMU block read errors leave media untouched. Regression suite passed.
+
+## M3 integration and fairness correction
+
+During integration the extended KVM probe stopped at the existing M2
+fair-share assertion after the first two workers consumed 4,508 and
+4,498 ticks. The other two roles passed. The 64-tick boost discarded
+partial quanta and could put the same under-served worker at the back
+of successive merged queues. The merge now includes the interrupted
+worker and sorts by CPU service since the previous boost with FIFO ties.
+MLFQ levels, quanta, boost interval and acceptance bounds are unchanged.
+All three service counts now print before the assertion. The previously
+failing parallel KVM workload passed with 4,004, 4,002 and 3,994 ticks.
+The parallel TCG stress suite also passed after the correction.
+
+Review also removed a fixed station-name assertion, tested an empty pipe
+during writer exit and made the split queue layout explicit. Two clean
+builds matched all twelve hashes. Every EFI disk contained the expected
+kernel and USTAR module. See TEST_REPORT.md for reproducible checks.

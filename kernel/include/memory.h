@@ -10,7 +10,7 @@ void *memset(void *dst, int value, size_t n);
 void *memcpy(void *dst, const void *src, size_t n);
 
 #define KBASE 0xfffffe8000000000ULL
-#define UEND (1ULL<<47)
+#define UEND (1ULL << 47)
 enum { WRITE = 2, USER = 4, EXEC = 8 };
 extern u64 kernel_root;
 void vm_init(void);
@@ -25,4 +25,4 @@ void heap_init(void);
 extern size_t heap_used;
 void *kmalloc(size_t n);
 bool kfree(void *ptr);
-bool page_share(u64 root,u64 va,u64 physical);
+bool page_share(u64 root, u64 va, u64 physical);

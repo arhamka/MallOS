@@ -92,7 +92,7 @@ void reap(void) {
 }
 
 // Four logical FIFO queues indexed by level. A bounded scan lets a boost
-// merge queues in arrival order without moving blocked or dying threads.
+// merge queues in service order without moving blocked or dying threads.
 static struct thread *pick(void) {
     struct thread *best = idle;
     for (struct thread *t = threads; t < threads+THREADS; ++t) {
@@ -101,6 +101,32 @@ static struct thread *pick(void) {
             (t->level == best->level && t->stamp < best->stamp)) best = t;
     }
     return best;
+}
+
+// Timer wakeups can repeatedly cut the same thread's last slice short.
+// Merge boosted queues by service in the last interval, retaining FIFO
+// ties. Requeue the interrupted thread before ranking it with its peers.
+static void boost_queues(void) {
+    struct thread *order[THREADS];
+    unsigned n = 0;
+    for (struct thread *t = threads; t < threads+THREADS; ++t) {
+        if (t == idle || t->state == UNUSED || t->state == ZOMBIE) continue;
+        t->level = t->slice = 0;
+        t->recent_service = t->run - t->boost_start;
+        t->boost_start = t->run;
+        if (t->state != READY) continue;
+        unsigned j = n++;
+        while (j) {
+            struct thread *prev = order[j-1];
+            if (prev->recent_service < t->recent_service ||
+                (prev->recent_service == t->recent_service && prev->stamp < t->stamp)) break;
+            order[j] = prev;
+            --j;
+        }
+        order[j] = t;
+    }
+    for (unsigned i = 0; i < n; ++i) order[i]->stamp = ++sequence;
+    ++boosts;
 }
 
 static bool timer(void) {
@@ -127,9 +153,7 @@ static bool timer(void) {
             t->wake = 0;
             ready(t);
         }
-        if (boost && t != idle && t->state != UNUSED) t->level = t->slice = 0;
     }
-    if (boost) ++boosts;
     struct thread *best = pick();
     return rotate || boost || (best != idle && (current == idle || best->level < current->level));
 }
@@ -139,6 +163,7 @@ struct frame *schedule(struct frame *f) {
     reap();
     current->frame = f;
     if (current->state == RUNNING) ready(current);
+    if (f->vector == 32 && ticks%BOOST == 0) boost_queues();
     struct thread *next = pick();
     if (!next) panic("scheduler deadlock before idle initialization");
     KASSERT(next && next->state == READY);
@@ -266,11 +291,12 @@ void scheduler_test(void) {
     log_start("MLFQ","duration=");
     serial_number(STRESS_TICKS);
     for (int i = 2; i <= 4; ++i) {
-        KASSERT(service[i] > STRESS_TICKS/4 && service[i] < STRESS_TICKS*5/12);
         serial_write(" run=");
         serial_number(service[i]);
     }
     serial_write("\n");
+    for (int i = 2; i <= 4; ++i)
+        KASSERT(service[i] > STRESS_TICKS/4 && service[i] < STRESS_TICKS*5/12);
     starvation_test();
     KASSERT(heap_used == initial);
     log_start("PASS", "Preemptive MLFQ fairness boosts and idle\n");

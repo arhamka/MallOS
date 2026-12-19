@@ -12,6 +12,7 @@ struct thread {
     struct rwlock *held[4];
     unsigned depth;
     u64 run, wait, wake, stamp, since;
+    u64 boost_start, recent_service;
     unsigned level, slice;
     enum state state;
     struct frame *frame;
@@ -30,10 +31,13 @@ void ready(struct thread *t);
 extern u64 preemptions, boosts, demotions;
 void reap(void);
 #define PROCESSES 16
-enum { CAP_OUTPUT = 1, CAP_SPAWN = 2, CAP_INPUT=4,CAP_FILES=8,CAP_IPC=16,CAP_VIDEO=32 };
+enum { CAP_OUTPUT = 1, CAP_SPAWN = 2, CAP_INPUT = 4, CAP_FILES = 8, CAP_IPC = 16, CAP_VIDEO = 32 };
 struct process {
     struct channel *channel;
-    struct file_descriptor {struct node *node; unsigned pos,flags;} fd[FD_LIMIT];
+    struct file_descriptor {
+        struct node *node;
+        unsigned pos, flags;
+    } fd[FD_LIMIT];
     u64 pid, parent, space, uid, caps;
     const char *role;
     const char *application;
@@ -57,10 +61,10 @@ void program_test(void);
 void diagnostics(void);
 void display_core(u64 ticks, u64 switches, u64 pages, u64 calls, u64 faults, u64 queued);
 struct thread *idle_thread(void);
-bool store_user(struct process *,u64,const void *,size_t);
+bool store_user(struct process *, u64, const void *, size_t);
 extern bool probe_mode;
 void disconnect(struct process *);
 long ipc(struct frame *);
 void ipc_check(void);
-extern u64 channels,messages,shared_maps;
+extern u64 channels, messages, shared_maps;
 long video_call(struct frame *);

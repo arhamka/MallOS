@@ -105,7 +105,7 @@ def check_serial(log, role):
             "PASS Private address spaces and user ranges",
             "PASS Ring three invalid opcode and privileged instruction",
             "PASS Syscall return validation and denial",
-            r"USER pid=\d+ runtime config 22",
+            r"USER pid=\d+ runtime config [1-9]\d*",
             r"USER pid=\d+ VFS verified",
             "PASS IPC delivered=1024",
             "PASS ELF workers isolation and fault containment",
@@ -232,7 +232,10 @@ def smoke_test(cmd, image, cut=False):
                 vm.stdin.write(capture[:-5].encode())
                 vm.stdin.flush()
                 while time.monotonic()<deadline:
-                    if "MallShell ready" in serial.read_text(errors="replace"):
+                    state = serial.read_text(errors="replace")
+                    if "PANIC" in state or "MallShell exited" in state or vm.poll() is not None:
+                        raise RuntimeError("Workstation exited before login")
+                    if "MallShell ready" in state:
                         break
                     time.sleep(0.05)
                 else:

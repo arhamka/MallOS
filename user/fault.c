@@ -12,14 +12,15 @@ void application(long which) {
         *(volatile char *)0x400000 = 1;
         break;
     case 3: {
-        long page = call(GROW,4096,0);
+        long page = call(GROW, 4096, 0);
         CHECK(page > 0);
         *(volatile unsigned char *)page = 0xc3;
         ((void (*)(void))page)();
         break;
     }
     default:
-        for (;;) call(SLEEP,100,0);
+        for (;;)
+            call(SLEEP, 100, 0);
     }
     stop(1);
 }

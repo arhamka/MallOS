@@ -8,14 +8,14 @@
 #include "console.h"
 
 #define REQUEST(section_name) __attribute__((used, section(section_name))) static volatile
-REQUEST(".limine_requests_start") LIMINE_REQUESTS_START_MARKER
-REQUEST(".limine_requests") LIMINE_BASE_REVISION(3)
-REQUEST(".limine_requests_end") LIMINE_REQUESTS_END_MARKER
+REQUEST(".limine_requests_start")
+LIMINE_REQUESTS_START_MARKER REQUEST(".limine_requests") LIMINE_BASE_REVISION(3)
+    REQUEST(".limine_requests_end") LIMINE_REQUESTS_END_MARKER
 
-#define BOOT_REQUEST(type, name, request_id) \
-    REQUEST(".limine_requests") struct limine_##type##_request name = { .id = request_id }
+#define BOOT_REQUEST(type, name, request_id)                                                       \
+    REQUEST(".limine_requests") struct limine_##type##_request name = {.id = request_id}
 
-BOOT_REQUEST(bootloader_info, loader, LIMINE_BOOTLOADER_INFO_REQUEST);
+    BOOT_REQUEST(bootloader_info, loader, LIMINE_BOOTLOADER_INFO_REQUEST);
 BOOT_REQUEST(firmware_type, firmware, LIMINE_FIRMWARE_TYPE_REQUEST);
 BOOT_REQUEST(executable_file, executable, LIMINE_EXECUTABLE_FILE_REQUEST);
 BOOT_REQUEST(framebuffer, video, LIMINE_FRAMEBUFFER_REQUEST);
@@ -26,7 +26,8 @@ BOOT_REQUEST(module, modules, LIMINE_MODULE_REQUEST);
 BOOT_REQUEST(executable_address, location, LIMINE_EXECUTABLE_ADDRESS_REQUEST);
 
 static _Noreturn void halt(void) {
-    for (;;) __asm__ volatile ("cli; hlt");
+    for (;;)
+        __asm__ volatile("cli; hlt");
 }
 
 _Noreturn void panic(const char *reason) {
@@ -50,9 +51,14 @@ bool probe_mode;
 static const char *boot_role(void) {
     KASSERT(executable.response && executable.response->executable_file);
     const char *cmdline = executable.response->executable_file->cmdline;
-    if (cmdline && equal(cmdline,"role=probe")) {probe_mode=true;return "server";}
-    if (cmdline && equal(cmdline, "role=server")) return "server";
-    if (cmdline && equal(cmdline, "role=workstation")) return "workstation";
+    if (cmdline && equal(cmdline, "role=probe")) {
+        probe_mode = true;
+        return "server";
+    }
+    if (cmdline && equal(cmdline, "role=server"))
+        return "server";
+    if (cmdline && equal(cmdline, "role=workstation"))
+        return "workstation";
     panic("Invalid boot role");
 }
 
@@ -126,12 +132,13 @@ _Noreturn void kernel_main(void) {
     vm_init();
     heap_init();
     devices_init();
-    ps2_init(fb->width,fb->height);
+    ps2_init(fb->width, fb->height);
     disk_init();
     vfs_init();
-    KASSERT(modules.response && modules.response->module_count==1 && modules.response->modules && modules.response->modules[0]);
-    const struct limine_file *rd=modules.response->modules[0];
-    initrd(rd->address,rd->size);
+    KASSERT(modules.response && modules.response->module_count == 1 && modules.response->modules &&
+            modules.response->modules[0]);
+    const struct limine_file *rd = modules.response->modules[0];
+    initrd(rd->address, rd->size);
     mallfs_init();
     thread_test();
     scheduler_test();
@@ -141,19 +148,35 @@ _Noreturn void kernel_main(void) {
     ring_test();
     syscall_test();
     program_test();
-    if(probe_mode){long pid=spawn(NULL,4,0);int status;KASSERT(pid>0);while(!collect(0,pid,&status))sleep_ticks(1);KASSERT(!status);}
+    if (probe_mode) {
+        long pid = spawn(NULL, 4, 0);
+        int status;
+        KASSERT(pid > 0);
+        while (!collect(0, pid, &status))
+            sleep_ticks(1);
+        KASSERT(!status);
+    }
     diagnostics();
     service_stats(true);
     log_start("PASS", "Core checks complete\n");
-    if(equal(role,"workstation")){
-        sleep_ticks(HZ/2);
-        long pid=spawn(NULL,5,0);
-        KASSERT(pid>0);
+    if (equal(role, "workstation")) {
+        sleep_ticks(HZ / 2);
+        long pid = spawn(NULL, 5, 0);
+        KASSERT(pid > 0);
         int status;
-        while(!collect(0,pid,&status)){sleep_ticks(250);service_stats(false);}
-        log_start("ERROR","MallShell exited status=");serial_number(status);serial_write("\n");
+        while (!collect(0, pid, &status)) {
+            sleep_ticks(250);
+            service_stats(false);
+        }
+        log_start("ERROR", "MallShell exited status=");
+        serial_number(status);
+        serial_write("\n");
     }
-    if(equal(role,"server"))for(;;){sleep_ticks(5*HZ);service_stats(true);}
+    if (equal(role, "server"))
+        for (;;) {
+            sleep_ticks(5 * HZ);
+            service_stats(true);
+        }
     current->state = BLOCKED;
     yield();
     panic("Boot thread resumed");
