@@ -127,6 +127,9 @@ _Noreturn void kernel_main(void) {
     ring_test();
     syscall_test();
     program_test();
+    diagnostics();
     log_start("PASS", "Core checks complete\n");
-    halt();
+    current->state = BLOCKED;
+    yield();
+    panic("Boot thread resumed");
 }

@@ -47,3 +47,6 @@ struct frame *syscall(struct frame *f);
 void syscall_test(void);
 long spawn(struct process *parent, u64 program, u64 arg);
 void program_test(void);
+void diagnostics(void);
+void display_core(u64 ticks, u64 switches, u64 pages, u64 calls, u64 faults, u64 queued);
+struct thread *idle_thread(void);

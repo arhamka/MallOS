@@ -89,6 +89,9 @@ void program_test(void) {
     KASSERT(collect(0,test->pid,&status));
     long pid = spawn(NULL,0,0);
     KASSERT(pid > 0);
+    diagnostics();
+    sleep_ticks(8);
+    diagnostics();
     while (!collect(0,pid,&status)) sleep_ticks(4);
     log_start("INFO","init status=");
     serial_number(status);

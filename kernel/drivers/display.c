@@ -1,3 +1,4 @@
+#include "task.h"
 #include <limine.h>
 #include "console.h"
 
@@ -118,4 +119,18 @@ void display_panic(const char *reason) {
         x = text(x, y, ch, 2, TEXT);
     }
     text(32, y + 44, "CPU halted", 2, MUTED);
+}
+
+void display_core(u64 ticks, u64 switches, u64 pages, u64 calls, u64 faults, u64 queued) {
+    if (screen->height < 540) return;
+    const char *labels[] = {"Ticks", "Switches", "Free pages", "Syscalls", "Faults", "Ready"};
+    u64 values[] = {ticks,switches,pages,calls,faults,queued};
+    u64 x = (screen->width-536)/2, y = (screen->height-246)/2+280;
+    rect(x,y,536,92,NAVY);
+    rect(x,y,536,2,BORDER);
+    for (int i = 0; i < 6; ++i) {
+        u64 left = x+(i%2)*280, top = y+18+(i/2)*26;
+        text(left,top,labels[i],2,MUTED);
+        number(left+144,top,values[i]);
+    }
 }

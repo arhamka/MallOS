@@ -30,6 +30,43 @@ def command(image, variables):
     ]
 
 
+def check_core(log):
+    def rows(kind):
+        return [dict((k, int(v)) for k, v in re.findall(r"(\w+)=(\d+)", line))
+                for line in log.splitlines() if f"] {kind} " in line]
+
+    stats, vectors = rows("STATS"), rows("VECTORS")
+    if len(stats) != 3 or len(vectors) != 3:
+        raise RuntimeError("Missing runtime snapshots")
+    for s, v in zip(stats, vectors):
+        if not (s["allocated"] + s["free"] == s["pages"] and
+                s["uptime_ms"] == s["ticks"] * 2 and
+                s["ticks"] == v["v32"] and s["faults"] == v["v14"] and
+                s["syscalls"] == v["v128"] and
+                sum(x for k, x in v.items() if k.startswith("v")) == v["total"]):
+            raise RuntimeError(f"Inconsistent accounting {s} {v}")
+    first, live, end = stats
+    if not (first["ticks"] < live["ticks"] < end["ticks"] and
+            end["free"] > first["free"] and end["heap_bytes"] < first["heap_bytes"] and
+            end["switches"] >= 20000 and end["preemptions"] >= 150 and
+            end["boosts"] >= 18 and end["demotions"] >= 100 and end["idle_ticks"] >= 4 and
+            end["faults"] == 6 and end["syscalls"] > 40 and
+            all(end[f"q{i}"] == 0 for i in range(4))):
+        raise RuntimeError(f"Unexpected scheduler or memory counters {end}")
+    workers = re.findall(r"USER pid=(\d+) worker isolated and preempted", log)
+    if len(workers) != 2 or len(set(workers)) != 2 or "INFO init status=0" not in log:
+        raise RuntimeError("Worker identity or init exit mismatch")
+    for pid in workers:
+        if f"DENY pid={pid} syscall=10" not in log:
+            raise RuntimeError("Missing capability denial")
+    if not rows("PROC") or not any(t["pid"] for t in rows("THREAD")):
+        raise RuntimeError("Missing process or thread statistics")
+    faults = re.findall(r"FAULT vector=14 error=(\w+) .*?cs=0x23 .*?cr2=(\w+)", log)
+    if faults != [("0x6", "0x10000000"), ("0x5", "0xffffffff80000000"),
+                  ("0x7", "0x400000"), ("0x15", "0x10000000")]:
+        raise RuntimeError(f"Unexpected user page faults {faults}")
+
+
 def check_serial(log, role):
     patterns = [
         r"INFO MallOS x86_64 kernel entry",
@@ -61,6 +98,7 @@ def check_serial(log, role):
         ]
         if "PANIC" in log:
             raise RuntimeError("Unexpected kernel panic")
+        check_core(log)
     for pattern in patterns:
         match = re.search(r"\[\+\d+ tsc\] " + pattern + "\n", log)
         if not match:
@@ -92,6 +130,8 @@ def check_screen(path, role):
             "server": [".###.", "#...#", "#....", ".###.", "....#", "#...#", ".###."],
             "workstation": ["#...#", "#...#", "#...#", "#...#", "#.#.#", "#.#.#", ".#.#."],
         }[role]
+        if glyph(372, 535, 2, "8fa3bf") != ["#####"] + ["..#.."] * 6:
+            raise RuntimeError("Missing kernel tick display")
         status = ["#####", "#....", "#....", "####.", "#....", "#....", "#...."]
         if glyph(402, 469, 2, "14b8a6") != status:
             raise RuntimeError("Missing first boot status on framebuffer")

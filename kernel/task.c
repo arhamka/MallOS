@@ -231,3 +231,4 @@ struct thread *user_thread(struct process *p, u64 ip, u64 arg) {
     f->ss = f->ds = f->es = 0x1b;
     return t;
 }
+struct thread *idle_thread(void) { return idle; }
