@@ -1,7 +1,7 @@
-# M2 syscall ABI
+# MallOS syscall ABI
 
 A 64-bit Ring 3 caller executes `int $0x80` with the call number in RAX,
-argument 1 in RDI and argument 2 in RSI. Unused arguments are ignored.
+arguments in RDI, RSI and RDX. Unused arguments are ignored.
 RAX returns a signed 64-bit result. Other integer registers, the user stack
 and flags are restored by the interrupt stub and IRETQ. Inline assembly
 uses memory and condition-code clobbers. See [the shared numbers](../kernel/include/abi.h),
@@ -15,16 +15,16 @@ uses memory and condition-code clobbers. See [the shared numbers](../kernel/incl
 | 3 | YIELD | | | 0 after rejoining the current queue |
 | 4 | SLEEP | Ticks | | 0 after at least 1–30,000 requested ticks |
 | 5 | EXIT | Status 0–127 | | Terminates all threads in this process |
-| 6 | GROW | 4096 | | Base VA of one new zeroed RW/NX page. Limit 256 pages |
+| 6 | GROW | 4096 | | Base VA of one new zeroed RW/NX page. Limit 256 pages, 4096 with CAP_VIDEO |
 | 7 | THREAD | Executable user VA | Argument | New TID. The entry receives the argument in RDI on its own stack |
 | 8 | THREAD_EXIT | | | Terminates this thread. The last live thread exits the process with status zero |
 | 9 | CLOCK | | | Delivered timer ticks since PIT setup, nominally 500 Hz |
-| 10 | SPAWN | Program index | Argument | Child PID. CAP_SPAWN permits worker (1) or fault (2) |
+| 10 | SPAWN | Program index | Argument | Child PID. CAP_SPAWN permits worker (1), fault (2) or IPC peer (3) |
 | 11 | WAIT | Child PID | | Nonblocking collection returns status once, or AGAIN while live |
 | 12 | KILL | Child PID | | 0 after terminating a live direct child with status 9. Requires CAP_SPAWN |
 
-The kernel starts embedded init (index 0) with both capabilities. Children
-inherit its UID and only CAP_OUTPUT. A denied capability is logged before
+The kernel starts init (index 0) from the read-only archive. Children
+inherit its UID and CAP_OUTPUT. Only the peer also gets CAP_IPC. A denied capability is logged before
 the handler runs. A fault terminates the process with status 128 + vector.
 Every successful thread or process entry must explicitly exit. There is
 no caller to return to. Heap pages are released at process collection.
@@ -42,3 +42,71 @@ OUTPUT checks its length before copying. Each page is walked in the
 caller's root with the user bit required at every level. A failed copy
 produces no partial output. Kernel handlers use the supervisor direct map.
 Interrupt exclusion protects these short operations on the single CPU.
+
+## M3 calls
+
+The M2 numbers remain stable. All scalar words are 64-bit registers.
+Struct layouts below use little-endian 32-bit fields. A failed output
+range check returns BAD_ADDRESS before consuming a record. Private memory
+is accessed through checked supervisor aliases. No syscall maps the
+hardware framebuffer or grants port access.
+
+| RAX | Operation | RDI | RSI | RDX | Result |
+|---:|---|---|---|---|---|
+|13|INPUT|event destination|||32 or AGAIN when empty|
+|14|OPEN|NUL path|flags||descriptor 0–7|
+|15|CLOSE|fd|||0|
+|16|READ|fd|destination|1–4096|bytes or 0 at EOF|
+|17|SAVE|fd|source|1–4096|bytes written at current offset|
+|18|LIST|directory fd|info destination||1 entry or 0 at end|
+|19|STAT|fd|info destination||0|
+|20|UNLINK|NUL path|||0 after removal|
+|21|CONNECT|numeric name|1 create, 0 join||0|
+|22|SEND|source|1–64 bytes||bytes queued|
+|23|RECEIVE|destination|1–64 bytes||one message, FULL retains it|
+|24|PIPE_PUSH|source|1–64 bytes||bytes written|
+|25|PIPE_PULL|destination|1–64 bytes||available bytes, 0 at EOF|
+|26|SHARE||||RW/NX shared page at 0x20000000|
+|27|SIGNAL|positive 31-bit mask|||0 after setting bits|
+|28|OBSERVE|positive 31-bit mask|||matching bits, consumed|
+|29|SCREEN||||height in upper 32 bits and width below|
+|30|PRESENT|area pointer|||0 on success|
+
+Init has output, spawn, IPC and file modification authority. The
+disposable probe also grants init input. Only the kernel starts the
+drawing probe and shell with CAP_VIDEO. The shell receives CAP_INPUT.
+Both have CAP_OUTPUT. READ requires owner or other read permission.
+Mutation requires CAP_FILES and a writable filesystem. OPEN flags are
+0 for reading, 1 for read/write, 3 to open or create, 7 to open or
+create a directory. Existing files keep their length. No append or
+implicit truncation. Paths are absolute, at most 95 bytes, with nonempty
+1–31 byte components. Dot components and trailing slashes are invalid
+except the root slash. Info consists of a 32-byte NUL-padded name followed
+by kind (1 directory, 2 file), mode, UID and size. Directory deletion
+requires an empty directory. Opening any handle prevents deletion.
+
+An event holds type, code, down, mods, ch, x, y, buttons, in that order.
+Type 1 uses translated set 1 make codes with bit 7 marking E0. Down is
+1 on press or repeat. Modifiers use bits 0–3 for Shift, Ctrl, Alt and
+Caps Lock. Ch carries US ASCII on press including 8, 9, 10 and 27.
+Arrow keys use codes 200, 203, 205 and 208. Type 2 supplies bounded
+absolute pixel coordinates from relative motion. Buttons use bits 0–2
+for left, right and middle. Input requires writable memory and CAP_INPUT.
+
+IPC operations require CAP_IPC. One process may attach to one of eight
+channels. The creator's direct child of the same UID can join once.
+A channel contains one eight-message FIFO, one 256-byte stream, flags
+and an optional shared page. Use one direction per FIFO. Queue space,
+data and notifications block by parking the thread. Peer exit wakes
+waiters and permits buffered reads to drain. New writes fail with
+IO_ERROR. Last detach frees the frame and queue storage.
+
+PRESENT takes signed x, y, width, height. Only positive rectangles wholly
+inside the display are valid. GROW must first cover the complete packed
+0x00RRGGBB canvas at 0x10000000. Pitch and native channel conversion
+are handled by the driver. See user/runtime.h for wrappers. Applications
+define application(long), and returning exits with zero. print accepts
+%s, %u and %% within the existing 256-byte OUTPUT limit.
+
+Additional errors are MISSING (-2), IO_ERROR (-5), BAD_FD (-9),
+BUSY (-16), NOT_DIR (-20), TOO_MANY (-24) and FULL (-28).

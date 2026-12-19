@@ -146,3 +146,12 @@ Review also removed a fixed station-name assertion, tested an empty pipe
 during writer exit and made the split queue layout explicit. Two clean
 builds matched all twelve hashes. Every EFI disk contained the expected
 kernel and USTAR module. See TEST_REPORT.md for reproducible checks.
+
+## Verified M3 checkpoint
+
+Code checkpoint 10e489a passed clean TCG and host KVM normal, input,
+graphics, storage, recovery and negative boots. The workstation reached
+native login in 7.03 s on TCG and 5.98 s on KVM. The application has
+no centralized authentication or network service yet. The next explicit
+authorization is for M4. Main is unchanged. Keep the project-wide
+one-hour reliability soak on the final testing list.

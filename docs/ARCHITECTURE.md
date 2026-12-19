@@ -1,9 +1,9 @@
-# M2 kernel architecture
+# MallOS kernel architecture
 
 Both UEFI images still boot the same ELF. After the M1 role banner, the
 kernel runs the dependency-ordered checks in [boot.c](../kernel/boot.c).
-The boot thread supervises the demonstrations. After collection it blocks
-and the idle thread continues receiving interrupts.
+The boot thread supervises the demonstrations. After collection it supervises the shell or reports server state.
+The idle thread runs when nothing else is ready.
 
 ## CPU and interrupts
 
@@ -58,7 +58,7 @@ scan. Levels 0–3 represent urgent, interactive, normal and background work.
 New workers start at 2. The configurable quanta default to 1, 2, 4 and
 8 ticks. Spent slices survive a yield or sleep. Expiration demotes one
 level, rotating at the bottom. Higher priority wakeups preempt on the tick.
-Every 64 ticks a boost resets levels and slices, preserving ready order.
+Every 64 ticks a boost resets levels and slices, merging by least service over the preceding interval with FIFO ties.
 Idle is excluded from queue selection until all queues are empty.
 The scheduler counts actual switches, preemptions, boosts, demotions,
 wait and run ticks. Diagnostics capture process and thread state over COM1
@@ -66,8 +66,8 @@ and a subset on screen.
 
 ## Executables
 
-M2 embeds three separately linked static ELF64 files in kernel rodata.
-This keeps the boot path independent of the M3 initrd. The loader accepts
+M2 originally embedded three separately linked static ELF64 files in kernel rodata.
+M3 replaces this packaging with the initrd described below. The loader accepts
 little-endian x86-64 ET_EXEC with 1–8 page-aligned PT_LOAD segments in
 [0x400000, 0x800000), R/RX/RW only. It bounds file and memory sizes,
 rejects overlap and requires an entry within file-backed executable bytes.
@@ -115,3 +115,50 @@ clear and flush sector 1. Recovery validates the committed pair before
 idempotent replay. This assumes atomic sector writes and working flush.
 The last three sectors are reserved for disposable test controls and
 block probes. No database or multi-file transaction is provided.
+
+## Scheduling, synchronization and IPC
+
+The M3 kernel stays single-CPU. Spin locks save and mask interrupts.
+Mutexes are exclusive acquisitions of the reader-writer lock. Each
+thread checks up to four acquisitions against strictly increasing
+ranks and enforces reverse release order. Recursive acquisition, reverse
+order and wrong-owner release fail immediately. Tests deliberately make
+three rejected calls. Do not sleep with a spin lock or exit holding a lock.
+Counting semaphores and condition variables use a wait key in the TCB.
+Condition wait atomically drops the associated mutex, parks the thread
+and reacquires it before returning. Check predicates in a loop.
+
+Syscall waiters on a channel keep their kernel continuation on the
+thread stack and yield via vector 129. Wakeup requeues all matching
+blocked threads. Closed peers wake them too. The channel owns its page,
+and bit 9 marks borrowed leaf PTEs so page-table teardown cannot free
+the frame twice. No executable shared mapping exists. Process exit closes
+descriptors and disconnects the endpoint before the parent can reap it.
+See [the M3 ABI](SYSCALLS.md) for limits and return values.
+
+## Native graphics and MallUI
+
+The same kernel boots both roles. Core Server retains the M2 screen and
+periodically reports driver and service state over serial. After init
+exits and the core snapshot is displayed, the workstation supervisor
+starts /boot/bin/shell.elf at CPL 3. User code allocates and owns the
+back buffer. The kernel validates dirty rectangles and copies scanlines
+via the direct map. No raw framebuffer mapping is shared. The input
+loop restores a small saved cursor patch, redraws changed controls and
+presents the cursor again. It sleeps two ticks on an empty FIFO.
+
+user/graphics.c provides clipped surfaces, lines, fills, borders, glyphs
+and alpha masks. The four ASCII faces in assets/atlas were rasterized
+from DejaVu Sans with scripts/font.py on the build host. The bundled
+[font license](../assets/font-license) covers the glyphs. The checkout
+includes the atlas for offline builds. MallOS draws the logo and floor
+illustration procedurally. No host rendering engine runs in the guest.
+
+user/ui.h defines colors, spacing, layout stacks, view focus and controls.
+User code composes labels, panels, indicators and dialogs with the
+controls. Dispatch skips disabled items, supports reverse Tab and
+returns a button index on keyboard activation or matching press and
+release. Text controls track insertion points with a 64-byte bound.
+The shell reads assets/station via the VFS. The wider layout shows
+the floor illustration, while smaller screens center the form alone.
+The submission path clears the secret and never accepts credentials.

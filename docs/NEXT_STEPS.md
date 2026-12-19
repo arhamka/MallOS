@@ -1,12 +1,16 @@
-# Next steps after M2
+# Next steps after M3
 
-Keep `feature/kernel-core` separate from `main` pending review and
-authorization. Preserve the M1 tag. Reproduce the [integration checks](TEST_REPORT.md)
-before merging.
+Keep feature/userland-gui separate from main pending explicit review
+and merge authorization. Preserve the M1 tag and M2 history.
+[Reproduce the checks](TEST_REPORT.md) when changing toolchains.
 
-M3 requires separate authorization. Its first task is PS/2 controller
-initialization and bounded keyboard IRQ delivery using the MADT routing
-and scheduler established in M2. Verify key events on both images before
-adding mouse support, disk access, initrd loading and the first MallShell
-login screen. Keep mall device operations simulated and preserve the
-project's life-safety exclusions.
+M4 needs explicit authorization. The first task is isolated VirtIO
+network discovery and bidirectional traffic between two QEMU nodes.
+Follow with the specified network stack, authenticated encrypted
+channel, server-side identity and role checks, and delivery of the first
+server event. Replace the M3 unavailable response only after end-to-end
+authentication is verified. No production credentials belong in images.
+
+Keep the project-wide one-hour reliability soak, scheduler comparisons
+and broader security tests on the final acceptance list. Keep mall
+equipment simulated. All life-safety exclusions remain in force.

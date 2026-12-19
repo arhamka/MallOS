@@ -1,12 +1,13 @@
 # MallOS
 
 MallOS is a freestanding x86-64 operating system for the simulated mall
-described in the [project specification](docs/PROJECT_SPEC.md). **M2 kernel core**
-boots Core Server and Workstation through the shared M1 loader and kernel
-entry. Both run memory and scheduling checks, start ELF64 init at Ring 3,
-execute two isolated workers and contain deliberate faults. After the
-checks the display retains a counter snapshot and the CPU runs the
-interruptible idle thread. There is no login prompt yet.
+described in the [project specification](docs/PROJECT_SPEC.md). **M3** boots
+one kernel in two roles. Core Server retains the diagnostics screen.
+Workstation launches the native Ring 3 MallShell login after the
+M1 and M2 checks. Type in either field, Tab or Shift+Tab to move focus,
+use the arrows and Backspace to edit, and press Enter or click Log in.
+Escape clears both fields. Use synthetic input only. There is no
+network connection or centralized authentication until M4.
 
 See [architecture](docs/ARCHITECTURE.md), [syscall ABI](docs/SYSCALLS.md),
 [test report](docs/TEST_REPORT.md), [limitations](docs/KNOWN_ISSUES.md)
@@ -24,8 +25,10 @@ against their SHA-256 manifest.
 | `make` | Build `build/mallos.elf`, `build/server.img` and `build/workstation.img` |
 | `make run-server` | Boot the Core Server image in a QEMU window with serial output in the terminal |
 | `make run-workstation` | Boot the Workstation image the same way |
-| `make test` | Run bounded headless tests for both roles and a deliberately invalid boot role |
+| `make test` | Test both roles, invalid role, input, storage, graphics and isolation |
 | `make stress ACCEL=tcg` | Extend each scheduler workload to 12,000 ticks with a 90-second VM deadline |
+| `make recovery` | Reboot a disposable MallFS disk, cut power after a flushed commit, replay and reject corruption |
+| `make negative` | Boot a damaged archive and inject a block read failure |
 | `make verify` | Check the vendored loader, header and licence |
 | `make clean` | Remove all generated files in `build/` |
 
@@ -40,14 +43,14 @@ software emulation or `make test ACCEL=kvm` to require KVM.
    a 64 MiB FAT32 EFI System Partition (MBR type 0xEF, LBA 2048). No
    mounts or privileged disk access are needed.
 2. [The launcher](scripts/qemu.py) starts a Q35 VM with 256 MiB RAM, a
-   read-only virtio disk and no network. OVMF uses read-only
+   read-only VirtIO boot disk, separate 4 MiB data disk and no network. OVMF uses read-only
    `/usr/share/OVMF/OVMF_CODE_4M.fd` and a private writable copy of
    `OVMF_VARS_4M.fd` for each VM.
 3. UEFI starts `/EFI/BOOT/BOOTX64.EFI`. Limine reads
    [limine.conf](boot/limine.conf) and loads `/boot/mallos.elf`. Both
    images offer both entries, with a one-second timeout and different
    defaults. Each entry passes exactly `role=server` or `role=workstation`.
-   Missing and unknown values trigger a panic.
+   Missing and unknown values trigger a panic. Only the dedicated test image uses role=probe.
 4. [The linker script](kernel/arch/x86_64/linker.ld) places the kernel at
    `0xffffffff80000000` and retains Limine's writable requests. The
    [assembly entry](kernel/arch/x86_64/entry.asm) aligns the bootloader
@@ -56,22 +59,25 @@ software emulation or `make test ACCEL=kvm` to require KVM.
    It checks the framebuffer, firmware, loader, role, memory map, higher-half
    direct map and ACPI RSDP. The memory total includes only ranges marked
    usable. The kernel uses the RSDP to locate the ACPI MADT.
-   Boot modules are optional and the built-in M2 programs require none.
+   Limine supplies a required USTAR initrd containing the applications, station configuration, font atlas and license.
 6. COM1 runs at 115200 8N1. Log timestamps are elapsed TSC ticks from
    serial initialization. The display driver draws into a 32-bit RGB
    framebuffer using its pitch and channel shifts. A panic reports its
    reason on serial and on screen if the display has been initialized.
 
-## Test evidence
+## Media and test evidence
 
-`make test` checks ordered serial markers and samples glyphs in QEMU
-screen captures at 1280 × 720. The invalid image must reach the panic
-path. Normal tests also check M2 counters, isolation, fault codes, preemption
-and the tick label. Each standard VM has a 30-second deadline and is
-stopped on completion or error. Inspect `build/{server,workstation,invalid}.log` and the matching
-`.png`, `.cpu.log` and `.monitor.log` files. The next run overwrites these files.
-The [CI workflow](.github/workflows/boot.yml) runs these
-checks with TCG on pushes and pull requests.
+The interactive launcher creates disks/server.raw and disks/workstation.raw
+on first use. They survive make clean. The probe and automated recovery
+tests use temporary files. Only attach dedicated virtual images. The OS
+is for simulation and has no control path to life-safety equipment.
 
-See the [project log](docs/PROJECT_LOG.md) for measured results and
-remaining milestones.
+The tests check ordered serial markers, fault codes, resource counts,
+preemption and framebuffer pixels. QEMU monitor injection drives real
+PS/2 devices. The standard deadline is 30 seconds per VM. Inspect
+build/login.png, build/masked.png, build/unavailable.png and the matching
+role .log, .monitor.log and .cpu.log files. Subsequent tests replace them.
+Recovery overwrites server.log with the intentional rejection case.
+The [CI workflow](.github/workflows/boot.yml) targets TCG.
+
+See the [project log](docs/PROJECT_LOG.md) and [test report](docs/TEST_REPORT.md).

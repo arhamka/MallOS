@@ -1,3 +1,135 @@
+# MallOS M3 verification
+
+Verified 19 December 2026 on feature/userland-gui at code checkpoint
+10e489a. The starting tree was clean at 955d5b4. Before implementation
+both TCG and host KVM passed the original three-image suite. See the
+[project log](PROJECT_LOG.md) for baseline measurements. All normal
+M3 tests still require the M1 framebuffer glyphs, M2 fault vectors,
+per-worker preemption, syscall and memory checks below. The expected
+module count is now one. The workstation is sampled before the shell
+replaces the original diagnostics screen.
+
+## Reproduction
+
+Use the [audited environment](../ENVIRONMENT.md). Run in Bash from the
+repository root. Use KVM where the host exposes it.
+
+```bash
+set -e
+make -s clean
+make -s -j6 all build/invalid.img build/probe.img
+hashes=$(sha256sum build/mallos.elf build/initrd.tar build/user/*.elf build/*.img)
+make -s clean
+make -s -j6 all build/invalid.img build/probe.img
+printf '%s\n' "$hashes" | sha256sum -c -
+for file in build/*.img
+do
+    for object in mallos.elf initrd.tar
+    do
+        mcopy -i "$file@@1048576" "::/boot/$object" - | cmp - "build/$object"
+    done
+done
+for accel in tcg kvm
+do
+    make -s -j2 recovery negative ACCEL="$accel"
+    make -s -j6 test ACCEL="$accel"
+done
+```
+
+All twelve SHA-256 checks and all eight extracted-file comparisons
+passed. The builds used warnings as errors. Checksums depend on the
+toolchain and source path. The two normal builds produced these values.
+
+| Artifact | SHA-256 |
+|---|---|
+| Kernel | 026df4c7884974129ea43a39f388ceb21282c2a984f721953c9770ef35877d00 |
+| USTAR | 603d34c4139c4aa3193a55803769fdcbd0bf992161f7dc9ff03f684f07c17426 |
+| Server | edfc53b00530fbb5d7bc3886c4e4a376eed2730becbe2c42caf05aec7cfffefb |
+| Workstation | b88308cab69010b231374a37cfee1e3d08d954134015949a2ae2500ef9e485b5 |
+
+## Measured normal boots
+
+Times are single observations in seconds, including firmware and menu.
+Normal and probe times end at core completion. Login time includes the
+first completed shell drawing. Invalid boots must halt on the role panic.
+
+| Accelerator | Server | Workstation | Login | Invalid | Probe |
+|---|---:|---:|---:|---:|---:|
+| TCG | 6.43 | 6.48 | 7.03 | 3.32 | 7.33 |
+| KVM host | 5.57 | 5.52 | 5.98 | 2.56 | 6.83 |
+
+Both accelerators passed the following tests.
+
+- Device registration, absent and invalid requests, PS/2 translated
+  modifier, release and arrow events, 4,096 synthetic scan codes,
+  malformed packet rejection, overflow, edge clamping and three mouse
+  buttons during typing. The monitor probe moves from (640,360) to
+  (675,340). Unprivileged workers get DENIED.
+- A temporary 8,192-sector disk supplied known bytes in its final sector.
+  The guest wrote and flushed the adjacent sector. The host compared both
+  sectors and file length. The probe's one driver error is the deliberate
+  511-byte request. Invalid LBA requests fail before dispatch.
+- The USTAR module provided all six independent user ELFs, configuration
+  and the atlas. A changed payload stopped boot before init. Descriptor
+  tests included invalid paths, eight-slot exhaustion, private handles,
+  read-only destinations, owner checks and exit cleanup.
+- Ring 3 created, read, updated and removed files. The 4 KiB data bound,
+  eighth inode, nonempty directory and open-file unlink guards held.
+  A fresh QEMU boot read value one. The host then killed QEMU at the
+  durable commit marker and checked that the log contained two while
+  home storage still contained one. Both recovery boots replayed
+  generation 19 and read two, including a separate nested file check.
+  Bad metadata prevented mounting. A blkdebug read error on sector 1
+  produced one driver error, zero writes and a completed server boot.
+  Both fault cases preserved the data image byte for byte.
+- Init and its IPC peer verified ordered delivery of 1,024 messages,
+  split stream reads, short-buffer rejection, EOF on writer exit,
+  notification, a shared frame and denied mapping attempts. Final
+  channel, message and mapping counts were zero. The deliberate stale
+  update produced 1,023 versus 1,024 protected increments. Spin, mutex,
+  condition, semaphore and reader-writer tests passed with three expected
+  invalid lock operations.
+- The drawing probe made 64 updates and checked clipped pixels through
+  QEMU. MallUI rejected overflow, skipped disabled controls and dispatched
+  activation. scripts/interaction.py compared actual framebuffer bytes
+  after editing and after changing a masked character. A click and six
+  keyboard submissions produced seven unavailable responses. One empty
+  submission showed a warning. No credentials were accepted. Workstation
+  samples on each accelerator recorded 110 key events, eight pointer
+  events, zero dropped inputs and 190 paints. Heap usage remained 32,768
+  bytes with the shell loaded. Free frames stayed at 61,632 on TCG and
+  61,636 on KVM throughout the interactive samples.
+
+Inspect build/login.png, build/empty.png, build/masked.png,
+build/pressed.png, build/unavailable.png and build/workstation.log.
+The default harness overwrites generated artifacts on subsequent runs.
+
+## Extended scheduler regression
+
+An initial parallel KVM probe failed the inherited strict service bounds.
+See the correction in [the log](PROJECT_LOG.md). The reruns used the
+same limits and 90-second deadlines. make stress runs the same tests
+sequentially. To reproduce the simultaneous boot workload use Bash.
+
+```bash
+make -s -j6 all build/probe.img build/invalid.img STRESS_TICKS=12000
+for accel in tcg kvm
+do
+    printf '%s\n' build/{server,workstation,invalid,probe}.img |
+        BOOT_TIMEOUT=90 ACCEL="$accel" xargs -P4 -n1 python3 scripts/qemu.py --test
+done
+make -s -j6 all build/probe.img build/invalid.img
+```
+
+| Accelerator | Server worker ticks | Workstation worker ticks | Probe worker ticks |
+|---|---|---|---|
+| TCG | 4313 / 3940 / 3747 | 4002 / 4001 / 3997 | 4313 / 3940 / 3747 |
+| KVM | 3845 / 4312 / 3843 | 3844 / 4312 / 3844 | 4004 / 4002 / 3994 |
+
+Invalid-role boots and graphical interaction checks passed in these
+runs. The project-wide one-hour reliability soak remains outstanding.
+The following historical M2 evidence applies to the earlier checkout.
+
 # MallOS M2 verification
 
 Verified on 19 December 2026 on `feature/kernel-core`. Code checkpoint

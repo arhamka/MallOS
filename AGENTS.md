@@ -258,3 +258,13 @@ Do not silently reduce the project scope or replace required operating system fu
 MallOS must remain a genuinely bootable x86-64 operating system.
 
 Preserve all security and safety restrictions defined in the project specification.
+
+## 17. MallOS milestone boundary after M3
+
+The user authorized M2 and M3. Preserve M1, the M2 baseline at
+955d5b4 and the verified M3 feature branch. Run the regression,
+recovery and negative suites documented in docs/TEST_REPORT.md after
+changes to boot, storage, isolation or input. Keep disk tests limited
+to disposable virtual images. The project-wide one-hour reliability
+soak remains required for final project testing. Do not merge to main
+or begin M4 without explicit authorization.

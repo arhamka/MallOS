@@ -85,3 +85,16 @@ The image builder fixes the FAT serial, UTC timezone and mtools
 SOURCE_DATE_EPOCH. Repeatability is checked in the same checkout and
 toolchain. Debug records can include absolute paths. See
 [the M2 test report](docs/TEST_REPORT.md).
+
+## M3 update
+
+M3 uses the M2 build and QEMU packages. The data device uses the
+transitional PCI VirtIO transport with FLUSH. Fault injection requires
+QEMU blkdebug. No physical disk, loop device, root mount, NIC or system
+package installation is required. Under this sandbox /dev/kvm is hidden.
+Host authorization makes the existing KVM-enabled WSL session available.
+
+The atlas and its license are checked in. To regenerate the atlas on the
+audited host, install libcairo2 and fonts-dejavu-core (DejaVu Sans 2.37)
+and run python3 scripts/font.py. Rendering library versions can change
+the rasterized bytes. Normal builds take the exact asset from Git.
