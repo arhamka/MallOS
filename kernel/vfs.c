@@ -36,7 +36,7 @@ struct node *mount(const char *name,const struct filesystem *fs){
     if(n)n->fs=fs;
     return n;
 }
-static long walk(const char *path,struct node **out,bool create){
+static long walk(const char *path,struct node **out,unsigned create){
     if(*path++!='/')return INVALID;
     struct node *p=nodes;
     while(*path){
@@ -52,7 +52,7 @@ static long walk(const char *path,struct node **out,bool create){
         if(!next){
             if(!create||*path)return MISSING;
             if(!p->fs->create)return DENIED;
-            return p->fs->create(p,part,out);
+            return p->fs->create(p,part,out,create);
         }
         p=next;
         if(*path && !*++path)return INVALID;
@@ -72,17 +72,19 @@ static long path_call(struct process *p,struct frame *f){
     if(i==sizeof(path))return INVALID;
     u64 flags=f->rsi;
     bool unlink=f->rax==UNLINK;
-    if(!unlink && flags!=0 && flags!=F_WRITE && flags!=(F_CREATE|F_WRITE))return INVALID;
+    if(!unlink && flags!=0 && flags!=F_WRITE && flags!=(F_CREATE|F_WRITE) && flags!=(F_DIRECTORY|F_CREATE|F_WRITE))return INVALID;
     if((unlink||flags)&&!(p->caps&CAP_FILES))return DENIED;
     int fd=0;
     while(fd<FD_LIMIT&&p->fd[fd].node)fd++;
     if(!unlink&&fd==FD_LIMIT)return TOO_MANY;
     struct node *n;
-    long e=walk(path,&n,!unlink&&(flags&F_CREATE));
+    long e=walk(path,&n,!unlink&&(flags&F_CREATE)?(flags&F_DIRECTORY?DIR:REG):0);
     if(e)return e;
     unsigned access=n->meta.mode>>(p->uid==n->meta.uid?6:0);
-    if(!(access&4)||((flags||unlink)&&(!(access&2)||n->meta.kind!=REG)))return DENIED;
+    if(!(access&4)||((flags||unlink)&&(!(access&2)||n->parent==nodes)))return DENIED;
+    if(!unlink&&flags&&n->meta.kind!=(flags&F_DIRECTORY?DIR:REG))return INVALID;
     if(unlink){
+        for(int i=1;i<96;i++)if(nodes[i].parent==n)return BUSY;
         if(!n->fs->remove)return DENIED;
         for(int j=0;j<PROCESSES;j++)for(int k=0;k<FD_LIMIT;k++)
             if(processes[j].fd[k].node==n)return BUSY;

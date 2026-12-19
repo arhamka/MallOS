@@ -113,3 +113,16 @@ Checkpoint notes below include both normal role boots under TCG unless specified
 - Report live application, driver, mount, IPC, synchronization and display counters. Regression suite passed.
 
 - Assert real QEMU focus, masked pixels, field edits, repeated validation and steady resource use. Regression suite passed.
+
+The first workstation click test left literal newline escapes on the QEMU
+monitor command line. Monitor output identified the harness error.
+After sending actual line terminators, Ring 3 reported the unavailable
+response and framebuffer captures showed the cleared password field.
+The expanded test recorded 110 key events, eight pointer events, zero
+drops and 190 paints under TCG with stable heap and free frames.
+Storage review added directory parent IDs and bounded cycle detection.
+A recovery run remounted /data/config/state and verified its bytes after
+redo generation 19. Creating an extra file at eight allocated inodes
+returned FULL. Deleting the nonempty directory returned BUSY.
+
+- Persist nested MallFS directories and verify namespace and inode limits through recovery. Regression suite passed.

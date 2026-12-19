@@ -103,10 +103,10 @@ integers are little endian. scripts/qemu.py creates new empty images
 exclusively. The kernel never reformats invalid media. Sector 0 consists
 of MLFS, version 1, allocation bitmap and generation (four u32 words),
 eight 48-byte directory entries (name[32], kind, mode, UID, length),
-eight u32 block checksums, 76 reserved bytes and FNV-1a of bytes 0–507.
-The flat /data directory binds inode i to one block in sectors 16+8i
+eight u32 block checksums, eight parent IDs (zero for root and otherwise inode + 1), 44 reserved bytes and FNV-1a of bytes 0–507.
+The /data directory binds inode i to one block in sectors 16+8i
 through 23+8i. Each allocated block is read ahead into a resident cache
-and checked in full. File mode is 0600 for UID 1000.
+and checked in full. Directory mode is 0700 and file mode is 0600 for UID 1000.
 
 Before write-back, flush the new metadata in sector 2 and block in 3–10.
 Flush sector 1 containing LOG1, index and generation, zero padding and

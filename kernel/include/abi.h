@@ -8,7 +8,7 @@ enum error {
 };
 enum { SHIFT=1, CTRL=2, ALT=4, CAPS=8, KEY=1, POINTER=2 };
 struct event { unsigned type,code,down,mods,ch,x,y,buttons; };
-enum { DIR=1, REG=2, F_WRITE=1, F_CREATE=2, FD_LIMIT=8, PATH_LIMIT=96,
+enum { DIR=1, REG=2, F_WRITE=1, F_CREATE=2, F_DIRECTORY=4, FD_LIMIT=8, PATH_LIMIT=96,
        MISSING=-2, BAD_FD=-9, BUSY=-16, NOT_DIR=-20, TOO_MANY=-24, FULL=-28 };
 struct info {char name[32]; unsigned kind,mode,uid,size;};
 struct area {int x,y,w,h;};

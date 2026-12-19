@@ -4,7 +4,7 @@ struct node;
 struct filesystem {
     const char *name;
     long (*change)(struct node *,unsigned,const void *,unsigned);
-    long (*create)(struct node *,const char *,struct node **);
+    long (*create)(struct node *,const char *,struct node **,unsigned);
     long (*remove)(struct node *);
 };
 struct node {

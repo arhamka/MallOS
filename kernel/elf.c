@@ -63,7 +63,13 @@ long spawn(struct process *parent, u64 index, u64 arg) {
     if (index >= sizeof(images)/sizeof(images[0]) || (parent && (!index || index>3))) return INVALID;
     struct node *file;
     if(resolve(images[index],&file)||file->meta.kind!=REG||!(file->meta.mode&1))return MISSING;
-    u64 caps=index==5?(CAP_VIDEO|CAP_INPUT):index==4?CAP_VIDEO: (parent ? (index==3 ? CAP_IPC : 0) : CAP_SPAWN | CAP_IPC | (probe_mode ? CAP_INPUT | CAP_FILES : 0));
+    u64 caps=0;
+    switch(index){
+        case 0:caps=CAP_SPAWN|CAP_IPC|CAP_FILES|(probe_mode?CAP_INPUT:0);break;
+        case 3:caps=CAP_IPC;break;
+        case 4:caps=CAP_VIDEO;break;
+        case 5:caps=CAP_VIDEO|CAP_INPUT;break;
+    }
     struct process *p=process_new(parent,CAP_OUTPUT|caps);
     if (!p) return AGAIN;
     p->application=images[index];

@@ -8,7 +8,7 @@
 struct super {
     u32 magic,version,map,seq;
     struct info inode[8];
-    u32 hashes[8], reserved[19],check;
+    u32 hashes[8], parent[8],reserved[11],check;
 };
 struct record {u32 magic,index,seq,reserved[124],check;};
 _Static_assert(sizeof(struct super)==512&&sizeof(struct record)==512,"MallFS disk layout");
@@ -27,10 +27,18 @@ static bool valid(const struct super *s){
     if(s->magic!=MAGIC||s->version!=1||s->map>255||s->check!=hash(s,508))return false;
     for(unsigned i=0;i<8;i++)if(s->map&(1u<<i)){
         const struct info *m=s->inode+i;
-        if(m->kind!=REG||m->uid!=1000||m->mode!=0600||m->size>4096||
+        if((m->kind!=REG&&m->kind!=DIR)||m->uid!=1000||
+           (m->kind==DIR?(m->mode!=0700||m->size):(m->mode!=0600||m->size>4096))||
            m->name[31]||!m->name[0]||same(m->name,".")||same(m->name,".."))return false;
         for(const char *p=m->name;*p;p++)if(*p<=32||*p=='/')return false;
-        for(unsigned j=0;j<i;j++)if((s->map&(1u<<j))&&same(m->name,s->inode[j].name))return false;
+        unsigned parent=s->parent[i];
+        for(unsigned depth=0;parent;depth++){
+            if(depth>=8||parent>8)return false;
+            unsigned j=parent-1;
+            if(!(s->map&(1u<<j))||s->inode[j].kind!=DIR)return false;
+            parent=s->parent[j];
+        }
+        for(unsigned j=0;j<i;j++)if((s->map&(1u<<j))&&s->parent[i]==s->parent[j]&&same(m->name,s->inode[j].name))return false;
     }
     return true;
 }
@@ -62,7 +70,8 @@ static bool commit(unsigned i){
         log_start("TEST","Durable MallFS commit before home write\n");
         for(;;)__asm__ volatile("hlt");
     }
-    return writable=apply(i);
+    writable=apply(i);
+    return writable;
 }
 static long change(struct node *n,unsigned pos,const void *buf,unsigned len){
     if(pos>4096||len>4096-pos)return FULL;
@@ -75,14 +84,15 @@ static long change(struct node *n,unsigned pos,const void *buf,unsigned len){
     n->meta=live.inode[i];
     return len;
 }
-static long create(struct node *parent,const char *name,struct node **out){
+static long create(struct node *parent,const char *name,struct node **out,unsigned kind){
     unsigned i=0;
     while(i<8 && live.map&(1u<<i))i++;
     if(i==8)return FULL;
     next=live;
     next.map|=1u<<i;
+    next.parent[i]=parent->parent==nodes?0:parent->index+1;
     struct info *m=&next.inode[i];
-    *m=(struct info){.kind=REG,.mode=0600,.uid=1000};
+    *m=(struct info){.kind=kind,.mode=kind==DIR?0700:0600,.uid=1000};
     for(unsigned j=0;name[j];j++)m->name[j]=name[j];
     struct node *n=publish(parent,*m,cache[i]);
     if(!n)return FULL;
@@ -95,6 +105,7 @@ static long create(struct node *parent,const char *name,struct node **out){
 static long remove_file(struct node *n){
     unsigned i=n->index;
     next=live;
+    next.parent[i]=0;
     next.map&=~(1u<<i);
     memset(&next.inode[i],0,sizeof(struct info));
     memset(pending,0,4096);
@@ -124,13 +135,18 @@ static bool load_disk(void){
 void mallfs_init(void){
     if(disk.status!=ONLINE)return;
     if(!load_disk()){log_start("WARN","MallFS rejected\n");return;}
-    struct node *dir=mount("data",&mall);
-    KASSERT(dir);
-    for(unsigned i=0;i<8;i++)if(live.map&(1u<<i)){
-        struct node *n=publish(dir,live.inode[i],cache[i]);
-        KASSERT(n);
-        n->index=i;
-    }
+    struct node *loaded[9]={mount("data",&mall)};
+    KASSERT(loaded[0]);
+    loaded[0]->meta.uid=1000;
+    loaded[0]->meta.mode=0700;
+    // A reused child slot can precede its parent. Validation bounds depth.
+    for(unsigned pass=0;pass<8;pass++)
+        for(unsigned i=0;i<8;i++)if((live.map&(1u<<i))&&!loaded[i+1]&&loaded[live.parent[i]]){
+            struct node *n=publish(loaded[live.parent[i]],live.inode[i],cache[i]);
+            KASSERT(n);
+            loaded[i+1]=n;
+            n->index=i;
+        }
     writable=true;
     if(probe_mode){
         u8 flag[512];

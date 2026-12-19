@@ -50,6 +50,24 @@ static void storage(void){
     CHECK(call(OPEN,(long)tmp,F_WRITE|F_CREATE)==0);
     CHECK(call3(SAVE,0,0x400000,4096)==4096&&call3(SAVE,0,(long)&value,1)==FULL);
     CHECK(!call(CLOSE,0,0)&&!call(UNLINK,(long)tmp,0)&&call(OPEN,(long)tmp,0)==MISSING);
+    struct info m;
+    const char *dir="/data/config";
+    if(value==1){
+        CHECK(open_file(dir,F_WRITE|F_CREATE|F_DIRECTORY)==0 && !close_file(0));
+        CHECK(open_file("/data/config/state",F_WRITE|F_CREATE)==0);
+        CHECK(write_file(0,"boot",4)==4&&!close_file(0));
+    }
+    CHECK(erase(dir)==BUSY);
+    CHECK(!open_file(dir,0)&&list(0,&m)==1&&!strcmp(m.name,"state")&&!close_file(0));
+    char persisted[5]={0};
+    CHECK(load_file("/data/config/state",persisted,4)==4&&!strcmp(persisted,"boot"));
+    char name[]="/data/0";
+    for(int i=0;i<5;i++){
+        name[6]='0'+i;
+        CHECK(!open_file(name,F_WRITE|F_CREATE)&&!close_file(0));
+    }
+    CHECK(open_file("/data/overflow",F_WRITE|F_CREATE)==FULL);
+    for(int i=0;i<5;i++){name[6]='0'+i;CHECK(!erase(name));}
     PRINT("MallFS verified");
 }
 void application(long test) {
