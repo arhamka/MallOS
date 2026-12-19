@@ -46,3 +46,4 @@ M2 remains unstarted pending explicit user authorization.
 Each checkpoint runs `make -s -j4 test ACCEL=tcg` including earlier checks.
 
 - Install GDT, TSS and IDT and verify PIT interrupts via MADT and APIC. TCG suite passed on both roles and the invalid-role regression.
+- Allocate only whole usable frames and test three full exhaustion cycles. TCG suite passed on both roles and the invalid-role regression.

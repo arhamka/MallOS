@@ -47,6 +47,7 @@ def check_serial(log, role):
             r"INFO HHDM=0x[0-9a-f]+ RSDP=0x[0-9a-f]+ modules=0",
             r"INFO MallOS first boot complete",
             "PASS IST breakpoint and periodic IRQ0",
+            "PASS Frame exhaustion and reuse",
             "PASS Core checks complete",
         ]
         if "PANIC" in log:

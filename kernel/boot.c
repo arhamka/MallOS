@@ -1,3 +1,4 @@
+#include "memory.h"
 #include "cpu.h"
 #include <limine.h>
 #include "console.h"
@@ -115,6 +116,7 @@ _Noreturn void kernel_main(void) {
     KASSERT(location.response);
     cpu_init(rsdp.response->address, direct_map.response->offset,
              location.response->virtual_base - location.response->physical_base);
+    physical_init(memory.response);
     log_start("PASS", "Core checks complete\n");
     halt();
 }
