@@ -19,7 +19,8 @@ _Static_assert(sizeof(struct header) == 64 && sizeof(struct segment) == 56, "ELF
 
 static const char *images[] = {"/boot/bin/init.elf", "/boot/bin/worker.elf", "/boot/bin/fault.elf",
                                "/boot/bin/peer.elf", "/boot/bin/draw.elf",   "/boot/bin/shell.elf",
-                               "/boot/bin/socketprobe.elf", "/boot/bin/cryptoprobe.elf"};
+                               "/boot/bin/socketprobe.elf", "/boot/bin/cryptoprobe.elf",
+                               "/boot/bin/tlsprobe.elf"};
 
 static bool valid(const struct segment *s, size_t n) {
     return s->type == 1 && s->align == PAGE && !(s->va % PAGE) && !(s->offset % PAGE) &&
@@ -84,6 +85,9 @@ long spawn(struct process *parent, u64 index, u64 arg) {
         break;
     case 4:
         caps = CAP_VIDEO;
+        break;
+    case 8:
+        caps = CAP_PRIVATE | CAP_NET | (arg == 1 ? CAP_LISTEN : 0);
         break;
     case 7:
         caps = CAP_PRIVATE;

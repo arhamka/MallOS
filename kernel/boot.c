@@ -49,11 +49,15 @@ static int equal(const char *a, const char *b) {
     return *a == *b;
 }
 
-static bool crypto_probe;
+static bool crypto_probe, tls_probe;
 bool probe_mode, net_test, ip_test, socket_probe, lan_probe;
 static const char *boot_role(void) {
     KASSERT(executable.response && executable.response->executable_file);
     const char *cmdline = executable.response->executable_file->cmdline;
+    if (cmdline && equal(cmdline, "role=tlstest")) {
+        tls_probe = true;
+        return "server";
+    }
     if (cmdline && equal(cmdline, "role=cryptotest")) {
         crypto_probe = true;
         return "server";
@@ -190,8 +194,10 @@ _Noreturn void kernel_main(void) {
     log_start("PASS", "Core checks complete\n");
     if (net_test)
         ethernet_test();
-    if (crypto_probe) {
-        long pid = spawn(NULL, 7, 0);
+    if (crypto_probe || tls_probe) {
+        if (tls_probe)
+            sockets_start();
+        long pid = spawn(NULL, tls_probe ? 8 : 7, tls_probe ? mac[5] : 0);
         int status;
         KASSERT(pid > 0);
         while (!collect(0, pid, &status))

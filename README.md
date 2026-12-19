@@ -109,3 +109,8 @@ Use only disposable media. The cluster test carries synthetic probe
 bytes and does not submit credentials.
 
 Use `make crypto` for in-guest library vectors, entropy, wiping and UTC.
+
+Run `make tls ACCEL=tcg` for disposable mutual TLS checks or
+`make provision` to create a fresh private development CA and distinct
+node credentials. Read [the security and provisioning notes](docs/SECURITY.md)
+before use. Never commit or share the private directory.

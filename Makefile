@@ -67,7 +67,7 @@ clean:
 
 -include $(OBJECTS:.o=.d)
 
-PROGRAMS := init worker fault peer draw shell socketprobe cryptoprobe
+PROGRAMS := init worker fault peer draw shell socketprobe cryptoprobe tlsprobe
 USER_ELFS := $(addprefix $(BUILD)/user/,$(addsuffix .elf,$(PROGRAMS)))
 $(BUILD)/user/%.elf: user/%.c $(wildcard user/*.h) $(BUILD)/user/runtime.o user/runtime.h kernel/include/abi.h user/linker.ld Makefile
 	@mkdir -p $(@D)
@@ -140,3 +140,15 @@ build/user/cryptoprobe.elf: LIBS = build/user/secure.o $(CRYPTO)
 .PHONY: crypto
 crypto: build/cryptotest.img
 	python3 scripts/cryptotest.py
+
+build/user/tls.o: $(CRYPTO) user/tls.h user/secure.h user/runtime.h
+build/user/tls.o: private CFLAGS := $(filter-out -mcmodel=kernel,$(CFLAGS)) $(CRYPTO_INC)
+TLS_LIBS := build/user/tls.o build/user/secure.o $(CRYPTO)
+build/user/tlsprobe.elf: $(TLS_LIBS)
+build/user/tlsprobe.elf: private CFLAGS += $(CRYPTO_INC)
+build/user/tlsprobe.elf: LIBS = $(TLS_LIBS)
+.PHONY: tls provision
+tls: build/tlstest.img
+	python3 scripts/tlstest.py
+provision:
+	python3 scripts/provision.py private

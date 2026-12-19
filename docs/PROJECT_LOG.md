@@ -221,3 +221,17 @@ Built the upstream BearSSL and Monocypher sources freestanding and
 verified the guest crypto probe on TCG and KVM. TCG also passed test,
 storage, recovery, negative, cluster, sockets, ethernet and transport.
 Next implement mutual TLS and explicit per-node certificate provisioning.
+
+### Mutual TLS integration
+
+The first ciphertext test timed out because the test harness computed
+the final odd TCP byte in the low half of a checksum word. Padding the
+TCP checksum input with a zero byte allowed the changed ciphertext to
+reach TLS, which rejected it with error 7. No validation was bypassed.
+A concurrent storage probe failed its first 4,093-byte write after
+roughly 4.24 billion elapsed TSC cycles. The previous timeout was one
+billion cycles. Host scheduling delay was suspected but the old code
+did not log the exact failure. The driver now rechecks completion,
+logs status and timeout details and allows up to 12 billion cycles.
+The same parallel workload passed that write on rerun.
+KVM passed all seven TLS cases with the same rejection codes. TCG passed recovery, storage, negative, test, cluster, sockets and crypto.

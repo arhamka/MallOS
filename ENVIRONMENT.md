@@ -114,3 +114,7 @@ Python 3.12 tarfile data filters and llvm-ar build the pinned
 fw_cfg, an RTC set to UTC and RDRAND. The TCG LAN launcher selects
 qemu64,+rdrand. KVM passes through the host CPU. A fresh private
 48-byte OS random seed is provisioned separately for each VM launch.
+
+The offline issuer uses Python cryptography (41.0.7 on the test host).
+The library is not included in the guests. Provisioning needs no network
+and private files are generated outside deterministic build outputs.

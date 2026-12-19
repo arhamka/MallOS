@@ -14,9 +14,9 @@ from mallfs import create
 
 
 class Node:
-    def __init__(self, root, node, image):
+    def __init__(self, root, node, image, prefix):
         self.id = node
-        self.base = Path("build") / f"{image.stem.split('-')[0]}-{node}"
+        self.base = Path("build") / f"{prefix}{image.stem.split('-')[0]}-{node}"
         self.serial = self.base.with_suffix(".log")
         self.serial.write_text("")
         variables = root / f"{node}.fd"
@@ -38,6 +38,9 @@ class Node:
                 "-d", "cpu_reset", "-D", str(self.base.with_suffix(".cpu")),
                 "-netdev", f"socket,id=lan,fd={fd}",
                 "-device", f"virtio-net-pci,id=nic,addr=6,disable-modern=on,netdev=lan,mac=52:54:00:4d:34:{node:02x}"]
+            config = root / f"{node}.node"
+            if config.exists():
+                args += ["-fw_cfg", f"name=opt/mallos/node,file={config}"]
             if "tcg" in args:
                 args += ["-cpu", "qemu64,+rdrand"]
             self.vm = subprocess.Popen(args, pass_fds=(fd,), stdin=subprocess.PIPE, stdout=monitor)
@@ -69,7 +72,8 @@ class Node:
 
 
 class LAN:
-    def __init__(self, root, timeout=45):
+    def __init__(self, root, timeout=45, prefix=""):
+        self.prefix = prefix
         self.root = root
         self.nodes = []
         self.selector = selectors.DefaultSelector()
@@ -77,7 +81,7 @@ class LAN:
         self.filter = lambda node, data: True
 
     def add(self, image):
-        node = Node(self.root, len(self.nodes)+1, Path("build") / image)
+        node = Node(self.root, len(self.nodes)+1, Path("build") / image, self.prefix)
         self.nodes.append(node)
         self.selector.register(node.sock, selectors.EVENT_READ, node)
         return node

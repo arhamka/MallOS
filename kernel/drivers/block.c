@@ -60,8 +60,17 @@ static long request(unsigned type, u64 lba, void *buf, size_t n) {
     outw(port + 16, 0);
     u64 begin = __builtin_readcyclecounter();
     while (done[1] == (u16)used) {
-        if (__builtin_readcyclecounter() - begin > 1000000000ULL)
+        // A descheduled QEMU I/O thread can stall for over a billion
+        // TSC cycles during simultaneous flushes. Keep a finite budget,
+        // and recheck completion after the time read before resetting.
+        if (__builtin_readcyclecounter() - begin > 12000000000ULL && done[1] == (u16)used) {
+            log_start("ERROR", "VirtIO block timeout lba=");
+            serial_number(lba);
+            serial_write(" type=");
+            serial_number(type);
+            serial_write("\n");
             goto fail;
+        }
         __asm__ volatile("pause");
     }
     __atomic_thread_fence(__ATOMIC_ACQUIRE);
@@ -69,8 +78,14 @@ static long request(unsigned type, u64 lba, void *buf, size_t n) {
         goto fail;
     used++;
     inb(port + 19);
-    if (req.status)
+    if (req.status) {
+        log_start("WARN", "VirtIO block status=");
+        serial_number(req.status);
+        serial_write(" lba=");
+        serial_number(lba);
+        serial_write("\n");
         return IO_ERROR;
+    }
     if (!type)
         memcpy(buf, req.bytes, 512);
     return n;
