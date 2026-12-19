@@ -126,3 +126,4 @@ Use `make auth ACCEL=tcg` for centralized login, disabled-account,
 lockout, token and logout checks in disposable VMs. Development
 provisioning writes a private operator handout under private/accounts.txt.
 Keep it on the host and never use real passwords.
+Use `make roles` for the five-role server-side permission suite.

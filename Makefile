@@ -180,3 +180,6 @@ database: all
 .PHONY: auth
 auth: all build/check.img
 	python3 scripts/auth.py
+.PHONY: roles
+roles: all build/check.img
+	python3 scripts/roles.py

@@ -1,5 +1,6 @@
 #include "wire.h"
 #include "auth.h"
+#include "permissions.h"
 #include <string.h>
 
 #define CLIENTS 12
@@ -19,6 +20,45 @@ static bool reply(struct client *c, unsigned type, struct body b) {
 static bool reject(struct client *c, unsigned error) {
     return reply(c, ERROR_MSG, (struct body){.status=error});
 }
+static bool denied(struct client *c, unsigned code) {
+    const struct body *b = &c->wire.decoder.m.b;
+    if (!commit(&(struct record){.action=REFUSED,.actor=c->session.user,.station=c->node,
+                                .target=b->target,.operation=b->op,.result=code}))
+        return reject(c,UNAVAILABLE);
+    return reject(c,code);
+}
+static bool module_request(struct client *c, const struct body *b, bool edit) {
+    const struct account *a = &users[c->session.user];
+    unsigned mask = rights(a->role,b->value);
+    unsigned need = edit ? CHANGE : VIEW;
+    if (!(mask & need) || ((mask & OWN) && b->target != a->shop))
+        return denied(c,FORBIDDEN);
+    if (b->op != GET_PERMISSION)
+        return reject(c,UNSUPPORTED);
+    return reply(c,RESPONSE,(struct body){.op=GET_PERMISSION,.value=mask,.target=a->shop});
+}
+static bool manage(struct client *c, struct body *b) {
+    struct account *admin = users+c->session.user;
+    if (admin->role != ADMIN || strcmp(b->name,"confirm") || !confirm(c->session.user,b,c->node))
+        return denied(c,FORBIDDEN);
+    struct record r = {.actor=c->session.user,.station=c->node,.target=b->target,.operation=b->op};
+    if (b->op != SET_ACCOUNT)
+        return reject(c,UNSUPPORTED);
+    if (!b->target || b->target >= USERS || !users[b->target].name[0] ||
+        b->target == c->session.user || b->after > UINT32_MAX || b->value > 0x105)
+        return denied(c,FORBIDDEN);
+    r.action = ACCOUNT;
+    r.data.user = users[b->target];
+    r.data.user.role = b->value & 255;
+    r.data.user.enabled = b->value >> 8;
+    r.data.user.shop = b->after;
+    if (!commit(&r))
+        return reject(c,UNAVAILABLE);
+    for (unsigned i=0; i<CLIENTS; i++)
+        if (peers[i].session.user == b->target)
+            invalidate(&peers[i].session,peers[i].node,SESSION_REVOKED);
+    return reply(c,RESULT,(struct body){.op=b->op,.target=b->target});
+}
 static bool handle(struct client *c, struct message *m) {
     struct body *b = &m->b;
     if (m->h.correlation <= c->request)
@@ -30,11 +70,11 @@ static bool handle(struct client *c, struct message *m) {
         (m->h.type != HEARTBEAT || s->user))
         error = authorize(s,b);
     if (error)
-        return reject(c, error);
+        return denied(c, error);
     switch (m->h.type) {
     case HELLO:
         if (b->target != c->wire.tls.verify.peer)
-            return reject(c, UNENROLLED);
+            return denied(c, UNENROLLED);
         for (unsigned i = 0; i < CLIENTS; i++)
             if (peers[i].node == b->target)
                 return reject(c, CONFLICT);
@@ -56,15 +96,22 @@ static bool handle(struct client *c, struct message *m) {
         return reply(c,RESULT,result);
     }
     case COMMAND:
+        s->active = now();
+        if (b->op == SET_ACCOUNT || b->op == SET_ENROLLMENT)
+            return manage(c,b);
+        if (b->op == EDIT_MODULE)
+            return module_request(c,b,true);
         if (b->op == LOGOUT) {
             bool ok = invalidate(s,c->node,SIGNED_OUT);
             return ok ? reply(c,RESULT,(struct body){.op=LOGOUT}) : reject(c,UNAVAILABLE);
         }
         return reject(c,UNSUPPORTED);
     case QUERY:
+        s->active = now();
+        if (b->op == GET_PERMISSION || b->op == VIEW_MODULE)
+            return module_request(c,b,false);
         if (b->op != GET_STATUS)
             return reject(c,UNSUPPORTED);
-        s->active = now();
         return reply(c,RESPONSE,(struct body){.op=GET_STATUS,.target=users[s->user].shop,
                      .value=users[s->user].role,.timestamp=utc(),.after=sequence});
     case HEARTBEAT:

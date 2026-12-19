@@ -66,3 +66,29 @@ The server generates a new 256-bit token for each successful login and
 checks it against that connection's in-memory session. Normal idle and
 absolute limits are 300 and 1800 seconds. Heartbeats do not renew user
 activity. No session is restored on reboot.
+
+## Server authority
+
+The [matrix in section 12.4](PROJECT_SPEC.md#124-role-based-visibility-and-permissions)
+is implemented in user/permissions.h. Permission replies contain a
+bit mask. View is 1, change 2, own scope 4, restricted scope 8, export
+16 and report 32. Manager and admin inventory access is conditional in
+the proposal and defaults to off. Energy reporting conveys no command
+authority. Tenant queries and commands require the shop ID from the
+authenticated record. The server compares every request with the
+record and ignores role claims. Permitted future module operations
+return UNSUPPORTED. No equipment command is dispatched.
+
+| Role | Scope and authority |
+|---|---|
+| System Administrator | System diagnostics, accounts, enrollment, audit and authorized operational categories |
+| Mall Manager | Operations overview, limited registry visibility, PA, shops and incidents |
+| Security Operator | CCTV, access, PA, security incidents and limited reports |
+| Facilities Operator | Energy, lighting, door and PA visibility, facility incidents and reports |
+| Tenant | Own overview, shop contact, inventory, meter and reports |
+
+SET_ACCOUNT requires the administrator session, the word confirm in
+name and password re-entry in secret. Target is the existing user ID,
+value holds the role in the low byte and enabled in bit 8, and after is
+the shop ID. An admin cannot edit their own account through this path.
+A successful change invalidates sessions for the affected account.

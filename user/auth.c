@@ -77,3 +77,22 @@ bool invalidate(struct session *s, unsigned node, unsigned action) {
     crypto_wipe(s,sizeof(*s));
     return !user || commit(&(struct record){.action=action,.actor=user,.station=node});
 }
+bool confirm(unsigned user, struct body *b, unsigned node) {
+    struct account *a = users+user;
+    long epoch = call(WALL_TIME,0,0);
+    if (a->locked > (uint64_t)epoch)
+        return false;
+    bool ok = verify(a,b->secret);
+    crypto_wipe(b->secret,sizeof(b->secret));
+    if (!ok) {
+        struct record r = {.action=FAILED_LOGIN,.actor=user,.target=user,.station=node,
+                           .operation=b->op,.result=LOGIN_FAILED};
+        r.data.login.failures = a->failures+1;
+        if (r.data.login.failures >= 3) {
+            r.data.login.failures = 0;
+            r.data.login.locked = epoch+30;
+        }
+        commit(&r);
+    }
+    return ok;
+}

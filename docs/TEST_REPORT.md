@@ -344,3 +344,10 @@ password while locked. The third supplied a disabled account. The relay
 searched captured bytes for the generated credentials and logs for the
 passwords. No match. Both database accelerators passed with isolated
 logs. TCG storage, negative, recovery, protocol, core and test passed.
+
+## Roles
+
+TCG `make roles` checked all five server-derived roles against independent
+view and edit expectations for twelve modules in guest processes.
+Non-admin changes, client role claims and another shop's inventory
+scope were rejected. Authorized future actions returned UNSUPPORTED.

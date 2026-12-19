@@ -40,3 +40,10 @@ Other requests require server-side session and permission checks. The
 status enum distinguishes malformed input, invalid state, unauthenticated,
 forbidden, unsupported, repeated, login failure, lockout, expiration,
 enrollment failure, conflict and unavailable service.
+
+GET_STATUS returns server-derived role, shop, sequence and time.
+GET_PERMISSION takes the module index in value and shop ID in target.
+VIEW_MODULE and EDIT_MODULE check access before responding unsupported
+for future modules. LOGIN returns a new session and server role in
+RESULT. Every protected request must supply that session. LOGOUT revokes
+it. See [management fields](SECURITY.md) and user/permissions.h.

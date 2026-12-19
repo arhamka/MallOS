@@ -13,7 +13,7 @@ static const char *const actions[LAST_ACTION] = {
     "Workstation revoked", "Core Server started", "Workstation online",
     "Workstation offline", "User signed in", "Login failed", "User signed out",
     "Permission denied", "Session expired", "Connection lost", "Heartbeat checkpoint",
-    "Workstation rejected", "Audit queried"
+    "Workstation rejected", "Audit queried", "Session revoked"
 };
 const char *description(unsigned action) {
     return action < LAST_ACTION ? actions[action] : actions[0];

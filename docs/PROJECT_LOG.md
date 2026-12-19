@@ -270,3 +270,10 @@ The mixed log showed generation zero and a replay count of 13 in the
 same boot. Moved live logs to the per-test private directory. Save only
 the serial and reset evidence under build/<accelerator> after shutdown.
 No monitor key injection is copied to reports.
+
+### Role enforcement
+
+TCG roles passed with all five clients and 120 module checks. Review
+separated energy reporting from change authority. The stricter rerun
+passed alongside auth and protocol. Permission denials are recorded.
+Next exercise administrative changes and durable workstation revocation.

@@ -22,6 +22,36 @@ struct fixture {
     char name[32], password[64];
     unsigned role, mode;
 };
+static void role_test(unsigned role,struct body q) {
+    // Independent expectations in module order, encoded as view and change bits.
+    static const char *view[] = {"111111101111","111111101110","111001101100",
+                                 "101111101100","100100110100"};
+    static const char *edit[] = {"001011101011","000001101000","001001001000",
+                                 "000010000000","000000110000"};
+    for (unsigned i=0; i<12; i++) {
+        bool see = view[role-1][i]=='1', change = edit[role-1][i]=='1';
+        q.op = GET_PERMISSION;
+        q.value = i;
+        q.target = role == 5;
+        struct body r = exchange(QUERY,q,see ? RESPONSE : ERROR_MSG);
+        CHECK(see ? (r.value & 1) && !!(r.value & 2)==change : r.status == FORBIDDEN);
+        q.op = EDIT_MODULE;
+        CHECK(exchange(COMMAND,q,ERROR_MSG).status == (change ? UNSUPPORTED : FORBIDDEN));
+    }
+    if (role == 5) {
+        q.op = GET_PERMISSION;
+        q.value = 7;
+        q.target = 2;
+        CHECK(exchange(QUERY,q,ERROR_MSG).status == FORBIDDEN);
+    }
+    if (role != 1) {
+        q.op = SET_ACCOUNT;
+        q.target = 1;
+        q.value = 1;
+        CHECK(exchange(COMMAND,q,ERROR_MSG).status == FORBIDDEN);
+    }
+    print("role matrix verified role=%u",role);
+}
 static void login_test(struct fixture *f) {
     struct body b = {.op=LOGIN};
     memcpy(b.name,f->name,sizeof(b.name));
@@ -43,6 +73,8 @@ static void login_test(struct fixture *f) {
         CHECK(exchange(QUERY,q,ERROR_MSG).status == NO_AUTH);
         memcpy(q.session,session.session,32);
         CHECK(exchange(QUERY,q,RESPONSE).value == f->role);
+        if (f->mode == 3)
+            role_test(f->role,q);
         q.op = LOGOUT;
         CHECK(exchange(COMMAND,q,RESULT).op == LOGOUT);
         CHECK(exchange(QUERY,q,ERROR_MSG).status == NO_AUTH);
