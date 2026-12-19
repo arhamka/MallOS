@@ -6,6 +6,7 @@ enum state { UNUSED, NEW, READY, RUNNING, BLOCKED, ZOMBIE };
 struct thread {
     u64 id;
     struct process *owner;
+    u64 user_stack;
     u64 run, wait, wake, stamp, since;
     unsigned level, slice;
     enum state state;
@@ -40,3 +41,5 @@ bool collect(u64 parent, u64 pid, int *status);
 void process_test(void);
 bool copy_user(struct process *p, void *dst, u64 src, size_t len);
 void isolation_test(void);
+struct thread *user_thread(struct process *p, u64 ip, u64 arg);
+void ring_test(void);

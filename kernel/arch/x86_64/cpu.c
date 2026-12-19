@@ -54,6 +54,12 @@ struct frame *interrupt(struct frame *f) {
         serial_hex(addr);
     }
     serial_write("\n");
+    if (f->cs == 0x23 && f->vector < 32 && f->vector != 2 &&
+        f->vector != 8 && f->vector != 18 && current && current->owner) {
+        KASSERT((u64)f+sizeof(*f) == (u64)current->stack+STACK);
+        terminate(current->owner,128+f->vector);
+        return schedule(f);
+    }
     panic("Unexpected CPU exception");
 }
 

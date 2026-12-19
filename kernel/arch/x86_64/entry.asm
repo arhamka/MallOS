@@ -64,9 +64,22 @@ isr_save:
     push r13
     push r14
     push r15
+    push gs
+    push fs
+    xor eax, eax
+    mov ax, es
+    push rax
+    mov ax, ds
+    push rax
     mov rdi, rsp
     call interrupt
     mov rsp, rax
+    pop rax
+    mov ds, ax
+    pop rax
+    mov es, ax
+    pop fs
+    pop gs
     pop r15
     pop r14
     pop r13

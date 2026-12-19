@@ -124,6 +124,7 @@ _Noreturn void kernel_main(void) {
     scheduler_test();
     process_test();
     isolation_test();
+    ring_test();
     log_start("PASS", "Core checks complete\n");
     halt();
 }

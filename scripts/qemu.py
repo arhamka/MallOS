@@ -54,6 +54,7 @@ def check_serial(log, role):
             "PASS Preemptive MLFQ fairness boosts and idle",
             "PASS Process lifecycle ownership and limits",
             "PASS Private address spaces and user ranges",
+            "PASS Ring three invalid opcode and privileged instruction",
             "PASS Core checks complete",
         ]
         if "PANIC" in log:

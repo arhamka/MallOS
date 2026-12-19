@@ -10,10 +10,11 @@ typedef uint8_t u8;
 
 // entry.asm normalizes exceptions to this layout before calling C.
 struct frame {
+    u64 ds, es, fs, gs;
     u64 r15,r14,r13,r12,r11,r10,r9,r8,rdi,rsi,rbp,rdx,rcx,rbx,rax;
     u64 vector,error,rip,cs,flags,rsp,ss;
 };
-_Static_assert(sizeof(struct frame) == 176, "interrupt ABI");
+_Static_assert(sizeof(struct frame) == 208, "interrupt ABI");
 
 static inline u64 irq_save(void) {
     u64 f;
