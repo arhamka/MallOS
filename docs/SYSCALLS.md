@@ -168,3 +168,11 @@ outside the trusted server cannot open or delete /data/core.
 the separate check boot profile with CAP_TEST. No normal server or
 workstation application has that permission. The test launcher supplies
 only synthetic input, on a temporary virtual machine.
+
+48 RUNTIME_STATS (CAP_SERVER) copies a struct runtime_stats to RDI or
+returns BAD_ADDRESS. Seven u64 counters give RX frames, TX frames,
+network errors, free pages, heap bytes, switches and uptime seconds.
+Six MAC octets, carrier availability and the last IPv4 octet follow.
+The current network is fixed at 10.77.0.0/24. The syscall carries no
+session or credential data. The networked service additionally holds
+CAP_VIDEO. Its first anonymous allocation is the software canvas.

@@ -88,7 +88,7 @@ long spawn(struct process *parent, u64 index, u64 arg) {
         caps = CAP_VIDEO;
         break;
     case 9:
-        caps = CAP_PRIVATE | CAP_NET | CAP_LISTEN | CAP_FILES | CAP_SERVER;
+        caps = CAP_PRIVATE | CAP_NET | CAP_LISTEN | CAP_FILES | CAP_SERVER | CAP_VIDEO;
         break;
     case 10:
         caps = CAP_PRIVATE | CAP_NET | CAP_TEST;

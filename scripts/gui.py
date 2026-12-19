@@ -88,7 +88,11 @@ def run(lan):
     assert len(nav)==5 and "Core concurrent=5" in server.log()
     assert "source=6 action=8" in admin.log()
     shot(lan,admin,"activity")
-    shot(lan,server,"server")
+    lan.until("secure=5 enrolled=5 online=5 sessions=5 stale=0 success=5 failures=1",[server])
+    stats = shot(lan,server,"server")
+    color(stats,855,51,"22c55e")
+    sample = re.search(r"sessions=5 .*records=(\d+) rx=(\d+) tx=(\d+) free=(\d+)",server.log())
+    assert sample and min(map(int,sample.groups())) > 0
     print("PASS five native roles, distinct access lists and remote events",flush=True)
     # Drop frames while carrier remains present, then remove the carrier.
     lan.filter = lambda n,p: n != admin and p[:6] != bytes.fromhex("5254004d3402")

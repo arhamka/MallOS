@@ -5,7 +5,7 @@ struct account users[USERS];
 struct station stations[STATIONS+1];
 struct entry history[HISTORY];
 uint64_t sequence;
-unsigned interval, idle, lifetime;
+unsigned interval, idle, lifetime, successes, failures;
 static int fd;
 static uint8_t tip[32];
 static const char *const actions[LAST_ACTION] = {
@@ -85,6 +85,10 @@ static void apply(const struct record *r) {
         stations[r->target] = r->data.device;
         break;
     case SIGNED_IN: case FAILED_LOGIN:
+        if (r->action == SIGNED_IN)
+            successes++;
+        else
+            failures++;
         if (r->target) {
             users[r->target].failures = r->data.login.failures;
             users[r->target].locked = r->data.login.locked;

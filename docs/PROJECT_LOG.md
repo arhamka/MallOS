@@ -293,3 +293,4 @@ KVM verified native MallShell, five roles, enrollment errors, disconnect,
 replay, expiration and logout. TCG standalone regression passed after
 the warning indicator fix. The client and role views share one tested
 login transition. Next add the networked Core status display.
+TCG graphical tests passed end to end with the native server console and protected kernel counters. Next verify the persistent LAN launcher and full suites.

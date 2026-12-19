@@ -149,6 +149,7 @@ void application(long test) {
     PRINT("init entered ring 3");
     CHECK(open_file("/data/core",0) == DENIED && erase("/data/core") == DENIED);
     CHECK(open_file("/data/core",F_CREATE|F_WRITE) == DENIED);
+    CHECK(call(RUNTIME_STATS,0,0) == DENIED);
     CHECK(call(BOOTSTRAP, 0, 0) == DENIED);
     if (test)
         storage();

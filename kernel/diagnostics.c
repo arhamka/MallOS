@@ -90,7 +90,7 @@ void service_stats(bool detail) {
             serial_write("\n");
         }
         if (p->caps & CAP_VIDEO)
-            surface += p->brk - 0x10000000;
+            surface += p->brk - 0x10000000 < screen_bytes ? p->brk - 0x10000000 : screen_bytes;
     }
     unsigned mounts = 0;
     for (unsigned i = 1; i < NODE_LIMIT; i++)

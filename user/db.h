@@ -43,7 +43,7 @@ extern struct account users[USERS];
 extern struct station stations[STATIONS+1];
 extern struct entry history[HISTORY];
 extern uint64_t sequence;
-extern unsigned interval, idle, lifetime;
+extern unsigned interval, idle, lifetime, successes, failures;
 bool database(void);
 bool commit(struct record *r);
 bool audit_lookup(uint64_t seq, struct entry *out);

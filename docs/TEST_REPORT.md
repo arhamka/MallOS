@@ -417,3 +417,15 @@ drops frames before removing carrier and verifies both transitions.
 The legacy input test found a warning whose antialiased glyphs had
 no fully opaque amber pixel. Added a solid indicator. TCG make test
 then passed with 110 key events, eight pointer events and 190 paints.
+
+## Core console
+
+TCG make gui passed end to end with the aggregate status interface.
+The server screen and serial output showed five secure connections,
+five enrolled and online stations, five active sessions, five successful
+sign-ins, one failure and 24 records (6,144 bytes). The traffic and
+free-page counters were positive. The guest verifies access denial in
+init and BAD_ADDRESS in the authorized process. The same run passed
+the stale, offline, typed input, recovered logout, expiry and unknown
+workstation checks. An earlier TCG process ended with signal 15 during
+offline testing and was excluded. Its temporary volume was discarded.

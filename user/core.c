@@ -2,6 +2,7 @@
 #include "auth.h"
 #include "events.h"
 #include "permissions.h"
+#include "console.h"
 #include <string.h>
 
 #define CLIENTS 12
@@ -247,14 +248,17 @@ void application(long id) {
         for (;;)
             delay(500);
     }
+    graphics();
+    CHECK(call(RUNTIME_STATS,0,0) == BAD_ADDRESS);
     CHECK(auth_init());
     long listener = listen_core();
     CHECK(listener > 0);
     PRINT("Core listening 10.77.0.1 port 8443");
     unsigned high = 0;
+    long next_report = 0;
     for (;;) {
         long fd = call(SOCK_ACCEPT, listener, 0);
-        unsigned active = 0;
+        unsigned active = 0, secure = 0, sessions = 0, stale = 0;
         for (unsigned i=0; i<CLIENTS; i++) {
             struct client *c = peers+i;
             if (!c->wire.tls.fd && fd > 0) {
@@ -266,12 +270,19 @@ void application(long id) {
             if (c->wire.tls.fd && !step(c))
                 disconnect(c);
             active += !!c->node;
+            secure += c->wire.tls.ready;
+            sessions += !!c->session.user;
+            stale += c->node && c->stale;
         }
         if (fd > 0)
             call(SOCK_CLOSE, fd, 0);
         if (active > high) {
             high = active;
             print("Core concurrent=%u", high);
+        }
+        if (now() >= next_report) {
+            show_console(secure,active-stale,sessions,stale);
+            next_report = now()+500;
         }
         delay(1);
     }

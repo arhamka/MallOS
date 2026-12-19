@@ -286,3 +286,15 @@ gap from the last applied cursor. Explicit logout forgets this cursor.
 The five most recent authorized summaries display server UTC and
 sequence. Planned routes display the assigned access but cannot send
 device commands. The network carries no simulated device traffic.
+
+## Networked server console
+
+The Ring 3 listener owns the display once the networked Core is ready.
+It periodically samples the server-only runtime counters and volume
+capacity, walks the current connection slots and enabled registry, and
+displays the results in MallUI. Stale peers are excluded from online.
+Login totals come from applying verified records, including replay.
+Successful rechecks for administrative operations do not create logins.
+Failed verifications include failed administrator password rechecks.
+Database size is the committed count times the fixed record size.
+Only aggregate statistics are printed to the local console.

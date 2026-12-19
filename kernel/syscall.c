@@ -2,8 +2,16 @@
 #include "device.h"
 #include "task.h"
 #include "abi.h"
+#include "net.h"
 
 typedef long handler(struct frame *);
+static long runtime_stats(struct frame *f) {
+    struct runtime_stats r = {
+        nic.reads,nic.writes,nic.errors,free_pages,heap_used,switches,ticks/HZ,
+        {mac[0],mac[1],mac[2],mac[3],mac[4],mac[5]},nic.status == ONLINE && link_up,mac[5]
+    };
+    return store_user(current->owner, f->rdi, &r, sizeof(r)) ? 0 : BAD_ADDRESS;
+}
 static long pid(struct frame *f) {
     (void)f;
     return current->owner->pid;
@@ -115,6 +123,7 @@ static const struct {
              [SEED] = {platform_call, CAP_PRIVATE},
              [WALL_TIME] = {platform_call, CAP_PRIVATE},
              [TEST_INPUT] = {platform_call, CAP_TEST},
+             [RUNTIME_STATS] = {runtime_stats, CAP_SERVER},
              [BOOTSTRAP] = {platform_call, CAP_SERVER},
              [NODE_CONFIG] = {platform_call, CAP_PRIVATE},
              [SOCK_OPEN] = {socket_call, CAP_NET},
