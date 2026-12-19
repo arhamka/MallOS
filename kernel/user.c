@@ -1,8 +1,8 @@
 #include "task.h"
 
 static void protect(void) {
-    u32 features;
-    __asm__ volatile("cpuid" : "=b"(features) : "a"(7),"c"(0) : "rdx");
+    u32 features, leaf = 7, sub = 0;
+    __asm__ volatile("cpuid" : "=b"(features), "+a"(leaf), "+c"(sub) :: "rdx");
     u64 cr4;
     __asm__ volatile("mov %%cr4,%0" : "=r"(cr4));
     if (features & (1<<7)) cr4 |= 1<<20; // SMEP

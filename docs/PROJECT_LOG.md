@@ -54,3 +54,4 @@ Each checkpoint runs `make -s -j4 test ACCEL=tcg` including earlier checks.
 - Track process ownership, parent permissions, lifecycle and bounded collection. TCG suite passed on both roles and the invalid-role regression.
 - Verify CR3 isolation and validate user copies page by page. TCG suite passed on both roles and the invalid-role regression.
 - Enter Ring 3 on private stacks and contain invalid and privileged instructions. TCG suite passed on both roles and the invalid-role regression.
+- Dispatch validated Ring 3 system calls with capability checks and per-thread RSP0. TCG suite passed on both roles and the invalid-role regression.

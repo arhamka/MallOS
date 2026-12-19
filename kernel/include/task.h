@@ -43,3 +43,5 @@ bool copy_user(struct process *p, void *dst, u64 src, size_t len);
 void isolation_test(void);
 struct thread *user_thread(struct process *p, u64 ip, u64 arg);
 void ring_test(void);
+struct frame *syscall(struct frame *f);
+void syscall_test(void);

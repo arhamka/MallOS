@@ -113,3 +113,29 @@ probe_write:
     mov byte [rdi], 1
 probe_return:
     ret
+
+section .rodata
+global abi_probe, abi_end
+abi_probe:
+    xor eax, eax
+    int 128
+    cmp rax, rdi
+    jne .fail
+    mov eax, 2
+    int 128
+    cmp rax, -1
+    jne .fail
+    mov rax, -1
+    int 128
+    cmp rax, -38
+    jne .fail
+    xor edi, edi
+    mov eax, 4
+    int 128
+    cmp rax, -22
+    jne .fail
+    mov eax, 5
+    int 128
+.fail:
+    ud2
+abi_end:

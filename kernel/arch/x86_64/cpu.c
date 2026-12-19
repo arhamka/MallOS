@@ -29,6 +29,7 @@ void kernel_stack(u64 top) { tss.rsp[0] = top; }
 
 struct frame *interrupt(struct frame *f) {
     ++vectors[f->vector];
+    if (f->vector == 128) return syscall(f);
     if (f->vector == 129) return schedule(f);
     if (f->vector == 14 && fault_probe(f)) return f;
     if (f->vector == 32) {
@@ -77,7 +78,7 @@ void cpu_init(u64 rsdp, u64 offset, u64 delta) {
     for (int i = 0; i < 256; ++i) {
         u64 p = stubs[i];
         int ist = i == 8 ? 1 : i == 2 ? 2 : i == 18 ? 3 : i == 3 ? 4 : 0;
-        idt[i] = (struct gate){p, 8, ist, 0x8e, p >> 16, p >> 32, 0};
+        idt[i] = (struct gate){p, 8, ist, i == 128 ? 0xee : 0x8e, p >> 16, p >> 32, 0};
     }
     tables_load(&(struct descriptor){sizeof(gdt)-1,(u64)gdt},
                 &(struct descriptor){sizeof(idt)-1,(u64)idt});

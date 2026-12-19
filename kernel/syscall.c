@@ -1,0 +1,97 @@
+#include "task.h"
+#include "abi.h"
+
+typedef long handler(struct frame *);
+static long pid(struct frame *f) { (void)f; return current->owner->pid; }
+static long tid(struct frame *f) { (void)f; return current->id; }
+static long clock_read(struct frame *f) { (void)f; return ticks; }
+static long relinquish(struct frame *f) { (void)f; return 0; }
+
+static long output(struct frame *f) {
+    char text[257];
+    if (!f->rsi || f->rsi >= sizeof(text)) return INVALID;
+    if (!copy_user(current->owner,text,f->rdi,f->rsi)) return BAD_ADDRESS;
+    for (u64 i = 0; i < f->rsi; ++i)
+        if (text[i] < 32 || text[i] > 126) return INVALID;
+    text[f->rsi] = 0;
+    log_start("USER","pid=");
+    serial_number(current->owner->pid);
+    serial_write(" ");
+    serial_write(text);
+    serial_write("\n");
+    return f->rsi;
+}
+
+static long sleep(struct frame *f) {
+    if (!f->rdi || f->rdi > 60*HZ) return INVALID;
+    current->wake = ticks+f->rdi;
+    current->state = BLOCKED;
+    return 0;
+}
+
+static long exit_group(struct frame *f) {
+    if (f->rdi > 127) return INVALID;
+    terminate(current->owner,f->rdi);
+    return 0;
+}
+
+static long grow(struct frame *f) {
+    struct process *p = current->owner;
+    if (f->rdi != PAGE) return INVALID;
+    if (p->brk >= 0x10100000 || !page_new(p->space,p->brk,USER|WRITE)) return NO_MEMORY;
+    p->brk += PAGE;
+    return p->brk-PAGE;
+}
+
+static long create(struct frame *f) {
+    struct process *p = current->owner;
+    if (!translate(p->space,f->rdi,USER|EXEC)) return BAD_ADDRESS;
+    struct thread *t = user_thread(p,f->rdi,f->rsi);
+    return t ? (long)t->id : AGAIN;
+}
+
+static long exit_thread(struct frame *f) {
+    (void)f;
+    current->state = ZOMBIE;
+    if (state_of(current->owner) == NEW) terminate(current->owner,0);
+    return 0;
+}
+
+static const struct { handler *fn; u64 cap; } calls[] = {
+    [PID]={pid,0}, [TID]={tid,0}, [OUTPUT]={output,CAP_OUTPUT},
+    [YIELD]={relinquish,0}, [SLEEP]={sleep,0}, [EXIT]={exit_group,0},
+    [GROW]={grow,0}, [THREAD]={create,0}, [THREAD_EXIT]={exit_thread,0},
+    [CLOCK]={clock_read,0}
+};
+
+struct frame *syscall(struct frame *f) {
+    KASSERT(f->cs == 0x23 && current->owner && root() == current->owner->space);
+    KASSERT((u64)f+sizeof(*f) == (u64)current->stack+STACK);
+    u64 n = f->rax;
+    if (n >= sizeof(calls)/sizeof(calls[0])) f->rax = UNKNOWN;
+    else if (calls[n].cap & ~current->owner->caps) {
+        log_start("DENY","pid=");
+        serial_number(current->owner->pid);
+        serial_write(" syscall=");
+        serial_number(n);
+        serial_write("\n");
+        f->rax = DENIED;
+    } else f->rax = calls[n].fn(f);
+    return n == YIELD || current->state != RUNNING ? schedule(f) : f;
+}
+
+extern const u8 abi_probe[], abi_end[];
+void syscall_test(void) {
+    u64 before = free_pages;
+    struct process *p = process_new(NULL,0);
+    u64 ip = 0x400000;
+    KASSERT(p && page_new(p->space,ip,USER|EXEC));
+    size_t n = (u64)abi_end-(u64)abi_probe;
+    KASSERT(n <= PAGE);
+    memcpy((void *)(hhdm+translate(p->space,ip,USER)),abi_probe,n);
+    KASSERT(user_thread(p,ip,p->pid));
+    while (state_of(p) != ZOMBIE) sleep_ticks(1);
+    int status;
+    KASSERT(collect(0,p->pid,&status) && !status && before == free_pages);
+    log_start("PASS", "Syscall return validation and denial\n");
+}
