@@ -5,6 +5,7 @@
 enum state { UNUSED, NEW, READY, RUNNING, BLOCKED, ZOMBIE };
 struct thread {
     u64 id;
+    struct process *owner;
     u64 run, wait, wake, stamp, since;
     unsigned level, slice;
     enum state state;
@@ -22,3 +23,18 @@ void scheduler_test(void);
 void sleep_ticks(u64 n);
 void ready(struct thread *t);
 extern u64 preemptions, boosts, demotions;
+void reap(void);
+#define PROCESSES 16
+enum { CAP_OUTPUT = 1, CAP_SPAWN = 2 };
+struct process {
+    u64 pid, parent, space, uid, caps;
+    const char *role;
+    int status;
+    u64 runtime, preempted, brk;
+};
+extern struct process processes[PROCESSES];
+struct process *process_new(struct process *parent, u64 caps);
+enum state state_of(struct process *p);
+void terminate(struct process *p, int status);
+bool collect(u64 parent, u64 pid, int *status);
+void process_test(void);

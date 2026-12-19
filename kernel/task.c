@@ -64,7 +64,7 @@ struct thread *thread_start(void (*entry)(void)) {
 }
 
 // Called with interrupts masked, only after leaving the dead thread's stack.
-static void reap(void) {
+void reap(void) {
     for (struct thread *t = threads+1; t < threads+THREADS; ++t) {
         if (t == current || t->state != ZOMBIE) continue;
         KASSERT(kfree(t->stack));
@@ -121,6 +121,8 @@ struct frame *schedule(struct frame *f) {
         ++switches;
         __asm__ volatile("fxsave64 %0" : "=m"(current->fx));
         current = next;
+        u64 space = next->owner ? next->owner->space : kernel_root;
+        if (space != root()) activate(space);
         __asm__ volatile("fxrstor64 %0" :: "m"(current->fx));
         if (current->stack) kernel_stack((u64)current->stack+STACK);
     }
