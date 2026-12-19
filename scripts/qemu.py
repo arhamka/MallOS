@@ -229,6 +229,11 @@ def smoke_test(cmd, image, cut=False):
             if cut or (image.stem=="probe" and "MallFS verified" not in log):
                 raise RuntimeError("Storage probe incomplete")
             check_screen(screen, role)
+            if image.stem=="probe":
+                pixels=screen.read_bytes().split(b"\n",3)[3]
+                for x,y,rgb in [(0,5,"14b8a6"),(30,30,"3b82f6"),(65,65,"162238"),(39,48,"ffffff")]:
+                    pos=(y*1280+x)*3
+                    if pixels[pos:pos+3].hex()!=rgb: raise RuntimeError(f"Graphics mismatch {x} {y}")
             if not preview.is_file():
                 raise RuntimeError("Missing PNG preview")
             screen.unlink()

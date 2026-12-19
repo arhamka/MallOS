@@ -103,3 +103,5 @@ Checkpoint notes below include both normal role boots under TCG unless specified
 - Exercise IRQ-safe spinlocks, sleeping locks, semaphores, conditions and rank checks under MLFQ. Regression suite passed.
 
 - Exchange 1024 ordered messages, pipe bytes, flags and a protected shared frame across Ring 3 peers. Regression suite passed.
+
+- Present clipped Ring 3 surfaces with licensed glyph masks and verify repeated QEMU pixel updates. Regression suite passed.

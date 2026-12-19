@@ -134,3 +134,28 @@ void display_core(u64 ticks, u64 switches, u64 pages, u64 calls, u64 faults, u64
         number(left+144,top,values[i]);
     }
 }
+
+// A display client owns its linear RGB buffer at the start of GROW.
+// Validate the entire geometry against allocated pages before painting.
+long video_call(struct frame *f){
+    static u32 row[2048];
+    if(screen->width>2048 || screen->height>1536)return INVALID;
+    if(f->rax==SCREEN)return (screen->height<<32)|screen->width;
+    struct area a;
+    struct process *p=current->owner;
+    if(!copy_user(p,&a,f->rdi,sizeof(a)))return BAD_ADDRESS;
+    if(a.x<0||a.y<0||a.w<=0||a.h<=0||(u64)a.x+a.w>screen->width||
+       (u64)a.y+a.h>screen->height)return INVALID;
+    u64 base=0x10000000;
+    if(base+screen->width*screen->height*4>p->brk)return BAD_ADDRESS;
+    for(int y=a.y;y<a.y+a.h;y++){
+        if(!copy_user(p,row,base+4*(y*screen->width+a.x),4*a.w))return BAD_ADDRESS;
+        volatile u32 *dst=(volatile u32*)screen->address+y*(screen->pitch/4)+a.x;
+        for(int x=0;x<a.w;x++){
+            u32 rgb=row[x];
+            dst[x]=(((rgb>>16)&255)<<screen->red_mask_shift)|
+                (((rgb>>8)&255)<<screen->green_mask_shift)|((rgb&255)<<screen->blue_mask_shift);
+        }
+    }
+    return 0;
+}

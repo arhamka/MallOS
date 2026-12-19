@@ -141,6 +141,7 @@ _Noreturn void kernel_main(void) {
     ring_test();
     syscall_test();
     program_test();
+    if(probe_mode){long pid=spawn(NULL,4,0);int status;KASSERT(pid>0);while(!collect(0,pid,&status))sleep_ticks(1);KASSERT(!status);}
     diagnostics();
     log_start("PASS", "Core checks complete\n");
     current->state = BLOCKED;

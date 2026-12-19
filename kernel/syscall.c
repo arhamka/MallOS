@@ -40,7 +40,7 @@ static long exit_group(struct frame *f) {
 static long grow(struct frame *f) {
     struct process *p = current->owner;
     if (f->rdi != PAGE) return INVALID;
-    if (p->brk >= 0x10100000 || !page_new(p->space,p->brk,USER|WRITE)) return NO_MEMORY;
+    if (p->brk >= ((p->caps & CAP_VIDEO)?0x11000000:0x10100000) || !page_new(p->space,p->brk,USER|WRITE)) return NO_MEMORY;
     p->brk += PAGE;
     return p->brk-PAGE;
 }
@@ -81,6 +81,7 @@ static const struct { handler *fn; u64 cap; } calls[] = {
     [CONNECT]={ipc,CAP_IPC},[SEND]={ipc,CAP_IPC},[RECEIVE]={ipc,CAP_IPC},
     [PIPE_PUSH]={ipc,CAP_IPC},[PIPE_PULL]={ipc,CAP_IPC},[SHARE]={ipc,CAP_IPC},
     [SIGNAL]={ipc,CAP_IPC},[OBSERVE]={ipc,CAP_IPC},
+    [SCREEN]={video_call,CAP_VIDEO},[PRESENT]={video_call,CAP_VIDEO},
     [INPUT]={input,CAP_INPUT},
     [OPEN]={file_call,0},[READ]={file_call,0},[SAVE]={file_call,0},[STAT]={file_call,0},
     [CLOSE]={file_call,0},[LIST]={file_call,0},[UNLINK]={file_call,CAP_FILES},

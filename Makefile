@@ -47,12 +47,12 @@ clean:
 
 -include $(OBJECTS:.o=.d)
 
-PROGRAMS := init worker fault peer
+PROGRAMS := init worker fault peer draw
 USER_ELFS := $(addprefix $(BUILD)/user/,$(addsuffix .elf,$(PROGRAMS)))
-$(BUILD)/user/%.elf: user/%.c $(BUILD)/user/runtime.o user/runtime.h kernel/include/abi.h user/linker.ld Makefile
+$(BUILD)/user/%.elf: user/%.c $(wildcard user/*.h) $(BUILD)/user/runtime.o user/runtime.h kernel/include/abi.h user/linker.ld Makefile
 	@mkdir -p $(@D)
 	$(CC) $(filter-out -mcmodel=kernel -MMD -MP,$(CFLAGS)) -c $< -o $(@:.elf=.o)
-	$(LD) -m elf_x86_64 -static -z max-page-size=4096 -T user/linker.ld $(@:.elf=.o) $(BUILD)/user/runtime.o -o $@
+	$(LD) -m elf_x86_64 -static -z max-page-size=4096 -T user/linker.ld $(@:.elf=.o) $(BUILD)/user/runtime.o $(LIBS) -o $@
 
 $(BUILD)/initrd.tar: $(USER_ELFS) $(wildcard assets/*) scripts/initrd.py
 	python3 scripts/initrd.py
@@ -77,3 +77,8 @@ recovery: all $(BUILD)/probe.img
 	python3 scripts/qemu.py --test --recover $(BUILD)/probe.img
 $(BUILD)/user/runtime.o: user/runtime.h kernel/include/abi.h
 $(BUILD)/user/runtime.o: CFLAGS := $(filter-out -mcmodel=kernel,$(CFLAGS))
+
+$(BUILD)/user/graphics.o: CFLAGS := $(filter-out -mcmodel=kernel,$(CFLAGS))
+$(BUILD)/user/graphics.o: $(wildcard user/*.h) kernel/include/abi.h
+$(BUILD)/user/draw.elf: $(BUILD)/user/graphics.o
+$(BUILD)/user/draw.elf: LIBS = $(BUILD)/user/graphics.o
