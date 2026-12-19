@@ -42,7 +42,10 @@ enum call {
     SOCK_RECV,
     SOCK_SHUTDOWN,
     SOCK_CLOSE,
-    SOCK_TIMEOUT
+    SOCK_TIMEOUT,
+    SEED,
+    WALL_TIME,
+    NODE_CONFIG
 };
 struct capacity {
     unsigned version, inodes, free_inodes, blocks, free_blocks, block_size;

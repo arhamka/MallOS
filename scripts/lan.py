@@ -1,6 +1,7 @@
 """Bounded QEMU LAN on private inherited socket pairs, no host IP stack."""
 from pathlib import Path
 import selectors
+import secrets
 import shutil
 import socket
 import struct
@@ -23,16 +24,22 @@ class Node:
         disk = root / f"{node}.raw"
         if not disk.exists():
             create(disk)
+        seed = root / f"{node}.seed"
+        with seed.open("wb") as f:
+            f.write(secrets.token_bytes(48))
         self.sock, guest = socket.socketpair()
         self.buf = bytearray()
         self.send = bytearray()
         with guest, self.base.with_suffix(".monitor").open("wb") as monitor:
             fd = guest.fileno()
             args = command(image, variables) + data_drive(disk) + [
+                "-fw_cfg", f"name=opt/mallos/seed,file={seed}",
                 "-display", "none", "-monitor", "stdio", "-serial", f"file:{self.serial}",
                 "-d", "cpu_reset", "-D", str(self.base.with_suffix(".cpu")),
                 "-netdev", f"socket,id=lan,fd={fd}",
                 "-device", f"virtio-net-pci,id=nic,addr=6,disable-modern=on,netdev=lan,mac=52:54:00:4d:34:{node:02x}"]
+            if "tcg" in args:
+                args += ["-cpu", "qemu64,+rdrand"]
             self.vm = subprocess.Popen(args, pass_fds=(fd,), stdin=subprocess.PIPE, stdout=monitor)
         self.sock.setblocking(False)
 

@@ -236,3 +236,17 @@ consumption to lwIP only after a successful protected copy and sends
 using TCP_WRITE_FLAG_COPY. Accepted streams remain private to the
 listener until accepted. Monotonic handles are checked against the PCB
 after each sleep. See SYSCALLS.md for the ABI and limits.
+
+## Guest cryptographic platform
+
+Only kernel-selected CAP_PRIVATE processes get 64 KiB private stacks
+with guard pages. Other programs retain 4 KiB stacks. Each boot mixes
+48 fresh bytes from the host OS through fw_cfg, 32 RDRAND bytes with
+bounded retries and 16 timer interrupt TSC samples into BearSSL's
+SHA-256 HMAC_DRBG in Ring 3. Neither jitter nor the wall clock is relied
+on for entropy. Missing firmware entropy or RDRAND fails startup. The
+host, firmware, virtual CPU and kernel are trusted. Seed buffers are
+cleared after use. Do not resume cloned snapshots of an initialized
+guest. Time comes from Limine's boot epoch plus delivered PIT ticks.
+A paused VM or prolonged IRQ masking can cause clock drift. This is a
+development environment without a trusted anti-rollback clock.

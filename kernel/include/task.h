@@ -7,7 +7,7 @@ enum state { UNUSED, NEW, READY, RUNNING, BLOCKED, ZOMBIE };
 struct thread {
     u64 id;
     struct process *owner;
-    u64 user_stack;
+    u64 user_stack, stack_pages;
     const void *waiting;
     struct rwlock *held[4];
     unsigned depth;
@@ -31,7 +31,7 @@ void ready(struct thread *t);
 extern u64 preemptions, boosts, demotions;
 void reap(void);
 #define PROCESSES 16
-enum { CAP_OUTPUT = 1, CAP_SPAWN = 2, CAP_INPUT = 4, CAP_FILES = 8, CAP_IPC = 16, CAP_VIDEO = 32, CAP_NET = 64, CAP_LISTEN = 128 };
+enum { CAP_OUTPUT = 1, CAP_SPAWN = 2, CAP_INPUT = 4, CAP_FILES = 8, CAP_IPC = 16, CAP_VIDEO = 32, CAP_NET = 64, CAP_LISTEN = 128, CAP_PRIVATE = 256 };
 struct process {
     struct channel *channel;
     struct file_descriptor {
@@ -72,3 +72,5 @@ long socket_call(struct frame *);
 void release_sockets(struct process *);
 void sockets_start(void);
 void socket_test(bool lan);
+extern u64 boot_epoch, jitter[16];
+long platform_call(struct frame *);

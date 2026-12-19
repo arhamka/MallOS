@@ -214,3 +214,10 @@ accelerators, with independent writable media, role selection, MAC,
 address, log and monitor. TCG also passed all earlier network targets,
 storage, recovery, negative and test. Next verify cryptographic library
 ports, entropy and time in the guests before starting TLS.
+
+### Cryptographic platform
+
+Built the upstream BearSSL and Monocypher sources freestanding and
+verified the guest crypto probe on TCG and KVM. TCG also passed test,
+storage, recovery, negative, cluster, sockets, ethernet and transport.
+Next implement mutual TLS and explicit per-node certificate provisioning.

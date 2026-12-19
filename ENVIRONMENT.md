@@ -106,3 +106,11 @@ under build/lwip after checksum verification. Python 3 socketpair and
 selectors drive the isolated test LAN. QEMU 8.2.2 uses a transitional
 VirtIO NIC, socket netdev and inherited Unix stream descriptors. No TAP,
 bridge configuration, privileged ports or host forwarding are required.
+
+## M4 private platform
+
+Python 3.12 tarfile data filters and llvm-ar build the pinned
+[crypto libraries](vendor/crypto/README.md). Test nodes require QEMU
+fw_cfg, an RTC set to UTC and RDRAND. The TCG LAN launcher selects
+qemu64,+rdrand. KVM passes through the host CPU. A fresh private
+48-byte OS random seed is provisioned separately for each VM launch.

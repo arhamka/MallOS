@@ -85,7 +85,8 @@ struct thread *thread_start(void (*entry)(void)) {
 void reap(void) {
     for (struct thread *t = threads+1; t < threads+THREADS; ++t) {
         if (t == current || t->state != ZOMBIE) continue;
-        if (t->user_stack) KASSERT(page_drop(t->owner->space,t->user_stack));
+        for (u64 i = 0; i < t->stack_pages; i++)
+            KASSERT(page_drop(t->owner->space,t->user_stack + i*PAGE));
         KASSERT(kfree(t->stack));
         memset(t,0,sizeof(*t));
     }
@@ -307,8 +308,13 @@ struct thread *user_thread(struct process *p, u64 ip, u64 arg) {
     if (p->status != -1 || !translate(p->space,ip,USER|EXEC)) return NULL;
     struct thread *t = reserve();
     if (!t) return NULL;
-    u64 stack = 0x70000000ULL + (t-threads)*2*PAGE;
-    if (!page_new(p->space,stack,USER|WRITE)) {
+    u64 stack = 0x70000000ULL + (t-threads)*17*PAGE;
+    u64 pages = p->caps & CAP_PRIVATE ? 16 : 1;
+    while (t->stack_pages < pages && page_new(p->space, stack+t->stack_pages*PAGE, USER|WRITE))
+        t->stack_pages++;
+    if (t->stack_pages != pages) {
+        while (t->stack_pages)
+            KASSERT(page_drop(p->space, stack + --t->stack_pages*PAGE));
         KASSERT(kfree(t->stack));
         memset(t,0,sizeof(*t));
         return NULL;
@@ -318,7 +324,7 @@ struct thread *user_thread(struct process *p, u64 ip, u64 arg) {
     struct frame *f = t->frame;
     f->rip = ip;
     f->rdi = arg;
-    f->rsp = stack+PAGE-8;
+    f->rsp = stack+pages*PAGE-8;
     f->cs = 0x23;
     f->ss = f->ds = f->es = 0x1b;
     ready(t);

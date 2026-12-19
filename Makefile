@@ -37,6 +37,7 @@ $(BUILD)/kernel/stack.o $(BUILD)/kernel/sockets.o: $(LWIP)/.ready
 
 kernel: $(KERNEL)
 verify:
+	cd vendor/crypto && sha256sum -c SHA256SUMS
 	cd vendor/lwip && sha256sum -c SHA256SUMS
 	cd vendor/limine && sha256sum -c SHA256SUMS
 
@@ -66,7 +67,7 @@ clean:
 
 -include $(OBJECTS:.o=.d)
 
-PROGRAMS := init worker fault peer draw shell socketprobe
+PROGRAMS := init worker fault peer draw shell socketprobe cryptoprobe
 USER_ELFS := $(addprefix $(BUILD)/user/,$(addsuffix .elf,$(PROGRAMS)))
 $(BUILD)/user/%.elf: user/%.c $(wildcard user/*.h) $(BUILD)/user/runtime.o user/runtime.h kernel/include/abi.h user/linker.ld Makefile
 	@mkdir -p $(@D)
@@ -125,3 +126,17 @@ sockets: $(BUILD)/socktest.img
 .PHONY: cluster
 cluster: $(BUILD)/lantest.img $(BUILD)/lantest-client.img
 	python3 scripts/cluster.py
+
+CRYPTO := build/crypto/libcrypto.a
+CRYPTO_INC := -Ibuild/crypto/bearssl-0.6/inc -Ibuild/crypto/monocypher-4.0.2/src
+$(CRYPTO): $(wildcard vendor/crypto/*) scripts/crypto.py Makefile $(wildcard kernel/port/*.h) | verify
+	python3 scripts/crypto.py $(CC) $(filter-out -mcmodel=kernel -MMD -MP,$(CFLAGS))
+build/user/secure.o: $(CRYPTO) user/secure.h user/runtime.h
+build/user/secure.o: private CFLAGS := $(filter-out -mcmodel=kernel,$(CFLAGS)) $(CRYPTO_INC)
+build/user/cryptoprobe.elf: build/user/secure.o
+build/user/cryptoprobe.elf: private CFLAGS += $(CRYPTO_INC)
+build/user/cryptoprobe.elf: LIBS = build/user/secure.o $(CRYPTO)
+
+.PHONY: crypto
+crypto: build/cryptotest.img
+	python3 scripts/cryptotest.py

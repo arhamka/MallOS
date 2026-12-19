@@ -34,6 +34,7 @@ struct frame *interrupt(struct frame *f) {
     if (f->vector == 129) return schedule(f);
     if (f->vector == 14 && fault_probe(f)) return f;
     if (f->vector == 32) {
+        jitter[ticks%16] = __builtin_readcyclecounter();
         ++ticks;
         eoi();
         return schedule(f);

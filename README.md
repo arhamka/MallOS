@@ -107,3 +107,5 @@ persistent writes before exit. Logs and monitors are under build/lantest-*.
 The command owns and stops all QEMU children on completion or Ctrl+C.
 Use only disposable media. The cluster test carries synthetic probe
 bytes and does not submit credentials.
+
+Use `make crypto` for in-guest library vectors, entropy, wiping and UTC.

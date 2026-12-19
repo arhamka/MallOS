@@ -24,6 +24,7 @@ BOOT_REQUEST(memmap, memory, LIMINE_MEMMAP_REQUEST);
 BOOT_REQUEST(hhdm, direct_map, LIMINE_HHDM_REQUEST);
 BOOT_REQUEST(rsdp, rsdp, LIMINE_RSDP_REQUEST);
 BOOT_REQUEST(module, modules, LIMINE_MODULE_REQUEST);
+BOOT_REQUEST(boot_time, wall, LIMINE_BOOT_TIME_REQUEST);
 BOOT_REQUEST(executable_address, location, LIMINE_EXECUTABLE_ADDRESS_REQUEST);
 
 static _Noreturn void halt(void) {
@@ -48,10 +49,15 @@ static int equal(const char *a, const char *b) {
     return *a == *b;
 }
 
+static bool crypto_probe;
 bool probe_mode, net_test, ip_test, socket_probe, lan_probe;
 static const char *boot_role(void) {
     KASSERT(executable.response && executable.response->executable_file);
     const char *cmdline = executable.response->executable_file->cmdline;
+    if (cmdline && equal(cmdline, "role=cryptotest")) {
+        crypto_probe = true;
+        return "server";
+    }
     if (cmdline && equal(cmdline, "role=lantest")) {
         lan_probe = true;
         return "server";
@@ -130,6 +136,7 @@ _Noreturn void kernel_main(void) {
     serial_write("\n");
 
     const char *role = boot_role();
+    boot_epoch = wall.response ? wall.response->boot_time : 0;
     log_start("INFO", "MallOS role=");
     serial_write(role);
     serial_write("\n");
@@ -183,6 +190,17 @@ _Noreturn void kernel_main(void) {
     log_start("PASS", "Core checks complete\n");
     if (net_test)
         ethernet_test();
+    if (crypto_probe) {
+        long pid = spawn(NULL, 7, 0);
+        int status;
+        KASSERT(pid > 0);
+        while (!collect(0, pid, &status))
+            sleep_ticks(1);
+        log_start("CRYPTO", "probe exit=");
+        serial_number(status);
+        serial_write("\n");
+        KASSERT(!status);
+    }
     if (socket_probe || lan_probe) {
         if (lan_probe)
             KASSERT((mac[5] == 1) == equal(role, "server"));

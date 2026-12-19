@@ -13,6 +13,7 @@ void application(long status) {
     long pid = call(PID, 0, 0), tid = call(TID, 0, 0);
     CHECK(pid > 0 && tid > 0 && !shared);
     CHECK(call(CLOSE, 0, 0) == BAD_FD);
+    CHECK(call(SEED, 0, 0) == DENIED && call(NODE_CONFIG, 0, 0) == DENIED);
     CHECK(call(SOCK_OPEN, 0, 0) == DENIED);
     CHECK(call(OPEN, (long)"/data/state", F_WRITE) == DENIED);
     CHECK(call(INPUT, 0, 0) == DENIED);

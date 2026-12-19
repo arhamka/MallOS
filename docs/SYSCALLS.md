@@ -148,3 +148,13 @@ BAD_FD. Termination closes even unaccepted streams. A failed receive
 copy leaves queued bytes intact. The kernel poll thread serializes raw
 callbacks with syscalls using single-CPU interrupt exclusion. It only
 starts for socket-enabled boot profiles.
+
+## Private platform calls
+
+CAP_PRIVATE is reserved for kernel-selected service images. SEED (43)
+takes a writable 208-byte destination and exact length in RDI and RSI.
+Only one successful call is allowed per boot. WALL_TIME (44) returns
+Unix seconds or IO_ERROR. NODE_CONFIG (45) copies the selected QEMU
+firmware file opt/mallos/node to a writable buffer and returns the byte
+count. Capacity must be 1–32768. Missing configuration fails closed.
+No ordinary process can select arbitrary firmware data.
