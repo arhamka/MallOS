@@ -214,3 +214,16 @@ pairs, a bounded output buffer per port and no host TCP/IP endpoint.
 Each QEMU has separate UEFI variables, a v2 data disk, monitor, CPU trace
 and serial output. A deadline and context manager bound the test and
 reap child processes. The relay has no physical or device LAN uplink.
+
+## lwIP port
+
+The kernel links the selected IPv4 core and Ethernet sources from lwIP
+2.2.1. The freestanding port uses NO_SYS, one interface, no forwarding,
+no gateway, no DHCP and no IP fragmentation. The virtual NIC configuration
+selects a private static address 10.77.0.N/24 where N is the final MAC
+octet. Node 1 is the server. This address is transport configuration and
+has no authentication authority. Packets use a 1500-byte MTU. Only the
+poll owner enters ethernet_input and sys_check_timeouts. Socket callbacks
+must share the single CPU interrupt exclusion with this poller. sys_now
+uses the 500 Hz tick counter in milliseconds. iptest exercises the raw
+API before user-space integration and has no access to credentials.

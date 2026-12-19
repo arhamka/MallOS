@@ -9,3 +9,7 @@ void net_init(void);
 void net_poll(void (*receive)(const u8 *, unsigned));
 long net_send(const void *, unsigned);
 void ethernet_test(void);
+extern bool ip_test;
+void stack_start(void);
+void stack_poll(void);
+void stack_test(void);

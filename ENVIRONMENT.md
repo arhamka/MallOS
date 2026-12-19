@@ -98,3 +98,11 @@ The atlas and its license are checked in. To regenerate the atlas on the
 audited host, install libcairo2 and fonts-dejavu-core (DejaVu Sans 2.37)
 and run python3 scripts/font.py. Rendering library versions can change
 the rasterized bytes. Normal builds take the exact asset from Git.
+
+## M4 networking
+
+GNU tar extracts the vendored [lwIP release](vendor/lwip/README.md)
+under build/lwip after checksum verification. Python 3 socketpair and
+selectors drive the isolated test LAN. QEMU 8.2.2 uses a transitional
+VirtIO NIC, socket netdev and inherited Unix stream descriptors. No TAP,
+bridge configuration, privileged ports or host forwarding are required.

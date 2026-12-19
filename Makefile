@@ -17,8 +17,27 @@ CFLAGS := --target=x86_64-elf -std=c11 -O2 -g -Wall -Wextra -Werror \
 .DELETE_ON_ERROR:
 .PHONY: all kernel verify clean test run run-server run-workstation
 all: $(IMAGES)
+LWIP := $(BUILD)/lwip
+LWIP_CORE := def inet_chksum init ip mem memp netif pbuf raw tcp tcp_in tcp_out timeouts udp \
+             ipv4/etharp ipv4/icmp ipv4/ip4 ipv4/ip4_addr
+LWIP_OBJS := $(addprefix $(BUILD)/ip/,$(addsuffix .o,$(addprefix core/,$(LWIP_CORE)) netif/ethernet))
+OBJECTS += $(LWIP_OBJS)
+CFLAGS += -Ikernel/port -I$(LWIP)/src/include
+
+$(LWIP)/.ready: vendor/lwip/2.2.1.tar.gz vendor/lwip/SHA256SUMS | verify
+	@mkdir -p $(LWIP)
+	tar xzf $< -C $(LWIP) --strip-components=1
+	touch $@
+
+$(LWIP_OBJS): $(BUILD)/ip/%.o: $(LWIP)/.ready Makefile
+	@mkdir -p $(@D)
+	$(CC) $(CFLAGS) -c $(LWIP)/src/$*.c -o $@
+
+$(BUILD)/kernel/stack.o $(BUILD)/kernel/sockets.o: $(LWIP)/.ready
+
 kernel: $(KERNEL)
 verify:
+	cd vendor/lwip && sha256sum -c SHA256SUMS
 	cd vendor/limine && sha256sum -c SHA256SUMS
 
 $(BUILD)/%.o: %.c Makefile | verify
@@ -94,3 +113,7 @@ storage: all $(BUILD)/probe.img
 .PHONY: ethernet
 ethernet: $(BUILD)/nettest.img
 	python3 scripts/lan.py
+
+.PHONY: transport
+transport: $(BUILD)/iptest.img
+	python3 scripts/transport.py

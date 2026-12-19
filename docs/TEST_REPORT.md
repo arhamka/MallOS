@@ -252,3 +252,11 @@ frames at the exchange marker on both runs. Node 1 reported link down
 and up under QEMU monitor control and rejected an injected 1600-byte
 frame while receiving fresh valid traffic. The harness exits by
 terminating and waiting for both guests. No host network route is used.
+
+## lwIP
+
+`make transport` passed with ACCEL=tcg and ACCEL=kvm. Two guests
+exchanged ARP request and reply, ICMP echo and UDP probe bytes. The LAN
+relay discarded the first client TCP data segment, then observed a
+retransmission with the same TCP sequence. Both guests checked exact
+payload bytes and received FIN. This is a kernel transport test only.

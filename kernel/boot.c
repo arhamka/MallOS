@@ -48,10 +48,14 @@ static int equal(const char *a, const char *b) {
     return *a == *b;
 }
 
-bool probe_mode, net_test;
+bool probe_mode, net_test, ip_test;
 static const char *boot_role(void) {
     KASSERT(executable.response && executable.response->executable_file);
     const char *cmdline = executable.response->executable_file->cmdline;
+    if (cmdline && equal(cmdline, "role=iptest")) {
+        ip_test = true;
+        return "server";
+    }
     if (cmdline && equal(cmdline, "role=nettest")) {
         net_test = true;
         return "server";
@@ -167,6 +171,8 @@ _Noreturn void kernel_main(void) {
     log_start("PASS", "Core checks complete\n");
     if (net_test)
         ethernet_test();
+    if (ip_test)
+        stack_test();
     if (equal(role, "workstation")) {
         sleep_ticks(HZ / 2);
         long pid = spawn(NULL, 5, 0);

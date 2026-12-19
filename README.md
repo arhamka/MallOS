@@ -95,3 +95,5 @@ case. Preserve the original and check the imported records before use.
 
 Run `make ethernet ACCEL=tcg` (or `ACCEL=kvm`) to boot two dedicated
 test guests on a private Ethernet segment. Inspect build/lan-{1,2}.log.
+
+Use `make transport ACCEL=tcg` for the isolated lwIP echo and loss test.

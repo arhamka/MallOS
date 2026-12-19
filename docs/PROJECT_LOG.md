@@ -190,3 +190,12 @@ and a private inherited-socket relay. The raw two-guest test passed
 under both accelerators, including link toggling and oversize injection.
 TCG storage, negative, recovery and test passed with the driver changes.
 Next integrate lwIP and verify loss recovery before exposing sockets.
+
+### lwIP
+
+Pinned the upstream release and added the NO_SYS IPv4 port. A generic
+Make pattern initially attempted to rebuild dependency files as source.
+Restricting it to the declared objects fixed that. The port supplies
+the freestanding include surface and PIT sys_now. Both TCG and KVM
+passed transport including forced loss. TCG passed storage, recovery,
+negative, test and ethernet. Next expose process-owned TCP endpoints.
