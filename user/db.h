@@ -1,0 +1,50 @@
+#pragma once
+#include "tls.h"
+#include "proto.h"
+#define USERS 256
+#define HISTORY 256
+enum role { ADMIN=1, MANAGER, SECURITY, FACILITIES, TENANT };
+enum action {
+    CONFIGURED=1, ACCOUNT, ENROLLED, REVOKED, STARTED, ONLINE_EVENT,
+    OFFLINE_EVENT, SIGNED_IN, FAILED_LOGIN, SIGNED_OUT, REFUSED, TIMED_OUT_EVENT,
+    LOST, SEEN, INVALID_PEER, AUDIT_READ, LAST_ACTION
+};
+struct account {
+    char name[32];
+    uint8_t salt[16], hash[32];
+    uint32_t role, shop, enabled, failures;
+    uint64_t locked, login;
+};
+struct station {
+    char name[32];
+    uint8_t pin[32];
+    uint32_t enabled, role;
+    uint64_t seen;
+};
+struct record {
+    uint32_t magic, version;
+    uint64_t seq, time;
+    uint32_t action, actor, station, target, result, operation;
+    union {
+        struct station device;
+        struct account user;
+        struct { uint32_t interval, idle, lifetime; } config;
+        uint8_t raw[144];
+    } data;
+    uint8_t prev[32], hash[32];
+};
+_Static_assert(sizeof(struct record)==256, "MallDB v1");
+struct entry {
+    uint64_t seq, time;
+    unsigned action, actor, node, target, result, operation;
+};
+extern struct account users[USERS];
+extern struct station stations[STATIONS+1];
+extern struct entry history[HISTORY];
+extern uint64_t sequence;
+extern unsigned interval, idle, lifetime;
+bool database(void);
+bool commit(struct record *r);
+bool audit_lookup(uint64_t seq, struct entry *out);
+bool username(const char *s);
+const char *description(unsigned action);

@@ -147,6 +147,9 @@ void application(long test) {
     __asm__ volatile("mov %%cs,%0" : "=r"(cs));
     CHECK((cs & 3) == 3);
     PRINT("init entered ring 3");
+    CHECK(open_file("/data/core",0) == DENIED && erase("/data/core") == DENIED);
+    CHECK(open_file("/data/core",F_CREATE|F_WRITE) == DENIED);
+    CHECK(call(BOOTSTRAP, 0, 0) == DENIED);
     if (test)
         storage();
     struct info m;

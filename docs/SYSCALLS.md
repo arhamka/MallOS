@@ -158,3 +158,8 @@ Unix seconds or IO_ERROR. NODE_CONFIG (45) copies the selected QEMU
 firmware file opt/mallos/node to a writable buffer and returns the byte
 count. Capacity must be 1–32768. Missing configuration fails closed.
 No ordinary process can select arbitrary firmware data.
+
+46 BOOTSTRAP uses the NODE_CONFIG buffer ABI for the server's initial
+hashed account file. Requires CAP_SERVER. CAP_SERVER also permits
+growth up to 32 MiB for memory-hard password checking. Guest programs
+outside the trusted server cannot open or delete /data/core.

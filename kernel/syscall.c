@@ -114,6 +114,7 @@ static const struct {
              [OBSERVE] = {ipc, CAP_IPC},
              [SEED] = {platform_call, CAP_PRIVATE},
              [WALL_TIME] = {platform_call, CAP_PRIVATE},
+             [BOOTSTRAP] = {platform_call, CAP_SERVER},
              [NODE_CONFIG] = {platform_call, CAP_PRIVATE},
              [SOCK_OPEN] = {socket_call, CAP_NET},
              [SOCK_BIND] = {socket_call, CAP_NET | CAP_LISTEN},

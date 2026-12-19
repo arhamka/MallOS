@@ -32,7 +32,9 @@ class Node:
         self.send = bytearray()
         with guest, self.base.with_suffix(".monitor").open("wb") as monitor:
             fd = guest.fileno()
-            args = command(image, variables) + data_drive(disk) + [
+            fault = root / f"{node}.fault"
+            drive = f"blkdebug:{fault}:{disk}" if fault.exists() else disk
+            args = command(image, variables) + data_drive(drive) + [
                 "-fw_cfg", f"name=opt/mallos/seed,file={seed}",
                 "-display", "none", "-monitor", "stdio", "-serial", f"file:{self.serial}",
                 "-d", "cpu_reset", "-D", str(self.base.with_suffix(".cpu")),
@@ -41,6 +43,9 @@ class Node:
             config = root / f"{node}.node"
             if config.exists():
                 args += ["-fw_cfg", f"name=opt/mallos/node,file={config}"]
+            bootstrap = root / "accounts.bin"
+            if node == 1 and bootstrap.exists():
+                args += ["-fw_cfg", f"name=opt/mallos/accounts,file={bootstrap}"]
             if "tcg" in args:
                 args += ["-cpu", "qemu64,+rdrand"]
             self.vm = subprocess.Popen(args, pass_fds=(fd,), stdin=subprocess.PIPE, stdout=monitor)

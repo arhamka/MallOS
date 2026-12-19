@@ -1,4 +1,5 @@
 #include "wire.h"
+#include "db.h"
 #include <string.h>
 
 #define CLIENTS 12
@@ -32,6 +33,8 @@ static bool handle(struct client *c, struct message *m) {
         for (unsigned i = 0; i < CLIENTS; i++)
             if (peers[i].node == b->target)
                 return reject(c, CONFLICT);
+        if (!commit(&(struct record){.action=ONLINE_EVENT,.station=b->target}))
+            return false;
         c->node = b->target;
         print("Core online node=%u", c->node);
         return reply(c, ACK, (struct body){.target=c->node,.timestamp=utc()});
@@ -43,8 +46,11 @@ static bool handle(struct client *c, struct message *m) {
     }
 }
 static void disconnect(struct client *c) {
-    if (c->node)
+    if (c->node) {
+        if (!commit(&(struct record){.action=OFFLINE_EVENT,.station=c->node}))
+            PRINT("MallDB unavailable");
         print("Core offline node=%u", c->node);
+    }
     drop(&c->wire);
     crypto_wipe(c, sizeof(*c));
 }
@@ -65,6 +71,11 @@ static bool step(struct client *c) {
 }
 void application(long id) {
     CHECK(id == 1 && load_identity(id));
+    if (!database()) {
+        PRINT("MallDB rejected, listener disabled");
+        for (;;)
+            delay(500);
+    }
     long listener = listen_core();
     CHECK(listener > 0);
     PRINT("Core listening 10.77.0.1 port 8443");

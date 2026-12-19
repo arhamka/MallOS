@@ -45,3 +45,12 @@ network addresses and TLS 1.2 certificate identities. Peer resources
 are bounded. The adapter sends close_notify on orderly shutdown and
 clears the connection state on release. See ARCHITECTURE.md for entropy
 and clock assumptions. Code and licenses are pinned under vendor/crypto.
+
+The issuer generates unique 16-byte salts and synthetic development
+passwords. Only private/accounts.txt contains the initial passwords.
+It is a mode 0600 operator handout. Do not attach it to a VM. The
+server-only accounts.bin holds hashes computed using Argon2id with
+19 MiB (19,456 KiB), two passes, one lane and a 32-byte output. This
+fits a 256 MiB VM and follows the [OWASP parameter guidance](https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html).
+The initial names are admin, manager, security, facilities, tenant and
+disabled. See [the database format](DATABASE.md).

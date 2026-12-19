@@ -98,6 +98,8 @@ static long path_call(struct process *p, struct frame *f) {
         return INVALID;
     u64 flags = f->rsi;
     bool unlink = f->rax == UNLINK;
+    if (same(path, "/data/core") && (unlink || !(p->caps & CAP_SERVER)))
+        return DENIED;
     if (!unlink && flags != 0 && flags != F_WRITE && flags != (F_CREATE | F_WRITE) &&
         flags != (F_DIRECTORY | F_CREATE | F_WRITE))
         return INVALID;
@@ -168,6 +170,9 @@ long file_call(struct frame *f) {
     if (n->meta.kind != REG || !len || len > 4096)
         return INVALID;
     if (f->rax == SAVE) {
+        if (n->parent && n->parent->parent == nodes && same(n->parent->meta.name,"data") &&
+            same(n->meta.name,"core") && (!(p->caps & CAP_SERVER) || d->pos != n->meta.size))
+            return DENIED;
         if (!(d->flags & F_WRITE) || !n->fs->change)
             return DENIED;
         u8 tmp[4096];

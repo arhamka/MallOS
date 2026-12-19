@@ -42,9 +42,36 @@ def write_secret(path, data):
         out.write(data)
 
 
-def issue(root, count=3, scenario=None):
+def accounts(root, idle=300, lifetime=1800):
+    """Store only Argon2id hashes and salts in the server bootstrap file."""
+    import ctypes
+    import secrets
+    import string
+    lib = ctypes.CDLL("libargon2.so.1")
+    fn = lib.argon2id_hash_raw
+    fn.argtypes = [ctypes.c_uint32]*3 + [ctypes.c_void_p, ctypes.c_size_t]*3
+    fn.restype = ctypes.c_int
+    names = ("admin", "manager", "security", "facilities", "tenant", "disabled")
+    rows = struct.pack("<4I", 0x31434341, idle, lifetime, len(names))
+    credentials = []
+    for i, name in enumerate(names):
+        password = "".join(secrets.choice(string.ascii_lowercase) for _ in range(14))
+        salt = secrets.token_bytes(16)
+        digest = ctypes.create_string_buffer(32)
+        if fn(2, 19456, 1, password.encode(), len(password), salt, 16, digest, 32):
+            raise RuntimeError("Argon2id provisioning failed")
+        role = i+1 if i < 5 else 3
+        rows += struct.pack("<32s16s32s4I2Q", name.encode(), salt, digest.raw, role,
+                            1 if role == 5 else 0, int(i != 5), 0, 0, 0)
+        credentials.append(name + " " + password)
+    write_secret(root/"accounts.bin", rows)
+    write_secret(root/"accounts.txt", ("\n".join(credentials)+"\n").encode())
+
+
+def issue(root, count=3, scenario=None, idle=300, lifetime=1800):
     if not 1 <= count < LIMIT:
         raise ValueError("Choose 1 to 31 workstations")
+    accounts(root, idle, lifetime)
     ca = identity("MallOS Development Root")
     name = "wrong.internal" if scenario == "name" else "core.internal"
     server = identity(name, ca, server=True)

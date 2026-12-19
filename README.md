@@ -120,3 +120,4 @@ under host sanitizers and in two isolated TLS guests.
 
 `make core` boots the networked server image and three independent
 guest clients to test authenticated workstation identity and liveness.
+Run `make database` for [MallDB](docs/DATABASE.md) reboot and fault tests.

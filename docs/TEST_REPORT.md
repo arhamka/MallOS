@@ -322,3 +322,14 @@ a false node ID and a protected query without login. Node 2 disconnected
 early and both remaining peers finished their heartbeat probes. All
 three clients exited zero. TCG protocol, negative, storage, recovery and
 M1–M3 test passed after boot integration.
+
+## Persistent records
+
+`make database ACCEL=tcg` verified 11 initial records including the
+six hashed accounts. The test removed the bootstrap file before reboot,
+compared the original record prefix and verified SHA-256 links. A failed
+sector-zero home write left LOG2. Guest replay loaded 13 records and
+appended number 14. Changing an account byte and repairing only MallFS
+checksums allowed a v2 mount but prevented MallDB from opening the
+listener. Init checked denied open, creation, unlink and bootstrap
+access. TCG core, storage, protocol, recovery, negative and test passed.

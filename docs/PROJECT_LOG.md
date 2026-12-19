@@ -252,3 +252,11 @@ The server now starts a real Ring 3 listener when a NIC is attached.
 Both accelerators passed the three-client core target. TCG boot, storage,
 fault and protocol regressions passed. Next add the protected persistent
 registry and accounts before implementing authentication and authorization.
+
+### MallDB
+
+Added a protected append-only typed store and offline hashed account
+bootstrap. The first blkdebug injection triggered a sector-zero read
+instead of a home write (one successful read, zero writes). Specifying
+iotype=write isolated the commit window. The database and earlier TCG
+suites passed. Next verify user sign-in against these records.

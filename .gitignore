@@ -9,3 +9,5 @@ __pycache__/
 *.key
 *.seed
 *.pcap
+accounts.bin
+accounts.txt

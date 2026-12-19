@@ -45,7 +45,8 @@ enum call {
     SOCK_TIMEOUT,
     SEED,
     WALL_TIME,
-    NODE_CONFIG
+    NODE_CONFIG,
+    BOOTSTRAP
 };
 struct capacity {
     unsigned version, inodes, free_inodes, blocks, free_blocks, block_size;

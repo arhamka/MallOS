@@ -118,3 +118,8 @@ qemu64,+rdrand. KVM passes through the host CPU. A fresh private
 The offline issuer uses Python cryptography (41.0.7 on the test host).
 The library is not included in the guests. Provisioning needs no network
 and private files are generated outside deterministic build outputs.
+
+Offline account provisioning uses the host libargon2.so.1 via ctypes.
+Guest verification uses the pinned Monocypher implementation. These
+implementations must agree on Argon2id version 19 and the parameters
+documented in SECURITY.md.

@@ -1,0 +1,189 @@
+#include "db.h"
+#include <string.h>
+
+struct account users[USERS];
+struct station stations[STATIONS+1];
+struct entry history[HISTORY];
+uint64_t sequence;
+unsigned interval, idle, lifetime;
+static int fd;
+static uint8_t tip[32];
+static const char *const actions[LAST_ACTION] = {
+    "Unknown", "Server configured", "Account updated", "Workstation enrolled",
+    "Workstation revoked", "Core Server started", "Workstation online",
+    "Workstation offline", "User signed in", "Login failed", "User signed out",
+    "Permission denied", "Session expired", "Connection lost", "Heartbeat checkpoint",
+    "Workstation rejected", "Audit queried"
+};
+const char *description(unsigned action) {
+    return action < LAST_ACTION ? actions[action] : actions[0];
+}
+bool username(const char *s) {
+    if (!s[0] || s[31])
+        return false;
+    for (; *s; ++s)
+        if (!((*s >= 'a' && *s <= 'z') || (*s >= '0' && *s <= '9') || *s=='-' || *s=='_'))
+            return false;
+    return true;
+}
+static bool valid(const struct record *r) {
+    if (r->version != 1 || r->magic != 0x42444c4d || r->seq != sequence+1 ||
+        r->time < 1704067200 || !r->action || r->action >= LAST_ACTION ||
+        r->station > STATIONS || r->actor >= USERS || r->result > UNAVAILABLE ||
+        crypto_verify32(tip, r->prev))
+        return false;
+    const struct account *a = &r->data.user;
+    const struct station *s = &r->data.device;
+    unsigned id = r->target;
+    switch (r->action) {
+    case CONFIGURED:
+        return r->seq == 1 && r->data.config.interval == 2 &&
+               r->data.config.idle && r->data.config.idle <= 3600 &&
+               r->data.config.lifetime >= r->data.config.idle && r->data.config.lifetime <= 86400;
+    case ACCOUNT:
+        if (!id || id >= USERS || !username(a->name) || !a->role || a->role > TENANT ||
+            a->enabled > 1 || ((a->role == TENANT) != !!a->shop))
+            return false;
+        for (unsigned i=1; i<USERS; i++)
+            if (id != i && !strcmp(users[i].name, a->name))
+                return false;
+        return !users[id].name[0] || !strcmp(users[id].name,a->name);
+    case ENROLLED: case REVOKED:
+        if (id < 2 || id > STATIONS || !username(s->name) || s->role != 2 ||
+            s->enabled != (r->action == ENROLLED) || !crypto_verify32(s->pin, (uint8_t[32]){0}))
+            return false;
+        for (unsigned i=2; i<=STATIONS; i++)
+            if (id != i && (!crypto_verify32(stations[i].pin,s->pin) ||
+                            !strcmp(stations[i].name,s->name)))
+                return false;
+        return true;
+    default: return !!interval;
+    }
+}
+static struct entry summary(const struct record *r) {
+    return (struct entry){r->seq,r->time,r->action,r->actor,r->station,r->target,r->result,r->operation};
+}
+static void apply(const struct record *r) {
+    sequence = r->seq;
+    memcpy(tip,r->hash,32);
+    history[sequence%HISTORY] = summary(r);
+    if (r->station)
+        stations[r->station].seen = r->time;
+    switch (r->action) {
+    case CONFIGURED:
+        interval = r->data.config.interval;
+        idle = r->data.config.idle;
+        lifetime = r->data.config.lifetime;
+        break;
+    case ACCOUNT:
+        users[r->target] = r->data.user;
+        break;
+    case ENROLLED: case REVOKED:
+        stations[r->target] = r->data.device;
+        break;
+    case SIGNED_IN: case FAILED_LOGIN:
+        if (r->target && r->target < USERS)
+            users[r->target] = r->data.user;
+        break;
+    }
+}
+static bool authentic(const struct record *r) {
+    uint8_t hash[32];
+    digest(r, offsetof(struct record, hash), hash);
+    return !crypto_verify32(hash, r->hash);
+}
+bool commit(struct record *r) {
+    r->magic = 0x42444c4d;
+    r->version = 1;
+    r->seq = sequence+1;
+    r->time = call(WALL_TIME,0,0);
+    memcpy(r->prev, tip, 32);
+    if (!valid(r))
+        return false;
+    digest(r, offsetof(struct record,hash),r->hash);
+    if (write_file(fd,r,sizeof(*r)) != sizeof(*r))
+        return false;
+    apply(r);
+    return true;
+}
+bool audit_lookup(uint64_t seq, struct entry *out) {
+    struct record r;
+    if (!seq || seq > sequence)
+        return false;
+    int reader = open_file("/data/core",0);
+    if (reader < 0)
+        return false;
+    bool ok = call(SEEK_FILE,reader,(seq-1)*sizeof(r)) >= 0 &&
+              read_file(reader,&r,sizeof(r)) == sizeof(r) && authentic(&r) && r.seq == seq;
+    close_file(reader);
+    if (ok)
+        *out = summary(&r);
+    crypto_wipe(&r,sizeof(r));
+    return ok;
+}
+
+static bool bootstrap(void) {
+    struct {
+        uint32_t magic, idle, lifetime, count;
+        struct account accounts[6];
+    } initial;
+    if (call(BOOTSTRAP,(long)&initial,sizeof(initial)) != sizeof(initial) ||
+        initial.magic != 0x31434341 || initial.count != 6)
+        return false;
+    if (!sequence && !commit(&(struct record){
+            .action=CONFIGURED,.data.config={2,initial.idle,initial.lifetime}}))
+        return false;
+    for (unsigned i=0; i<initial.count; i++)
+        if (!users[i+1].name[0] && !commit(&(struct record){
+                .action=ACCOUNT,.target=i+1,.data.user=initial.accounts[i]}))
+            return false;
+    crypto_wipe(&initial,sizeof(initial));
+    for (unsigned id=2; id<=STATIONS; id++) {
+        if (stations[id].name[0] || !crypto_verify32(pins[id-1],(uint8_t[32]){0}))
+            continue;
+        struct record r = {.action=ENROLLED,.target=id,
+                           .data.device={.name="ws-00",.enabled=1,.role=2}};
+        r.data.device.name[3] += id/10;
+        r.data.device.name[4] += id%10;
+        memcpy(r.data.device.pin,pins[id-1],32);
+        if (!commit(&r))
+            return false;
+    }
+    return true;
+}
+bool database(void) {
+    struct capacity space;
+    if (call(CAPACITY,(long)&space,0) || space.version != 2)
+        return false;
+    fd = open_file("/data/core", F_CREATE|F_WRITE);
+    struct info meta;
+    if (fd < 0 || stat_file(fd,&meta) || meta.size % sizeof(struct record))
+        return false;
+    struct record batch[16];
+    bool initialized = false;
+    for (unsigned off=0; off<meta.size;) {
+        long n = read_file(fd,batch,sizeof(batch));
+        if (n <= 0 || n % sizeof(struct record))
+            return false;
+        for (unsigned i=0; i<n/sizeof(struct record); ++i) {
+            struct record *r = batch+i;
+            if (!authentic(r) || !valid(r))
+                return false;
+            apply(r);
+            initialized |= r->action == STARTED;
+        }
+        off += n;
+    }
+    crypto_wipe(batch,sizeof(batch));
+    print("MallDB replay records=%u",(unsigned)sequence);
+    if (!initialized && !bootstrap())
+        return false;
+    // The database is authoritative after the first committed STARTED.
+    for (unsigned id=2; id<=STATIONS; id++) {
+        if (stations[id].enabled && crypto_verify32(stations[id].pin,pins[id-1]))
+            return false;
+        if (!stations[id].enabled)
+            memset(pins[id-1],0,32);
+    }
+    return commit(&(struct record){.action=STARTED});
+}
