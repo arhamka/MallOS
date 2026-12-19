@@ -1,11 +1,16 @@
 # MallOS
 
 MallOS is a freestanding x86-64 operating system for the simulated mall
-described in the [project specification](docs/PROJECT_SPEC.md). **M1
-(first boot)** runs the same higher-half kernel in Core Server and
-Workstation modes. Each displays its role, usable memory and video mode,
-logs the boot handoff over COM1, then halts with interrupts disabled.
-There is no login prompt or user space yet.
+described in the [project specification](docs/PROJECT_SPEC.md). **M2 kernel core**
+boots Core Server and Workstation through the shared M1 loader and kernel
+entry. Both run memory and scheduling checks, start ELF64 init at Ring 3,
+execute two isolated workers and contain deliberate faults. After the
+checks the display retains a counter snapshot and the CPU runs the
+interruptible idle thread. There is no login prompt yet.
+
+See [architecture](docs/ARCHITECTURE.md), [syscall ABI](docs/SYSCALLS.md),
+[test report](docs/TEST_REPORT.md), [limitations](docs/KNOWN_ISSUES.md)
+and [next steps](docs/NEXT_STEPS.md).
 
 ## Build and run
 
@@ -20,6 +25,7 @@ against their SHA-256 manifest.
 | `make run-server` | Boot the Core Server image in a QEMU window with serial output in the terminal |
 | `make run-workstation` | Boot the Workstation image the same way |
 | `make test` | Run bounded headless tests for both roles and a deliberately invalid boot role |
+| `make stress ACCEL=tcg` | Extend each scheduler workload to 12,000 ticks with a 90-second VM deadline |
 | `make verify` | Check the vendored loader, header and licence |
 | `make clean` | Remove all generated files in `build/` |
 
@@ -49,8 +55,8 @@ software emulation or `make test ACCEL=kvm` to require KVM.
 5. The kernel uses Limine protocol base revision 3 and header API revision 2.
    It checks the framebuffer, firmware, loader, role, memory map, higher-half
    direct map and ACPI RSDP. The memory total includes only ranges marked
-   usable. The RSDP physical address is logged for later ACPI work.
-   Boot modules are optional and M1 supplies none.
+   usable. The kernel uses the RSDP to locate the ACPI MADT.
+   Boot modules are optional and the built-in M2 programs require none.
 6. COM1 runs at 115200 8N1. Log timestamps are elapsed TSC ticks from
    serial initialization. The display driver draws into a 32-bit RGB
    framebuffer using its pitch and channel shifts. A panic reports its
@@ -60,9 +66,11 @@ software emulation or `make test ACCEL=kvm` to require KVM.
 
 `make test` checks ordered serial markers and samples glyphs in QEMU
 screen captures at 1280 × 720. The invalid image must reach the panic
-path. Each VM has a 30-second deadline and is stopped on completion or
-error. Inspect `build/{server,workstation,invalid}.log` and the matching
-`.png` files. The [CI workflow](.github/workflows/boot.yml) runs these
+path. Normal tests also check M2 counters, isolation, fault codes, preemption
+and the tick label. Each standard VM has a 30-second deadline and is
+stopped on completion or error. Inspect `build/{server,workstation,invalid}.log` and the matching
+`.png`, `.cpu.log` and `.monitor.log` files. The next run overwrites these files.
+The [CI workflow](.github/workflows/boot.yml) runs these
 checks with TCG on pushes and pull requests.
 
 See the [project log](docs/PROJECT_LOG.md) for measured results and

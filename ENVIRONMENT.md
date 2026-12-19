@@ -70,3 +70,18 @@ had 256 MiB of RAM, no network and no OS image.
 
 All test artifacts were temporary. No packages, permissions or system
 settings were changed. No MallOS code or boot image was created or tested.
+
+## M2 update
+
+The notes above describe the initial audit. Limine v8.7.0 is now
+vendored and checked by Make. M2 requires no new packages. The existing
+Clang, LLD and NASM build separate freestanding user ELFs and embed them
+in the kernel. QEMU uses a single virtual CPU with xAPIC, IOAPIC,
+ACPI MADT, PIT, NX and FXSAVE support. The test profile remains Q35,
+256 MiB and no network. TCG runs inside the sandbox. KVM runs with
+authorized host execution and `-cpu host`.
+
+The image builder fixes the FAT serial, UTC timezone and mtools
+SOURCE_DATE_EPOCH. Repeatability is checked in the same checkout and
+toolchain. Debug records can include absolute paths. See
+[the M2 test report](docs/TEST_REPORT.md).

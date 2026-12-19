@@ -58,3 +58,19 @@ Each checkpoint runs `make -s -j4 test ACCEL=tcg` including earlier checks.
 - Load embedded ELF64 init, workers and fault probes with child control calls. TCG suite passed on both roles and the invalid-role regression.
 - Report live scheduler, memory and interrupt state and verify serial and framebuffer snapshots. TCG suite passed on both roles and the invalid-role regression.
 - Exercise long MLFQ runs, resource exhaustion and per-process preemption on reproducible images. TCG suite passed on both roles and the invalid-role regression.
+
+## 2026-12-19 · M2 integration
+
+The user authorized M2 on `feature/kernel-core`. The verified code is
+at `9fed85c`. Both roles and the deliberately invalid image passed
+the M1 and M2 regression suite on TCG and host KVM. Extended MLFQ
+tests passed on both accelerators. Two clean builds reproduced the
+kernel, all user ELFs and all disks byte for byte in this checkout.
+
+The first scheduler timeout was traced to the bootstrap thread's initial
+priority. The [test report](TEST_REPORT.md) records the correction,
+commands and evidence. [Architecture](ARCHITECTURE.md) describes the
+supervisor mapping window needed before physical allocation, and the
+[ABI](SYSCALLS.md) describes the embedded programs' kernel interface.
+Review [limits](KNOWN_ISSUES.md) and [next steps](NEXT_STEPS.md).
+M3 and merging to main remain unauthorized.
