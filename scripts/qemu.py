@@ -164,8 +164,10 @@ def smoke_test(cmd, image):
             while time.monotonic() < deadline:
                 log = serial.read_text(errors="replace")
                 if image.stem=="probe" and not sent and "inject input" in log:
-                    for key in ["shift-a","left","ctrl-alt-x"]:
-                        vm.stdin.write(f"sendkey {key} 30\n".encode())
+                    for command in ["mouse_move 35 -20","sendkey shift-a 30","mouse_button 1",
+                                    "sendkey left 30","mouse_button 2","sendkey ctrl-alt-x 30",
+                                    "mouse_button 4","mouse_button 0"]:
+                        vm.stdin.write(f"{command}\n".encode())
                         vm.stdin.flush()
                         time.sleep(0.1)
                     sent = True
@@ -196,7 +198,7 @@ def smoke_test(cmd, image):
             if not preview.is_file():
                 raise RuntimeError("Missing PNG preview")
             screen.unlink()
-            print(f"PASS {role} serial and framebuffer ({elapsed:.2f}s to marker)")
+            print(f"PASS {image.stem} serial and framebuffer ({elapsed:.2f}s to marker)")
         except BaseException:
             vm.kill()
             vm.wait(timeout=3)

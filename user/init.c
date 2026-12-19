@@ -12,10 +12,15 @@ static void probe(void){
     CHECK(call(INPUT,0,0)==BAD_ADDRESS);
     PRINT("inject input");
     unsigned stage=0;
-    while(stage<4){
+    unsigned buttons=0;
+    while(stage<4 || buttons!=15){
         long n=call(INPUT,(long)&e,0);
         if(n==AGAIN){call(SLEEP,1,0);continue;}
         CHECK(n==sizeof(e));
+        if(e.type==POINTER){
+            CHECK(e.x<1280 && e.y<720);
+            if(e.x==675 && e.y==340)buttons|=8|e.buttons;
+        }
         if(e.type==KEY){
             if(stage==0&&e.ch=='A'&&e.mods==SHIFT)stage++;
             else if(stage==1&&e.code==30&&!e.down)stage++;
