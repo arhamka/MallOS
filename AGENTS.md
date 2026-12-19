@@ -268,3 +268,11 @@ changes to boot, storage, isolation or input. Keep disk tests limited
 to disposable virtual images. The project-wide one-hour reliability
 soak remains required for final project testing. Do not merge to main
 or begin M4 without explicit authorization.
+
+## 18. M4 authorization
+
+The user authorized M4 on feature/network-authentication from the M3
+tag v0.3.0-m3 (6ae71f7). Preserve all earlier checkpoints. Keep the LAN
+isolated, persistent volumes separate and development secrets out of Git.
+Run tests only on disposable media. Do not merge to main or start M5
+without explicit authorization. The final one-hour soak is still required.

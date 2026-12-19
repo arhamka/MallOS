@@ -1,16 +1,9 @@
-# Next steps after M3
+# M4 in progress
 
-Keep feature/userland-gui separate from main pending explicit review
-and merge authorization. Preserve the M1 tag and M2 history.
-[Reproduce the checks](TEST_REPORT.md) when changing toolchains.
-
-M4 needs explicit authorization. The first task is isolated VirtIO
-network discovery and bidirectional traffic between two QEMU nodes.
-Follow with the specified network stack, authenticated encrypted
-channel, server-side identity and role checks, and delivery of the first
-server event. Replace the M3 unavailable response only after end-to-end
-authentication is verified. No production credentials belong in images.
-
-Keep the project-wide one-hour reliability soak, scheduler comparisons
-and broader security tests on the final acceptance list. Keep mall
-equipment simulated. All life-safety exclusions remain in force.
+The baseline is verified. Next expand MallFS with versioned multi-block
+storage, separate v2 volumes, capacity and recovery tests. Then verify
+VirtIO networking, lwIP, sockets and an isolated LAN before developing
+mutual TLS, MallProto, the Core Server, MallDB and role-specific MallShell.
+Keep the M3 login regression until network authentication passes.
+Do not merge or start M5. Preserve the project-wide soak, scheduler
+comparison and all life-safety exclusions.

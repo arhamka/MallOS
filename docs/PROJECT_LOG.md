@@ -155,3 +155,20 @@ native login in 7.03 s on TCG and 5.98 s on KVM. The application has
 no centralized authentication or network service yet. The next explicit
 authorization is for M4. Main is unchanged. Keep the project-wide
 one-hour reliability soak on the final testing list.
+
+## M4 baseline · 2026-12-19
+
+Started feature/network-authentication from clean 6ae71f7, identical to
+feature/userland-gui and the peeled v0.3.0-m3 tag. Forced rebuild of
+the two roles and both test images matched the four published M3 hashes.
+TCG passed recovery, negative and test. Normal boots reached the core
+marker in 7.65 and 7.40 seconds, with login at 7.96 seconds. Invalid role
+halted as expected. The probe passed in 8.96 seconds. The existing
+disks/workstation.raw is outside the test set.
+
+Host KVM passed the same three targets. Server 6.44 s, workstation
+6.34 s, login 6.84 s, invalid 3.47 s, probe 7.55 s. Both accelerators
+verified framebuffer pixels, 110 key and eight pointer events, editing,
+masking, 190 paints, MLFQ, fault containment, locked increments, 1,024
+IPC messages, reboot persistence, kill after flush, replay, rejected
+corruption and block error without modification.
