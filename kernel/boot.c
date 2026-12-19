@@ -125,6 +125,7 @@ _Noreturn void kernel_main(void) {
     heap_init();
     devices_init();
     ps2_init(fb->width,fb->height);
+    disk_init();
     thread_test();
     scheduler_test();
     process_test();

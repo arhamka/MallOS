@@ -89,3 +89,5 @@ Checkpoint notes below include both normal role boots under TCG unless specified
 - Decode PS2 IRQ1 input, bound overflow and verify Ring 3 modifier and release events. Regression suite passed.
 
 - Route IRQ12 and verify synchronized mouse movement, clipping and three buttons during typing. Regression suite passed.
+
+- Discover transitional virtio-blk and validate DMA, flush and sector limits on disposable media. Regression suite passed.

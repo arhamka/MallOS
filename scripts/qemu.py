@@ -216,8 +216,19 @@ def main():
             variables = Path(tmp) / "vars.fd"
             shutil.copyfile(OVMF / "OVMF_VARS_4M.fd", variables)
             cmd = command(image, variables)
+            if image.stem=="probe":
+                disk=Path(tmp)/"data.raw"
+                with disk.open("wb") as f:
+                    f.seek(8191*512)
+                    f.write(bytes(range(256))*2)
+                cmd+=["-drive",f"file={disk},format=raw,if=none,id=data",
+                      "-device","virtio-blk-pci,drive=data,disable-modern=on,addr=5"]
             if args.test:
                 smoke_test(cmd, image)
+                if image.stem=="probe":
+                    data=disk.read_bytes()
+                    if len(data)!=4194304 or data[-1024:]!=b"W"*512+bytes(range(256))*2:
+                        raise RuntimeError("Unexpected disk contents")
             else:
                 subprocess.run(cmd + ["-serial", "stdio"], check=True)
 

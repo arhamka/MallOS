@@ -24,3 +24,5 @@ void devices_init(void);
 void isa_route(unsigned line,unsigned vector);
 void ps2_init(unsigned w,unsigned h);
 long input(struct frame *);
+extern struct device disk;
+void disk_init(void);
