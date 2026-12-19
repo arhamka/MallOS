@@ -93,3 +93,10 @@ stubs:
     dq isr%+n
 %assign n n+1
 %endrep
+
+section .text
+global probe_write, probe_return
+probe_write:
+    mov byte [rdi], 1
+probe_return:
+    ret

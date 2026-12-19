@@ -48,6 +48,7 @@ def check_serial(log, role):
             r"INFO MallOS first boot complete",
             "PASS IST breakpoint and periodic IRQ0",
             "PASS Frame exhaustion and reuse",
+            "PASS Paging and controlled page faults",
             "PASS Core checks complete",
         ]
         if "PANIC" in log:
