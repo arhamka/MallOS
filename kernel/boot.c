@@ -1,0 +1,113 @@
+#include <limine.h>
+#include "console.h"
+
+#define REQUEST(section_name) __attribute__((used, section(section_name))) static volatile
+REQUEST(".limine_requests_start") LIMINE_REQUESTS_START_MARKER
+REQUEST(".limine_requests") LIMINE_BASE_REVISION(3)
+REQUEST(".limine_requests_end") LIMINE_REQUESTS_END_MARKER
+
+#define BOOT_REQUEST(type, name, request_id) \
+    REQUEST(".limine_requests") struct limine_##type##_request name = { .id = request_id }
+
+BOOT_REQUEST(bootloader_info, loader, LIMINE_BOOTLOADER_INFO_REQUEST);
+BOOT_REQUEST(firmware_type, firmware, LIMINE_FIRMWARE_TYPE_REQUEST);
+BOOT_REQUEST(executable_file, executable, LIMINE_EXECUTABLE_FILE_REQUEST);
+BOOT_REQUEST(framebuffer, video, LIMINE_FRAMEBUFFER_REQUEST);
+BOOT_REQUEST(memmap, memory, LIMINE_MEMMAP_REQUEST);
+BOOT_REQUEST(hhdm, direct_map, LIMINE_HHDM_REQUEST);
+BOOT_REQUEST(rsdp, rsdp, LIMINE_RSDP_REQUEST);
+BOOT_REQUEST(module, modules, LIMINE_MODULE_REQUEST);
+
+static _Noreturn void halt(void) {
+    for (;;) __asm__ volatile ("cli; hlt");
+}
+
+_Noreturn void panic(const char *reason) {
+    log_start("PANIC", reason);
+    serial_write("\n");
+    display_panic(reason);
+    log_start("PANIC", "CPU halted\n");
+    halt();
+}
+
+static int equal(const char *a, const char *b) {
+    while (*a && *a == *b) {
+        ++a;
+        ++b;
+    }
+    return *a == *b;
+}
+
+static const char *boot_role(void) {
+    KASSERT(executable.response && executable.response->executable_file);
+    const char *cmdline = executable.response->executable_file->cmdline;
+    if (cmdline && equal(cmdline, "role=server")) return "server";
+    if (cmdline && equal(cmdline, "role=workstation")) return "workstation";
+    panic("Invalid boot role");
+}
+
+static uint64_t usable_memory(void) {
+    const struct limine_memmap_response *map = memory.response;
+    KASSERT(map && map->entries && map->entry_count);
+    uint64_t bytes = 0;
+    for (uint64_t i = 0; i < map->entry_count; ++i) {
+        const struct limine_memmap_entry *entry = map->entries[i];
+        KASSERT(entry && entry->base <= UINT64_MAX - entry->length);
+        if (entry->type == LIMINE_MEMMAP_USABLE) {
+            KASSERT(entry->length <= UINT64_MAX - bytes);
+            bytes += entry->length;
+        }
+    }
+    KASSERT(bytes > 0);
+    log_start("INFO", "Memory map entries=");
+    serial_number(map->entry_count);
+    serial_write(" usable_bytes=");
+    serial_number(bytes);
+    serial_write("\n");
+    return bytes;
+}
+
+_Noreturn void kernel_main(void) {
+    serial_init();
+    log_start("INFO", "MallOS x86_64 kernel entry\n");
+    KASSERT(LIMINE_BASE_REVISION_SUPPORTED);
+    KASSERT(video.response && video.response->framebuffer_count && video.response->framebuffers);
+    const struct limine_framebuffer *fb = video.response->framebuffers[0];
+    display_init(fb);
+    log_start("INFO", "Framebuffer ");
+    serial_number(fb->width);
+    serial_write("x");
+    serial_number(fb->height);
+    serial_write("x");
+    serial_number(fb->bpp);
+    serial_write(" pitch=");
+    serial_number(fb->pitch);
+    serial_write("\n");
+
+    KASSERT(firmware.response && firmware.response->firmware_type == LIMINE_FIRMWARE_TYPE_UEFI64);
+    KASSERT(loader.response && loader.response->name && loader.response->version);
+    log_start("INFO", "UEFI64 via ");
+    serial_write(loader.response->name);
+    serial_write(" ");
+    serial_write(loader.response->version);
+    serial_write("\n");
+
+    const char *role = boot_role();
+    log_start("INFO", "MallOS role=");
+    serial_write(role);
+    serial_write("\n");
+    uint64_t usable = usable_memory();
+    KASSERT(direct_map.response && direct_map.response->offset);
+    KASSERT(rsdp.response && rsdp.response->address);
+    log_start("INFO", "HHDM=");
+    serial_hex(direct_map.response->offset);
+    serial_write(" RSDP=");
+    serial_hex(rsdp.response->address);
+    serial_write(" modules=");
+    serial_number(modules.response ? modules.response->module_count : 0);
+    serial_write("\n");
+
+    display_boot(role, usable >> 20);
+    log_start("INFO", "MallOS first boot complete\n");
+    halt();
+}

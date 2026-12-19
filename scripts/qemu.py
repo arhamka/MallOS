@@ -1,0 +1,148 @@
+"""Launch MallOS interactively or check serial and framebuffer output headlessly."""
+
+import argparse
+import os
+from pathlib import Path
+import re
+import shutil
+import subprocess
+import tempfile
+import time
+
+OVMF = Path("/usr/share/OVMF")
+TIMEOUT = 30
+
+
+def command(image, variables):
+    accel = os.getenv("ACCEL", "auto")
+    if accel == "auto":
+        accel = "kvm" if os.access("/dev/kvm", os.R_OK | os.W_OK) else "tcg"
+    if accel not in ("kvm", "tcg"):
+        raise ValueError("ACCEL must be auto, kvm or tcg")
+    print(f"Booting {image} with {accel}", flush=True)
+    return [
+        "qemu-system-x86_64", "-machine", "q35", "-m", "256M",
+        "-accel", accel, *(["-cpu", "host"] if accel == "kvm" else []),
+        "-no-reboot", "-nic", "none",
+        "-drive", f"if=pflash,format=raw,readonly=on,file={OVMF}/OVMF_CODE_4M.fd",
+        "-drive", f"if=pflash,format=raw,file={variables}",
+        "-drive", f"if=virtio,format=raw,readonly=on,file={image}",
+    ]
+
+
+def check_serial(log, role):
+    patterns = [
+        r"INFO MallOS x86_64 kernel entry",
+        r"INFO Framebuffer 1280x720x32 pitch=5120",
+        r"INFO UEFI64 via Limine 8\.7\.0",
+    ]
+    if role == "invalid":
+        patterns += ["PANIC Invalid boot role", "PANIC CPU halted"]
+        if "first boot complete" in log:
+            raise RuntimeError("Invalid role reached normal boot")
+    else:
+        patterns += [
+            f"INFO MallOS role={role}",
+            r"INFO Memory map entries=[1-9]\d* usable_bytes=[1-9]\d*",
+            r"INFO HHDM=0x[0-9a-f]+ RSDP=0x[0-9a-f]+ modules=0",
+            r"INFO MallOS first boot complete",
+        ]
+        if "PANIC" in log:
+            raise RuntimeError("Unexpected kernel panic")
+    for pattern in patterns:
+        match = re.search(r"\[\+\d+ tsc\] " + pattern + "\n", log)
+        if not match:
+            raise RuntimeError(f"Missing serial output matching {pattern}")
+        log = log[match.end():]
+
+
+def check_screen(path, role):
+    # Sample the 5x7 glyphs in the actual QEMU display, independently of COM1.
+    with path.open("rb") as ppm:
+        if [ppm.readline().strip() for _ in range(3)] != [b"P6", b"1280 720", b"255"]:
+            raise RuntimeError("Unexpected QEMU screen format or size")
+        pixels = ppm.read()
+    if len(pixels) != 1280 * 720 * 3:
+        raise RuntimeError("Incomplete framebuffer capture")
+
+    def glyph(x, y, scale, color):
+        def sample(col, row):
+            pos = ((y + row * scale) * 1280 + x + col * scale) * 3
+            return "#" if pixels[pos:pos + 3] == bytes.fromhex(color) else "."
+        return ["".join(sample(c, r) for c in range(5)) for r in range(7)]
+
+    if role == "invalid":
+        actual = glyph(32, 40, 4, "ef4444")  # M in red panic banner
+        expected = ["#...#", "##.##", "#.#.#", "#.#.#", "#...#", "#...#", "#...#"]
+    else:
+        actual = glyph(604, 331, 2, "e6edf7")  # S or W in node role
+        expected = {
+            "server": [".###.", "#...#", "#....", ".###.", "....#", "#...#", ".###."],
+            "workstation": ["#...#", "#...#", "#...#", "#...#", "#.#.#", "#.#.#", ".#.#."],
+        }[role]
+        status = ["#####", "#....", "#....", "####.", "#....", "#....", "#...."]
+        if glyph(402, 469, 2, "14b8a6") != status:
+            raise RuntimeError("Missing first boot status on framebuffer")
+    if actual != expected:
+        raise RuntimeError(f"Unexpected {role} framebuffer glyph {actual}")
+
+
+def smoke_test(cmd, image):
+    role = image.stem
+    serial = image.with_suffix(".log")
+    screen = image.with_suffix(".ppm")
+    preview = image.with_suffix(".png")
+    serial.write_text("")
+    screen.unlink(missing_ok=True)
+    preview.unlink(missing_ok=True)
+    cmd += ["-display", "none", "-serial", f"file:{serial}", "-monitor", "stdio"]
+    start = time.monotonic()
+    deadline = start + TIMEOUT
+    with subprocess.Popen(cmd, stdin=subprocess.PIPE, stdout=subprocess.DEVNULL) as vm:
+        try:
+            while time.monotonic() < deadline:
+                log = serial.read_text(errors="replace")
+                if vm.poll() is not None:
+                    raise RuntimeError("QEMU exited before completing boot")
+                if "first boot complete\n" in log or "PANIC CPU halted\n" in log:
+                    break
+                time.sleep(0.05)
+            else:
+                raise TimeoutError(f"Boot timed out after {TIMEOUT}s")
+            elapsed = time.monotonic() - start
+            capture = f"screendump {screen}\nscreendump {preview} -f png\nquit\n"
+            vm.communicate(capture.encode(),
+                           timeout=max(0.1, deadline - time.monotonic()))
+            if vm.returncode:
+                raise RuntimeError(f"QEMU exited with status {vm.returncode}")
+            check_serial(log, role)
+            check_screen(screen, role)
+            if not preview.is_file():
+                raise RuntimeError("Missing PNG preview")
+            screen.unlink()
+            print(f"PASS {role} serial and framebuffer ({elapsed:.2f}s to marker)")
+        except BaseException:
+            vm.kill()
+            vm.wait(timeout=3)
+            print(serial.read_text(errors="replace")[-2000:])
+            raise
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--test", action="store_true")
+    parser.add_argument("images", type=Path, nargs="+")
+    args = parser.parse_args()
+    for image in args.images:
+        with tempfile.TemporaryDirectory() as tmp:
+            variables = Path(tmp) / "vars.fd"
+            shutil.copyfile(OVMF / "OVMF_VARS_4M.fd", variables)
+            cmd = command(image, variables)
+            if args.test:
+                smoke_test(cmd, image)
+            else:
+                subprocess.run(cmd + ["-serial", "stdio"], check=True)
+
+
+if __name__ == "__main__":
+    main()

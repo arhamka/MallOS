@@ -1,0 +1,19 @@
+name: Boot MallOS
+on: [push, pull_request]
+permissions:
+  contents: read
+
+jobs:
+  boot:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - name: Prepare the hosted runner
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends clang-18 lld-18 nasm mtools ovmf qemu-system-x86
+      - name: Build and test both roles and the panic path
+        run: make -j2 test CC=clang-18 LD=ld.lld-18 ACCEL=tcg

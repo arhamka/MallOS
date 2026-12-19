@@ -1,0 +1,48 @@
+CC := clang
+LD := ld.lld
+AS := nasm
+BUILD := build
+KERNEL := $(BUILD)/mallos.elf
+ROLES := server workstation
+IMAGES := $(addprefix $(BUILD)/,$(addsuffix .img,$(ROLES)))
+C_SOURCES := kernel/boot.c kernel/drivers/serial.c kernel/drivers/display.c
+OBJECTS := $(C_SOURCES:%.c=$(BUILD)/%.o) $(BUILD)/kernel/arch/x86_64/entry.o
+LINKER := kernel/arch/x86_64/linker.ld
+CFLAGS := --target=x86_64-elf -std=c11 -O2 -g -Wall -Wextra -Werror \
+          -ffreestanding -nostdinc -isystem $(shell $(CC) -print-resource-dir)/include \
+          -Ikernel/include -Ivendor/limine -DLIMINE_API_REVISION=2 \
+          -fno-stack-protector -fno-pic -fno-pie -mno-red-zone -mcmodel=kernel \
+          -mgeneral-regs-only -MMD -MP
+
+.DELETE_ON_ERROR:
+.PHONY: all kernel verify clean test run run-server run-workstation
+all: $(IMAGES)
+kernel: $(KERNEL)
+verify:
+	cd vendor/limine && sha256sum -c SHA256SUMS
+
+$(BUILD)/%.o: %.c Makefile | verify
+	@mkdir -p $(@D)
+	$(CC) $(CFLAGS) -c $< -o $@
+
+$(BUILD)/%.o: %.asm Makefile
+	@mkdir -p $(@D)
+	$(AS) -f elf64 -g -F dwarf $< -o $@
+
+$(KERNEL): $(OBJECTS) $(LINKER)
+	$(LD) -m elf_x86_64 -static -z max-page-size=4096 -T $(LINKER) $(OBJECTS) -o $@
+
+$(BUILD)/%.img: $(KERNEL) vendor/limine/BOOTX64.EFI boot/limine.conf scripts/image.py Makefile | verify
+	python3 scripts/image.py $* $@
+
+run: run-server
+run-server run-workstation: run-%: $(BUILD)/%.img
+	python3 scripts/qemu.py $<
+
+test: all $(BUILD)/invalid.img
+	python3 scripts/qemu.py --test $(IMAGES) $(BUILD)/invalid.img
+
+clean:
+	rm -rf $(BUILD)
+
+-include $(OBJECTS:.o=.d)
