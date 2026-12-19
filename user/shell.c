@@ -1,10 +1,13 @@
 #include "ui.h"
+#include "client.h"
+#include "permissions.h"
 
 static struct control controls[3];
 static struct view login = {controls, 3, 0, -1, -1, 0};
 static int x, y, width, mx, my;
 static char station[40];
-static const char *notice;
+#define notice client.notice
+static char identity[] = "WS-00";
 static bool wide;
 static color under[18][13];
 
@@ -97,8 +100,8 @@ static void frame(void) {
     fill((box){0, 0, canvas.w, canvas.h}, NAVY);
     if (canvas.h >= 620) {
         brand(44, 24);
-        status(canvas.w - 390, 30, "System ready", OK);
-        status(canvas.w - 230, 30, "Network not configured", OFF);
+        status(canvas.w - 390, 30, client.secure ? "TLS verified" : "System ready", OK);
+        status(canvas.w - 230, 30, client.status, client.stale ? WARN : client.secure ? OK : OFF);
         line(0, 78, canvas.w - 1, 78, EDGE);
     }
     if (wide)
@@ -110,20 +113,25 @@ static void frame(void) {
     label(x, y + 188, "Password", BOLD, TEXT);
     if (canvas.h >= 620) {
         line(0, canvas.h - 58, canvas.w - 1, canvas.h - 58, EDGE);
-        label(44, canvas.h - 39, "MallOS   /   M3 development build", SMALL, MUTED);
-        const char *s = "Workstation";
+        label(44, canvas.h - 39, "MallOS   /   M4 development build", SMALL, MUTED);
+        const char *s = client.node ? identity : "Workstation";
         label(canvas.w - 44 - measure(s, SMALL), canvas.h - 39, s, SMALL, MUTED);
     }
 }
 static void form(void) {
+    controls[2].disabled = client.busy;
+    controls[2].caption = client.busy ? "Signing in..." : "Log in";
     draw_controls(&login);
     fill((box){x, y + 360, width, 72}, PANEL);
-    if (notice && canvas.h >= 620)
-        label(x, y + 365, notice, BODY, WARN);
+    if (notice && canvas.h >= 620) {
+        color ink = client.busy ? CYAN : WARN;
+        fill((box){x,y+372,7,7},ink);
+        label(x+16, y + 365, notice, BODY, ink);
+    }
     if (canvas.h >= 620)
-        label(x, y + 402, "Centralized authentication is planned for M4.", SMALL, MUTED);
+        label(x, y + 402, client.node ? "Core Server    /    10.77.0.1    /    TCP 8443" : "Network not configured.", SMALL, MUTED);
     else
-        label(x, y + 366, notice ? notice : "Ready    Network offline    Central login in M4",
+        label(x, y + 366, notice ? notice : "Ready    Network offline",
               SMALL, notice ? WARN : MUTED);
 }
 static void submit(void) {
@@ -132,23 +140,137 @@ static void submit(void) {
         notice = "Enter both username and password.";
         PRINT("Login incomplete");
     } else {
-        notice = "Sign-in unavailable on this build.";
+        sign_in(controls[0].text,controls[1].text);
         login.focus = 1;
-        PRINT("Login unavailable");
+
     }
     clear(controls + 1);
 }
+static struct control logout;
+static struct view session = {&logout,1,0,-1,-1,0};
+static void utc(unsigned seconds, char *out) {
+    for (int i=6; i>=0; i-=3) {
+        unsigned v = seconds%60;
+        out[i] = '0'+v/10;
+        out[i+1] = '0'+v%10;
+        seconds /= 60;
+    }
+}
+static void workspace(void) {
+    static const char *const roles[] = {"System Administrator","Mall Manager","Security Operator",
+                                         "Facilities Operator","Tenant"};
+    static const char *const modules[] = {"Overview","CCTV","Door access","Energy","Lighting",
+        "Announcements","Shops","Inventory","Incidents","Reports","Administration","Diagnostics"};
+    int right = canvas.w-40, left = 324;
+    fill((box){0,0,canvas.w,canvas.h},NAVY);
+    fill((box){0,0,282,canvas.h},PANEL);
+    brand(32,22);
+    label(left,30,"WORKSTATION",SMALL,MUTED);
+    label(left+128,28,identity,BOLD,TEXT);
+    status(right-470,30,"TLS verified",OK);
+    status(right-304,30,client.status,client.stale ? WARN : OK);
+    logout.bounds = (box){right-118,18,118,42};
+    logout.kind = NAV;
+    logout.caption = "Log out";
+    logout.disabled = client.busy;
+    draw_controls(&session);
+    line(0,78,canvas.w-1,78,EDGE);
+    label(32,106,"WORKSPACE",SMALL,MUTED);
+    fill((box){16,140,250,46},0x123840);
+    fill((box){16,140,4,46},TEAL);
+    label(32,152,"Session overview",BOLD,CYAN);
+    label(32,214,"PLANNED MODULES",SMALL,MUTED);
+    int y = 253;
+    for (int i=1; i<MODULES; i++) {
+        unsigned access = rights(client.role,i);
+        if (!(access & VIEW))
+            continue;
+        const char *scope = access & OWN ? "Own" : access & LIMITED ? "Limited" :
+                            access & CHANGE ? "Edit" : access & REPORT ? "Report" : "View";
+        label(32,y,modules[i],SMALL,MUTED);
+        label(248-measure(scope,SMALL),y,scope,SMALL,OFF);
+        y += 34;
+    }
+    line(32,634,248,634,EDGE);
+    label(32,655,"Modules unavailable in M4",SMALL,MUTED);
+    label(left,110,roles[client.role-1],TITLE,TEXT);
+    char shop[20] = "SHOP  ";
+    decimal(shop+6,client.shop);
+    char beats[28] = "Heartbeat   #";
+    decimal(beats+13,client.beats);
+    if (client.beats)
+        label(right-measure(beats,SMALL),161,beats,SMALL,MUTED);
+    label(left,161,client.shop ? shop : client.role == 1 ? "ALL WORKSTATIONS" :
+                                                      "LOCAL WORKSTATION",SMALL,CYAN);
+    int gap = 16, w = (right-left-2*gap)/3;
+    for (int i=0; i<3; i++) {
+        int x = left+i*(w+gap);
+        panel((box){x,202,w,92},PANEL,EDGE);
+        label(x+22,219,i == 0 ? "SIGNED IN AS" : i == 1 ? "SESSION" : "CORE SERVER",SMALL,MUTED);
+        label(x+22,252,i == 0 ? client.name : i == 2 ? "10.77.0.1" :
+              client.stale ? "Stale" : client.busy ? "Signing out..." : "Authenticated",
+              BOLD, i == 1 ? (client.stale ? WARN : CYAN) : TEXT);
+    }
+    panel((box){left,320,right-left,353},PANEL,EDGE);
+    label(left+24,341,"Server events",BOLD,TEXT);
+    status(right-160,342,client.stale ? "Stale" : client.live ? "Live" : "Synchronizing",
+           client.stale || !client.live ? WARN : OK);
+    fill((box){left+1,382,right-left-2,39},CARD);
+    label(left+24,392,"SEQUENCE",SMALL,MUTED);
+    label(left+166,392,"UTC",SMALL,MUTED);
+    label(left+320,392,"SOURCE",SMALL,MUTED);
+    label(left+456,392,"ACTIVITY",SMALL,MUTED);
+    for (unsigned i=0; i<5; i++) {
+        const struct update *u = client.feed+i;
+        if (!u->number)
+            break;
+        int top = 435+i*49;
+        char num[12] = "#", stamp[] = "00:00:00", source[] = "WS-00";
+        decimal(num+1,u->number);
+        utc(u->timestamp%86400,stamp);
+        source[3] += u->station/10;
+        source[4] += u->station%10;
+        if (i)
+            line(left+24,top-14,right-24,top-14,EDGE);
+        label(left+24,top,num,BODY,CYAN);
+        label(left+166,top,stamp,BODY,MUTED);
+        label(left+320,top,u->station ? source : "Core",BODY,MUTED);
+        label(left+456,top,u->text,BODY,TEXT);
+    }
+}
+static void repaint(void) {
+    if (client.role)
+        workspace();
+    else {
+        frame();
+        form();
+    }
+    present((box){0,0,canvas.w,canvas.h});
+    pointer(true);
+}
 void application(long arg) {
-    (void)arg;
     CHECK(config("/boot/assets/station", station, sizeof(station)) > 0);
     graphics();
     layout();
-    frame();
-    form();
-    present((box){0, 0, canvas.w, canvas.h});
-    pointer(true);
+    client_start(arg);
+    if (arg) {
+        identity[3] += arg/10;
+        identity[4] += arg%10;
+    }
+    repaint();
     PRINT("MallShell ready");
     for (;;) {
+        unsigned role = client.role;
+        if (client_poll()) {
+            if (role != client.role) {
+                clear(controls);
+                clear(controls+1);
+                login.focus = 0;
+                login.pressed = session.pressed = login.hover = session.hover = -1;
+                login.buttons = session.buttons = 0;
+            }
+            repaint();
+        }
         struct event e;
         long n = next_event(&e);
         if (n == AGAIN) {
@@ -156,29 +278,39 @@ void application(long arg) {
             continue;
         }
         CHECK(n == sizeof(e));
-        if (e.type == KEY && !e.down)
+        if ((e.type == KEY && !e.down) || (client.busy && e.type != POINTER))
             continue;
         pointer(false);
-        int old = login.hover;
-        unsigned buttons = login.buttons;
+        struct view *v = client.role ? &session : &login;
+        int old = v->hover;
+        unsigned buttons = v->buttons;
         if (e.type == POINTER) {
             mx = e.x;
             my = e.y;
         }
-        if (e.type == KEY && e.ch == 27) {
-            clear(controls);
-            clear(controls + 1);
-            login.focus = 0;
-            notice = NULL;
-        } else if (e.type == KEY && e.ch == 10 && login.focus == 1)
-            submit();
-        else if (dispatch(&login, e) == 2)
-            submit();
-        else if (e.type == KEY && e.ch >= 32)
-            notice = NULL;
-        if (e.type == KEY || old != login.hover || buttons != login.buttons) {
-            form();
-            present((box){x, y + 128, width, 308});
+        if (client.role) {
+            if ((e.type == KEY && e.ch == 27) || dispatch(v,e) == 0)
+                sign_out();
+            if (old != v->hover || buttons != v->buttons) {
+                draw_controls(v);
+                present(logout.bounds);
+            }
+        } else if (!client.busy) {
+            if (e.type == KEY && e.ch == 27) {
+                clear(controls);
+                clear(controls + 1);
+                login.focus = 0;
+                notice = NULL;
+            } else if (e.type == KEY && e.ch == 10 && login.focus == 1)
+                submit();
+            else if (dispatch(&login, e) == 2)
+                submit();
+            else if (e.type == KEY && e.ch >= 32)
+                notice = NULL;
+            if (e.type == KEY || old != v->hover || buttons != v->buttons) {
+                form();
+                present((box){x, y + 128, width, 308});
+            }
         }
         pointer(true);
     }

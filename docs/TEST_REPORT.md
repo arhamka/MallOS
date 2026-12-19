@@ -398,3 +398,22 @@ prefix after reboot. A second run filled all 128 slots on an eight-block
 volume. Further entries failed with UNAVAILABLE. A reboot refused to
 listen and preserved all rows. The init suite tests VFS write and unlink
 denial. See also make database for deliberate corruption.
+
+## MallShell and five roles
+
+KVM make gui passed on an actual server and five workstation images.
+The test injects keys through QEMU, samples password masks, checks
+incorrect-password feedback, compares five different sidebar regions,
+and verifies committed remote events on the administrator screen.
+With silent packet loss the last feed turns stale. Removing carrier
+then returns the shell to login. Typing still updates pixels. Restoring
+the link requires fresh login, then replays the remote logout once.
+Keyboard and pointer logout, idle expiry and a separate unknown peer
+test passed. QEMU monitor stdout is discarded to avoid recording input.
+
+The first TCG run showed a carrier loss immediately triggers a write
+error. It cannot reliably test the stale interval. The revised test
+drops frames before removing carrier and verifies both transitions.
+The legacy input test found a warning whose antialiased glyphs had
+no fully opaque amber pixel. Added a solid indicator. TCG make test
+then passed with 110 key events, eight pointer events and 190 paints.

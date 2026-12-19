@@ -31,7 +31,7 @@ class Node:
         self.sock, guest = socket.socketpair()
         self.buf = bytearray()
         self.send = bytearray()
-        with guest, self.base.with_suffix(".monitor").open("wb") as monitor:
+        with guest:
             fd = guest.fileno()
             fault = root / f"{node}.fault"
             drive = f"blkdebug:{fault}:{disk}" if fault.exists() else disk
@@ -52,7 +52,7 @@ class Node:
                 args += ["-fw_cfg", f"name=opt/mallos/check,file={check}"]
             if "tcg" in args:
                 args += ["-cpu", "qemu64,+rdrand"]
-            self.vm = subprocess.Popen(args, pass_fds=(fd,), stdin=subprocess.PIPE, stdout=monitor)
+            self.vm = subprocess.Popen(args, pass_fds=(fd,), stdin=subprocess.PIPE, stdout=subprocess.DEVNULL)
         self.sock.setblocking(False)
 
     def monitor(self, cmd):

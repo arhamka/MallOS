@@ -263,3 +263,26 @@ HELLO must name the certificate-derived peer ID. A second active
 connection with the same ID is refused. Correlations must increase
 within each direction of request flow. The test-only check profile is
 an independent Ring 3 TLS client with no listener or file authority.
+
+## Native workstation path
+
+A networked workstation starts the same polling thread and passes
+its numeric station ID into shell.elf with private configuration and
+client socket capabilities. A standalone launch has neither authority.
+The shell connects to the isolated LAN's fixed core endpoint. It drives
+connect, server validation, HELLO, login, replay, subscription, heartbeat
+and logout from the input loop using bounded nonblocking steps. Text
+input remains local until submission over a verified stream. Login and
+event state come from MallProto replies. Only the server grants rights.
+
+The client sends a heartbeat every two seconds. Four seconds without a
+reply marks cached information stale. Seven seconds without a reply,
+a socket failure or a TLS failure discards the session and clears the
+visible feed. Retries start after half a second and double up to eight
+seconds. Server-side presence uses four and twelve seconds. Heartbeats
+checkpoint last-seen to the log once per minute and update RAM on each
+reply. Fresh login by the same account after interruption requests the
+gap from the last applied cursor. Explicit logout forgets this cursor.
+The five most recent authorized summaries display server UTC and
+sequence. Planned routes display the assigned access but cannot send
+device commands. The network carries no simulated device traffic.

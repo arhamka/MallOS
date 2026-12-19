@@ -103,7 +103,7 @@ long spawn(struct process *parent, u64 index, u64 arg) {
         caps = CAP_NET | (arg == 1 || arg == 101 ? CAP_LISTEN : 0) | (arg > 100 ? CAP_FILES : 0);
         break;
     case 5:
-        caps = CAP_VIDEO | CAP_INPUT;
+        caps = CAP_VIDEO | CAP_INPUT | (arg ? CAP_NET | CAP_PRIVATE : 0);
         break;
     }
     struct process *p = process_new(parent, CAP_OUTPUT | caps);

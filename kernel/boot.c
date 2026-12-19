@@ -239,7 +239,10 @@ _Noreturn void kernel_main(void) {
     }
     if (equal(role, "workstation")) {
         sleep_ticks(HZ / 2);
-        long pid = spawn(NULL, 5, 0);
+        bool connected = nic.status == ONLINE && !tls_probe && !crypto_probe;
+        if (connected)
+            sockets_start();
+        long pid = spawn(NULL, 5, connected ? mac[5] : 0);
         KASSERT(pid > 0);
         int status;
         while (!collect(0, pid, &status)) {

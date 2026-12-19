@@ -288,3 +288,8 @@ TCG sessions and auth passed, including five fresh TLS reconnects and idle expir
 TCG presence, sessions and core passed. Next add subscriptions and authorized replay over the committed record stream.
 TCG and KVM event subscriptions, replay and history rollover passed. Next expose protected audit reads.
 Verified redacted administrator reads, denial records, durable chain and full-disk refusal on TCG. Next integrate native MallShell.
+
+KVM verified native MallShell, five roles, enrollment errors, disconnect,
+replay, expiration and logout. TCG standalone regression passed after
+the warning indicator fix. The client and role views share one tested
+login transition. Next add the networked Core status display.
