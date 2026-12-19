@@ -37,11 +37,30 @@ static bool module_request(struct client *c, const struct body *b, bool edit) {
         return reject(c,UNSUPPORTED);
     return reply(c,RESPONSE,(struct body){.op=GET_PERMISSION,.value=mask,.target=a->shop});
 }
+static bool enrollment(struct client *c, struct record *r, unsigned enable) {
+    unsigned id = r->target;
+    if (enable > 1 || id < 2 || id > STATIONS || id == c->node ||
+        !stations[id].name[0] || stations[id].enabled == enable)
+        return denied(c,CONFLICT);
+    r->action = enable ? ENROLLED : REVOKED;
+    r->data.device = stations[id];
+    r->data.device.enabled = enable;
+    if (!commit(r))
+        return reject(c,UNAVAILABLE);
+    if (enable)
+        memcpy(pins[id-1],stations[id].pin,32);
+    else
+        memset(pins[id-1],0,32);
+    print("Registry node=%u enabled=%u",id,enable);
+    return reply(c,RESULT,(struct body){.op=SET_ENROLLMENT,.target=id,.value=enable});
+}
 static bool manage(struct client *c, struct body *b) {
     struct account *admin = users+c->session.user;
     if (admin->role != ADMIN || strcmp(b->name,"confirm") || !confirm(c->session.user,b,c->node))
         return denied(c,FORBIDDEN);
     struct record r = {.actor=c->session.user,.station=c->node,.target=b->target,.operation=b->op};
+    if (b->op == SET_ENROLLMENT)
+        return enrollment(c,&r,b->value);
     if (b->op != SET_ACCOUNT)
         return reject(c,UNSUPPORTED);
     if (!b->target || b->target >= USERS || !users[b->target].name[0] ||
@@ -73,7 +92,8 @@ static bool handle(struct client *c, struct message *m) {
         return denied(c, error);
     switch (m->h.type) {
     case HELLO:
-        if (b->target != c->wire.tls.verify.peer)
+        if (b->target != c->wire.tls.verify.peer || b->target < 2 ||
+            b->target > STATIONS || !stations[b->target].enabled)
             return denied(c, UNENROLLED);
         for (unsigned i = 0; i < CLIENTS; i++)
             if (peers[i].node == b->target)
@@ -132,6 +152,10 @@ static void disconnect(struct client *c) {
     crypto_wipe(c, sizeof(*c));
 }
 static bool step(struct client *c) {
+    if (c->node && !stations[c->node].enabled) {
+        invalidate(&c->session,c->node,SESSION_REVOKED);
+        return false;
+    }
     if (now()-c->last > 6000 || !pump(&c->wire))
         return false;
     if (expired(&c->session)) {

@@ -277,3 +277,10 @@ TCG roles passed with all five clients and 120 module checks. Review
 separated energy reporting from change authority. The stricter rerun
 passed alongside auth and protocol. Permission denials are recorded.
 Next exercise administrative changes and durable workstation revocation.
+
+### Workstation registry
+
+Applied durable administrator enrollment changes to the TLS trust list.
+TCG registry passed across three boots, including live disconnection,
+with auth, roles and core regressions. Next stress session lifetimes
+and presence.

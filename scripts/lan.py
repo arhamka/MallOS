@@ -95,8 +95,11 @@ class LAN:
         self.deadline = time.monotonic()+timeout
         self.filter = lambda node, data: True
 
-    def add(self, image):
-        node = Node(self.root, len(self.nodes)+1, Path("build") / image, self.prefix)
+    def add(self, image, number=None):
+        number = number or len(self.nodes)+1
+        if not 1 <= number <= 32 or any(n.id == number for n in self.nodes):
+            raise ValueError("Invalid or duplicate LAN address")
+        node = Node(self.root, number, Path("build") / image, self.prefix)
         self.nodes.append(node)
         self.selector.register(node.sock, selectors.EVENT_READ, node)
         return node
@@ -138,8 +141,8 @@ class LAN:
     def until(self, marker, nodes=None):
         while True:
             self.pump()
-            logs = [n.log() for n in self.nodes]
-            if all(marker in logs[n.id-1] for n in (nodes or self.nodes)):
+            logs = {n.id:n.log() for n in self.nodes}
+            if all(marker in logs[n.id] for n in (nodes or self.nodes)):
                 return
 
     def __enter__(self):

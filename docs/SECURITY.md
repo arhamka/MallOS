@@ -92,3 +92,19 @@ name and password re-entry in secret. Target is the existing user ID,
 value holds the role in the low byte and enabled in bit 8, and after is
 the shop ID. An admin cannot edit their own account through this path.
 A successful change invalidates sessions for the affected account.
+
+## Administrative enrollment
+
+The offline operator chooses the set of issued workstations before
+first boot. Each WS has a fixed node number, ws-NN name, workstation
+node role, unique key and leaf fingerprint. The original station table
+is copied into MallDB only during bootstrap. New identities cannot join
+by sending a HELLO. The server additionally checks the presented node
+against the TLS pin and the enabled record. An administrator can revoke
+or re-enable an existing provisioned identity through SET_ENROLLMENT.
+This uses the same explicit confirmation and password re-entry as
+SET_ACCOUNT. Target selects the station. Value 0 revokes, 1 enrolls.
+Updates are durable before changing the live trust list. The server
+drops revoked connections on the next service pass. An operator must
+plan spare offline identities when provisioning this development set.
+Online CA operations and arbitrary new key imports are unavailable.

@@ -183,3 +183,7 @@ auth: all build/check.img
 .PHONY: roles
 roles: all build/check.img
 	python3 scripts/roles.py
+
+.PHONY: registry
+registry: all build/check.img
+	python3 scripts/registry.py

@@ -351,3 +351,14 @@ TCG `make roles` checked all five server-derived roles against independent
 view and edit expectations for twelve modules in guest processes.
 Non-admin changes, client role claims and another shop's inventory
 scope were rejected. Authorized future actions returned UNSUPPORTED.
+
+## Administrative transactions
+
+TCG `make registry` booted three times with retained independent media.
+The administrator first attempted an unconfirmed update, then changed
+the manager role and revoked an active workstation. The server logged
+the durable change before disconnect. The following boot rejected the
+revoked TLS handshake and verified the new role on a different node.
+The admin restored the previous role and enrollment, with duplicate
+requests rejected. A third boot allowed the restored login. TCG auth,
+roles and core passed.

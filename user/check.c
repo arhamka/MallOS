@@ -75,6 +75,32 @@ static void login_test(struct fixture *f) {
         CHECK(exchange(QUERY,q,RESPONSE).value == f->role);
         if (f->mode == 3)
             role_test(f->role,q);
+        if (f->mode == 4 || f->mode == 6) {
+            struct body change = q;
+            change.op = SET_ACCOUNT;
+            change.target = 2;
+            change.value = 256 + (f->mode == 4 ? 4 : 2);
+            CHECK(exchange(COMMAND,change,ERROR_MSG).status == FORBIDDEN);
+            memcpy(change.name,"confirm",8);
+            memcpy(change.secret,f->password,sizeof(change.secret));
+            CHECK(exchange(COMMAND,change,RESULT).target == 2);
+            change.op = SET_ENROLLMENT;
+            change.target = 3;
+            change.value = f->mode == 6;
+            CHECK(exchange(COMMAND,change,RESULT).value == change.value);
+            CHECK(exchange(COMMAND,change,ERROR_MSG).status == CONFLICT);
+            crypto_wipe(&change,sizeof(change));
+            PRINT("admin transaction verified");
+        }
+        if (f->mode == 7) {
+            PRINT("waiting for revocation");
+            long deadline = now()+7000;
+            while (now() < deadline && pump(&w))
+                delay(1);
+            CHECK(now() < deadline);
+            PRINT("active revocation verified");
+            return;
+        }
         q.op = LOGOUT;
         CHECK(exchange(COMMAND,q,RESULT).op == LOGOUT);
         CHECK(exchange(QUERY,q,ERROR_MSG).status == NO_AUTH);
@@ -87,13 +113,24 @@ static void login_test(struct fixture *f) {
 }
 
 void application(long id) {
+    struct fixture f;
+    long n = call(TEST_INPUT,(long)&f,sizeof(f));
     CHECK(load_identity(id) && tls_start(&w.tls, connect_core(4000)));
+    if (n == sizeof(f) && f.mode == 5) {
+        long deadline = now()+4000;
+        while (now() < deadline && pump(&w)) {
+            CHECK(!w.tls.ready);
+            delay(1);
+        }
+        CHECK(now() < deadline && !w.tls.ready);
+        PRINT("revoked handshake rejected");
+        drop(&w);
+        return;
+    }
     CHECK(exchange(HELLO, (struct body){.target=1}, ERROR_MSG).status == UNENROLLED);
     CHECK(exchange(HELLO, (struct body){.target=id}, ACK).target == id);
     CHECK(exchange(QUERY, (struct body){.op=GET_STATUS}, ERROR_MSG).status == NO_AUTH);
     PRINT("Core identity verified");
-    struct fixture f;
-    long n = call(TEST_INPUT,(long)&f,sizeof(f));
     if (n != MISSING) {
         CHECK(n == sizeof(f));
         login_test(&f);
