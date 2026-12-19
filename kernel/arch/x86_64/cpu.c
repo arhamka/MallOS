@@ -1,3 +1,4 @@
+#include "task.h"
 #include "memory.h"
 #include "cpu.h"
 
@@ -28,6 +29,7 @@ void kernel_stack(u64 top) { tss.rsp[0] = top; }
 
 struct frame *interrupt(struct frame *f) {
     ++vectors[f->vector];
+    if (f->vector == 129) return schedule(f);
     if (f->vector == 14 && fault_probe(f)) return f;
     if (f->vector == 32) {
         ++ticks;

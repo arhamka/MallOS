@@ -1,3 +1,4 @@
+#include "task.h"
 #include "memory.h"
 #include "cpu.h"
 #include <limine.h>
@@ -119,6 +120,7 @@ _Noreturn void kernel_main(void) {
     physical_init(memory.response);
     vm_init();
     heap_init();
+    thread_test();
     log_start("PASS", "Core checks complete\n");
     halt();
 }
