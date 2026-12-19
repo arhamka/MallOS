@@ -16,7 +16,7 @@ struct segment {
 };
 _Static_assert(sizeof(struct header)==64 && sizeof(struct segment)==56, "ELF64");
 
-static const char *images[]={"/boot/bin/init.elf","/boot/bin/worker.elf","/boot/bin/fault.elf","/boot/bin/peer.elf","/boot/bin/draw.elf"};
+static const char *images[]={"/boot/bin/init.elf","/boot/bin/worker.elf","/boot/bin/fault.elf","/boot/bin/peer.elf","/boot/bin/draw.elf","/boot/bin/shell.elf"};
 
 static bool valid(const struct segment *s, size_t n) {
     return s->type == 1 && s->align == PAGE && !(s->va%PAGE) && !(s->offset%PAGE) &&
@@ -62,7 +62,7 @@ long spawn(struct process *parent, u64 index, u64 arg) {
     if (index >= sizeof(images)/sizeof(images[0]) || (parent && (!index || index>3))) return INVALID;
     struct node *file;
     if(resolve(images[index],&file)||file->meta.kind!=REG||!(file->meta.mode&1))return MISSING;
-    u64 caps=index==4?CAP_VIDEO: (parent ? (index==3 ? CAP_IPC : 0) : CAP_SPAWN | CAP_IPC | (probe_mode ? CAP_INPUT | CAP_FILES : 0));
+    u64 caps=index==5?(CAP_VIDEO|CAP_INPUT):index==4?CAP_VIDEO: (parent ? (index==3 ? CAP_IPC : 0) : CAP_SPAWN | CAP_IPC | (probe_mode ? CAP_INPUT | CAP_FILES : 0));
     struct process *p=process_new(parent,CAP_OUTPUT|caps);
     if (!p) return AGAIN;
     long result=load(p,file->data,file->meta.size,arg);

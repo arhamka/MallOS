@@ -144,6 +144,14 @@ _Noreturn void kernel_main(void) {
     if(probe_mode){long pid=spawn(NULL,4,0);int status;KASSERT(pid>0);while(!collect(0,pid,&status))sleep_ticks(1);KASSERT(!status);}
     diagnostics();
     log_start("PASS", "Core checks complete\n");
+    if(equal(role,"workstation")){
+        sleep_ticks(HZ/2);
+        long pid=spawn(NULL,5,0);
+        KASSERT(pid>0);
+        int status;
+        while(!collect(0,pid,&status))sleep_ticks(100);
+        log_start("ERROR","MallShell exited status=");serial_number(status);serial_write("\n");
+    }
     current->state = BLOCKED;
     yield();
     panic("Boot thread resumed");

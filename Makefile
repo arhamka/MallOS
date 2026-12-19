@@ -47,7 +47,7 @@ clean:
 
 -include $(OBJECTS:.o=.d)
 
-PROGRAMS := init worker fault peer draw
+PROGRAMS := init worker fault peer draw shell
 USER_ELFS := $(addprefix $(BUILD)/user/,$(addsuffix .elf,$(PROGRAMS)))
 $(BUILD)/user/%.elf: user/%.c $(wildcard user/*.h) $(BUILD)/user/runtime.o user/runtime.h kernel/include/abi.h user/linker.ld Makefile
 	@mkdir -p $(@D)
@@ -80,5 +80,5 @@ $(BUILD)/user/runtime.o: CFLAGS := $(filter-out -mcmodel=kernel,$(CFLAGS))
 
 $(BUILD)/user/ui.o $(BUILD)/user/graphics.o: CFLAGS := $(filter-out -mcmodel=kernel,$(CFLAGS))
 $(BUILD)/user/ui.o $(BUILD)/user/graphics.o: $(wildcard user/*.h) kernel/include/abi.h
-$(BUILD)/user/draw.elf: $(BUILD)/user/graphics.o $(BUILD)/user/ui.o
-$(BUILD)/user/draw.elf: LIBS = $(BUILD)/user/graphics.o $(BUILD)/user/ui.o
+$(BUILD)/user/shell.elf $(BUILD)/user/draw.elf: $(BUILD)/user/graphics.o $(BUILD)/user/ui.o
+$(BUILD)/user/shell.elf $(BUILD)/user/draw.elf: LIBS = $(BUILD)/user/graphics.o $(BUILD)/user/ui.o

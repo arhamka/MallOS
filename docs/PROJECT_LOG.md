@@ -107,3 +107,5 @@ Checkpoint notes below include both normal role boots under TCG unless specified
 - Present clipped Ring 3 surfaces with licensed glyph masks and verify repeated QEMU pixel updates. Regression suite passed.
 
 - Compose MallUI controls and verify focus, disabled navigation, masking and pointer activation. Regression suite passed.
+
+- Launch native workstation MallShell and verify masked entry and honest M4 response on click. Regression suite passed.

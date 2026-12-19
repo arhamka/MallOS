@@ -85,7 +85,7 @@ static void draw_field(struct control *c,bool focus,bool hot){
     }
     unsigned first=0;
     while(offset[c->caret]-offset[first]>b.w-40)first++;
-    if(!c->length)label(x+3,y,c->caption,BODY,OFF);
+    if(!c->length)label(x+3,y,c->caption,BODY,0x8196b3);
     for(unsigned i=first;i<=c->length;i++){
         if(i==c->caret&&focus)fill((box){x,y,2,22},CYAN);
         if(i==c->length||x+offset[i+1]-offset[i]>b.x+b.w-10)break;

@@ -220,6 +220,25 @@ def smoke_test(cmd, image, cut=False):
                 raise TimeoutError(f"Boot timed out after {TIMEOUT}s, see {monitor}")
             elapsed = time.monotonic() - start
             capture = f"screendump {screen}\nscreendump {preview} -f png\nquit\n"
+            if role=="workstation":
+                vm.stdin.write(capture[:-5].encode())
+                vm.stdin.flush()
+                while time.monotonic()<deadline:
+                    if "MallShell ready" in serial.read_text(errors="replace"):
+                        break
+                    time.sleep(0.05)
+                else:
+                    raise TimeoutError("MallShell did not launch")
+                print(f"Login ready in {time.monotonic()-start:.2f}s")
+                for cmdline in ["screendump build/login.png -f png", "sendkey a 20", "sendkey tab 20",
+                                "sendkey b 20", "screendump build/masked.png -f png",
+                                "mouse_move 220 100","mouse_button 1","mouse_button 0"]:
+                    vm.stdin.write((cmdline+"\n").encode())
+                    vm.stdin.flush()
+                    time.sleep(0.12)
+                if "Login unavailable" not in serial.read_text():
+                    raise RuntimeError("Login submit failed")
+                capture="screendump build/unavailable.png -f png\nquit\n"
             vm.communicate(capture.encode(),
                            timeout=max(0.1, deadline - time.monotonic()))
             if vm.returncode:
