@@ -1,5 +1,6 @@
 """Launch MallOS interactively or check serial and framebuffer output headlessly."""
 
+from interaction import interact
 import argparse
 import os
 from pathlib import Path
@@ -233,17 +234,8 @@ def smoke_test(cmd, image, cut=False):
                 else:
                     raise TimeoutError("MallShell did not launch")
                 print(f"Login ready in {time.monotonic()-start:.2f}s")
-                for cmdline in ["screendump build/login.png -f png", "sendkey a 20", "sendkey tab 20",
-                                "sendkey b 20", "screendump build/masked.png -f png",
-                                "mouse_move 220 100","mouse_button 1","mouse_button 0"]:
-                    vm.stdin.write((cmdline+"\n").encode())
-                    vm.stdin.flush()
-                    time.sleep(0.12)
-                if "Login unavailable" not in serial.read_text():
-                    raise RuntimeError("Login submit failed")
-                if "APP /boot/bin/shell.elf" not in serial.read_text() or "backbuffer=3686400" not in serial.read_text():
-                    raise RuntimeError("Missing live shell counters")
-                capture="screendump build/unavailable.png -f png\nquit\n"
+                interact(vm,serial,deadline)
+                capture="quit\n"
             vm.communicate(capture.encode(),
                            timeout=max(0.1, deadline - time.monotonic()))
             if vm.returncode:

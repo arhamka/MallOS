@@ -111,3 +111,5 @@ Checkpoint notes below include both normal role boots under TCG unless specified
 - Launch native workstation MallShell and verify masked entry and honest M4 response on click. Regression suite passed.
 
 - Report live application, driver, mount, IPC, synchronization and display counters. Regression suite passed.
+
+- Assert real QEMU focus, masked pixels, field edits, repeated validation and steady resource use. Regression suite passed.
