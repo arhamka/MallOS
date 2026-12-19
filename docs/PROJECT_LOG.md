@@ -57,3 +57,4 @@ Each checkpoint runs `make -s -j4 test ACCEL=tcg` including earlier checks.
 - Dispatch validated Ring 3 system calls with capability checks and per-thread RSP0. TCG suite passed on both roles and the invalid-role regression.
 - Load embedded ELF64 init, workers and fault probes with child control calls. TCG suite passed on both roles and the invalid-role regression.
 - Report live scheduler, memory and interrupt state and verify serial and framebuffer snapshots. TCG suite passed on both roles and the invalid-role regression.
+- Exercise long MLFQ runs, resource exhaustion and per-process preemption on reproducible images. TCG suite passed on both roles and the invalid-role regression.

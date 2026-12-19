@@ -1,6 +1,7 @@
 """Build a partitioned UEFI disk without mounts or root privileges."""
 
 import argparse
+import os
 from pathlib import Path
 import struct
 from subprocess import run
@@ -12,6 +13,7 @@ SIZE = 64 * 1024 * 1024 // SECTOR
 
 
 def build(role, output):
+    os.environ.update(TZ="UTC", SOURCE_DATE_EPOCH="1704067200")
     config = Path("boot/limine.conf").read_text()
     if role == "workstation":
         config = config.replace("default_entry: 1", "default_entry: 2")
@@ -32,7 +34,7 @@ def build(role, output):
             image.write(b"\x55\xaa")
 
         esp = f"{disk}@@{START * SECTOR}"
-        run(["mformat", "-i", esp, "-F", "-v", "MALLOS", "-H", str(START), "::"], check=True)
+        run(["mformat", "-i", esp, "-F", "-N", "0x4d414c4c", "-v", "MALLOS", "-H", str(START), "::"], check=True)
         run(["mmd", "-i", esp, "::/EFI", "::/EFI/BOOT", "::/boot"], check=True)
         run(["mcopy", "-i", esp, "vendor/limine/BOOTX64.EFI", "::/EFI/BOOT/"], check=True)
         run(["mcopy", "-i", esp, "build/mallos.elf", "::/boot/"], check=True)

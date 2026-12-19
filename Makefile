@@ -55,3 +55,18 @@ $(BUILD)/user/%.elf: user/%.c user/runtime.h kernel/include/abi.h user/linker.ld
 	$(LD) -m elf_x86_64 -static -z max-page-size=4096 -T user/linker.ld $(@:.elf=.o) -o $@
 
 $(BUILD)/kernel/arch/x86_64/programs.o: $(USER_ELFS)
+
+# Rebuild just the scheduler when switching workload length.
+STRESS_TICKS := 1200
+.PHONY: stress FORCE
+stress: STRESS_TICKS := 12000
+stress: export BOOT_TIMEOUT := 90
+stress: test
+
+$(BUILD)/duration.h: FORCE
+	@mkdir -p $(@D)
+	@echo '#define STRESS_TICKS $(STRESS_TICKS)' > $@.tmp
+	@cmp -s $@.tmp $@ || cp $@.tmp $@
+
+$(BUILD)/kernel/task.o: $(BUILD)/duration.h
+$(BUILD)/kernel/task.o: CFLAGS += -I$(BUILD)

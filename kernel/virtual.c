@@ -56,7 +56,7 @@ static bool edit(u64 p, u64 va, unsigned perm, bool add) {
     if (!p || va % PAGE || (user ? p == kernel_root :
         (p != kernel_root || va < KBASE || va >= KBASE+(1ULL<<39)))) return false;
     if (add && (user != !!(perm & USER) || (perm & ~(USER|WRITE|EXEC)) ||
-                ((perm & WRITE) && (perm & EXEC)))) return false;
+                ((!user || (perm & WRITE)) && (perm & EXEC)))) return false;
     u64 *path[4];
     int level = 0;
     bool success = false;
@@ -130,6 +130,23 @@ void vm_init(void) {
     activate(kernel_root);
     u64 before = free_pages;
     KASSERT(!page_new(root(),KBASE,USER) && !page_new(root(),KBASE+1,WRITE));
+    KASSERT(!page_new(root(),KBASE,EXEC));
+    // Leave enough frames for both tables but none for the data page.
+    // Chain the held frames through their direct-map aliases.
+    u64 head = 0;
+    while (free_pages > 2) {
+        u64 page = frame_alloc();
+        KASSERT(page);
+        *table(page) = head;
+        head = page;
+    }
+    KASSERT(!page_new(root(),KBASE,WRITE) && free_pages == 2);
+    while (head) {
+        u64 page = head;
+        head = *table(head);
+        KASSERT(frame_free(page));
+    }
+    KASSERT(free_pages == before);
     KASSERT(page_new(root(),KBASE,WRITE) && !page_new(root(),KBASE,WRITE));
     *(volatile u64 *)KBASE = 123;
     u64 p = translate(root(),KBASE,WRITE);

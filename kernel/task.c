@@ -1,11 +1,19 @@
 #include "task.h"
+#include "duration.h"
 
 struct thread threads[THREADS], *current;
 static u64 next_id;
 u64 switches, preemptions, boosts, demotions;
 static struct thread *idle;
 static u64 sequence;
-static const unsigned quantum[] = {1, 2, 4, 8};
+static unsigned quantum[4];
+
+static bool configure(const unsigned values[4]) {
+    for (unsigned i = 0; i < 4; ++i)
+        if (!values[i] || values[i] > 64) return false;
+    memcpy(quantum,values,sizeof(quantum));
+    return true;
+}
 enum { BOOST = 64 };
 
 void ready(struct thread *t) {
@@ -34,21 +42,19 @@ static void trampoline(void (*entry)(void)) {
     panic("Zombie resumed");
 }
 
-struct thread *thread_start(void (*entry)(void)) {
-    if (!entry) return NULL;
-    u64 flags = irq_save();
+// Build an unpublished frame under IRQ exclusion, then fill the entry
+// registers before making the thread visible to the scheduler.
+static struct thread *reserve(void) {
     struct thread *t = threads+1;
     while (t < threads+THREADS && t->state != UNUSED) ++t;
     if (t == threads+THREADS || next_id == UINT64_MAX || !(t->stack = kmalloc(STACK))) {
-        irq_restore(flags);
         return NULL;
     }
     t->id = ++next_id;
     u64 top = (u64)t->stack+STACK;
     struct frame *f = t->frame = (void *)(top-sizeof(*f));
     memset(f,0,sizeof(*f));
-    f->rip = (u64)trampoline;
-    f->rdi = (u64)entry;
+    t->state = NEW;
     f->rsp = top-8;
     f->cs = 8;
     f->ss = 16;
@@ -59,7 +65,18 @@ struct thread *thread_start(void (*entry)(void)) {
     t->fx[25] = 0x1f;
     t->fx[24] = 0x80;
     t->level = 2;
-    ready(t);
+    return t;
+}
+
+struct thread *thread_start(void (*entry)(void)) {
+    if (!entry) return NULL;
+    u64 flags = irq_save();
+    struct thread *t = reserve();
+    if (t) {
+        t->frame->rip = (u64)trampoline;
+        t->frame->rdi = (u64)entry;
+        ready(t);
+    }
     irq_restore(flags);
     return t;
 }
@@ -87,6 +104,12 @@ static struct thread *pick(void) {
 }
 
 static bool timer(void) {
+    // During boot the test runner must resume within a boost interval
+    // after its requested wakeup, even under a continuously runnable load.
+    if (threads->state == BLOCKED && threads->wake && ticks > threads->wake+BOOST)
+        panic("scheduler deadlock waiting for wakeup");
+    if (threads->state == READY && ticks-threads->since > 2*BOOST)
+        panic("scheduler deadlock waiting for dispatch");
     ++current->run;
     if (current->owner) ++current->owner->runtime;
     bool rotate = false;
@@ -117,6 +140,7 @@ struct frame *schedule(struct frame *f) {
     current->frame = f;
     if (current->state == RUNNING) ready(current);
     struct thread *next = pick();
+    if (!next) panic("scheduler deadlock before idle initialization");
     KASSERT(next && next->state == READY);
     next->wait += ticks-next->since;
     if (current != next && f->vector == 32 && current != idle) {
@@ -170,6 +194,11 @@ void thread_test(void) {
     while (finished < 2) yield();
     reap();
     KASSERT(initial == heap_used && switches >= 20000);
+    for (unsigned i = 1; i < THREADS; ++i) KASSERT(thread_start(worker));
+    KASSERT(!thread_start(worker));
+    for (unsigned i = 1; i < THREADS; ++i) threads[i].state = ZOMBIE;
+    reap();
+    KASSERT(initial == heap_used);
     log_start("PASS", "Thread stacks registers and cleanup\n");
 }
 
@@ -188,14 +217,42 @@ static void burn(void) {
     ++completed;
 }
 
+// Keep a higher level continuously busy until a boost lets the oldest
+// background thread run. Without boosting it must miss this deadline.
+static volatile u64 admitted;
+static void background(void) {
+    admitted = ticks;
+}
+
+static void pressure(void) {
+    while (!admitted && ticks < until) __asm__ volatile("hlt");
+}
+
+static void starvation_test(void) {
+    sleep_ticks(BOOST-ticks%BOOST);
+    u64 start = ticks;
+    until = start+BOOST+8;
+    struct thread *high = thread_start(pressure), *low = thread_start(background);
+    KASSERT(high && low);
+    high->level = 0;
+    low->level = 3;
+    KASSERT(configure((unsigned[]){64,4,4,8}));
+    sleep_ticks(BOOST+12);
+    reap();
+    KASSERT(configure((unsigned[]){1,2,4,8}));
+    KASSERT(admitted >= start+BOOST && admitted <= start+BOOST+2);
+}
+
 void scheduler_test(void) {
+    KASSERT(configure((unsigned[]){1,2,4,8}));
+    KASSERT(!configure((unsigned[]){1,2,0,8}) && quantum[2] == 4);
     idle = thread_start(idle_loop);
     KASSERT(idle);
     sleep_ticks(4);
     KASSERT(idle->run >= 4);
     size_t initial = heap_used;
     u64 start = ticks;
-    until = start+1200;
+    until = start+STRESS_TICKS;
     struct thread *a = thread_start(burn), *b = thread_start(burn), *c = thread_start(burn);
     KASSERT(a && b && c);
     a->level = b->level = 0;
@@ -206,14 +263,23 @@ void scheduler_test(void) {
     while (completed != 3) sleep_ticks(16);
     reap();
     KASSERT(heap_used == initial && boosts >= 18 && demotions >= 100 && preemptions >= 150);
-    for (int i = 2; i <= 4; ++i) KASSERT(service[i] > 300 && service[i] < 500);
+    log_start("MLFQ","duration=");
+    serial_number(STRESS_TICKS);
+    for (int i = 2; i <= 4; ++i) {
+        KASSERT(service[i] > STRESS_TICKS/4 && service[i] < STRESS_TICKS*5/12);
+        serial_write(" run=");
+        serial_number(service[i]);
+    }
+    serial_write("\n");
+    starvation_test();
+    KASSERT(heap_used == initial);
     log_start("PASS", "Preemptive MLFQ fairness boosts and idle\n");
 }
 
 // Called with interrupts disabled. A vacant guard page separates user stacks.
 struct thread *user_thread(struct process *p, u64 ip, u64 arg) {
     if (p->status != -1 || !translate(p->space,ip,USER|EXEC)) return NULL;
-    struct thread *t = thread_start(yield);
+    struct thread *t = reserve();
     if (!t) return NULL;
     u64 stack = 0x70000000ULL + (t-threads)*2*PAGE;
     if (!page_new(p->space,stack,USER|WRITE)) {
@@ -229,6 +295,7 @@ struct thread *user_thread(struct process *p, u64 ip, u64 arg) {
     f->rsp = stack+PAGE-8;
     f->cs = 0x23;
     f->ss = f->ds = f->es = 0x1b;
+    ready(t);
     return t;
 }
 struct thread *idle_thread(void) { return idle; }

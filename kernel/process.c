@@ -47,6 +47,17 @@ bool collect(u64 parent, u64 pid, int *status) {
             current->owner == p) continue;
         reap();
         space_drop(p->space);
+        if (p->parent) {
+            log_start("EXIT","pid=");
+            serial_number(p->pid);
+            serial_write(" status=");
+            serial_number(p->status);
+            serial_write(" ticks=");
+            serial_number(p->runtime);
+            serial_write(" preempted=");
+            serial_number(p->preempted);
+            serial_write("\n");
+        }
         *status = p->status;
         memset(p,0,sizeof(*p));
         return true;

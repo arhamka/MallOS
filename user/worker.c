@@ -34,6 +34,8 @@ void _start(long status) {
     start = call(CLOCK,0,0);
     CHECK(!call(SLEEP,5,0) && call(CLOCK,0,0)-start >= 5);
     CHECK(*data == pid && call(TID,0,0) == tid);
+    for (int i = 1; i < 256; ++i) CHECK(call(GROW,4096,0) == 0x10000000+i*4096);
+    CHECK(call(GROW,4096,0) == NO_MEMORY);
     PRINT("worker isolated and preempted");
     stop(status);
 }

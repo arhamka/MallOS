@@ -10,7 +10,7 @@ import tempfile
 import time
 
 OVMF = Path("/usr/share/OVMF")
-TIMEOUT = 30
+TIMEOUT = int(os.getenv("BOOT_TIMEOUT", "30"))
 
 
 def command(image, variables):
@@ -59,6 +59,9 @@ def check_core(log):
     for pid in workers:
         if f"DENY pid={pid} syscall=10" not in log:
             raise RuntimeError("Missing capability denial")
+        if not any(row["pid"] == int(pid) and row["preempted"] and row["ticks"]
+                   for row in rows("EXIT")):
+            raise RuntimeError(f"No timer preemption recorded for worker {pid}")
     if not rows("PROC") or not any(t["pid"] for t in rows("THREAD")):
         raise RuntimeError("Missing process or thread statistics")
     faults = re.findall(r"FAULT vector=14 error=(\w+) .*?cs=0x23 .*?cr2=(\w+)", log)
@@ -147,27 +150,39 @@ def smoke_test(cmd, image):
     serial.write_text("")
     screen.unlink(missing_ok=True)
     preview.unlink(missing_ok=True)
+    trace = image.with_suffix(".cpu.log")
+    monitor = image.with_suffix(".monitor.log")
+    cmd += ["-d", "cpu_reset", "-D", str(trace)]
     cmd += ["-display", "none", "-serial", f"file:{serial}", "-monitor", "stdio"]
     start = time.monotonic()
     deadline = start + TIMEOUT
-    with subprocess.Popen(cmd, stdin=subprocess.PIPE, stdout=subprocess.DEVNULL) as vm:
+    with monitor.open("wb") as output, subprocess.Popen(
+            cmd, stdin=subprocess.PIPE, stdout=output) as vm:
         try:
             while time.monotonic() < deadline:
                 log = serial.read_text(errors="replace")
                 if vm.poll() is not None:
-                    raise RuntimeError("QEMU exited before completing boot")
+                    debug = trace.read_text(errors="replace") if trace.exists() else ""
+                    if "triple fault" in debug.lower():
+                        raise RuntimeError("Triple fault during boot")
+                    if vm.returncode == 0:
+                        raise RuntimeError("Unexpected guest shutdown or reset (-no-reboot)")
+                    raise RuntimeError(f"Unexpected QEMU exit {vm.returncode}")
+                if "PANIC scheduler deadlock" in log:
+                    raise RuntimeError("Scheduler deadlock")
                 if "Core checks complete\n" in log or "PANIC CPU halted\n" in log:
                     break
                 time.sleep(0.05)
             else:
-                raise TimeoutError(f"Boot timed out after {TIMEOUT}s")
+                vm.communicate(b"info registers\ninfo lapic\ninfo irq\nquit\n", timeout=2)
+                raise TimeoutError(f"Boot timed out after {TIMEOUT}s, see {monitor}")
             elapsed = time.monotonic() - start
             capture = f"screendump {screen}\nscreendump {preview} -f png\nquit\n"
             vm.communicate(capture.encode(),
                            timeout=max(0.1, deadline - time.monotonic()))
             if vm.returncode:
                 raise RuntimeError(f"QEMU exited with status {vm.returncode}")
-            check_serial(log, role)
+            check_serial(serial.read_text(errors="replace"), role)
             check_screen(screen, role)
             if not preview.is_file():
                 raise RuntimeError("Missing PNG preview")
