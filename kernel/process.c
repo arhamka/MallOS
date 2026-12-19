@@ -34,6 +34,7 @@ struct process *process_new(struct process *parent, u64 caps) {
 void terminate(struct process *p, int status) {
     KASSERT(p->pid && p->status == -1 && status >= 0);
     p->status = status;
+    memset(p->fd,0,sizeof(p->fd));
     for (struct thread *t = threads; t < threads+THREADS; ++t)
         if (t->owner == p) t->state = ZOMBIE;
     for (struct process *q = processes; q < processes+PROCESSES; ++q)
@@ -46,6 +47,7 @@ bool collect(u64 parent, u64 pid, int *status) {
         if (p->pid != pid || p->parent != parent || state_of(p) != ZOMBIE ||
             current->owner == p) continue;
         reap();
+        for(int i=0;i<FD_LIMIT;i++)KASSERT(!p->fd[i].node);
         space_drop(p->space);
         if (p->parent) {
             log_start("EXIT","pid=");

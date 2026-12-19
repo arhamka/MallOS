@@ -97,6 +97,7 @@ def check_serial(log, role):
             "PASS Private address spaces and user ranges",
             "PASS Ring three invalid opcode and privileged instruction",
             "PASS Syscall return validation and denial",
+            r"USER pid=\d+ VFS verified",
             "PASS ELF workers isolation and fault containment",
             "PASS Core checks complete",
         ]

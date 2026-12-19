@@ -1,3 +1,4 @@
+#include "vfs.h"
 #include "device.h"
 #include "task.h"
 #include "abi.h"
@@ -78,6 +79,8 @@ static long child_control(struct frame *f) {
 
 static const struct { handler *fn; u64 cap; } calls[] = {
     [INPUT]={input,CAP_INPUT},
+    [OPEN]={file_call,0},[READ]={file_call,0},[SAVE]={file_call,0},[STAT]={file_call,0},
+    [CLOSE]={file_call,0},[LIST]={file_call,0},[UNLINK]={file_call,CAP_FILES},
     [PID]={pid,0}, [TID]={tid,0}, [OUTPUT]={output,CAP_OUTPUT},
     [YIELD]={relinquish,0}, [SLEEP]={sleep,0}, [EXIT]={exit_group,0},
     [GROW]={grow,0}, [THREAD]={create,0}, [THREAD_EXIT]={exit_thread,0},

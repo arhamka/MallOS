@@ -1,3 +1,4 @@
+#include "vfs.h"
 #include "device.h"
 #include "task.h"
 #include "memory.h"
@@ -126,6 +127,7 @@ _Noreturn void kernel_main(void) {
     devices_init();
     ps2_init(fb->width,fb->height);
     disk_init();
+    vfs_init();
     thread_test();
     scheduler_test();
     process_test();

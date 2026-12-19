@@ -35,6 +35,18 @@ void _start(long test) {
     __asm__ volatile("mov %%cs,%0" : "=r"(cs));
     CHECK((cs & 3) == 3);
     PRINT("init entered ring 3");
+    struct info m;
+    CHECK(call(OPEN,(long)"//",0)==INVALID && call(OPEN,(long)"/../dev",0)==INVALID);
+    CHECK(call(OPEN,(long)"/absent",0)==MISSING && call(OPEN,(long)"/dev/kbd",F_WRITE)==DENIED);
+    CHECK(call(OPEN,(long)"/dev",0)==0 && call(LIST,0,(long)&m)==1 && m.kind==REG);
+    CHECK(call(CLOSE,0,0)==0&&call(CLOSE,0,0)==BAD_FD);
+    for(int i=0;i<FD_LIMIT;i++)CHECK(call(OPEN,(long)"/dev/kbd",0)==i);
+    CHECK(call(OPEN,(long)"/dev",0)==TOO_MANY);
+    unsigned id;
+    CHECK(call(STAT,0,(long)&m)==0&&m.size==4);
+    CHECK(call3(READ,0,0x400000,4)==BAD_ADDRESS);
+    CHECK(call3(READ,0,(long)&id,4)==4 && id==3 && !call3(READ,0,(long)&id,4));
+    PRINT("VFS verified");
     CHECK(call(SPAWN,-1,0) == INVALID && call(WAIT,0,0) == INVALID);
     long a = call(SPAWN,1,41), b = call(SPAWN,1,42);
     CHECK(a > 0 && b > a);

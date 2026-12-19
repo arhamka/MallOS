@@ -1,4 +1,5 @@
 #pragma once
+#include "abi.h"
 #include "memory.h"
 #define THREADS 32
 #define STACK 16384
@@ -26,8 +27,9 @@ void ready(struct thread *t);
 extern u64 preemptions, boosts, demotions;
 void reap(void);
 #define PROCESSES 16
-enum { CAP_OUTPUT = 1, CAP_SPAWN = 2, CAP_INPUT=4 };
+enum { CAP_OUTPUT = 1, CAP_SPAWN = 2, CAP_INPUT=4,CAP_FILES=8 };
 struct process {
+    struct file_descriptor {struct node *node; unsigned pos,flags;} fd[FD_LIMIT];
     u64 pid, parent, space, uid, caps;
     const char *role;
     int status;

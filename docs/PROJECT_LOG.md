@@ -91,3 +91,5 @@ Checkpoint notes below include both normal role boots under TCG unless specified
 - Route IRQ12 and verify synchronized mouse movement, clipping and three buttons during typing. Regression suite passed.
 
 - Discover transitional virtio-blk and validate DMA, flush and sector limits on disposable media. Regression suite passed.
+
+- Mount device listings and verify process-owned VFS descriptors, copies, denial and exhaustion. Regression suite passed.
