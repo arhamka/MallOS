@@ -49,6 +49,7 @@ def check_serial(log, role):
             "PASS IST breakpoint and periodic IRQ0",
             "PASS Frame exhaustion and reuse",
             "PASS Paging and controlled page faults",
+            "PASS Heap stress and coalescing",
             "PASS Core checks complete",
         ]
         if "PANIC" in log:

@@ -20,3 +20,8 @@ bool page_new(u64 space, u64 va, unsigned perm);
 bool page_drop(u64 space, u64 va);
 u64 translate(u64 space, u64 va, unsigned need);
 bool fault_probe(struct frame *f);
+
+void heap_init(void);
+extern size_t heap_used;
+void *kmalloc(size_t n);
+bool kfree(void *ptr);

@@ -118,6 +118,7 @@ _Noreturn void kernel_main(void) {
              location.response->virtual_base - location.response->physical_base);
     physical_init(memory.response);
     vm_init();
+    heap_init();
     log_start("PASS", "Core checks complete\n");
     halt();
 }
