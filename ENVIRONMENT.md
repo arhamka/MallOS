@@ -1,0 +1,72 @@
+# MallOS development environment audit
+
+Verified on 19 December 2026 at approximately 13:54 PKT (UTC+05:00).
+
+**All requested tools passed.** Ubuntu under WSL2 can build freestanding
+x86-64 ELF files and boot OVMF using KVM or software emulation. **Limine**
+is the outstanding dependency for the first MallOS boot described in the
+[project specification](docs/PROJECT_SPEC.md).
+
+## Host and repository
+
+| Check | Verified result |
+| --- | --- |
+| Working directory and Git root | `pwd -P` and `git rev-parse --show-toplevel` both returned `/home/username/Projects/MallOS` on ext4. |
+| Distribution | Ubuntu 24.04.5 LTS, `WSL_DISTRO_NAME=Ubuntu-24.04`. |
+| Kernel and virtualization | `uname -r` returned `6.18.58.1-microsoft-standard-WSL2`. Architecture is `x86_64`. `systemd-detect-virt` returned `wsl`. |
+| User | the local user, UID 1000. The WSL session includes group `kvm` (GID 993). |
+| Repository | Branch `main`, no commits or remotes. Git user name and email are configured. |
+| Specification | `docs/PROJECT_SPEC.md` is readable and untracked, 99,159 bytes and 1,640 lines. Section 11 specifies the toolchain and UEFI boot path. |
+
+## Tool verification
+
+All listed executables resolved under `/usr/bin`. Versions were checked
+directly with each tool or, for OVMF, with `dpkg-query`.
+
+| Tool | Version | Test passed |
+| --- | --- | --- |
+| GCC | 13.3.0 | Compiled a temporary C object with target `x86_64-linux-gnu`. |
+| Clang | 18.1.3 | Compiled freestanding C with `--target=x86_64-elf -ffreestanding -mno-red-zone -nostdinc`. |
+| NASM | 2.16.01 | Produced an ELF64 object with `nasm -f elf64`. |
+| LLD | 18.1.3 | `ld.lld -m elf_x86_64` linked both cross-target objects without host libraries. `readelf` confirmed an x86-64 ELF64 executable with no interpreter. |
+| GNU Make | 4.3 | Built the temporary GCC target from CMake-generated Makefiles. |
+| CMake | 3.28.3 | Configured a temporary C project using the Unix Makefiles generator. |
+| QEMU x86-64 | 8.2.2 | `qemu-system-x86_64` booted a headless Q35 VM in both accelerator modes. |
+| OVMF | 2024.02-2ubuntu0.10 | Serial output showed `UEFI Interactive Shell v2.2` in both runs. |
+| GDB | 15.1 | Disassembled the test ELF and separately read `rip = 0xfff0` from a paused QEMU VM through its GDB stub. |
+| Git | 2.43.0 | Read repository root, branch, status and configuration. |
+| Python | 3.12.3 | `python3` ran the temporary build, image and firmware tests. |
+| xorriso | 1.5.6 | Created an ISO, extracted a test file and verified its contents byte for byte. |
+| mtools | 4.0.43 | Formatted a FAT image with `mformat`, listed it with `mdir` and verified a file copied in and out with `mcopy`. |
+
+## KVM and UEFI
+
+The WSL host exposes Intel VT-x and has the `kvm` and `kvm_intel` modules
+loaded. The device `/dev/kvm` is owned by `root:kvm` with mode `0660`.
+Read and write checks passed as the local user without sudo. QEMU's `query-kvm`
+returned both `present: true` and `enabled: true`.
+
+| Execution context | Verified QEMU options | Result |
+| --- | --- | --- |
+| WSL user session | `-accel kvm -cpu host` | Hardware acceleration worked. The default CPU model issued an unsupported SVM warning during initialization. Using the host model cleared it. |
+| Codex sandbox | `-accel tcg` | Software emulation worked. The sandbox hides `/dev/kvm`, so explicit KVM initialization failed there. WSL user permissions need no change. |
+
+Both firmware tests used `/usr/share/OVMF/OVMF_CODE_4M.fd` read-only and
+a separate writable copy of `/usr/share/OVMF/OVMF_VARS_4M.fd`. The VMs
+had 256 MiB of RAM, no network and no OS image.
+
+## Dependency and configuration notes
+
+- **Limine is still needed for first boot.** No `limine` command or matching
+  Ubuntu package was installed. The repository, `/usr/share`, `/usr/local`,
+  `/opt` and `~/.local` contained no Limine files or `BOOTX64.EFI`.
+  Obtain the x86-64 UEFI bootloader and matching protocol header when
+  boot work begins.
+- **Use explicit cross-compilation settings.** The default GCC and Clang
+  targets are Linux. Neither `x86_64-elf-gcc` nor `x86_64-elf-ld` was on
+  `PATH`. The tested Clang and LLD combination satisfies the specification's
+  cross-compiler requirement.
+- **Use `python3`** in host scripts. The unversioned `python` command is absent.
+
+All test artifacts were temporary. No packages, permissions or system
+settings were changed. No MallOS code or boot image was created or tested.
