@@ -1,4 +1,24 @@
-# MallOS development environment audit
+# MallOS development environment
+
+## M4 build and run
+
+The pinned sources are committed under vendor. On Ubuntu 24.04 the
+required packages can be installed with the following commands.
+
+```sh
+sudo apt-get update
+sudo apt-get install make clang lld llvm nasm mtools python3 python3-cryptography libargon2-1 ovmf qemu-system-x86 qemu-system-gui
+```
+
+Use Python 3.12 and a toolchain with llvm-ar and llvm-objcopy. QEMU
+GTK is optional for automated testing. The LAN uses Unix socketpairs,
+signal handling, advisory directory locks and Linux /proc for the
+launcher cleanup test. KVM requires host access to /dev/kvm. Select
+ACCEL=tcg for an unprivileged alternative. Scripts create sparse data
+volumes and need a writable temporary directory. Avoid running several
+full suites simultaneously. See [the launcher guide](docs/NETWORK.md).
+
+## Initial environment audit (historical)
 
 Verified on 19 December 2026 at approximately 13:54 PKT (UTC+05:00).
 
@@ -122,4 +142,4 @@ and private files are generated outside deterministic build outputs.
 Offline account provisioning uses the host libargon2.so.1 via ctypes.
 Guest verification uses the pinned Monocypher implementation. These
 implementations must agree on Argon2id version 19 and the parameters
-documented in SECURITY.md.
+documented in [the security notes](docs/SECURITY.md).

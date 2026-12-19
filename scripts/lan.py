@@ -1,6 +1,9 @@
 """Bounded QEMU LAN on private inherited socket pairs, no host IP stack."""
 from pathlib import Path
 import selectors
+import signal
+import threading
+from contextlib import ExitStack
 import os
 import secrets
 import shutil
@@ -15,18 +18,19 @@ from mallfs import create
 
 
 class Node:
-    def __init__(self, root, node, image, prefix):
+    def __init__(self, root, node, image, prefix, media, display):
         self.id = node
         self.base = root / f"{prefix}{image.stem.split('-')[0]}-{node}"
         self.serial = self.base.with_suffix(".log")
         self.serial.write_text("")
         variables = root / f"{node}.fd"
         shutil.copyfile(OVMF / "OVMF_VARS_4M.fd", variables)
-        disk = root / f"{node}.raw"
+        disk = media / f"{node}.raw"
         if not disk.exists():
             create(disk)
         seed = root / f"{node}.seed"
         with seed.open("wb") as f:
+            os.fchmod(f.fileno(),0o600)
             f.write(secrets.token_bytes(48))
         self.sock, guest = socket.socketpair()
         self.buf = bytearray()
@@ -37,14 +41,15 @@ class Node:
             drive = f"blkdebug:{fault}:{disk}" if fault.exists() else disk
             args = command(image, variables) + data_drive(drive) + [
                 "-fw_cfg", f"name=opt/mallos/seed,file={seed}",
-                "-display", "none", "-monitor", "stdio", "-serial", f"file:{self.serial}",
+                "-name", f"MallOS-{image.stem}-{node}", "-display", display,
+                "-monitor", "stdio", "-serial", f"file:{self.serial}",
                 "-d", "cpu_reset", "-D", str(self.base.with_suffix(".cpu")),
                 "-netdev", f"socket,id=lan,fd={fd}",
                 "-device", f"virtio-net-pci,id=nic,addr=6,disable-modern=on,netdev=lan,mac=52:54:00:4d:34:{node:02x}"]
-            config = root / f"{node}.node"
+            config = media / f"{node}.node"
             if config.exists():
                 args += ["-fw_cfg", f"name=opt/mallos/node,file={config}"]
-            bootstrap = root / "accounts.bin"
+            bootstrap = media / "accounts.bin"
             if node == 1 and bootstrap.exists():
                 args += ["-fw_cfg", f"name=opt/mallos/accounts,file={bootstrap}"]
             check = root / f"{node}.test"
@@ -87,11 +92,14 @@ class Node:
 
 
 class LAN:
-    def __init__(self, root, timeout=45, prefix=""):
+    def __init__(self, root, timeout=45, prefix="", media=None, display="none"):
+        self.media = media or root
+        self.display = display
         self.prefix = prefix
         self.root = root
         self.nodes = []
         self.selector = selectors.DefaultSelector()
+        self.cleanup = ExitStack()
         self.deadline = time.monotonic()+timeout
         self.filter = lambda node, data: True
 
@@ -99,7 +107,8 @@ class LAN:
         number = number or len(self.nodes)+1
         if not 1 <= number <= 32 or any(n.id == number for n in self.nodes):
             raise ValueError("Invalid or duplicate LAN address")
-        node = Node(self.root, number, Path("build") / image, self.prefix)
+        node = Node(self.root, number, Path("build") / image, self.prefix, self.media, self.display)
+        self.cleanup.callback(node.stop)
         self.nodes.append(node)
         self.selector.register(node.sock, selectors.EVENT_READ, node)
         return node
@@ -146,12 +155,16 @@ class LAN:
                 return
 
     def __enter__(self):
+        if threading.current_thread() == threading.main_thread() and signal.getsignal(signal.SIGTERM) == signal.SIG_DFL:
+            def terminate(*_):
+                raise SystemExit(143)
+            old = signal.signal(signal.SIGTERM,terminate)
+            self.cleanup.callback(signal.signal,signal.SIGTERM,old)
         return self
 
     def __exit__(self, *_):
         self.selector.close()
-        for n in self.nodes:
-            n.stop()
+        self.cleanup.close()
 
 
 def ethernet():

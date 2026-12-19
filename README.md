@@ -1,13 +1,22 @@
 # MallOS
 
 MallOS is a freestanding x86-64 operating system for the simulated mall
-described in the [project specification](docs/PROJECT_SPEC.md). **M3** boots
-one kernel in two roles. Core Server retains the diagnostics screen.
-Workstation launches the native Ring 3 MallShell login after the
-M1 and M2 checks. Type in either field, Tab or Shift+Tab to move focus,
-use the arrows and Backspace to edit, and press Enter or click Log in.
-Escape clears both fields. Use synthetic input only. There is no
-network connection or centralized authentication until M4.
+described in the [project specification](docs/PROJECT_SPEC.md). **M4** runs
+a Ring 3 Core Server and native MallShell workstations on a private
+QEMU LAN. Guests implement VirtIO networking, lwIP, mutual TLS,
+central authentication, permissions, presence, audit and event sync.
+Only simulated development deployments are supported.
+
+## Networked login
+
+Install the [build and test dependencies](ENVIRONMENT.md). From the
+repository root run `make -j8`, then `make provision` once, followed by
+`make network` in a graphical session. Use the synthetic account names
+and passwords generated in private/accounts.txt. Tab changes fields,
+Enter signs in, and Escape clears the form or logs out. Stop the group
+with `make stop`. Run `make headless` for a persistent windowless LAN.
+See the [network guide](docs/NETWORK.md) for single-guest commands,
+provisioning, media, isolation and recovery.
 
 See [architecture](docs/ARCHITECTURE.md), [syscall ABI](docs/SYSCALLS.md),
 [test report](docs/TEST_REPORT.md), [limitations](docs/KNOWN_ISSUES.md)
@@ -16,7 +25,7 @@ and [next steps](docs/NEXT_STEPS.md).
 ## Build and run
 
 Use the [audited WSL2 environment](ENVIRONMENT.md) from the repository root.
-The build uses Make, Clang targeting `x86_64-elf`, LLD, NASM, Python 3
+The build uses Make, llvm-ar, llvm-objcopy, Clang targeting `x86_64-elf`, LLD, NASM, Python 3
 and mtools. It runs offline and checks the [pinned Limine files](vendor/limine/README.md)
 against their SHA-256 manifest.
 
@@ -29,7 +38,7 @@ against their SHA-256 manifest.
 | `make stress ACCEL=tcg` | Extend each scheduler workload to 12,000 ticks with a 90-second VM deadline |
 | `make recovery` | Reboot a disposable MallFS disk, cut power after a flushed commit, replay and reject corruption |
 | `make negative` | Boot a damaged archive and inject a block read failure |
-| `make verify` | Check the vendored loader, header and licence |
+| `make verify` | Verify Limine, lwIP, BearSSL and Monocypher manifests |
 | `make clean` | Remove all generated files in `build/` |
 
 Interactive boots require a graphical session. Close the QEMU window to
@@ -37,7 +46,7 @@ stop a VM. The launcher selects KVM with `-cpu host` when `/dev/kvm` is
 readable and writable, otherwise TCG. Use `make test ACCEL=tcg` to force
 software emulation or `make test ACCEL=kvm` to require KVM.
 
-## Boot path
+## Standalone boot path
 
 1. [The image builder](scripts/image.py) creates a raw disk containing
    a 64 MiB FAT32 EFI System Partition (MBR type 0xEF, LBA 2048). No
@@ -82,7 +91,7 @@ The [CI workflow](.github/workflows/boot.yml) targets TCG.
 
 See the [project log](docs/PROJECT_LOG.md) and [test report](docs/TEST_REPORT.md).
 
-## M4 development branch
+## M4 commands
 
 Run `make storage ACCEL=tcg` for disposable MallFS v2 migration, capacity
 and recovery tests. Create a separate volume with
@@ -103,7 +112,7 @@ Use `make transport ACCEL=tcg` for the isolated lwIP echo and loss test.
 
 `make cluster ACCEL=tcg` launches a test server and three workstation
 VMs, waits for concurrent Ring 3 streams and verifies independent
-persistent writes before exit. Logs and monitors are under build/<accelerator>/lantest-*.
+persistent writes before exit. Serial and reset logs are under build/<accelerator>/lantest-*.
 The command owns and stops all QEMU children on completion or Ctrl+C.
 Use only disposable media. The cluster test carries synthetic probe
 bytes and does not submit credentials.
@@ -130,3 +139,12 @@ Use `make roles` for the five-role server-side permission suite.
 Use `make registry` for three-boot revocation, account and re-enrollment tests.
 Use `make sessions` for idle expiry and repeated TLS session isolation checks.
 Use `make presence` to interrupt a workstation link and verify recovery.
+
+Use `make events` for event replay and rollover, `make audit` for
+authorization and full-volume handling, and `make gui` for framebuffer
+verification. `make networking`, `make security` and `make persistence`
+run grouped checks. `make regression ACCEL=tcg` runs the complete
+bounded suite including launcher lifecycle and five-workstation GUI.
+Repeat with ACCEL=kvm on a KVM host. `make reproducible` compares
+the local build with two independent clean builds. Run the longer
+scheduler stress separately. The project-wide one-hour soak is deferred.

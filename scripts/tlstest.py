@@ -57,5 +57,5 @@ if __name__ == "__main__":
     import sys
     from concurrent.futures import ThreadPoolExecutor
     cases = sys.argv[1:] or ("valid", "unknown", "trust", "expired", "name", "pin", "tamper")
-    with ThreadPoolExecutor(max_workers=4) as pool:
+    with ThreadPoolExecutor(max_workers=2) as pool:
         list(pool.map(exercise, cases))

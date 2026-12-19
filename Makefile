@@ -9,7 +9,7 @@ C_SOURCES := $(wildcard kernel/*.c kernel/drivers/*.c kernel/arch/x86_64/*.c)
 OBJECTS := $(C_SOURCES:%.c=$(BUILD)/%.o) $(BUILD)/kernel/arch/x86_64/entry.o
 LINKER := kernel/arch/x86_64/linker.ld
 CFLAGS := --target=x86_64-elf -std=c11 -O2 -g -Wall -Wextra -Werror \
-          -ffreestanding -nostdinc -isystem $(shell $(CC) -print-resource-dir)/include \
+          -fdebug-compilation-dir=. -ffreestanding -nostdinc -isystem $(shell $(CC) -print-resource-dir)/include \
           -Ikernel/include -Ivendor/limine -DLIMINE_API_REVISION=2 \
           -fno-stack-protector -fno-pic -fno-pie -mno-red-zone -mcmodel=kernel \
           -mgeneral-regs-only -MMD -MP
@@ -47,7 +47,10 @@ $(BUILD)/%.o: %.c Makefile | verify
 
 $(BUILD)/%.o: %.asm Makefile
 	@mkdir -p $(@D)
-	$(AS) -f elf64 -g -F dwarf $< -o $@
+	# NASM embeds the absolute source directory in DWARF even with
+	# --reproducible. Preserve it separately for local debugging.
+	$(AS) --reproducible -f elf64 -g -F dwarf $< -o $@.debug
+	llvm-objcopy --strip-debug $@.debug $@
 
 $(KERNEL): $(OBJECTS) $(LINKER)
 	$(LD) -m elf_x86_64 -static -z max-page-size=4096 -T $(LINKER) $(OBJECTS) -o $@
@@ -151,7 +154,7 @@ build/user/tlsprobe.elf: LIBS = $(TLS_LIBS) build/tests/proto.o
 tls: build/tlstest.img
 	python3 scripts/tlstest.py
 provision:
-	python3 scripts/provision.py private
+	python3 scripts/provision.py private --workstations $(WORKSTATIONS)
 
 build/user/proto.o build/user/wire.o build/tests/proto.o: private CFLAGS := $(filter-out -mcmodel=kernel,$(CFLAGS)) $(CRYPTO_INC) -Iuser -DGUEST
 build/user/wire.o: $(CRYPTO)
@@ -211,3 +214,38 @@ build/user/shell.elf: LIBS += build/user/client.o $(TLS_LIBS)
 .PHONY: gui
 gui: all
 	python3 scripts/gui.py
+
+WORKSTATIONS ?= 3
+.PHONY: network headless stop standalone-core standalone-station launch-test
+network headless: all
+	python3 scripts/network.py --workstations $(WORKSTATIONS) $(if $(filter headless,$@),--headless)
+standalone-core standalone-station: all
+	python3 scripts/network.py --$(subst standalone-,,$@)
+stop:
+	python3 scripts/network.py --stop
+launch-test: all
+	python3 scripts/launchtest.py
+
+.PHONY: networking security persistence regression reproducible images
+images: all $(addprefix build/,$(addsuffix .img,probe invalid check nettest iptest socktest lantest lantest-client cryptotest tlstest))
+
+# Bound the number of simultaneous guests, and avoid concurrent writers
+# to the legacy boot logs used by test and recovery.
+networking: images
+	$(MAKE) -j2 ethernet transport sockets cluster
+security: images
+	$(MAKE) -j2 crypto protocol
+	$(MAKE) tls
+	$(MAKE) -j2 auth roles sessions registry audit
+persistence: images
+	$(MAKE) -j2 storage recovery database
+regression: images
+	$(MAKE) test
+	$(MAKE) -j2 storage recovery negative database
+	$(MAKE) networking
+	$(MAKE) security
+	$(MAKE) -j2 core presence events
+	$(MAKE) launch-test
+	$(MAKE) gui
+reproducible: all
+	python3 scripts/reproduce.py
