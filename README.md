@@ -129,3 +129,4 @@ Keep it on the host and never use real passwords.
 Use `make roles` for the five-role server-side permission suite.
 Use `make registry` for three-boot revocation, account and re-enrollment tests.
 Use `make sessions` for idle expiry and repeated TLS session isolation checks.
+Use `make presence` to interrupt a workstation link and verify recovery.

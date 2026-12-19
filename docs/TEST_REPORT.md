@@ -371,3 +371,11 @@ token. A second guest reconnected five times, verifying the old token
 both before and after fresh authentication, independent token generation
 and logout. Six real TLS connections were observed for that station.
 The auth regression passed alongside it.
+
+## Heartbeat and link loss
+
+TCG `make presence` forced node 2 link down through QEMU. Serial output
+recorded online, stale, offline and online in that order. The reconnected
+station had to authenticate again. Node 3 continued heartbeats without
+a stale transition. TCG sessions and core regressions passed alongside.
+See build/tcg/presence-server-1.log and presence-check-2.log.

@@ -73,6 +73,27 @@ static void login_test(struct fixture *f) {
         CHECK(exchange(QUERY,q,ERROR_MSG).status == NO_AUTH);
         memcpy(q.session,session.session,32);
         CHECK(exchange(QUERY,q,RESPONSE).value == f->role);
+        if (f->mode == 10) {
+            PRINT("presence interruption ready");
+            delay(7500);
+            drop(&w);
+            request = 0;
+            CHECK(tls_start(&w.tls,connect_core(3000)));
+            CHECK(exchange(HELLO,(struct body){.target=node_id},ACK).target == node_id);
+            CHECK(exchange(QUERY,q,ERROR_MSG).status == NO_AUTH);
+            struct body fresh = exchange(AUTH,b,RESULT);
+            CHECK(crypto_verify32(fresh.session,q.session));
+            memcpy(q.session,fresh.session,32);
+            CHECK(exchange(HEARTBEAT,q,HEARTBEAT).timestamp > 0);
+            PRINT("presence reauthenticated");
+        }
+        if (f->mode == 11) {
+            for (int j=0; j<12; j++) {
+                CHECK(exchange(HEARTBEAT,q,HEARTBEAT).timestamp > 0);
+                delay(900);
+            }
+            PRINT("uninterrupted peer verified");
+        }
         if (f->mode == 8) {
             long deadline = now()+4000;
             while (now() < deadline) {

@@ -8,7 +8,9 @@ struct client {
     struct wire wire;
     struct session session;
     long last;
-    unsigned node;
+    unsigned node, heartbeats;
+    bool stale;
+    long checkpoint;
     uint64_t request;
 };
 static struct client peers[CLIENTS];
@@ -101,6 +103,7 @@ static bool handle(struct client *c, struct message *m) {
         if (!commit(&(struct record){.action=ONLINE_EVENT,.station=b->target}))
             return false;
         c->node = b->target;
+        c->checkpoint = c->last = now();
         print("Core online node=%u", c->node);
         return reply(c, ACK, (struct body){.target=c->node,.timestamp=utc()});
     case AUTH: {
@@ -135,8 +138,17 @@ static bool handle(struct client *c, struct message *m) {
         return reply(c,RESPONSE,(struct body){.op=GET_STATUS,.target=users[s->user].shop,
                      .value=users[s->user].role,.timestamp=utc(),.after=sequence});
     case HEARTBEAT:
+        if (c->stale)
+            print("Core recovered node=%u",c->node);
+        c->stale = false;
         c->last = now();
-        return reply(c, HEARTBEAT, (struct body){.timestamp=utc()});
+        stations[c->node].seen = utc();
+        if (c->last-c->checkpoint >= 60*500) {
+            if (!commit(&(struct record){.station=c->node,.action=SEEN}))
+                return false;
+            c->checkpoint = c->last;
+        }
+        return reply(c, HEARTBEAT, (struct body){.timestamp=utc(),.value=++c->heartbeats});
     default:
         return reject(c, UNSUPPORTED);
     }
@@ -156,7 +168,11 @@ static bool step(struct client *c) {
         invalidate(&c->session,c->node,SESSION_REVOKED);
         return false;
     }
-    if (now()-c->last > 6000 || !pump(&c->wire))
+    if (c->node && !c->stale && now()-c->last > interval*2*500) {
+        c->stale = true;
+        print("Core stale node=%u",c->node);
+    }
+    if (now()-c->last > interval*6*500 || !pump(&c->wire))
         return false;
     if (expired(&c->session)) {
         if (!invalidate(&c->session,c->node,TIMED_OUT_EVENT) ||

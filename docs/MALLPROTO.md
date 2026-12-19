@@ -47,3 +47,11 @@ VIEW_MODULE and EDIT_MODULE check access before responding unsupported
 for future modules. LOGIN returns a new session and server role in
 RESULT. Every protected request must supply that session. LOGOUT revokes
 it. See [management fields](SECURITY.md) and user/permissions.h.
+
+HEARTBEAT returns a UTC sample and the count received on the current
+connection. The configured interval is two seconds. More than two missed
+intervals marks the connection stale, more than six drops it and clears
+the session. A closed transport is offline immediately. The registry
+tracks the latest sample in memory and checkpoints at one-minute
+intervals while connected. A returning node must perform TLS, HELLO and
+AUTH again to access any protected data.

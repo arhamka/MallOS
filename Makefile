@@ -191,3 +191,7 @@ registry: all build/check.img
 .PHONY: sessions
 sessions: all build/check.img
 	python3 scripts/sessions.py
+
+.PHONY: presence
+presence: all build/check.img
+	python3 scripts/presence.py
