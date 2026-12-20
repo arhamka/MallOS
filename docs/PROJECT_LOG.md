@@ -563,3 +563,12 @@ data, restricted association fields, editing and replay with all five
 roles. No workstation UI changes at this checkpoint. Next integrate
 the bounded per-unit inventory projection and test simultaneous
 writers, private event delivery and negative direct requests.
+
+## M6 private inventory service after 56f20b6
+
+Implemented stock books, single-record mutations, persisted alert
+transitions and filtered event delivery. Both guest accelerators passed
+the direct multi-principal test and the subsequent capacity extension.
+Rechecked the directory, roles, events and audit regressions. No GUI
+claims yet. Next expose the role-scoped operating history needed for
+PA and lighting, then wire the native workstation pages.

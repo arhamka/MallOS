@@ -377,6 +377,201 @@ static void directory_test(struct body q,unsigned role,bool replay) {
     }
     PRINT("Verified scoped directory");
 }
+static struct product item(struct body q,unsigned unit,unsigned index) {
+    q.op=GET_PRODUCTS;
+    q.target=unit;
+    q.value=index;
+    struct body b=exchange(QUERY,q,DATA_PAGE);
+    struct product p;
+    memcpy(&p,b.data,sizeof(p));
+    CHECK(b.status==unit && b.value && p.shop==unit && p.id==(unit-1)*PRODUCT_LIMIT+index+1);
+    return p;
+}
+static unsigned private_events(struct body q,unsigned unit,unsigned after,bool global) {
+    q.op=0;
+    q.value=global;
+    q.after=after;
+    unsigned count=0;
+    for (unsigned i=0;i<=HISTORY;i++) {
+        struct body b=exchange(SYNC_REQ,q,SYNC_RESP);
+        if (b.op==CAUGHT_UP) return count;
+        CHECK(b.op!=SNAPSHOT && b.after>q.after);
+        q.after=b.after;
+        if (b.op>=PRODUCT_ADD && b.op<=PRODUCT_ARCHIVE) {
+            CHECK(!global && (b.target-1)/PRODUCT_LIMIT+1==unit);
+            count++;
+        }
+    }
+    stop(1);
+}
+static void inventory_test(struct body q,unsigned mode,unsigned unit) {
+    q.value=0;
+    if (mode==29 || mode==30) {
+        q.target=1;
+        q.op=GET_PRODUCTS;
+        CHECK(exchange(QUERY,q,ERROR_MSG).status==FORBIDDEN);
+        q.op=GET_MOVES;
+        CHECK(exchange(QUERY,q,ERROR_MSG).status==FORBIDDEN);
+        for (unsigned op=CREATE_PRODUCT;op<=ARCHIVE_PRODUCT;op++) {
+            q.op=op;
+            CHECK(exchange(COMMAND,q,ERROR_MSG).status==FORBIDDEN);
+        }
+        if (mode==30) {
+            CHECK(!private_events(q,0,120,true));
+            // Locate a private audit slot without inspecting its contents.
+            q.op=GET_AUDIT;
+            for (q.after=180;q.after<200;q.after++) {
+                struct body row=exchange(QUERY,q,RESPONSE);
+                if (strcmp(row.detail,"Private activity")) continue;
+                CHECK(!row.op && !row.target && !row.value && !row.status && !row.name[0] &&
+                      !row.secret[0] && row.after==q.after && row.timestamp);
+                break;
+            }
+            CHECK(q.after<200);
+            PRINT("Admin privacy verified");
+            return;
+        }
+        CHECK(unit==2 && item(q,2,0).stock==20);
+        q.value=1;
+        CHECK(exchange(SUBSCRIBE,q,ERROR_MSG).status==FORBIDDEN);
+        q.value=0;
+        q.op=CREATE_PRODUCT;
+        q.target=unit;
+        q.status=2;
+        q.timestamp=101;
+        memcpy(q.name,"NEW-1",6);
+        memcpy(q.secret,"Private",8);
+        CHECK(exchange(COMMAND,q,RESULT).target==68);
+        CHECK(private_events(q,2,120,false)==4);
+        PRINT("Tenant isolation verified");
+        return;
+    }
+    CHECK(unit==1);
+    struct product first=item(q,1,0);
+    if (mode==31) {
+        CHECK(first.stock==21 && item(q,1,3).status==RETIRED);
+        q.op=GET_MOVES;
+        q.target=1;
+        struct body b=exchange(QUERY,q,DATA_PAGE);
+        struct movement m;
+        memcpy(&m,b.data,sizeof(m));
+        CHECK(m.id==4 && m.before==8 && !m.after && m.status==EMPTY);
+        CHECK(private_events(q,1,120,false)==10);
+        struct body fill={.op=CREATE_PRODUCT,.target=1,.value=MAX_STOCK,.status=5,
+            .timestamp=((uint64_t)MAX_STOCK<<32)|MAX_PRICE,.name="SKU-",.secret="Capacity test"};
+        memcpy(fill.session,q.session,32);
+        for (unsigned i=5;i<=PRODUCT_LIMIT;i++) {
+            decimal(fill.name+4,i);
+            CHECK(exchange(COMMAND,fill,RESULT).target==i);
+            if (!(i%10)) CHECK(exchange(HEARTBEAT,q,HEARTBEAT).timestamp);
+        }
+        decimal(fill.name+4,PRODUCT_LIMIT+1);
+        CHECK(exchange(COMMAND,fill,ERROR_MSG).status==UNAVAILABLE);
+        CHECK(item(q,1,PRODUCT_LIMIT-1).stock==MAX_STOCK && item(q,1,0).stock==21);
+        q.value=MOVEMENTS;
+        CHECK(!exchange(QUERY,q,DATA_PAGE).value);
+        PRINT("Inventory full and movement ring verified");
+        PRINT("Stock replay verified");
+        return;
+    }
+    struct body adjust={.op=ADD_STOCK,.name="confirm",.target=1,.value=1};
+    memcpy(adjust.session,q.session,32);
+    // Both writers submit the original seed version even if one connects late.
+    struct body scan=q;
+    scan.op=GET_MOVES;
+    scan.target=1;
+    do {
+        struct body page=exchange(QUERY,scan,DATA_PAGE);
+        for (unsigned i=0;i<page.value;i++) {
+            struct movement m;
+            memcpy(&m,page.data+i*sizeof(m),sizeof(m));
+            if (m.id==1 && m.action==PRODUCT_ADD) adjust.after=m.version;
+        }
+        scan.value=page.target;
+    } while (scan.value);
+    CHECK(adjust.after);
+    bool stale=first.version!=adjust.after;
+    if (!stale) {
+        CHECK(enqueue(&w,COMMAND,++request,adjust));
+        long until=now()+3000;
+        for (;;) {
+            CHECK(now()<until && pump(&w));
+            int n=receive(&w);
+            CHECK(n>=0);
+            if (n) break;
+            delay(1);
+        }
+        struct message *m=&w.decoder.m;
+        CHECK(m->h.correlation==request);
+        stale=m->h.type==ERROR_MSG && m->b.status==CONFLICT;
+        CHECK(stale || (m->h.type==RESULT && m->b.target==1));
+    } else CHECK(exchange(COMMAND,adjust,ERROR_MSG).status==CONFLICT);
+    if (stale) PRINT("Stock race conflict");
+    else PRINT("Stock race won");
+    CHECK(item(q,1,0).stock==21);
+    if (mode==28) return;
+    struct body add={.op=CREATE_PRODUCT,.target=unit,.value=10,.status=3,
+        .timestamp=(4ULL<<32)|2599,.name="NEW-1",.secret="Market bag"};
+    memcpy(add.session,q.session,32);
+    struct body bad=add;
+    bad.name[0]='!';
+    CHECK(exchange(COMMAND,bad,ERROR_MSG).status==BAD_FRAME);
+    bad=add;
+    bad.timestamp=0;
+    CHECK(exchange(COMMAND,bad,ERROR_MSG).status==BAD_FRAME);
+    bad=add;
+    bad.value=UINT32_MAX;
+    CHECK(exchange(COMMAND,bad,ERROR_MSG).status==BAD_FRAME);
+    CHECK(exchange(COMMAND,add,RESULT).target==4);
+    CHECK(exchange(COMMAND,add,ERROR_MSG).status==CONFLICT);
+    struct product p=item(q,unit,3);
+    CHECK(p.price==2599 && p.stock==10 && p.threshold==4 && p.status==AVAILABLE);
+    add.op=EDIT_PRODUCT;
+    add.target=4;
+    add.after=p.version;
+    add.value=0;
+    add.timestamp=(5ULL<<32)|2399;
+    CHECK(exchange(COMMAND,add,RESULT).target==4);
+    p=item(q,unit,3);
+    CHECK(p.price==2399 && p.threshold==5);
+    adjust.target=4;
+    adjust.after=p.version;
+    adjust.value=UINT32_MAX;
+    CHECK(exchange(COMMAND,adjust,ERROR_MSG).status==BAD_FRAME);
+    adjust.op=REMOVE_STOCK;
+    CHECK(exchange(COMMAND,adjust,ERROR_MSG).status==BAD_FRAME);
+    adjust.value=5;
+    CHECK(exchange(COMMAND,adjust,RESULT).target==4);
+    CHECK(exchange(COMMAND,adjust,ERROR_MSG).status==CONFLICT);
+    p=item(q,unit,3);
+    CHECK(p.status==LOW && p.stock==5);
+    struct body ev=q;
+    ev.after=p.version-1;
+    CHECK(exchange(SYNC_REQ,ev,SYNC_RESP).value==ALERT_LOW);
+    adjust.after=p.version;
+    adjust.op=ADD_STOCK;
+    adjust.value=3;
+    CHECK(exchange(COMMAND,adjust,RESULT).target==4);
+    p=item(q,unit,3);
+    CHECK(p.status==AVAILABLE && p.stock==8);
+    ev.after=p.version-1;
+    CHECK(exchange(SYNC_REQ,ev,SYNC_RESP).value==ALERT_CLEARED);
+    adjust.after=p.version;
+    adjust.op=ARCHIVE_PRODUCT;
+    adjust.value=0;
+    CHECK(exchange(COMMAND,adjust,ERROR_MSG).status==BAD_STATE);
+    adjust.op=REMOVE_STOCK;
+    adjust.value=8;
+    CHECK(exchange(COMMAND,adjust,RESULT).target==4);
+    p=item(q,unit,3);
+    CHECK(p.status==EMPTY);
+    adjust.after=p.version;
+    adjust.op=ARCHIVE_PRODUCT;
+    adjust.value=0;
+    CHECK(exchange(COMMAND,adjust,RESULT).target==4);
+    CHECK(item(q,unit,3).status==RETIRED);
+    PRINT("Stock changes verified");
+}
 static void login_test(struct fixture *f) {
     struct body b = {.op=LOGIN};
     memcpy(b.name,f->name,sizeof(b.name));
@@ -399,6 +594,10 @@ static void login_test(struct fixture *f) {
             CHECK(exchange(QUERY,q,ERROR_MSG).status == NO_AUTH);
         memcpy(q.session,session.session,32);
         CHECK(exchange(QUERY,q,RESPONSE).value == f->role);
+        if (f->mode>=27 && f->mode<=31) {
+            inventory_test(q,f->mode,session.target);
+            return;
+        }
         if (f->mode==25 || f->mode==26) {
             directory_test(q,f->role,f->mode==26);
             return;

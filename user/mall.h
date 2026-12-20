@@ -61,3 +61,30 @@ struct listing {
     char contact[40];
 };
 _Static_assert(sizeof(struct listing)==64,"directory entry");
+
+enum { UNIT_COUNT=30, PRODUCT_LIMIT=64, MOVEMENTS=64, MAX_STOCK=1000000, MAX_PRICE=99999999 };
+enum inventory_status { AVAILABLE, LOW, EMPTY, RETIRED };
+struct product {
+    unsigned id,shop,version,created,modified,category,price,stock,threshold,status,creator,editor;
+    char sku[16],name[32];
+};
+struct movement {
+    unsigned id,version,time,actor,before,after,action,status;
+};
+_Static_assert(sizeof(struct product)==96 && sizeof(struct movement)==32,"inventory pages");
+static inline unsigned stock_state(unsigned stock,unsigned threshold) {
+    return !stock ? EMPTY:stock<=threshold ? LOW:AVAILABLE;
+}
+static inline bool valid_product(const struct product *p) {
+    if (!p->category || p->category>5 || p->stock>MAX_STOCK || p->threshold>MAX_STOCK ||
+        !p->price || p->price>MAX_PRICE || !p->name[0] || p->name[0]==' ' || p->name[31] ||
+        !p->sku[0] || p->sku[15]) return false;
+    for (const char *s=p->name;*s;s++)
+        if (*s<32 || *s>126 || (*s==' ' && !s[1])) return false;
+    for (const char *s=p->sku;*s;s++)
+        if (!((*s>='A' && *s<='Z') || (*s>='0' && *s<='9') ||
+            (s!=p->sku && *s=='-' && s[1]))) return false;
+    return true;
+}
+
+enum { ALERT_NONE, ALERT_LOW, ALERT_EMPTY, ALERT_CLEARED };

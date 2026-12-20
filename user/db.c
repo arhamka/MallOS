@@ -17,7 +17,8 @@ static const char *const actions[LAST_ACTION] = {
     "Plan item registered", "Mall plan sealed",
     "State changed", "Incident opened", "Acknowledged", "Resolved", "Command pending",
     "Command result", "Camera viewed", "Registry changed", "Area registered", "Areas sealed",
-    "Schedule updated", "Schedule failed", "Listing changed"
+    "Schedule updated", "Schedule failed", "Listing changed",
+    "Product created", "Product edited", "Stock added", "Stock removed", "Product archived"
 };
 const char *description(unsigned action) {
     return action < LAST_ACTION ? actions[action] : actions[0];
@@ -36,6 +37,7 @@ static bool valid(const struct record *r) {
         r->station > STATIONS || r->actor >= USERS || r->result > UNAVAILABLE ||
         crypto_verify32(tip, r->prev))
         return false;
+    if (r->action>=PRODUCT_ADD && r->action<=PRODUCT_ARCHIVE) return valid_stock(r);
     const struct account *a = &r->data.user;
     const struct station *s = &r->data.device;
     unsigned id = r->target;
@@ -96,6 +98,7 @@ static void apply(const struct record *r) {
     sequence = r->seq;
     memcpy(tip,r->hash,32);
     history[sequence%HISTORY] = summary(r);
+    if (r->action>=PRODUCT_ADD && r->action<=PRODUCT_ARCHIVE) stock_apply(r);
     if (r->station)
         stations[r->station].seen = r->time;
     switch (r->action) {
@@ -150,6 +153,10 @@ bool commit(struct record *r) {
     r->version = 1;
     r->seq = sequence+1;
     r->time = call(WALL_TIME,0,0);
+    if (r->action>=PRODUCT_ADD && r->action<=PRODUCT_ARCHIVE) {
+        r->data.product.modified=r->time;
+        if (r->action==PRODUCT_ADD) r->data.product.created=r->time;
+    }
     memcpy(r->prev, tip, 32);
     if (!valid(r))
         return false;
@@ -238,5 +245,5 @@ bool database(void) {
         if (!stations[id].enabled)
             memset(pins[id-1],0,32);
     }
-    return migrate() && directory_init() && energy_open() && commit(&(struct record){.action=STARTED});
+    return migrate() && directory_init() && inventory_init() && energy_open() && commit(&(struct record){.action=STARTED});
 }

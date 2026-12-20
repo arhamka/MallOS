@@ -4,6 +4,8 @@
 // Publish only committed summaries, never a mutation payload. A non-admin
 // sees their own events on this station and public connection transitions.
 static bool visible(const struct entry *e, unsigned node, unsigned user, bool global) {
+    if (e->action>=PRODUCT_ADD && e->action<=PRODUCT_ARCHIVE)
+        return users[user].role==TENANT && users[user].shop==e->operation;
     if (e->action == SEEN || e->action == AUDIT_READ)
         return false;
     if ((e->action>=STATE_CHANGE && e->action<=OUTCOME) || e->action==DEVICE_POLICY ||
@@ -33,6 +35,14 @@ struct body event_data(const struct entry *e) {
         b.value=0;
     }
     const char *name = description(e->action);
+    if (e->action>=PRODUCT_ADD && e->action<=PRODUCT_ARCHIVE) {
+        b.target=e->target;
+        b.value=e->result;
+        b.status=SUCCESS;
+        if (b.value==ALERT_LOW) name="Low stock";
+        if (b.value==ALERT_EMPTY) name="Out of stock";
+        if (b.value==ALERT_CLEARED) name="Stock alert cleared";
+    }
     memcpy(b.detail,name,strlen(name));
     if ((e->action>=STATE_CHANGE && e->action<=OUTCOME) || e->action==DEVICE_POLICY ||
         e->action==TIMER_EDIT || e->action==TIMER_MISSED) {

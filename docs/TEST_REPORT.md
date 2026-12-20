@@ -1116,3 +1116,23 @@ unauthorized and stale writes were rejected. Reboot retained exactly
 preserved their respective 275- and 437-record v1 prefixes, rejected
 invalid anchors and downgrade, and resumed after a disk write fault.
 The make domain-test events regressions passed under both accelerators.
+
+## M6 inventory service
+
+Both ACCEL=tcg and ACCEL=kvm passed python3 scripts/inventory_test.py.
+The two simultaneous unit 1 clients submitted a common seed version.
+One won and the other got CONFLICT. Quantity changed from 20 to 21.
+Two different principals used the same SKU in different units. The
+second principal could not read the first book or movements, make any
+of the five mutations against it, subscribe globally or see another
+unit's private events. The admin could not query inventory or receive
+it via global sync. Audit reads returned private slots with only a time,
+sequence and generic label. Tests also verified price, name and SKU
+data, duplicate SKU and invalid input rejection, quantity bounds,
+threshold change, low, replenishment, empty, zero-stock archive, reboot
+and the hash chain. The extended rerun filled all 64 slots and checked
+a controlled 65th failure, existing quantities and movement retention.
+The directory test and make roles events audit also passed on both,
+including 120 role checks and a full-volume refusal. The extra
+capacity and redaction checks ran in build/m6-stock-more on a copied
+tree, with the tested sources brought back to the branch.

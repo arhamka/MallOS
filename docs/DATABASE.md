@@ -212,3 +212,20 @@ first missing listing. Listing changes supersede the old immutable
 anchor's opening flag. The directory projection joins the current
 account assignments at query time. Version conflicts require refresh.
 The base catalog, account rows and earlier updates are preserved.
+
+### Stock journal
+
+A unit has 64 lifetime product slots. An ID is the unit's zero-based
+index times 64 plus a one-based slot. Archive is permanent, requires
+zero stock and reserves the SKU. Units 1 through 3 start with three
+fictional articles each. Initial entries are ordinary system-created
+PRODUCT_ADD records, seeded once by count on v2 start. Core serializes
+the version check and commit without yielding to another request handler.
+Every mutation is one complete product row in the existing append-only
+journal. Failed writes publish nothing. The row includes creation and
+modification times, creator, editor, price, threshold, quantity and
+status. A nonzero quantity at or below threshold is low, zero is empty.
+Changing thresholds re-evaluates the alert. Availability or archive
+clears the alert. The most recent 64 opening and quantity movements per
+unit are indexed newest first. Full history remains in the journal.
+Replay reconstructs movements and transitions from consecutive records.

@@ -199,3 +199,30 @@ local business day, from 0 through 1440 with closing after opening.
 A tenant may only change their own contact. Manager and Administrator
 can also change hours and status. SHOP_EDIT (32) persists the listing
 and publishes its place ID without the editor's account ID.
+
+### Private tenant inventory
+
+The active unit comes from the enabled authenticated tenant account.
+For GET_PRODUCTS (37) and GET_MOVES (38), target must equal that unit
+and value is a zero-based cursor. Each DATA_PAGE echoes the authorized
+unit in status, count in value, continuation cursor in target or zero
+at the end, and the current audit sequence in after. Products are two
+96-byte rows in ID order. Movements are six 32-byte rows newest first.
+A refresh restarts from zero. Each record carries its own version.
+
+CREATE_PRODUCT (39) takes the authorized unit as target and opening
+quantity in value. EDIT_PRODUCT (40) takes product ID, expected version
+in after and zero value. Both send category in status, SKU and product
+title in the two command text fields, and packed threshold (upper 32)
+and price in PKR minor units (lower 32) in timestamp. Use printable
+ASCII titles up to 31 characters and uppercase alphanumeric SKUs up to
+15 with optional interior hyphens. Prices range from 1 to 99999999
+paisa. Stock and thresholds range from 0 to 1000000.
+
+ADD_STOCK (41) and REMOVE_STOCK (42) require positive magnitude in
+value. ARCHIVE_PRODUCT (43) requires zero quantity and zero value.
+All three require product ID, expected version, name "confirm" and
+zero unused fields. Mutations return product ID and committed version.
+Refresh after conflicts. Event actions 33 through 37 contain the
+product ID and transition code (0 unchanged, 1 low, 2 empty, 3 cleared).
+No product data is included in public directory or audit responses.

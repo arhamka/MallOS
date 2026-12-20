@@ -180,3 +180,28 @@ certificate pin, enrollment and one-active-connection checks remain
 authoritative. Restart does not transfer session tokens. The process
 owner is trusted as before. No new MallProto messages or syscalls
 are needed for relaunch.
+
+### Shop and tenant boundaries in M6
+
+Management and the assigned tenant may see the primary enabled account
+ID on a shop listing. The other roles see the public listing. Tenant
+updates preserve the hours and open flag. Account administration still
+uses the existing authenticated administrative protocol. Changes revoke
+the target's active sessions.
+
+Inventory belongs to a unit. A current enabled tenant account assigned
+to that unit is required for every query and mutation. The server selects
+the unit's book before indexing any product. Even administrator and
+manager accounts have no stock grant. Product and movement pages,
+alert transitions, default event delivery and explicit synchronization
+use the same unit restriction. Core tests the private event scope before
+applying global subscription rules. Administrative audit responses
+for private operations expose sequence and time with a generic label.
+Denials retain actor, operation and result without a product target.
+All inventory and audit media still need physical protection. The guest
+filesystem is not an encrypted vault.
+
+scripts/inventory_test.py creates an extra tenant for Unit 2 only on
+fresh test media by repurposing the disabled sixth fixture before first
+boot. It never loads either issued deployment. The normal user handouts
+and the five interactive accounts are unchanged.

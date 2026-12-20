@@ -29,7 +29,8 @@ static bool reject(struct client *c, unsigned error) {
 static bool denied(struct client *c, unsigned code) {
     const struct body *b = &c->wire.decoder.m.b;
     if (!commit(&(struct record){.action=REFUSED,.actor=c->session.user,.station=c->node,
-                                .target=b->target,.operation=b->op,.result=code}))
+                                .target=(b->op>=GET_PRODUCTS && b->op<=ARCHIVE_PRODUCT) ? 0:b->target,
+                                .operation=b->op,.result=code}))
         return reject(c,UNAVAILABLE);
     return reject(c,code);
 }
@@ -256,6 +257,10 @@ static bool handle(struct client *c, struct message *m) {
     }
     case COMMAND:
         s->active = now();
+        if (b->op>=CREATE_PRODUCT && b->op<=ARCHIVE_PRODUCT) {
+            unsigned id=0,rc=change_stock(b,s->user,c->node,&id);
+            return rc ? denied(c,rc) : reply(c,RESULT,(struct body){.op=b->op,.target=id,.after=sequence});
+        }
         if (b->op==EDIT_SHOP) {
             unsigned rc=edit_listing(b,s->user,c->node);
             return rc ? denied(c,rc) : reply(c,RESULT,(struct body){.op=b->op,.target=b->target,.after=sequence});
@@ -289,6 +294,11 @@ static bool handle(struct client *c, struct message *m) {
         return reject(c,UNSUPPORTED);
     case QUERY:
         // Automatic refreshes must never keep an idle session alive.
+        if (b->op==GET_PRODUCTS || b->op==GET_MOVES) {
+            struct body data={.op=b->op,.after=sequence,.timestamp=utc()};
+            unsigned rc=stock_page(b,&data,s->user);
+            return rc ? denied(c,rc):reply(c,DATA_PAGE,data);
+        }
         if (b->op==GET_SHOPS) {
             struct body data={.op=b->op,.after=sequence,.timestamp=utc()};
             unsigned rc=directory_page(b,&data,s->user);
@@ -321,6 +331,8 @@ static bool handle(struct client *c, struct message *m) {
             if (!commit(&(struct record){.action=AUDIT_READ,.actor=s->user,.station=c->node,
                                          .target=e.seq,.operation=GET_AUDIT}))
                 return reject(c,UNAVAILABLE);
+            if (e.action>=PRODUCT_ADD && e.action<=PRODUCT_ARCHIVE)
+                return reply(c,RESPONSE,(struct body){.after=e.seq,.timestamp=e.time,.detail="Private activity"});
             struct body row = event_data(&e);
             // Two decimal identifiers, no private mutation or session bytes.
             char *end = decimal(row.name,e.target);
