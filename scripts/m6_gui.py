@@ -68,6 +68,50 @@ def energy(ui,core,sim):
     print("PASS energy history, chart, filters, abnormal, offline and map",flush=True)
 
 
+def controls(ui,core,sim,observer):
+    lan=ui.lan
+    ui.nav(7)
+    ui.capture("lighting")
+    ui.click(824,410)  # 25% preset changes the draft only
+    ui.click(1202,365)
+    ui.click(702,365)
+    ui.click(912,365)
+    ui.capture("brightness")
+    ui.click(1110,329)
+    assert "confirmation device=117 op=29" in ui.node.log()
+    ui.click(485,400)
+    assert not sim.commands
+    ui.click(1110,329)
+    ui.click(755,400)
+    lan.until("health=1 bits=42 incident=",[ui.node,observer])
+    assert [(i,v) for i,_,v in sim.commands]==[(117,42)]
+    lan.until("manual=1 enabled=0",[ui.node])
+    ui.click(1090,461)
+    ui.click(888,424)
+    ui.capture("schedule")
+    ui.click(962,605)
+    assert "confirmation device=117 op=31" in ui.node.log()
+    ui.click(755,400)
+    lan.until("manual=0 enabled=1",[ui.node,observer])
+    lan.until("Timer zone=117 ",[core])
+    lan.until("level=0 error=0",[core])
+    lan.until("bits=0 incident=0 stage=0 outcome=2",[observer])
+    assert [v for i,_,v in sim.commands if i==117]==[42,42,0]
+    ui.nav(8)
+    ui.click(1170,373)
+    ui.capture("pa")
+    ui.click(830,430)
+    assert "confirmation device=118 op=30" in ui.node.log()
+    ui.click(755,400)
+    lan.until("health=1 bits=10 incident=",[ui.node,observer])
+    ui.capture("announcement")
+    lan.until("device=118 event=20 health=1 bits=0 incident=0 stage=0 outcome=2",[core])
+    pause(lan,1.3)
+    ui.capture("pa-history")
+    assert [(i,v) for i,_,v in sim.commands if i==118]==[(118,2)]
+    print("PASS native preset/slider review, cancel, exact 42%, schedule, two UTC events, PA template, playback and observer",flush=True)
+
+
 def run(root,scenario):
     issue(root,3)
     prepare(root,rows=facilities())
@@ -77,12 +121,20 @@ def run(root,scenario):
         lan.until("Core listening")
         with Simulator(root,.25) as sim:
             lan.until("device=139 event=20 health=1")
+            if scenario=="controls":
+                observer=lan.add("workstation.img")
+                lan.until("MallShell secure",[observer])
+                login(lan,observer,accounts[1])
             lan.display=GTK
             node=lan.add("workstation.img")
             lan.until("MallShell secure",[node])
-            login(lan,node,accounts[3])
+            login(lan,node,accounts[0 if scenario=="controls" else 3])
             ui=Screen(lan,node)
-            energy(ui,core,sim)
+            if scenario=="controls":
+                controls(ui,core,sim,observer)
+            else:
+                assert scenario=="energy"
+                energy(ui,core,sim)
             assert "MallShell offline" not in node.log() and "PANIC" not in core.log()
 
 

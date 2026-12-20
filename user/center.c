@@ -1,14 +1,17 @@
 #include "client.h"
 #include "ui.h"
+#include "db.h"
 #include "permissions.h"
 #include <string.h>
 
-enum screen { HOME, MAP, CAMERAS, ACCESS, CASES, DIRECTORY, POWER, SCREENS };
+enum screen { HOME, MAP, CAMERAS, ACCESS, CASES, DIRECTORY, POWER, LIGHTS, AUDIO, SCREENS };
 enum action_id { SIGNOUT=20, PREV, NEXT, LEVEL, REGION, FILTER, SEVERITY, MAGNIFY,
     WEST, EAST, NORTH, SOUTH, SEARCH, LOCATE, DETAILS, APPLY, CANCEL, CONFIRM,
-    EXPAND, RELATED, REGISTRY, GRID, RANGE, STYLE, FLOOR_ID=100, SELECT_ID=300, HISTORY_ID=500 };
+    EXPAND, RELATED, REGISTRY, GRID, RANGE, STYLE, SLIDER, SUBMIT, EDIT_RULE, RESUME,
+    TEMPLATE_PREV, TEMPLATE_NEXT, ENABLE, DAILY, QUICK, REVIEW, DISMISS,
+    INPUT_ID=70, DAY_ID=80, PRESET_ID=90, FLOOR_ID=100, SELECT_ID=300, HISTORY_ID=500 };
 enum { ROWS=7, RED=0xff797c, ACTIVE=0x123840 };
-static const char *const titles[]={"Overview","Floor map","CCTV","Doors","Incidents","Shops","Energy"};
+static const char *const titles[]={"Overview","Floor map","CCTV","Doors","Incidents","Shops","Energy","Lighting","PA zones"};
 static const char *const roles[]={"","Administrator","Mall Manager","Security Operator","Facilities","Tenant"};
 static const char *const health[]={"Unknown","Online","Stale","Offline"};
 static const char *const stages[]={"Clear","Open","Acknowledged","Resolved"};
@@ -27,7 +30,8 @@ static bool bars;
 static unsigned matched[MAX_PLACES+ARCHIVE+1],matches;
 
 static bool permitted(unsigned i) {
-    if (i==POWER) return mall.extended && client.role!=3 && client.role!=5;
+    if (i==POWER || i==LIGHTS) return mall.extended && facility_access(client.role,METER);
+    if (i==AUDIO) return mall.extended && facility_access(client.role,SPEAKER);
     return i==CAMERAS ? rights(client.role,CCTV)&VIEW :
            i==ACCESS ? rights(client.role,DOORS)&VIEW :
            i==CASES ? rights(client.role,INCIDENTS)&VIEW : true;
@@ -108,8 +112,10 @@ static const char *condition(const struct state *s) {
            s->bits&OPENED ? "Open":s->bits&LOCKED_BIT ? "Locked":"Closed";
 }
 static bool critical(const struct state *s) { return s->cause&(FORCED_OPEN|SIGNAL_LOSS|EXCESS_LOAD|BAD_READING); }
+static void reset_form(void);
 static void route(unsigned page,unsigned id) {
-    need_activity(false);
+    reset_form();
+    need_activity(page==LIGHTS || page==AUDIO);
     history_device=span=0;
     screen=page;
     selected=id;
@@ -534,6 +540,7 @@ static void listing(void) {
     details(key);
 }
 #include "power_view.h"
+#include "controller_view.h"
 
 void center_draw(void) {
     view.count=0;
@@ -543,7 +550,7 @@ void center_draw(void) {
     label(24,82,"COMMAND CENTER",SMALL,MUTED);
     for (unsigned i=0;i<SCREENS;i++)
         if (permitted(i))
-            button(16,131+55*i,172,titles[i],i,i==screen,!mall.ready);
+            button(16,i<POWER ? 131+55*i:461+44*(i-POWER),172,titles[i],i,i==screen,!mall.ready);
     label(24,680,"SIMULATED SITE",SMALL,CYAN);
     label(232,24,places[1].name,BOLD,TEXT);
     char login_name[17]={0};
@@ -565,6 +572,7 @@ void center_draw(void) {
     else if (screen==MAP)
         floor_map();
     else if (screen==POWER) power_view();
+    else if (screen==LIGHTS || screen==AUDIO) controller_view();
     else if (enlarged) {
         image(299,144,32,0);
         label(840,93,"SYNTHETIC",BOLD,CYAN);
@@ -573,7 +581,7 @@ void center_draw(void) {
         listing();
     if (confirm_op) {
         dialog((box){390,244,540,200},"Confirm simulated operation",places[confirm_id].name);
-        label(406,324,confirm_op==SET_DEVICE ?
+        label(406,324,confirm_op>=SET_LIGHT ? review:confirm_op==SET_DEVICE ?
               (confirm_value ? "Suspend device reports?":"Resume device reports?") :
               confirm_op==ACK_FAULT ? "Acknowledge incident?" :
               confirm_op==CLOSE_FAULT ? "Resolve cleared incident?" :
@@ -585,6 +593,16 @@ void center_draw(void) {
 static void activate(unsigned a) {
     if (a<SCREENS) {
         route(a,0);
+        return;
+    }
+    if (a==DISMISS) {
+        reset_form();
+        view.focus=view.hover=-1;
+        mall.notice=NULL;
+        return;
+    }
+    if (a>=SLIDER && a<FLOOR_ID) {
+        controller_action(a);
         return;
     }
     if (a>=SELECT_ID) {
@@ -626,7 +644,8 @@ static void activate(unsigned a) {
     case EAST: if (dx<700) dx+=175; break;
     case NORTH: if (dy>0) dy-=100; break;
     case SOUTH: if (dy<400) dy+=100; break;
-    case DETAILS: route(places[selected].kind==METER ? POWER:places[selected].kind==CAMERA ? CAMERAS:
+    case DETAILS: route(places[selected].kind==LIGHT ? LIGHTS:places[selected].kind==SPEAKER ? AUDIO:
+                        places[selected].kind==METER ? POWER:places[selected].kind==CAMERA ? CAMERAS:
                         places[selected].kind==DOOR ? ACCESS:DIRECTORY,selected); break;
     case LOCATE: route(MAP,selected); break;
     case RELATED:
@@ -652,7 +671,14 @@ static void activate(unsigned a) {
         view.focus=view.hover=-1;
         break;
     case CONFIRM:
-        change_device(confirm_id,confirm_version,confirm_op,confirm_value);
+        if (confirm_op>=SET_LIGHT) {
+            send_change(proposal);
+            reset_form();
+            // Retain the applied draft while the command travels to the
+            // endpoint. The current level column is still telemetry only.
+            if (confirm_op==SET_LIGHT) light_focus=selected;
+        } else change_device(confirm_id,confirm_version,confirm_op,confirm_value);
+        view.focus=view.hover=-1;
         confirm_op=0;
         break;
     case CANCEL: confirm_op=0; break;
@@ -663,6 +689,7 @@ bool center_event(struct event e) {
     if (e.type==KEY && e.ch==27) {
         if (confirm_op)
             confirm_op=0;
+        else if (editing) activate(DISMISS);
         else if (enlarged)
             enlarged=false;
         else
@@ -674,6 +701,17 @@ bool center_event(struct event e) {
     int i=dispatch(&view,e);
     if (e.type==POINTER && !(buttons&1) && (e.buttons&1))
         held=view.pressed>=0 ? actions[view.pressed]+1:0;
+    if (e.type==POINTER && (e.buttons&1) && held==SLIDER+1)
+        level_draft=e.x<=702 ? 0:e.x>=1202 ? 100:(e.x-702+2)/5;
+    if (view.focus>=0 && view.focus<view.count) {
+        unsigned action=actions[view.focus];
+        if (action>=INPUT_ID && action<INPUT_ID+6)
+            fields[action-INPUT_ID]=controls[view.focus];
+        if (action==SLIDER && e.type==KEY && e.down && !controls[view.focus].disabled) {
+            if (e.code==203 && level_draft) --level_draft;
+            if (e.code==205 && level_draft<100) ++level_draft;
+        }
+    }
     if (view.focus>=0 && view.focus<view.count && actions[view.focus]==SEARCH) {
         struct control *c=controls+view.focus;
         if (strcmp(search.text,c->text)) {

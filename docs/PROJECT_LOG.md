@@ -589,3 +589,15 @@ inspection found a new bucket could trigger a full history fetch.
 Rechecked GTK on both accelerators. Next wire lighting, rule and
 PA forms, verify acknowledgement, playback and schedule execution,
 then inventory editing, reports, layers and role dashboards.
+
+## M6 native controllers after 0d06e0b
+
+Initial KVM replay ran the default 75 percent instead of 42 after
+the confirmation reset a draft before telemetry arrived. Initial TCG
+observed action 11 when submitting a rule between the device update
+and its corresponding rule version. Retained the applied slider draft,
+disabled rule edits while the version trails the request and waited
+for both real workstations to observe each rule transition. Both
+accelerators then passed the original command sequence and PA checks.
+Next test private tenant forms and movement display with two authorized
+sessions and a concurrent non-tenant observer.

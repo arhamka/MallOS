@@ -1161,3 +1161,15 @@ controls, abnormal load, meter disconnect and the linked map. The
 second pass used bounded incremental backfill. See the native TCG
 captures in evidence/m6/m6-{energy,history,abnormal,energy-offline}.png.
 The full python3 scripts/mall_gui.py regression passed on both accelerators.
+
+## M6 controller screens
+
+With the test X11 environment, python3 scripts/m6_gui.py controls
+passed under TCG and KVM on the corrected build. A preset and three
+slider positions produced no network change before confirm. Cancellation
+sent nothing. An administrator chose 42 percent, then scheduled 42
+and off via the UTC demo window. An independent manager saw the
+state and timer. Both received the PA template 2 progress event before
+completion. The simulator observed precisely three lighting requests
+and one announcement. GTK captures under evidence/m6 include lighting,
+brightness, schedule, pa, announcement and pa-history.

@@ -166,6 +166,11 @@ static bool extension_page(const struct body *b) {
             struct schedule t;
             memcpy(&t,b->data+i*sizeof(t),sizeof(t));
             if (t.device>place_count || places[t.device].kind!=LIGHT || t.result>UNCERTAIN) return false;
+            if (mall.timers[t.device].version!=t.version) {
+                changed=true;
+                print("MallShell rule device=%u version=%u manual=%u enabled=%u",
+                      t.device,t.version,t.manual,t.enabled);
+            }
             mall.timers[t.device]=t;
         }
     } else if (reading==GET_PRODUCTS) {
@@ -425,6 +430,7 @@ static bool process(struct message *m) {
     if (mall.pending && (type==RESULT || type==ERROR_MSG) &&
         b->status!=NO_AUTH && b->status!=EXPIRED) {
         mall.pending=false;
+        if (type==ERROR_MSG) print("MallShell command rejected code=%u",b->status);
         mall.notice=type==RESULT ? "Accepted by Core" :
             b->status==FORBIDDEN ? "Access denied" : b->status==UNAVAILABLE ?
             "Unavailable" : "State changed. Review and retry.";
