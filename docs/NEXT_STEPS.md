@@ -1,4 +1,30 @@
-# After M4
+# M5 recovery and verification
+
+Work on feature/mall-operations. The starting checkpoint is c26ff53.
+The issued groups are private and private-five. Never run tests on
+the original volumes or log private account data.
+
+Current gate is baseline verification. Next verify the MallDB upgrade
+against a sealed v1 history with reference validation, idempotence,
+interrupted migration, corruption and reboot checks.
+
+Outstanding acceptance gates in dependency order
+
+1. Two isolated interfaces, positive and prohibited network paths.
+2. Core adapters, authenticated telemetry, fault handling and simulator
+   controls for at least 50 simulated devices per NFR-08.
+3. Persistent state, synthetic feeds, ordinary lock and unlock with
+   confirmation, timeout, failure and deduplication, incident history.
+4. Scoped MallProto operations, direct denial tests, live fan-out and
+   reconnect with replay. Preserve table 12.2 and audit all views.
+5. Native overview, map, CCTV, doors, incidents, shops, Core metrics.
+6. Scenarios A through I on disposable media, 4 and 6 VM demonstrations,
+   Xvfb window and fullscreen, scheduler stress, regression on TCG
+   and accessible KVM, reproducibility, latency and resource evidence.
+7. Publish test evidence and instructions, record limitations and verify
+   a clean Git checkpoint. No merge or M6. Keep the final project soak.
+
+## Historical handoff after M4
 
 Keep feature/network-authentication separate from main. M5 is outside
 the current authorization. Retain the M1, M2, M3 and M4 checkpoints and

@@ -407,3 +407,11 @@ changed. Updated-profile copies passed positive and negative graphical
 authentication for all five roles. See the [test evidence](TEST_REPORT.md#development-account-tests)
 and [operator instructions](NETWORK.md#development-passwords).
 Keep the feature branch isolated. M5 and merging remain unauthorized.
+
+## M5 entry on 20 December 2026
+
+Branched feature/mall-operations from c26ff53. The local main ref
+already included M4. Reviewed the proposal, specification, existing
+driver, listener, storage, protocol, GUI and test paths. See the
+[M5 entry checks](TEST_REPORT.md#m5-entry-checks-on-c26ff53).
+Keep M4 launches independent of optional simulator provisioning.

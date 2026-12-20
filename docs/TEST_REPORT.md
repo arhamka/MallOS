@@ -700,3 +700,24 @@ Local run logs include build/tcg/account-preview.txt,
 build/kvm/account-synthetic.txt, build/kvm/account-verify.txt,
 build/tcg/update-accounts.txt and regression-accounts.txt under each
 accelerator directory. No password text is required in a tracked file.
+
+## M5 entry checks on c26ff53
+
+On 2026-12-20 the clean starting tree, main, v0.4.0-m4 and
+feature/network-authentication agreed. No merge was needed.
+With the local Xvfb environment loaded, ACCEL=tcg passed make -j8,
+make regression, make pointer-test account-test, python3 scripts/launchtest.py
+--gtk, make stress, make -j8 and make reproducible. See local
+build/m5-baseline.log. This covers M1 through M4 including power cut,
+chain corruption, exhausted audit storage, mTLS rejection variants,
+enrollment, 120 role checks, missed events, both launch profiles and
+five graphical roles. The stress images reached their three positive
+markers in 27.89, 27.66 and 28.88 seconds. The normal kernel SHA-256
+was 2df7f4ccc9676bd960fcdc2f7598cb23f2499e058aa300e8d44e7c8bff6e04a3.
+
+KVM passed python3 scripts/accounttest.py --profiles private private-five
+--credentials .demo-accounts on disposable snapshots, scripts/pointer.py
+and scripts/launchtest.py --gtk. Both accelerators verified 1280 by 720
+windowed, 1600 by 900 fullscreen, pointer restoration, PS/2 fallback
+and five simultaneous GTK sign-ins. Each KVM profile copy recorded
+five denied and five successful logins. See build/m5-base-kvm-gtk.log.

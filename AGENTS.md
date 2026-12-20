@@ -306,3 +306,14 @@ docs/NETWORK.md for sealed deployments. Preserve existing disks,
 certificate identities, enrollment and append-only history. Verify
 account changes on disposable copies with make account-test alongside
 the existing regression and graphical checks. No merge or M5 work.
+
+## 22. M5 authorization
+
+The user authorized M5 on feature/mall-operations from c26ff53, the
+existing main, feature/network-authentication and v0.4.0-m4 tip.
+Preserve the checkpoints, development identities, credentials, disks
+and audit prefix. Use disposable copies for all tests. Follow the M5
+gates in docs/NEXT_STEPS.md and the proposal in docs/PROJECT_SPEC.md.
+Keep the simulated device segment isolated with Core as the only
+application intermediary. No real devices or life-safety control.
+Do not merge to main or begin M6. Retain the final one-hour soak.
