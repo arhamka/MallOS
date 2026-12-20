@@ -4,7 +4,7 @@ Work on feature/mall-operations. The starting checkpoint is c26ff53.
 The issued groups are private and private-five. Never run tests on
 the original volumes or log private account data.
 
-Baseline 041f7ca and TCG catalog import passed. Next verify the second NIC and prohibited network paths.
+Catalog 75607ee and TCG segmentation passed. Next implement gateway authentication and telemetry.
 
 Outstanding acceptance gates in dependency order
 

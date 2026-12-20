@@ -165,3 +165,15 @@ after shutdown, with live- prefixes for the interactive launcher.
 
 See [identity and trust](SECURITY.md), [protocol](MALLPROTO.md),
 [storage](DATABASE.md) and [guest architecture](ARCHITECTURE.md).
+
+## M5 isolated device segment
+
+The optional Core NIC at PCI slot 7 uses 52:54:00:4d:35:01 and
+10.78.0.1/24. The workstation relay is unchanged. Each NIC owns
+independent VirtIO rings, carrier state and a lwIP netif. The input
+path checks the source subnet and exact local destination before
+IPv4 or ARP delivery. No default route or forwarding. TCP 8443 binds
+only the first address. TCP 9000 binds only the second. QEMU restricted
+user networking exposes this one simulated service on an ephemeral
+127.0.0.1 port to the trusted local simulator. The isolation test
+temporarily requests a second forward to the wrong interface.

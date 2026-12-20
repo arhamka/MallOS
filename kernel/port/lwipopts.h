@@ -7,7 +7,7 @@
 #define LWIP_RAW 1
 #define LWIP_DNS 0
 #define LWIP_DHCP 0
-#define LWIP_SINGLE_NETIF 1
+#define LWIP_SINGLE_NETIF 0
 #define LWIP_STATS 0
 #define LWIP_NETIF_HOSTNAME 0
 #define IP_FORWARD 0

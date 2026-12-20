@@ -182,3 +182,7 @@ CAP_VIDEO. Its first anonymous allocation is the software canvas.
 49 MALL_CONFIG takes the NODE_CONFIG buffer ABI and requires CAP_SERVER.
 It selects opt/mallos/mall. Missing data returns MISSING and leaves
 legacy unconfigured boots available.
+
+SOCK_BIND retains its two arguments. TCP 9000 selects Core eth1 and
+requires CAP_SERVER plus CAP_LISTEN. All other ports bind eth0.
+RUNTIME_STATS adds the device carrier byte after the station IP octet.

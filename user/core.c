@@ -289,6 +289,29 @@ static bool step(struct client *c) {
     }
     return true;
 }
+static long field_listener, field_socket, last_field;
+static uint8_t challenge[32];
+static void field_accept(void) {
+    if (!field_listener)
+        return;
+    if (field_socket && now()-last_field>2000) {
+        call(SOCK_CLOSE,field_socket,0);
+        field_socket=0;
+    }
+    if (!field_socket) {
+        long fd=call(SOCK_ACCEPT,field_listener,0);
+        if (fd<=0)
+            return;
+        random_bytes(challenge,sizeof(challenge));
+        if (call3(SOCK_SEND,fd,(long)challenge,sizeof(challenge))!=sizeof(challenge)) {
+            call(SOCK_CLOSE,fd,0);
+            return;
+        }
+        last_field=now();
+        field_socket=fd;
+        PRINT("Gateway challenge sent");
+    }
+}
 void application(long id) {
     CHECK(id == 1 && load_identity(id));
     if (!database()) {
@@ -299,12 +322,20 @@ void application(long id) {
     graphics();
     CHECK(call(RUNTIME_STATS,0,0) == BAD_ADDRESS);
     CHECK(auth_init());
+    if (sealed) {
+        long fd=call(SOCK_OPEN,0,0);
+        if (fd>0 && !call(SOCK_BIND,fd,9000) && !call(SOCK_LISTEN,fd,2))
+            field_listener=fd;
+        else if (fd>0)
+            call(SOCK_CLOSE,fd,0);
+    }
     long listener = listen_core();
     CHECK(listener > 0);
     PRINT("Core listening 10.77.0.1 port 8443");
     unsigned high = 0;
     long next_report = 0;
     for (;;) {
+        field_accept();
         long fd = call(SOCK_ACCEPT, listener, 0);
         unsigned active = 0, secure = 0, sessions = 0, stale = 0;
         for (unsigned i=0; i<CLIENTS; i++) {

@@ -7,8 +7,8 @@
 typedef long handler(struct frame *);
 static long runtime_stats(struct frame *f) {
     struct runtime_stats r = {
-        nic.reads,nic.writes,nic.errors,free_pages,heap_used,switches,ticks/HZ,
-        {mac[0],mac[1],mac[2],mac[3],mac[4],mac[5]},nic.status == ONLINE && link_up,mac[5]
+        network_card(0)->reads,network_card(0)->writes,network_card(0)->errors,free_pages,heap_used,switches,ticks/HZ,
+        {network_mac(0)[0],network_mac(0)[1],network_mac(0)[2],network_mac(0)[3],network_mac(0)[4],network_mac(0)[5]},network_card(0)->status == ONLINE && network_up(0),network_mac(0)[5],network_up(1)
     };
     return store_user(current->owner, f->rdi, &r, sizeof(r)) ? 0 : BAD_ADDRESS;
 }

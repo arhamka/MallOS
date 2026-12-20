@@ -416,3 +416,4 @@ driver, listener, storage, protocol, GUI and test paths. See the
 [M5 entry checks](TEST_REPORT.md#m5-entry-checks-on-c26ff53).
 Keep M4 launches independent of optional simulator provisioning.
 Added a Core-only schema 1 importer with resumable sealed catalog rows. The domain gate and legacy database regression passed on TCG.
+Catalog 75607ee followed by isolated eth1 verification. Next authenticate and normalize device reports.

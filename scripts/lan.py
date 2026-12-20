@@ -53,6 +53,9 @@ class Node:
             plan = root / "mall.bin"
             if node == 1 and plan.exists():
                 args += ["-fw_cfg", f"name=opt/mallos/mall,file={plan}"]
+            if node == 1 and (root/"device.ports").exists():
+                from segment import arguments
+                args += arguments(root)
             bootstrap = media / "accounts.bin"
             if node == 1 and bootstrap.exists():
                 args += ["-fw_cfg", f"name=opt/mallos/accounts,file={bootstrap}"]

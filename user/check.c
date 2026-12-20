@@ -321,6 +321,14 @@ static void login_test(struct fixture *f) {
 void application(long id) {
     struct fixture f;
     long n = call(TEST_INPUT,(long)&f,sizeof(f));
+    if (n==sizeof(f) && f.mode==20) {
+        long fd=call(SOCK_OPEN,0,0);
+        CHECK(fd>0 && call3(SOCK_CONNECT,fd,2,9000)==INVALID);
+        CHECK(!call(SOCK_TIMEOUT,fd,1500) && call3(SOCK_CONNECT,fd,1,9000)==IO_ERROR);
+        CHECK(!call(SOCK_CLOSE,fd,0));
+        PRINT("Station device path denied");
+        n=MISSING;
+    }
     CHECK(load_identity(id) && tls_start(&w.tls, connect_core(4000)));
     if (n == sizeof(f) && f.mode == 5) {
         long deadline = now()+4000;

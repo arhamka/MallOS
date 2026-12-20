@@ -53,7 +53,7 @@ enum call {
 };
 struct runtime_stats {
     unsigned long rx, tx, errors, free_pages, heap, switches, uptime;
-    unsigned char mac[6], online, ip;
+    unsigned char mac[6], online, ip, devices;
 };
 struct capacity {
     unsigned version, inodes, free_inodes, blocks, free_blocks, block_size;

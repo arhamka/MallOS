@@ -10,17 +10,17 @@
 #include "netif/ethernet.h"
 #include <string.h>
 
-static struct netif iface;
+static struct netif iface[2];
 static ip_addr_t server;
 u32 sys_now(void) {
     return ticks * (1000/HZ);
 }
 static err_t output_frame(struct netif *dev, struct pbuf *p) {
-    (void)dev;
+
     u8 buf[MAX_FRAME];
     if (p->tot_len > MAX_FRAME || pbuf_copy_partial(p, buf, p->tot_len, 0) != p->tot_len)
         return ERR_BUF;
-    long rc = net_send(buf, p->tot_len);
+    long rc = net_send(dev==iface+1,buf, p->tot_len);
     return rc == AGAIN ? ERR_MEM : rc < 0 ? ERR_IF : ERR_OK;
 }
 static err_t setup(struct netif *dev) {
@@ -30,42 +30,62 @@ static err_t setup(struct netif *dev) {
     dev->linkoutput = output_frame;
     dev->mtu = 1500;
     dev->hwaddr_len = 6;
-    memcpy(dev->hwaddr, mac, 6);
+    memcpy(dev->hwaddr, network_mac(dev==iface+1), 6);
     dev->flags = NETIF_FLAG_BROADCAST | NETIF_FLAG_ETHARP | NETIF_FLAG_ETHERNET;
     return ERR_OK;
 }
-static void input_frame(const u8 *bytes, unsigned len) {
-    struct pbuf *p = pbuf_alloc(PBUF_RAW, len, PBUF_POOL);
+static void input_frame(unsigned index,const u8 *bytes, unsigned len) {
+    // lwIP accepts local addresses across interfaces by default. Enforce
+    // strong-host input here, including the sender and target of ARP.
+    unsigned subnet=77+index;
+    bool ip=bytes[12]==8 && bytes[13]==0;
+    unsigned src=ip ? 26:28, dst=ip ? 30:38;
+    if ((!ip && (bytes[12]!=8 || bytes[13]!=6)) || len<dst+4 ||
+        bytes[src]!=10 || bytes[src+1]!=subnet || bytes[src+2] ||
+        bytes[dst]!=10 || bytes[dst+1]!=subnet || bytes[dst+2] ||
+        bytes[dst+3]!=(index ? 1 : network_mac(0)[5]))
+        return;
+    struct pbuf *p=pbuf_alloc(PBUF_RAW,len,PBUF_POOL);
     if (!p) {
-        nic.errors++;
+        network_card(index)->errors++;
         return;
     }
-    if (pbuf_take(p, bytes, len) != ERR_OK || iface.input(p, &iface) != ERR_OK)
+    if (pbuf_take(p,bytes,len)!=ERR_OK || ethernet_input(p,&iface[index])!=ERR_OK)
         pbuf_free(p);
 }
+static void station_frame(const u8 *p,unsigned n) { input_frame(0,p,n); }
+static void device_frame(const u8 *p,unsigned n) { input_frame(1,p,n); }
+
 void stack_start(void) {
-    KASSERT(nic.status == ONLINE && mac[5] && mac[5] != 255);
+    KASSERT(network_card(0)->status==ONLINE && network_mac(0)[5] && network_mac(0)[5]!=255);
     lwip_init();
-    ip4_addr_t ip, mask;
-    IP4_ADDR(&ip, 10, 77, 0, mac[5]);
-    IP4_ADDR(&mask, 255, 255, 255, 0);
-    IP4_ADDR(&server, 10, 77, 0, 1);
-    KASSERT(netif_add(&iface, &ip, &mask, IP4_ADDR_ANY, NULL, setup, ethernet_input));
-    netif_set_default(&iface);
-    if (link_up)
-        netif_set_link_up(&iface);
-    netif_set_up(&iface);
-    log_start("NET", "IPv4 10.77.0.");
-    serial_number(mac[5]);
-    serial_write("/24\n");
+    IP4_ADDR(&server,10,77,0,1);
+    for (unsigned i=0;i<2;i++) {
+        if (network_card(i)->status!=ONLINE)
+            continue;
+        ip4_addr_t ip,mask;
+        IP4_ADDR(&ip,10,77+i,0,i ? 1 : network_mac(0)[5]);
+        IP4_ADDR(&mask,255,255,255,0);
+        KASSERT(netif_add(iface+i,&ip,&mask,IP4_ADDR_ANY,NULL,setup,ethernet_input));
+        if (network_up(i))
+            netif_set_link_up(iface+i);
+        netif_set_up(iface+i);
+        log_start("NET",i ? "IPv4 10.78.0." : "IPv4 10.77.0.");
+        serial_number(i ? 1:network_mac(0)[5]);
+        serial_write("/24\n");
+    }
 }
 void stack_poll(void) {
-    u64 flags = irq_save();
-    net_poll(input_frame);
-    if (link_up)
-        netif_set_link_up(&iface);
-    else
-        netif_set_link_down(&iface);
+    u64 flags=irq_save();
+    for (unsigned i=0;i<2;i++) {
+        if (network_card(i)->status!=ONLINE)
+            continue;
+        net_poll(i,i ? device_frame:station_frame);
+        if (network_up(i))
+            netif_set_link_up(iface+i);
+        else
+            netif_set_link_down(iface+i);
+    }
     sys_check_timeouts();
     irq_restore(flags);
 }
@@ -88,7 +108,7 @@ static void datagram(void *arg, struct udp_pcb *pcb, struct pbuf *p,
     (void)arg;
     if (p->tot_len == sizeof(payload) && !pbuf_memcmp(p, 0, payload, sizeof(payload))) {
         udp_ok = true;
-        if (mac[5] == 1)
+        if (network_mac(0)[5] == 1)
             KASSERT(!udp_sendto(pcb, p, addr, port));
     }
     pbuf_free(p);
@@ -105,7 +125,7 @@ static err_t stream(void *arg, struct tcp_pcb *pcb, struct pbuf *p, err_t err) {
     tcp_recved(pcb, p->tot_len);
     pbuf_free(p);
     tcp_ok = true;
-    if (mac[5] == 1)
+    if (network_mac(0)[5] == 1)
         KASSERT(!tcp_write(pcb, payload, sizeof(payload), TCP_WRITE_FLAG_COPY));
     else
         KASSERT(!tcp_shutdown(pcb, 0, 1));
@@ -115,7 +135,7 @@ static err_t connected(void *arg, struct tcp_pcb *pcb, err_t err) {
     (void)arg;
     KASSERT(!err && pcb);
     tcp_recv(pcb, stream);
-    if (mac[5] != 1)
+    if (network_mac(0)[5] != 1)
         KASSERT(!tcp_write(pcb, payload, sizeof(payload), TCP_WRITE_FLAG_COPY));
     return ERR_OK;
 }
@@ -127,7 +147,7 @@ void stack_test(void) {
     KASSERT(udp && tcp && icmp && !udp_bind(udp, IP_ADDR_ANY, 7777));
     udp_recv(udp, datagram, NULL);
     raw_recv(icmp, ping_reply, NULL);
-    bool host = mac[5] == 1, started = false;
+    bool host = network_mac(0)[5] == 1, started = false;
     if (host) {
         KASSERT(!tcp_bind(tcp, IP_ADDR_ANY, 7778));
         tcp = tcp_listen(tcp);

@@ -730,3 +730,13 @@ unknown zone, wrong floor and inconsistent safety flags, interrupted
 home write, WAL replay, 115 exact configuration records and idempotent
 restart. No legacy account or enrollment bootstrap changes were needed.
 The unmodified make database regression passed on TCG after migration support.
+
+### M5 segmentation
+
+TCG make networking passed including retransmission and the four-node
+cluster. An initial implementation read an unused RDX on two-argument
+SOCK_BIND, causing the socket probe to exit and its ownership assertion
+to panic. Restoring the original argument count fixed both probes.
+ACCEL=tcg python3 scripts/isolation.py verified a 32-byte challenge over
+eth1, workstation mTLS with heartbeat, failed station access to 9000
+and device-side TCP refusal on 8443. Both NICs ran in the same Core.

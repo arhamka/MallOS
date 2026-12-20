@@ -9,7 +9,7 @@ struct endpoint {
     struct tcp_pcb *pcb;
     struct endpoint *listener;
     u64 id;
-    unsigned timeout, length;
+    unsigned timeout, length, interface;
     bool connected, listening, connecting, eof, shutdown, bound, failed;
     u8 bytes[TCP_WND];
 };
@@ -76,6 +76,7 @@ static err_t accept_peer(void *arg, struct tcp_pcb *pcb, err_t err) {
         tcp_abort(pcb);
         return ERR_ABRT;
     }
+    s->interface=listener->interface;
     s->listener = listener;
     tcp_backlog_delayed(pcb);
     return established(s, pcb, 0);
@@ -116,13 +117,21 @@ static long operate(struct endpoint *s, struct frame *f) {
             return INVALID;
         s->timeout = a;
         return 0;
-    case SOCK_BIND:
+    case SOCK_BIND: {
         if (s->bound || s->connected || s->connecting || !port_ok(a))
             return INVALID;
-        if (tcp_bind(pcb, IP_ADDR_ANY, a))
+        // SOCK_BIND is a two-register ABI. Port 9000 is reserved for Core eth1.
+        n = a==9000;
+        if (n && (!(s->owner->caps & CAP_SERVER) || network_card(1)->status!=ONLINE))
+            return INVALID;
+        ip_addr_t local;
+        IP4_ADDR(&local,10,77+n,0,n ? 1 : network_mac(0)[5]);
+        s->interface=n;
+        if (tcp_bind(pcb, &local, a))
             return BUSY;
         s->bound = true;
         return 0;
+    }
     case SOCK_LISTEN:
         if (!s->bound || s->listening || s->connected || s->connecting || !a || a > 16)
             return INVALID;
@@ -158,7 +167,7 @@ static long operate(struct endpoint *s, struct frame *f) {
         IP4_ADDR(&ip, 10, 77, 0, 1);
         tcp_arg(pcb, s);
         tcp_err(pcb, failed);
-        if (!link_up || tcp_connect(pcb, &ip, n, established))
+        if (!network_up(0) || tcp_connect(pcb, &ip, n, established))
             return IO_ERROR;
         s->connecting = true;
         return AGAIN;
@@ -196,7 +205,7 @@ static long operate(struct endpoint *s, struct frame *f) {
             tcp_recved(pcb, n);
         return n;
     }
-    if (s->shutdown || !link_up)
+    if (s->shutdown || !network_up(s->interface))
         return IO_ERROR;
     u8 data[4096];
     if (!copy_user(s->owner, data, a, n))
@@ -258,7 +267,7 @@ void sockets_start(void) {
 }
 void socket_test(bool lan) {
     sockets_start();
-    long pid = spawn(NULL, 6, mac[5] + (lan ? 100 : 0));
+    long pid = spawn(NULL, 6, network_mac(0)[5] + (lan ? 100 : 0));
     KASSERT(pid > 0);
     int status;
     while (!last_id && !collect(0, pid, &status))

@@ -201,7 +201,7 @@ _Noreturn void kernel_main(void) {
     if (crypto_probe || tls_probe) {
         if (tls_probe)
             sockets_start();
-        long pid = spawn(NULL, tls_probe ? 8 : 7, tls_probe ? mac[5] : 0);
+        long pid = spawn(NULL, tls_probe ? 8 : 7, tls_probe ? network_mac(0)[5] : 0);
         int status;
         KASSERT(pid > 0);
         while (!collect(0, pid, &status))
@@ -213,17 +213,17 @@ _Noreturn void kernel_main(void) {
     }
     if (socket_probe || lan_probe) {
         if (lan_probe)
-            KASSERT((mac[5] == 1) == equal(role, "server"));
+            KASSERT((network_mac(0)[5] == 1) == equal(role, "server"));
         socket_test(lan_probe);
         for (;;)
             sleep_ticks(HZ);
     }
     if (ip_test)
         stack_test();
-    if (check || (nic.status == ONLINE && equal(role, "server") && !net_test && !ip_test &&
+    if (check || (network_card(0)->status == ONLINE && equal(role, "server") && !net_test && !ip_test &&
                   !crypto_probe && !tls_probe && !probe_mode)) {
         sockets_start();
-        long pid = spawn(NULL, check ? 10 : 9, mac[5]);
+        long pid = spawn(NULL, check ? 10 : 9, network_mac(0)[5]);
         KASSERT(pid > 0);
         int status;
         while (!collect(0, pid, &status)) {
@@ -239,10 +239,10 @@ _Noreturn void kernel_main(void) {
     }
     if (equal(role, "workstation")) {
         sleep_ticks(HZ / 2);
-        bool connected = nic.status == ONLINE && !tls_probe && !crypto_probe;
+        bool connected = network_card(0)->status == ONLINE && !tls_probe && !crypto_probe;
         if (connected)
             sockets_start();
-        long pid = spawn(NULL, 5, connected ? mac[5] : 0);
+        long pid = spawn(NULL, 5, connected ? network_mac(0)[5] : 0);
         KASSERT(pid > 0);
         int status;
         while (!collect(0, pid, &status)) {
