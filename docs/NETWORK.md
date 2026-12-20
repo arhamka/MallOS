@@ -19,15 +19,40 @@ Tab, enter its generated password, then press Enter. Use only synthetic
 accounts. The first five rows are enabled. The sixth is disabled.
 Keep the handout and CA key private. No window needs the CA key.
 
-For a five-workstation demonstration use `make provision WORKSTATIONS=5`
-in a fresh checkout, then `make network WORKSTATIONS=5`. Log in as admin
-first and use the four other accounts in the remaining windows. Observe
-the sign-ins on the administrator feed. Press Escape or click Log out
-to end a session. A network interruption clears access and requires a
-new login after the server is reachable.
+### Choose a group
 
-Run `make stop` from another terminal in this checkout, use Ctrl+C, or
-close a window to end the environment. The launcher holds an exclusive
+| Profile | Issue once | Launch | Windowless | Stop | Credentials and volumes |
+|---|---|---|---|---|---|
+| Core plus three workstations (default) | `make provision` | `make network` | `make headless` | `make stop` | `private/` |
+| Core plus five workstations | `make provision-five` | `make network-five` | `make headless-five` | `make stop-five` | `private-five/` |
+
+The five-role integration test always created its own temporary set.
+The original three-station default was chosen for a lighter launch.
+Each profile uses its own authority, handout, registration records and
+per-node volumes. To keep an existing three-station deployment intact,
+run `make provision-five` in the same checkout. Leave private/ alone.
+The six guests request 1,536 MiB of guest memory in total, plus host
+overhead. Use private-five/accounts.txt for that profile only.
+
+| Node | IPv4 | Example account |
+|---|---|---|
+| Core | 10.77.0.1 | Local diagnostics |
+| WS-02 | 10.77.0.2 | admin |
+| WS-03 | 10.77.0.3 | manager |
+| WS-04 | 10.77.0.4 | security |
+| WS-05 | 10.77.0.5 | facilities |
+| WS-06 | 10.77.0.6 | tenant |
+
+These are demonstration assignments. Authentication determines the role.
+Sign in as admin first to see the four subsequent sign-ins. Press Escape
+or click Log out to end a session. A network interruption clears access
+and requires a new login after the server is reachable.
+
+For a separately provisioned default directory, `WORKSTATIONS=N` still
+selects the issuance and launch count. Increasing the launch count
+does not issue keys or alter a sealed registry. Use the matching stop
+target from another terminal in this checkout, Ctrl+C, or close a window.
+The launcher holds an exclusive
 directory lock, watches a private stop request, closes the socket pairs
 and reaps the VMs. The stop command waits for lock release. There is no
 remote control port. Clean shutdown here means stopping the QEMU group.
@@ -40,7 +65,7 @@ that were in progress.
 | `make standalone-core` | Provisioned Core Server alone with network and display |
 | `make standalone-station` | Provisioned WS-02 alone for unavailable-server testing |
 | `make run-server`, `make run-workstation` | Original standalone boots with no NIC and separate legacy media |
-| `make launch-test` | Two automated clean starts with retained test disks and shutdown checks |
+| `make launch-test` | Two starts per profile with retained test disks and shutdown checks |
 | `make gui` | Disposable graphical test with five authenticated users and a separate unregistered node |
 
 Set ACCEL=tcg or ACCEL=kvm on a launch or test command. Auto uses

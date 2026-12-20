@@ -354,3 +354,12 @@ under docs/evidence/m4. The final images matched two independent
 clean builds and the extracted boot payloads matched their inputs.
 No QEMU process remained after the final runs. Main, M3 and the M3 tag
 remain at 6ae71f7. M5 and the one-hour project soak have not started.
+
+### M4 post-verification launch profiles
+
+The lightweight default requests three clients. The original GUI test
+issued a separate five-client fixture. A saved three-client deployment
+cannot be expanded by changing its launch count. Added an independent
+six-guest profile so existing state stays intact. TCG and KVM passed
+both launcher sizes and the five-role integration test. Next verify
+host cursor behavior against the displayed MallUI hotspot.

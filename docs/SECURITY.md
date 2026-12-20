@@ -13,7 +13,9 @@ No life-safety controls are provided.
 Run `make provision` once in a checkout with no private directory.
 The [offline tool](../scripts/provision.py) uses Python cryptography
 to issue a development EC P-256 CA, core.internal and independent
-workstation certificates. The default set has nodes 1–4. To prepare a
+workstation certificates. The default set has nodes 1–4.
+The independent `make provision-five` set has nodes 1–6 under private-five/.
+Keep its private handout separate from the default handout. To prepare a
 separate test environment, run
 `python3 scripts/provision.py /path/to/new-directory --workstations 4`.
 The tool refuses to replace an existing directory. Keep the CA key

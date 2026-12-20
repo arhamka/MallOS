@@ -51,7 +51,11 @@ def run(args,fd):
         raise ValueError("Unexpected stop path")
     ids = ([1] if args.core else [2] if args.station else list(range(1,args.workstations+2)))
     for i in ids:
-        private_file(media/f"{i}.node")
+        bundle = media/f"{i}.node"
+        if not bundle.exists():
+            raise SystemExit(f"Missing identity {i} in {media}. For five workstations use "
+                             "make provision-five once, then make network-five.")
+        private_file(bundle)
         image = media/f"{i}.raw"
         if image.exists() or image.is_symlink():
             private_file(image)
@@ -108,7 +112,8 @@ if __name__ == "__main__":
     root = args.directory
     if (root.is_symlink() or not root.is_dir() or root.stat().st_uid != os.getuid()
             or root.stat().st_mode & 0o077 or "," in str(root)):
-        raise SystemExit("Use make provision first. Expected a private directory.")
+        target = "provision-five" if root == Path("private-five") else "provision"
+        raise SystemExit(f"Expected a private directory at {root}. Use make {target} for a new set.")
     fd = os.open(root,os.O_RDONLY|os.O_DIRECTORY|os.O_NOFOLLOW)
     try:
         run(args,fd)

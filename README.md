@@ -14,7 +14,8 @@ or [browse all role, outage and recovery screenshots](docs/TEST_REPORT.md#graphi
 
 Install the [build and test dependencies](ENVIRONMENT.md). From the
 repository root run `make -j8`, then `make provision` once, followed by
-`make network` in a graphical session. Use the synthetic account names
+`make network` in a graphical session. This lightweight profile starts one server and three workstations.
+Use the synthetic account names
 and passwords generated in private/accounts.txt. Tab changes fields,
 Enter signs in, and Escape clears the form or logs out. Stop the group
 with `make stop`. Run `make headless` for a persistent windowless LAN.
@@ -48,6 +49,15 @@ Interactive boots require a graphical session. Close the QEMU window to
 stop a VM. The launcher selects KVM with `-cpu host` when `/dev/kvm` is
 readable and writable, otherwise TCG. Use `make test ACCEL=tcg` to force
 software emulation or `make test ACCEL=kvm` to require KVM.
+
+## Five simultaneous roles
+
+Run `make provision-five` once and `make network-five` to open **six
+VMs**. Use the separate handout in `private-five/accounts.txt` for
+admin, manager, security, facilities and tenant. Stop this profile with
+`make stop-five`. The default four-VM profile and its disks stay in
+`private/`. A three-station registry cannot supply five identities by
+changing the launch count alone. [Launch options](docs/NETWORK.md)
 
 ## Standalone boot path
 

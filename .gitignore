@@ -4,6 +4,7 @@
 __pycache__/
 /disks/
 /private/
+/private-five/
 *.node
 *.pem
 *.key

@@ -216,6 +216,15 @@ gui: all
 	python3 scripts/gui.py
 
 WORKSTATIONS ?= 3
+FIVE_DIR ?= private-five
+.PHONY: provision-five network-five headless-five stop-five
+provision-five:
+	python3 scripts/provision.py "$(FIVE_DIR)" --workstations 5
+network-five headless-five: all
+	python3 scripts/network.py --directory "$(FIVE_DIR)" --workstations 5 $(if $(filter headless-five,$@),--headless)
+stop-five:
+	python3 scripts/network.py --directory "$(FIVE_DIR)" --stop
+
 .PHONY: network headless stop standalone-core standalone-station launch-test
 network headless: all
 	python3 scripts/network.py --workstations $(WORKSTATIONS) $(if $(filter headless,$@),--headless)

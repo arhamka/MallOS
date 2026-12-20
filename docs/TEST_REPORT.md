@@ -538,3 +538,16 @@ equivalent TCG group passed on the rebuilt kernel. Both produced
 PASS Process lifecycle ownership and limits in sessions-check-3.log
 and the session suite passed idle expiry, absolute expiry and five
 fresh reconnects. The initial failed run is excluded from these results.
+
+## Post-verification launch profiles
+
+On 20 December 2026 both TCG and KVM passed make launch-test and make
+gui. The launcher test starts each size twice on disposable volumes.
+It verifies per-node CA signatures, correspondence between public and
+private keys, unique public keys, certificate fingerprints, pinned
+identities, actual guest MAC and IPv4 logs, independent disk inodes,
+durable server history, duplicate launch rejection and child cleanup.
+The six-guest test calls the provision-five, headless-five and stop-five
+targets. The separate GUI run signs in all five roles through MallShell,
+checks five simultaneous server sessions and exercises reauthentication.
+The four-guest default remains available.

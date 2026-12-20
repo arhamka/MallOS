@@ -1,42 +1,101 @@
-"""Exercise the production launcher, its lock and its shutdown protocol."""
+"""Exercise both persistent launch sizes on private, disposable media."""
 from pathlib import Path
 import subprocess
 import tempfile
 import time
+import os
 from database import inspect
 from provision import issue
+from cryptography import x509
+from cryptography.hazmat.primitives.serialization import Encoding, PublicFormat
+from cryptography.hazmat.primitives.asymmetric import ec
+from hashlib import sha256
+import struct
 
 
-def exercise(root):
-    issue(root)
-    cmd = ["python3","scripts/network.py","--directory",str(root),"--headless"]
+def credentials(root, count):
+    # Check the issued certificate against the node key and its peer's pins.
+    ca = x509.load_der_x509_certificate((root/"ca.der").read_bytes())
+    keys = set()
+    pins = set()
+    server = (root/"1.node").read_bytes()
+    for i in range(1,count+1):
+        bundle = root/f"{i}.node"
+        assert not bundle.stat().st_mode & 0o077
+        data = bundle.read_bytes()
+        magic,node,_,length,_,_,scalar,leaf = struct.unpack_from("<4sIII128s65s32s1024s",data)
+        assert (magic,node)==(b"MC01",i)
+        cert = x509.load_der_x509_certificate(leaf[:length])
+        ca.public_key().verify(cert.signature,cert.tbs_certificate_bytes,
+                               ec.ECDSA(cert.signature_hash_algorithm))
+        key = ec.derive_private_key(int.from_bytes(scalar,"big"),ec.SECP256R1())
+        assert cert.public_key().public_numbers() == key.public_key().public_numbers()
+        keys.add(cert.public_key().public_bytes(Encoding.X962,PublicFormat.UncompressedPoint))
+        pin = sha256(leaf[:length]).digest()
+        pins.add(pin)
+        assert server[-1024:][(i-1)*32:i*32] == pin
+        assert data[-1024:-992] == server[-1024:-992]
+    assert len(keys)==len(pins)==count
+
+
+def guests(pid):
+    children = Path(f"/proc/{pid}/task/{pid}/children").read_text().split()
+    ids = []
+    for child in children:
+        exe = Path(f"/proc/{child}/exe").resolve().name
+        if exe.startswith("qemu-system-"):
+            ids.append(child)
+        else:
+            ids.extend(guests(child))
+    return ids
+
+
+def exercise(root, count):
+    if count==4:
+        root.mkdir(mode=0o700)
+        issue(root)
+        cmd = ["python3","scripts/network.py","--directory",str(root),"--headless"]
+        stop = cmd+["--stop"]
+    else:
+        make = ["make","-s",f"FIVE_DIR={root}"]
+        subprocess.run(make+["provision-five"],check=True,timeout=20)
+        cmd,stop = make+["headless-five"],make+["stop-five"]
+    credentials(root,count)
     for attempt in range(2):
         with (root/"launch.log").open("w") as out:
             p = subprocess.Popen(cmd,stdout=out)
             try:
                 deadline = time.monotonic()+100
-                while "Ready with 4 guests" not in (root/"launch.log").read_text():
+                while f"Ready with {count} guests" not in (root/"launch.log").read_text():
                     if p.poll() is not None or time.monotonic()>deadline:
                         raise RuntimeError((root/"launch.log").read_text())
                     time.sleep(.1)
-                children = Path(f"/proc/{p.pid}/task/{p.pid}/children").read_text().split()
-                assert len(children)==4
-                conflict = subprocess.run(cmd,capture_output=True,timeout=5)
+                children = guests(p.pid)
+                assert len(children)==count
+                conflict = subprocess.run(cmd,capture_output=True,timeout=10)
                 assert conflict.returncode and b"already running" in conflict.stderr
-                subprocess.run(cmd+["--stop"],check=True,timeout=50)
+                subprocess.run(stop,check=True,timeout=50)
                 assert p.wait(timeout=5)==0
                 assert not any(Path("/proc",child).exists() for child in children)
             finally:
                 if p.poll() is None:
-                    p.terminate()
+                    subprocess.run(stop,timeout=50)
                     p.wait(timeout=45)
         rows = inspect(root/"1.raw")
         if attempt:
             assert len(rows)>len(prior) and rows.startswith(prior)
         prior = rows
-        assert len({(root/f"{i}.raw").stat().st_ino for i in range(1,5)})==4
-    print("PASS four-guest launcher, lock, stop, cleanup and persistent reboot")
+        assert len({(root/f"{i}.raw").stat().st_ino for i in range(1,count+1)})==count
+        reports = Path("build")/os.getenv("ACCEL","auto")
+        for i in range(1,count+1):
+            role = "server" if i==1 else "workstation"
+            log = (reports/f"live-{role}-{i}.log").read_text()
+            assert f"NET IPv4 10.77.0.{i}/24" in log
+            assert f"mac=0x52:0x54:0x0:0x4d:0x34:0x{i:x} " in log
+            assert ("Core listening" if i==1 else "MallShell secure") in log
+    print(f"PASS {count} guests, distinct keys, pins, MACs, IPs, disks, lock, stop and reboot",flush=True)
 
 
 with tempfile.TemporaryDirectory() as tmp:
-    exercise(Path(tmp))
+    for count in (4,6):
+        exercise(Path(tmp)/str(count),count)
