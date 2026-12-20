@@ -255,8 +255,13 @@ static void pressure(void) {
 }
 
 static void starvation_test(void) {
+    // Keep the runner's IRQs masked from the alignment calculation
+    // through publication of both threads and their final priorities.
+    // sleep_ticks switches frames, so idle and workers retain IRQs.
+    u64 flags = irq_save();
     sleep_ticks(BOOST-ticks%BOOST);
     u64 start = ticks;
+    KASSERT(start%BOOST == 0);
     until = start+BOOST+8;
     struct thread *high = thread_start(pressure), *low = thread_start(background);
     KASSERT(high && low);
@@ -266,6 +271,10 @@ static void starvation_test(void) {
     sleep_ticks(BOOST+12);
     reap();
     KASSERT(configure((unsigned[]){1,2,4,8}));
+    irq_restore(flags);
+    log_start("MLFQ","boost wait=");
+    serial_number(admitted-start);
+    serial_write("\n");
     KASSERT(admitted >= start+BOOST && admitted <= start+BOOST+2);
 }
 
@@ -277,6 +286,7 @@ void scheduler_test(void) {
     sleep_ticks(4);
     KASSERT(idle->run >= 4);
     size_t initial = heap_used;
+    u64 flags = irq_save();
     u64 start = ticks;
     until = start+STRESS_TICKS;
     struct thread *a = thread_start(burn), *b = thread_start(burn), *c = thread_start(burn);
@@ -286,6 +296,7 @@ void scheduler_test(void) {
     current->level = 0;
     sleep_ticks(2);
     KASSERT(ticks-start <= 10);
+    irq_restore(flags);
     while (completed != 3) sleep_ticks(16);
     reap();
     KASSERT(heap_used == initial && boosts >= 18 && demotions >= 100 && preemptions >= 150);

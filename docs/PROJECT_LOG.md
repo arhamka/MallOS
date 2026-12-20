@@ -485,3 +485,15 @@ QEMU socketpair and process intact.
 Completed M5 baseline on TCG and KVM with the issued-profile test
 correction recorded in TEST_REPORT.md. No guest or profile changes.
 Next implement independent launcher lifecycle.
+
+The lifecycle regression exposed a boot self-test race on KVM.
+roles-check-3 panicked at the boost admission assertion before login.
+Its MLFQ service totals were 410/400/394. The earlier test left IRQs
+enabled between reading the boost phase and sleeping and between
+making each worker runnable and assigning priorities. Either race can
+invalidate the workload. The exact interrupt point was not captured.
+Mask IRQs in the runner during setup and restore after the sleep.
+Idle and worker frames still run with interrupts enabled. Assert an
+aligned start, log the observed wait and keep the original 64–66 tick
+limit. The direct roles rerun measured 64 ticks in all six guests
+on each accelerator. Both 12,000-tick stress runs passed.

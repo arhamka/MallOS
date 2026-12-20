@@ -997,3 +997,20 @@ host TCP send queue before each burst was empty, no devices went stale.
 Over seven seconds Core QEMU used 18.14% of one host CPU and 350096 KiB
 RSS, the other five 5.71–7.00% each. This short sample overlapped
 regression work. See build/m6-measure-before.log.
+
+### Boot scheduler regression during launcher verification
+
+KVM roles-check-3 halted at the starvation assertion after fair-service
+counts 410, 400 and 394. The serial evidence is in the local
+build/m6-admission-panic.log. The runner now installs its test threads
+and levels atomically with respect to the tick interrupt and checks
+boost alignment. No scheduling algorithm or acceptance threshold changed.
+The targeted six-VM roles test measured a 64-tick boost wait on all
+twelve boots across TCG and KVM. All 120 permission checks passed per
+run. With make stress the server, workstation and probe markers were
+30.76, 29.72 and 29.87 s on TCG and 28.95, 30.11 and 28.75 s on KVM.
+
+The complete make regression sequence then passed on both accelerators
+(build/m6-reg2-tcg.log and build/m6-reg2-kvm.log). The TCG build matched
+two fresh builds. All boost waits sampled from the regression serial
+logs were 64 or 65.
