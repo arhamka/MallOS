@@ -4,16 +4,16 @@
 #include "permissions.h"
 #include <string.h>
 
-enum screen { HOME, MAP, CAMERAS, ACCESS, CASES, DIRECTORY, POWER, LIGHTS, AUDIO, STOCK, SCREENS };
+enum screen { HOME, MAP, CAMERAS, ACCESS, CASES, DIRECTORY, POWER, LIGHTS, AUDIO, STOCK, ANALYSIS, SCREENS };
 enum action_id { SIGNOUT=20, PREV, NEXT, LEVEL, REGION, FILTER, SEVERITY, MAGNIFY,
     WEST, EAST, NORTH, SOUTH, SEARCH, LOCATE, DETAILS, APPLY, CANCEL, CONFIRM,
     EXPAND, RELATED, REGISTRY, GRID, RANGE, STYLE, SLIDER, SUBMIT, EDIT_RULE, RESUME,
     TEMPLATE_PREV, TEMPLATE_NEXT, ENABLE, DAILY, QUICK, REVIEW, DISMISS,
     NEW_ITEM=55, ALTER_ITEM, ADJUST, RETIRE, EDIT_CONTACT, STOCK_FILTER, OLDER, NEWER, SHOP_TOGGLE,
-    CATEGORY, PLUS, MINUS, ITEM_ID=600,
+    CATEGORY, PLUS, MINUS, REPORT_TYPE, REPORT_ITEM, ITEM_ID=600,
     INPUT_ID=70, DAY_ID=80, PRESET_ID=90, FLOOR_ID=100, SELECT_ID=300, HISTORY_ID=500 };
 enum { ROWS=7, RED=0xff797c, ACTIVE=0x123840 };
-static const char *const titles[]={"Overview","Floor map","CCTV","Doors","Incidents","Shops","Energy","Lighting","PA zones","Inventory"};
+static const char *const titles[]={"Overview","Floor map","CCTV","Doors","Incidents","Shops","Energy","Lighting","PA zones","Inventory","Reports"};
 static const char *const roles[]={"","Administrator","Mall Manager","Security Operator","Facilities","Tenant"};
 static const char *const health[]={"Unknown","Online","Stale","Offline"};
 static const char *const stages[]={"Clear","Open","Acknowledged","Resolved"};
@@ -33,6 +33,7 @@ static unsigned matched[MAX_PLACES+ARCHIVE+1],matches;
 
 static bool permitted(unsigned i) {
     if (i==POWER || i==LIGHTS) return mall.extended && facility_access(client.role,METER);
+    if (i==ANALYSIS) return mall.extended;
     if (i==STOCK) return mall.extended && client.role==TENANT;
     if (i==AUDIO) return mall.extended && facility_access(client.role,SPEAKER);
     return i==CAMERAS ? rights(client.role,CCTV)&VIEW :
@@ -116,9 +117,12 @@ static const char *condition(const struct state *s) {
 }
 static bool critical(const struct state *s) { return s->cause&(FORCED_OPEN|SIGNAL_LOSS|EXCESS_LOAD|BAD_READING); }
 static void reset_form(void);
+static void report_reset(void);
+static unsigned report_device;
 static void route(unsigned page,unsigned id) {
     reset_form();
-    need_activity(page==LIGHTS || page==AUDIO);
+    report_reset();
+    need_activity(page==LIGHTS || page==AUDIO || page==ANALYSIS);
     history_device=span=0;
     item_focus=stock_filter=move_offset=0;
     screen=page;
@@ -570,6 +574,7 @@ static void listing(void) {
 #include "power_view.h"
 #include "controller_view.h"
 #include "stock_view.h"
+#include "report_view.h"
 
 void center_draw(void) {
     view.count=0;
@@ -601,6 +606,7 @@ void center_draw(void) {
     else if (screen==MAP)
         floor_map();
     else if (editing>=EDIT_SHOP) retail_form();
+    else if (screen==ANALYSIS) report_view();
     else if (screen==STOCK) inventory_view();
     else if (screen==POWER) power_view();
     else if (screen==LIGHTS || screen==AUDIO) controller_view();
@@ -648,6 +654,7 @@ static void activate(unsigned a) {
         return;
     }
     switch (a) {
+    case REPORT_TYPE: case REPORT_ITEM: report_action(a); return;
     case STOCK_FILTER: stock_filter=(stock_filter+1)%5; offset=item_focus=0; return;
     case NEWER: move_offset-=3; return;
     case OLDER: move_offset+=3; return;
@@ -676,14 +683,15 @@ static void activate(unsigned a) {
         return;
     }
     switch (a) {
-    case RANGE: span=(span+1)%3; break;
+    case RANGE: offset=0; span=(span+1)%3; break;
     case STYLE: bars=!bars; break;
     case SIGNOUT: sign_out(); break;
     case GRID: grid=!grid; offset=0; break;
     case PREV: offset-=grid ? TILES:ROWS; selected=0; break;
     case NEXT: offset+=grid ? TILES:ROWS; selected=0; break;
-    case LEVEL: level=next_kind(level,FLOOR,0); zone=offset=selected=0; break;
+    case LEVEL: report_device=0; level=next_kind(level,FLOOR,0); zone=offset=selected=0; break;
     case REGION:
+        report_device=0;
         if (!level)
             level=next_kind(0,FLOOR,0);
         zone=next_kind(zone,ZONE,level);

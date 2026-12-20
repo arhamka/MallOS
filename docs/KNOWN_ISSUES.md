@@ -117,3 +117,13 @@ pool of up to 128 MiB. File bytes are checked on read. Writes still mask
 interrupts and flush synchronously. Large unlinks can delay timer service.
 A failed flush requires a reboot to re-establish certainty. The kernel
 does not authenticate disk contents or provide multi-call transactions.
+
+### M6 reporting limits
+
+Reports use the newest 256 operational transitions, 64 movements
+per unit and 360 ten-second energy intervals. A one-hour selection
+can be partial under high activity or after an outage. Snapshot
+reports describe current status. The charts are not daily or monthly
+billing summaries. CSV export is omitted. MallShell has no CAP_FILES
+grant and the workstation volumes are shared across logins. Granting
+unrestricted writes would defeat the existing data separation.

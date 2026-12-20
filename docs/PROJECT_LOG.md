@@ -609,3 +609,10 @@ category and availability filters, product and quantity forms, archive,
 versioned reviews and movement history. Verified four guests on each
 accelerator. Next implement scoped reports, test calculations and
 filters, then integrate overlay navigation and diagnostics.
+
+## Native reports after 5e9a22d
+
+Operational reports now use authenticated activity, snapshot, inventory
+and energy pages. Added shared fixed-point arithmetic tests and GTK
+scenarios. Next finish floor layers, role-specific navigation, management
+and diagnostics, verify under combined load, then complete final gates.

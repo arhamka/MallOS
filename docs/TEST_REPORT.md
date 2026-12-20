@@ -1184,3 +1184,20 @@ restored five and searched for the product. The rendered status was
 amber at four and green after replenishment. Both tenant sessions
 received the private changes. The manager received none. See
 evidence/m6 for the directory, product, movement and alert captures.
+
+## Native reports
+
+Compiled tests/reports.c with clang -std=c11 -Wall -Wextra -Werror
+-fsanitize=address,undefined -Iuser -Ikernel/include. The workstation's
+actual calculation routine included the 20-second boundary, excluded
+older and future times, summed 160000000 watt-ms over the covered
+loads, identified a 7000 W simultaneous peak and excluded the
+incomplete point. The in-memory fixture crosses slot 360. This is
+separate from the on-disk energy recovery test.
+
+Under TCG and KVM, python3 scripts/m6_gui.py reports exercised ten
+operational views, severity, zone, floor, device and period controls.
+The operations capture shows 79 events including the two injected
+incidents. python3 scripts/m6_gui.py inventory also passed again,
+including the three private report types. Operational and inventory
+authorization tests are described above.

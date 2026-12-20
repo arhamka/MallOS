@@ -155,6 +155,13 @@ def inventory(ui,observer,manager):
     keys(lan,ui.node,*"satchel")
     assert "search length=7" in ui.node.log()
     ui.capture("inventory-search")
+    ui.nav(10)
+    ui.capture("stock-report")
+    ui.click(357,164)
+    ui.capture("shortages-report")
+    ui.click(357,164)
+    ui.capture("movement-report")
+    assert "Report kind=12" in ui.node.log()
     ui.nav(5)
     ui.capture("directory")
     ui.click(980,554)
@@ -165,6 +172,44 @@ def inventory(ui,observer,manager):
         assert f"action={op}\n" not in manager.log()
     assert "Inventory synced" not in manager.log()
     print("PASS inventory create, edit, low and replenished, scoped multi-session delivery, search and directory edit",flush=True)
+
+
+def reports(ui,core,sim):
+    lan=ui.lan
+    sim.change("loss",10)
+    lan.until("device=10 event=21",[core])
+    sim.change("peak",116)
+    lan.until("device=116 event=21",[core])
+    ui.nav(10)
+    pause(lan,2)
+    ui.capture("operations")
+    def cycle(kind):
+        ui.click(346,168)
+        assert f"Report kind={kind}\n" in ui.node.log()
+    cycle(1)
+    all_devices=ui.capture("availability")
+    ui.click(720,166)
+    floor=ui.capture("availability-floor")
+    assert region(all_devices,930,321,279,295)!=region(floor,930,321,279,295) or region(all_devices,232,201,154,42)!=region(floor,232,201,154,42)
+    ui.click(872,165)
+    empty=ui.capture("no-data")
+    assert bytes.fromhex("14b8a6") not in region(empty,935,325,270,290)
+    cycle(2)
+    ui.click(1120,166)
+    ui.capture("cctv-report")
+    cycle(3)
+    cycle(4)
+    ui.click(1100,219)
+    ui.click(1100,219)
+    incident=ui.capture("incidents-report")
+    assert bytes.fromhex("fbbf24") in region(incident,576,304,200,136)
+    cycle(5)
+    ui.click(558,165)
+    ui.capture("power-report")
+    for i in range(6,10):
+        cycle(i)
+    ui.capture("stations-report")
+    print("PASS report switching, area, missing data, device, severity and time controls",flush=True)
 
 
 def run(root,scenario):
@@ -189,9 +234,11 @@ def run(root,scenario):
             lan.display=GTK
             node=lan.add("workstation.img")
             lan.until("MallShell secure",[node])
-            login(lan,node,accounts[0 if scenario=="controls" else 4 if scenario=="inventory" else 3])
+            login(lan,node,accounts[0 if scenario in ("controls","reports") else 4 if scenario=="inventory" else 3])
             ui=Screen(lan,node)
-            if scenario=="inventory":
+            if scenario=="reports":
+                reports(ui,core,sim)
+            elif scenario=="inventory":
                 inventory(ui,observer,manager)
             elif scenario=="controls":
                 controls(ui,core,sim,observer)

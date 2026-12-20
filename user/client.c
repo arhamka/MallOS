@@ -102,6 +102,7 @@ static void finish_cycle(void) {
 }
 static bool extension_page(const struct body *b) {
     unsigned count=b->value;
+    if (page) mall.server_time=b->timestamp;
     if (reading==GET_ENERGY) {
         if (count!=AREAS || b->status>=256 || (bucket && !page && b->target>=bucket))
             return false;

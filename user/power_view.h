@@ -23,43 +23,14 @@ static void area_picker(void) {
     button(232,147,170,level ? places[level].name:"All floors",LEVEL,level,false);
     button(412,147,212,zone ? places[zone].name:"All zones",REGION,zone,false);
 }
-struct trend {
-    uint64_t integral;
-    unsigned peak,points,gaps,live,online,total,values[ENERGY_SLOTS],times[ENERGY_SLOTS];
-};
+#include "report_math.h"
 static void aggregate(struct trend *t,unsigned focus) {
     unsigned mask=0;
     for (unsigned i=0;i<AREAS;i++) {
-        unsigned id=BASE_PLACES+1+i*3;
-        if (!in_area(id) || (focus && id!=focus)) continue;
-        mask|=1u<<i;
-        t->total++;
-        if (mall.power.mask&(1u<<i)) {
-            t->live+=mall.power.power[i].watts;
-            t->online++;
-        }
+        unsigned id=BASE_PLACES+1+3*i;
+        if (in_area(id) && (!focus || focus==id)) mask|=1u<<i;
     }
-    if (!mask) return;
-    for (unsigned j=ENERGY_SLOTS;j;j--) {
-        if (j>mall.power.number) continue;
-        unsigned n=mall.power.number-j+1;
-        const struct interval_sample *s=mall.samples+n%ENERGY_SLOTS;
-        if (s->number!=n || s->time>mall.power.time || mall.power.time-s->time>seconds[span]) continue;
-        unsigned watts=0;
-        for (unsigned i=0;i<AREAS;i++) {
-            if (!(mask&s->mask&(1u<<i))) continue;
-            watts+=s->power[i].watts;
-            t->integral+=s->power[i].delta;
-        }
-        // A missing area makes the aggregate point incomplete.
-        if ((s->mask&mask)!=mask) {
-            t->gaps++;
-            continue;
-        }
-        if (watts>t->peak) t->peak=watts;
-        t->times[t->points]=s->time;
-        t->values[t->points++]=watts;
-    }
+    measure_trend(t,&mall,mask,seconds[span]);
 }
 static void chart(const struct trend *t,int x,int y,int width,int h) {
     char buf[48];
