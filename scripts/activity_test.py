@@ -28,7 +28,7 @@ with tempfile.TemporaryDirectory() as tmp:
             lan.until("device=139 event=20 health=1")
     data=inspect(root/"1.raw")
     with LAN(root,100,"activity-") as lan:
-        lan.add("server.img")
+        core=lan.add("server.img")
         lan.until("Core listening")
         with Simulator(root,.25) as sim:
             lan.until("Gateway challenge sent")
@@ -36,5 +36,8 @@ with tempfile.TemporaryDirectory() as tmp:
             lan.until("SERVICE exit=0",nodes)
             assert all("Scoped report pages verified" in n.log() for n in nodes[:4])
             assert "Private reports only" in nodes[4].log()
+            # Replay invalidates previously fresh state exactly once.
+            live=core.log().split("Gateway challenge sent",1)[1]
+            assert "health=2 " not in live and "health=3 " not in live
     assert inspect(root/"1.raw").startswith(data)
     print("PASS persistent report pages, strictly descending cursor, two incident types, five roles, denied and invalid reads")

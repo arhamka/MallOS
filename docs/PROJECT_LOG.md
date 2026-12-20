@@ -625,3 +625,13 @@ Page Up. The keyboard scan filter omitted the extended paging codes.
 Added them and reran both graphical tests on both accelerators. Next
 integrate role-specific dashboards and the administrative registry.
 The full input regression remains part of the final M6 retest.
+
+## Device clock correction after 1441b73
+
+The new administrative read test exposed 53 false stale transitions on
+the KVM reboot path. Serial sequence and CPU timestamps traced them
+to charging journal write delays to the device batch being processed.
+Moved the initial clock baseline to listener readiness and used a single
+monotonic cutoff per sweep. Left command and health thresholds intact.
+Verified replay and real outages on both accelerators. Next finish
+the independently exercised administrative and dashboard checkpoint.

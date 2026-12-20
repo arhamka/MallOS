@@ -1211,3 +1211,23 @@ layer back to Energy. A GTK wheel event moved the shop list seven
 positions and Page Up restored the first page. Checked windowed and
 fullscreen cursor placement, field editing, login and relative PS/2
 fallback. See evidence/m6/m6-map*.png.
+
+## M6 gateway timeout sweep
+
+During a KVM run of scripts/activity_test.py after adding the
+administrative page test, check clients 2 and 3 stopped with status
+95 at the unexpected history rollover assertion. The captured server
+log in build/m6-member/build/kvm/activity-server-1.log had 76 expected
+startup invalidations. Committing the first 53 FRESH transitions took
+long enough that the timeout loop immediately marked those same 53
+devices LATE. A subsequent poll had 117 valid reports and 517 journal
+rows, rising to 530 after draining the queued reports.
+
+After taking one monotonic time at poll entry, both TCG and KVM
+replays in build/m6-sweep showed 76 startup invalidations and zero
+additional stale or offline transitions after the challenge.
+scripts/activity_test.py now asserts that invariant. Reran
+scripts/energy_test.py and scripts/gateway_test.py on both accelerators.
+The deliberately disconnected meter still crossed LATE at 1000 ticks
+and DISCONNECTED at 3000 ticks, then recovered. The M5 gateway checks
+including malformed, duplicate, timeout and recovery cases also passed.

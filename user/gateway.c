@@ -315,7 +315,6 @@ bool field_listener_enabled(void) { return listener>0; }
 void field_start(void) {
     if (!sealed)
         return;
-    started=now();
     for (unsigned i=1;i<=place_count;i++) {
         if (!registered(i) || devices[i].suspended)
             continue;
@@ -331,10 +330,15 @@ void field_start(void) {
     CHECK(n==32);
     listener=call(SOCK_OPEN,0,0);
     CHECK(listener>0 && !call(SOCK_BIND,listener,9000) && !call(SOCK_LISTEN,listener,2));
+    started=now();
 }
 void field_poll(void) {
     if (!listener || gateway_fault)
         return;
+    // A sweep describes the state at entry. Do not charge a device
+    // for the time spent committing the rest of its own report batch,
+    // or let a slow stale transition age every later device in the loop.
+    long sweep=now();
     if (!energy_flush()) {
         gateway_fault=true;
         PRINT("Gateway storage failure");
@@ -382,7 +386,7 @@ void field_poll(void) {
         if (!registered(i) || devices[i].suspended)
             continue;
         struct state *s=devices+i;
-        long age=now()-(channels[i].tick ? channels[i].tick:started);
+        long age=sweep-(channels[i].tick ? channels[i].tick:started);
         if (s->outcome==PENDING && now()>=channels[i].deadline)
             finish(i,UNCERTAIN);
         if (age>=3000 && s->health!=DISCONNECTED)
