@@ -52,8 +52,8 @@ For a separately provisioned default directory, `WORKSTATIONS=N` still
 selects the issuance and launch count. Increasing the launch count
 does not issue keys or alter a sealed registry. Use the matching stop
 target from another terminal in this checkout, Ctrl+C, or close a window.
-The launcher holds an exclusive
-directory lock, watches a private stop request, closes the socket pairs
+The launcher holds an exclusive directory lock, watches a private stop
+request, closes the socket pairs
 and reaps the VMs. The stop command waits for lock release. There is no
 remote control port. Clean shutdown here means stopping the QEMU group.
 The guest filesystem uses synchronous journal commits to recover writes
@@ -66,7 +66,9 @@ that were in progress.
 | `make standalone-station` | Provisioned WS-02 alone for unavailable-server testing |
 | `make run-server`, `make run-workstation` | Original standalone boots with no NIC and separate legacy media |
 | `make launch-test` | Two starts per profile with retained test disks and shutdown checks |
-| `make gui` | Disposable graphical test with five authenticated users and a separate unregistered node |
+| `make gui` | Headless framebuffer test with five authenticated users and a separate unregistered node |
+| `make pointer-test` | GTK mouse accuracy, drag, focus, login, logout, fullscreen and PS/2 fallback on Xvfb |
+| `ACCEL=tcg python3 scripts/launchtest.py --gtk` | Launch six actual GTK windows on Xvfb, sign in all five roles and stop the temporary profile |
 
 Set ACCEL=tcg or ACCEL=kvm on a launch or test command. Auto uses
 accessible KVM, otherwise TCG. Each instance requests 256 MiB. Avoid
@@ -78,6 +80,25 @@ node-specific keys. Keep the whole private directory paired with its
 volumes. There is no automatic key rotation or destructive reset.
 To use a separate development deployment, provision a new directory
 and pass `--directory PATH` to scripts/network.py for both start and stop.
+
+## Pointer and display
+
+Workstation windows use GTK with an integrated absolute pointer and
+the menu bar hidden. The guest receives the position within the
+displayed framebuffer. The host
+pointer disappears over the guest, and the first click can activate a
+control. Move the pointer into the window after boot. Use Ctrl+Alt+F to
+enter or exit fullscreen. The guest stays at 1280 × 720. Its bright
+arrow tip marks the selected pixel even where the arrow turns inward
+at the right and bottom edges. A press and release must land on the
+same enabled button. Drag across text and type to replace the selection.
+
+Use `POINTER=ps2` with either network target or `make run-workstation`
+to exercise the original relative path. The first click grabs input,
+and Ctrl+Alt+G toggles the grab. In this mode judge position by the
+guest tip after capture. Relative motion has no shared host origin.
+A missing VMPort device also leaves PS/2 enabled. Headless tests retain
+relative input. See [test dependencies](../ENVIRONMENT.md#graphical-input-tests).
 
 ## Topology and authority
 

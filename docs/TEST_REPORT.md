@@ -4,16 +4,19 @@ Verified 20 December 2026 on feature/network-authentication, based on the verifi
 M3 commit 6ae71f7. The M3 and M2 sections below are historical evidence.
 For subsystem detail see [M4 verification](#m4-subsystem-verification).
 The [network guide](NETWORK.md) covers running the demonstration.
+See the [post-verification results](#post-verification-launch-profiles)
+for the launcher, pointer and current regression evidence.
 
 ## Acceptance record
 
 Run `make -j8 images`, `make reproducible` and `make regression ACCEL=tcg`.
 Use ACCEL=kvm for the same targets on a KVM host. Run `make stress`
 separately and restore the normal workload with `make -j8 images`.
-The KVM evidence was collected in groups, including targeted reruns.
+For the original M4 gate, KVM evidence was collected in groups,
+including targeted reruns.
 The TCG regression completed as a single invocation. The process
-self-test timing fix was then checked on both accelerators. The final
-guest code checkpoint is 407de79. Timings below are local samples.
+self-test timing fix was then checked on both accelerators. The original
+guest checkpoint was 407de79. Timings below are local samples from that gate.
 
 | Gate | Evidence |
 |---|---|
@@ -78,14 +81,14 @@ local samples that include the capture delay.
 `make reproducible` compared this build and two new clean directories
 with the same toolchain. Both ESPs were read back through mcopy and
 checked byte for byte against the standalone kernel and initrd.
-The kernel is 654,648 bytes and the initrd is 6,635,520 bytes.
+The corrected kernel is 658,864 bytes and the initrd is 6,645,760 bytes.
 
 | File | SHA-256 |
 |---|---|
-| mallos.elf | `bc3e30802656abea43bc1792edeb8d51b5c675b4f0d845a700021e1d4493f7cc` |
-| initrd.tar | `a9971d1b5f75102b079be9e3af69800c5af6e6184f6235e909fb1c603c93597f` |
-| server.img | `2245def6890389b7437c77a5380bbf314f3b5a71d79ce11518c638229795b814` |
-| workstation.img | `c45d81156d0e5e007d64f54fcdf0645e0028904357d5363668bde120c308cf37` |
+| mallos.elf | `2df7f4ccc9676bd960fcdc2f7598cb23f2499e058aa300e8d44e7c8bff6e04a3` |
+| initrd.tar | `386ee59b3c949c7008d2b4bc871a75a907785a806831f3962dd561692787cf0b` |
+| server.img | `344efb93cc69df9e2390d16ed6b0afc4510a0ac0d956dc744529d2128d042ed5` |
+| workstation.img | `46e933fd3c43f1864a83c9b48a52a58910124528cec8d6e1e2eac1a62178f04f` |
 
 # MallOS M3 verification
 
@@ -551,3 +554,94 @@ The six-guest test calls the provision-five, headless-five and stop-five
 targets. The separate GUI run signs in all five roles through MallShell,
 checks five simultaneous server sessions and exercises reauthentication.
 The four-guest default remains available.
+
+### Six graphical guests
+
+The graphical launcher test `python3 scripts/launchtest.py --gtk` passed
+with both `ACCEL=tcg` and `ACCEL=kvm`. This exercised the actual
+`make provision-five`, `make network-five` and `make stop-five` targets
+with a temporary FIVE_DIR. Each workstation negotiated absolute input.
+The harness activated the five GTK windows in turn, clicked both fields,
+typed the issued test credentials and clicked Log in. All five clients
+authenticated with roles 1–5 and synchronized. Both servers reported
+`secure=5 enrolled=5 online=5 sessions=5 stale=0 success=5 failures=0`.
+The six MAC suffixes 01–06 mapped to 10.77.0.1–6. Checks covered the
+per-guest disks, certificates, pins, exclusive launch lock and cleanup.
+The ordinary headless test still boots each size twice.
+
+### Desktop input
+
+`make pointer-test ACCEL=tcg` and `make pointer-test ACCEL=kvm` passed on
+QEMU 8.2.2, Openbox and private Xvfb. The relative path reproduced the
+reported mismatch. With the host at (880, 370), MallShell was still at
+(640, 360). The first click captured input. Moving to (920, 380) advanced
+the guest to (680, 370). This preserved the initial separation. The
+signed delta and Y inversion were correct. Neither host acceleration
+nor a framebuffer pitch error was needed to reproduce the problem.
+
+After the change, both sample locations matched exactly. XFixes saw a
+visible desktop cursor outside GTK, a transparent one over the absolute
+guest and a transparent one after relative capture. The test checked
+14 positions per display mode including a return to the first point.
+At each position the full guest framebuffer had the tip and inner arrow
+pixels at the predicted coordinates. Restoring the first position
+reproduced the entire original frame. The guest stayed at 1280 × 720
+throughout the windowed and 1600 × 900 fullscreen tests.
+
+| Test | TCG | KVM |
+|---|---|---|
+| Centre, four corners, four edge midpoints, mirror thresholds and restoration | Pass in both modes | Pass in both modes |
+| First-click focus, drag selection, typed replacement and masking | Pass in both modes | Pass in both modes |
+| Press, drag off and release, last valid login pixel, successful authentication | Pass in both modes | Pass in both modes |
+| Inactive module, both outside edges of Log out and first inside pixel | Pass in both modes | Pass in both modes |
+| Last primary workstation input sample | 108 key, 90 pointer, 0 dropped | 108 key, 90 pointer, 0 dropped |
+| Explicit PS/2 capture and relative movement | +40, +10 | +40, +10 |
+
+TCG guest captures show [selection](evidence/m4/pointer/selection.png),
+[bottom right](evidence/m4/pointer/corner.png) and
+[pressed navigation](evidence/m4/pointer/logout.png). Guest captures
+exclude the host cursor. Its visibility was measured separately.
+These results do not cover physical displays, WSLg or Wayland.
+
+The first extended Ring 3 drawing probe failed a new assertion. It
+pressed ten pixels beyond the last masked glyph, then measured a
+three-glyph drag from that padding. The caret correctly clamped to 64.
+The corrected test asserts that clamp and computes its endpoint from
+the visible text origin. It selects three characters in reverse, deletes
+them and checks the length and cleared suffix. Both normal probe boots
+and both recovery suites passed after correction.
+
+### Extended boot verification
+
+Separate clean trees ran `make -j6 stress` with 12,000 scheduler ticks
+on TCG and KVM. Both passed the server, interactive workstation,
+invalid-role panic and graphics/storage probe. The normal image
+workload stayed at 1,200 ticks. Local measurements include boot and
+initialization under concurrent host activity.
+
+| Check | TCG | KVM |
+|---|---|---|
+| Normal standalone login ready | 6.98 s | 7.53 s |
+| Extended standalone login ready | 30.55 s | 35.84 s |
+| Standalone keyboard, mouse and paint counters in both runs | 110, 8, 190 | 110, 8, 190 |
+
+### Final correction gate
+
+Launcher checkpoint 33ab0c7 and pointer checkpoint 73556f5 are on
+feature/network-authentication. Both `make regression ACCEL=tcg` and
+`make regression ACCEL=kvm` ran to completion with exit status zero.
+Each covered the standalone and failure boots, storage and database
+replay, network traffic, transport faults, TLS rejection, authentication,
+120 module checks, tenant isolation, session expiry, registry changes,
+audit limits, concurrent service, presence, event replay, both launcher
+sizes and the five-role GUI. A separate unknown station was refused.
+The elapsed times from tenant submission to the administrator's updated
+framebuffer were 0.53 s on TCG and 0.37 s on KVM in this run.
+
+Local logs are in build/tcg and build/kvm as regression-post.txt,
+stress-post.txt, pointer.txt and showcase.txt. The isolated GTK run
+saved serial logs under each accelerator's showcase directory before
+the headless tests reused the live filenames. The file
+`build/repro-post.txt` records the clean-build comparison.
+No QEMU, Xvfb or Openbox process remained after testing. The project
+one-hour soak remains a separate final testing requirement.

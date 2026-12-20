@@ -59,6 +59,15 @@ admin, manager, security, facilities and tenant. Stop this profile with
 `private/`. A three-station registry cannot supply five identities by
 changing the launch count alone. [Launch options](docs/NETWORK.md)
 
+## Pointer controls
+
+Graphical workstations use QEMU GTK absolute input by default. Move
+inside the guest to point, click to place the caret, or drag to select
+text. The arrow tip is the click position, including at the screen
+edges. Ctrl+Alt+F toggles fullscreen. For a relative mouse, launch
+with `make network POINTER=ps2` or `make network-five POINTER=ps2`.
+Click once to capture the pointer and use Ctrl+Alt+G to release it.
+
 ## Standalone boot path
 
 1. [The image builder](scripts/image.py) creates a raw disk containing
@@ -89,7 +98,7 @@ changing the launch count alone. [Launch options](docs/NETWORK.md)
 
 ## Media and test evidence
 
-The interactive launcher creates disks/server.raw and disks/workstation.raw
+The standalone launcher creates disks/server.raw and disks/workstation.raw
 on first use. They survive make clean. The probe and automated recovery
 tests use temporary files. Only attach dedicated virtual images. The OS
 is for simulation and has no control path to life-safety equipment.
@@ -157,7 +166,10 @@ Use `make events` for event replay and rollover, `make audit` for
 authorization and full-volume handling, and `make gui` for framebuffer
 verification. `make networking`, `make security` and `make persistence`
 run grouped checks. `make regression ACCEL=tcg` runs the complete
-bounded suite including launcher lifecycle and five-workstation GUI.
+headless suite including launcher lifecycle and five-workstation GUI.
+With the [additional X11 packages](ENVIRONMENT.md), run
+`make pointer-test ACCEL=tcg` and
+`ACCEL=tcg python3 scripts/launchtest.py --gtk` for actual GTK input.
 Repeat with ACCEL=kvm on a KVM host. `make reproducible` compares
 the local build with two independent clean builds. Run the longer
 scheduler stress separately. The project-wide one-hour soak is deferred.

@@ -138,14 +138,42 @@ See [the M3 ABI](SYSCALLS.md) for limits and return values.
 
 ## Native graphics and MallUI
 
-The same kernel boots both roles. Core Server retains the M2 screen and
-periodically reports driver and service state over serial. After init
+The same kernel boots both roles. Standalone Core retains the M2
+screen and reports driver and service state over serial. A provisioned
+Core displays the M4 diagnostics. After init
 exits and the core snapshot is displayed, the workstation supervisor
 starts /boot/bin/shell.elf at CPL 3. User code allocates and owns the
 back buffer. The kernel validates dirty rectangles and copies scanlines
 via the direct map. No raw framebuffer mapping is shared. The input
 loop restores a small saved cursor patch, redraws changed controls and
 presents the cursor again. It sleeps two ticks on an empty FIFO.
+
+### Workstation pointer
+
+The legacy i8042 path integrates signed deltas from the framebuffer
+centre, inverts the PS/2 vertical axis and clamps to visible pixels.
+It adds no acceleration. A host position before capture has no absolute
+relationship to that centre. Graphical launchers enable Q35 VMPort on
+workstations and leave GTK's redundant cursor off. The kernel probes the
+version and device ID after PS/2 setup. The Ring 0 VMMouse driver drains
+four-word reports on auxiliary notifications, bounded by the 1,024-word
+queue. The PS/2 bytes signal pending reports in this mode. They never
+add a second displacement. A missing device or invalid queue status
+leaves or restores the relative path. The keyboard and user ABI are
+unchanged. The implementation follows the QEMU 8.2.2
+[GTK motion handler](https://github.com/qemu/qemu/blob/v8.2.2/ui/gtk.c#L882-L948)
+and [VMPort mouse](https://github.com/qemu/qemu/blob/v8.2.2/hw/i386/vmmouse.c).
+
+GTK removes window margins and display scaling before normalizing each
+axis using the full surface extent. MallOS rounds
+`(value * extent + 32767) / 65535` using integer division and clamps to
+`extent - 1`. The resulting event coordinates drive both the tip and
+half-open widget bounds. The 9 × 18 arrow mirrors inward as needed.
+The renderer, save-under buffer and dirty rectangle share the same
+bounds. Selection uses glyph advances and the current horizontal scroll
+origin. Password selection always uses the mask width.
+
+### Drawing and controls
 
 user/graphics.c provides clipped surfaces, lines, fills, borders, glyphs
 and alpha masks. The four ASCII faces in assets/atlas were rasterized

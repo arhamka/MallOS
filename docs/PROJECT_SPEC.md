@@ -989,7 +989,7 @@ bitmap/TrueType fonts (stb_truetype), PNG/JPEG decoding (stb_image)</td>
 </tr>
 <tr class="even">
 <td colspan="2"><strong>Input</strong></td>
-<td>PS/2 keyboard and mouse</td>
+<td>PS/2 keyboard and mouse with optional QEMU VMMouse absolute input</td>
 <td>USB HID (xHCI)</td>
 <td>PS/2 emulation is simple and available in QEMU. USB is a future
 enhancement for physical hardware.</td>
@@ -1490,9 +1490,9 @@ simulated devices.
   implementing full RTSP/ONVIF client stacks inside MallOS is out of
   scope.
 
-- Single-core operation; no power management; PS/2 input only; no
-  wireless networking; no GPU acceleration; limited hardware driver
-  coverage, so physical-hardware boot is best effort.
+- Single-core operation with PS/2 input and optional QEMU VMMouse
+  integration. Power management, wireless networking and GPU acceleration
+  are out of scope. Physical-hardware boot is best effort.
 
 - The security design has not been independently audited. A custom OS
   has a far smaller track record than mature operating systems and is

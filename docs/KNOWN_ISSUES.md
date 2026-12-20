@@ -28,9 +28,16 @@
   volume fails closed and needs operator recovery. No automatic archive,
   trusted external hash anchor, rollback protection or disk encryption
   is present. See [MallDB](DATABASE.md).
-- Automated graphics use QEMU monitor input and framebuffer reads.
-  Interactive windows require GTK and a graphical session. The final
-  one-hour soak and future simulated device load are outstanding.
+- `make network` opens four VMs. Five roles at once require the
+  [six-VM profile](NETWORK.md#choose-a-group) and its own credentials.
+  An existing three-workstation registry cannot enroll two additional
+  keys just by changing the VM count.
+- GTK absolute pointer tests cover QEMU 8.2.2 on X11 with a native
+  window and 125% fullscreen scaling. Physical monitors, WSLg, Wayland
+  and mixed-DPI desktops were not independently exercised. The PS/2
+  fallback uses relative capture and cannot align two independent
+  pre-grab positions. The headless regression keeps this fallback.
+- The final one-hour soak and future simulated device load are outstanding.
 
 # Historical M3 scope and limitations
 

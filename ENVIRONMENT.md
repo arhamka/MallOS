@@ -11,12 +11,33 @@ sudo apt-get install make clang lld llvm nasm mtools python3 python3-cryptograph
 ```
 
 Use Python 3.12 and a toolchain with llvm-ar and llvm-objcopy. QEMU
-GTK is optional for automated testing. The LAN uses Unix socketpairs,
+GTK is optional for the headless regression suite. The LAN uses Unix socketpairs,
 signal handling, advisory directory locks and Linux /proc for the
 launcher cleanup test. KVM requires host access to /dev/kvm. Select
 ACCEL=tcg for an unprivileged alternative. Scripts create sparse data
 volumes and need a writable temporary directory. Avoid running several
 full suites simultaneously. See [the launcher guide](docs/NETWORK.md).
+
+### Graphical input tests
+
+Install the QEMU GUI package above and these additional Ubuntu packages
+to verify desktop capture and scaled pointer coordinates.
+
+```sh
+sudo apt-get install xvfb xauth openbox xdotool libxfixes3
+make pointer-test ACCEL=tcg
+ACCEL=tcg python3 scripts/launchtest.py --gtk
+```
+
+Repeat with `ACCEL=kvm` where available. Tests start their own authenticated
+1600 × 900 Xvfb desktop, use Openbox and XTEST through xdotool and inspect
+cursor opacity through XFixes. They do not drive the operator's desktop.
+Xvfb needs Linux abstract Unix sockets, XKB data and xkbcomp. The local
+verification used QEMU 8.2.2 and Ubuntu packages for Xvfb 21.1.12,
+xdotool 3.20160805.1 and Openbox 3.6.1. Those test dependencies were
+extracted in an ignored build directory with the XKB tool path relocated
+for the unprivileged run. Normal package installation uses the system
+paths. No graphical session is needed for either test.
 
 ## Initial environment audit (historical)
 

@@ -4,6 +4,13 @@ Keep feature/network-authentication separate from main. M5 is outside
 the current authorization. Retain the M1, M2, M3 and M4 checkpoints and
 use the M4 [verification guide](TEST_REPORT.md) before dependent work.
 
+For a live five-role demonstration use `make network-five` after
+one-time `make provision-five`. Keep the smaller default on its own
+media. After input or launcher changes run both [desktop tests](../ENVIRONMENT.md#graphical-input-tests)
+on TCG and accessible KVM alongside the headless regression. Before
+claiming coverage on other hosts, repeat the edge and drag checks in
+their native compositor, especially with mixed monitor scaling.
+
 The first proposed M5 task is to define the simulated device gateway
 contract and restricted second network. Specify device identity, allowed
 telemetry, routing, fault states, Core-only command authorization and

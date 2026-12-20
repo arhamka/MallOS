@@ -361,5 +361,34 @@ The lightweight default requests three clients. The original GUI test
 issued a separate five-client fixture. A saved three-client deployment
 cannot be expanded by changing its launch count. Added an independent
 six-guest profile so existing state stays intact. TCG and KVM passed
-both launcher sizes and the five-role integration test. Next verify
-host cursor behavior against the displayed MallUI hotspot.
+both launcher sizes and the five-role integration test. Checkpoint
+33ab0c7 preserves the original deployment and adds private-five/.
+
+### M4 post-verification pointer and graphical launch, 20 December 2026
+
+The GTK relative mouse reproduced two origins before capture. A 40 by
+10 movement retained the initial 240 by 10 separation. The arrow also
+clipped to a single pixel at the lower-right corner. Added an optional
+Ring 0 VMMouse driver and enabled it on interactive Q35 workstations.
+GTK maps the host viewport to the source image. MallOS converts each
+absolute sample once and shares that point between drawing and input.
+The arrow turns inward at the edges. Click placement and drag selection
+use the same glyph advances as the text and password renderers.
+
+The new reverse-selection guest probe initially measured from the
+padding beyond the last glyph. Corrected its expected endpoint and
+verified both clamping and deletion. The original keyboard, mouse and
+PS/2 injection checks remain active. On both accelerators, virtual
+desktops verified native and scaled fullscreen accuracy, host pointer
+visibility, login and logout boundaries and the explicit fallback.
+The real six-window launch delivered five synchronized roles without
+a failed login in either run. Temporary accounts and disks were used.
+The [test report](TEST_REPORT.md#post-verification-launch-profiles)
+includes the results, screenshots and test commands.
+
+Checkpoint 73556f5 passed the complete regression and extended scheduler
+tests on TCG and KVM. The normal build matched two clean builds and
+both EFI image payloads matched the compiled files. All test VMs and
+private display processes exited. The [network guide](NETWORK.md) covers
+the next demonstration. M5 and merging to main remain outside this
+correction.

@@ -279,10 +279,20 @@ without explicit authorization. The final one-hour soak is still required.
 
 ## 19. Verified M4 boundary
 
-M4 guest code is checkpointed at 407de79 on feature/network-authentication.
+The original M4 guest code is checkpointed at 407de79 on feature/network-authentication.
 Use docs/TEST_REPORT.md for evidence and docs/NETWORK.md for isolated
 execution. Preserve both no-NIC and networked boots. Recheck changes
 with make regression on TCG and accessible KVM, plus make reproducible.
 Use disposable test media and keep private provisioning material out of
 Git. Preserve the project-wide one-hour soak. No merge or M5 work is
 authorized by this checkpoint.
+
+## 20. M4 post-verification corrections
+
+The user authorized the launch and pointer corrections on the same
+feature branch. Preserve the four-VM default and separate six-VM
+profile (33ab0c7) and the integrated GTK pointer with PS/2 fallback
+(73556f5). Keep private/ and private-five/ out of Git and use disposable
+test volumes. After launcher or input changes, supplement the regression
+suite with the graphical tests in ENVIRONMENT.md under TCG and available
+KVM. The milestone boundary, final soak and merge restrictions still apply.
