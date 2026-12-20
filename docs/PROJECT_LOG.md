@@ -461,3 +461,27 @@ preserved the issued audit prefixes. The [test report](TEST_REPORT.md#m5-verific
 contains timings, resource samples, screenshots, recovery evidence
 and reproduction guidance. Temporary test groups stopped and the
 duplicate build trees were removed. No merge or M6 work was performed.
+
+## M6 entry from 0faaa9e
+
+The clean main checkout, feature/mall-operations and v0.5.0-m5 all
+resolved to 0faaa9e. Created feature/complete-mall-operations there.
+The original DOCX and PROJECT_SPEC sections 12, 13 and 20 govern
+authorization, functions and demonstration scope. The M6 assignment
+additionally requires independent workstation lifecycle first.
+
+Reproduced the failure on a fresh disposable four-guest GTK group in
+Xvfb/Openbox under TCG. All guests were direct children of the Python
+launcher. Alt+F4 on the verified WS-02 window caused EOF in LAN.pump.
+Unexpected port closure unwound the LAN ExitStack. Its callbacks sent
+SIGTERM to the three surviving QEMU children. The launcher exited 1
+with no survivors. The database verified at 182 records. Independently,
+the launch loop also exits on any zero child status and raises on any
+other exit after readiness. There is no external switch process,
+shell wait-any or PID file. The relay runs in the launcher and the
+simulator is a managed thread. A guest TCP outage alone leaves the
+QEMU socketpair and process intact.
+
+Completed M5 baseline on TCG and KVM with the issued-profile test
+correction recorded in TEST_REPORT.md. No guest or profile changes.
+Next implement independent launcher lifecycle.

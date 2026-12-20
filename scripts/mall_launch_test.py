@@ -6,6 +6,7 @@ import tempfile
 import time
 from accounttest import snapshot
 from database import inspect
+from incident_test import fault_event
 from provision import issue
 from scenario import send
 
@@ -45,7 +46,7 @@ def exercise(tmp,source,count):
     rows=inspect(disk)
     assert rows.startswith(old) and rows[24::256].count(18)==115 and not (root/".field").exists()
     log=(Path("build")/os.getenv("ACCEL","auto")/"live-server-1.log").read_text()
-    assert "device=10 event=21" in log and "device=11 event=21" in log
+    assert fault_event(old,log,10,1) and fault_event(old,log,11,5)
     assert log.count("Gateway challenge sent")>=2 and "Gateway storage failure" not in log
     print(f"PASS {count} guests, scenario controls, simulator restart, preserved {len(old)//256} records and cleanup")
 

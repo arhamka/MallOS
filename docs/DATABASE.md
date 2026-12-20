@@ -107,3 +107,33 @@ The system never rotates or truncates history. A failed append prevents
 publication, and a failed device persistence operation stops gateway
 processing. Recovery requires a fresh mount. Import is forward-only
 for old binaries. Preserve a pre-upgrade snapshot if rollback is needed.
+
+## M6 backup and migration procedure
+
+Before a schema change, stop the selected deployment with `make stop`
+or `make stop-five`. Wait for the launcher to release the profile lock.
+Finish any pending account publication first. Back up the entire stopped
+profile in a private directory outside Git. This includes every disk,
+identity bundle, authority, account verifier and handout. Protect the
+backup as private key material. Repeat with the other profile separately.
+
+```sh
+umask 077
+profile=private
+backup=$(mktemp -d "$HOME/mallos-backup.XXXXXXXX")
+flock -n "$profile" cp -a --sparse=always "$profile" "$backup/" &&
+    diff -qr "$profile" "$backup/$profile"
+```
+
+Keep the verified backup offline. Test upgrades on a second private copy
+of that backup first. Retain the original node numbers and launch with
+the matching station count. Before and after, use scripts/database.py
+inspect() on the stopped Core disk to verify filesystem checksums, record
+order and the hash chain. Compare the complete old byte prefix. Restart
+the upgraded copy and check that registration records are not duplicated.
+A pending filesystem journal requires guest recovery on a copy first.
+Do not run an older binary against upgraded data. If migration fails,
+preserve the failed copy and its logs, create another working copy from
+the complete backup and run that with the matching M5 build. Never mix
+generations of keys or disks, reissue identities or overwrite a newer
+audit trail. Do not run two copies of a profile simultaneously.

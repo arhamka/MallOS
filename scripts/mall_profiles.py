@@ -6,6 +6,7 @@ from pathlib import Path
 
 from accounttest import snapshot,submit
 from database import inspect
+from incident_test import fault_event
 from desktop import desktop,mouse
 from gui import LAN,shot,count,pause,region
 from provision import issue
@@ -61,14 +62,15 @@ def run(root,source,n):
 
             click(92,205)
             lan.until("Center page=1",[security])
+            before=len(server.log())
             sim.change("loss",10)
-            lan.until("source=10 action=21",[security])
-            if n==5:
-                lan.until("source=10 action=21",nodes[:3])
+            while not (event:=fault_event(old,server.log()[before:],10,1)):
+                lan.pump()
+            lan.until(event,nodes[:3] if n==5 else [security])
             pause(lan,1)
             for i in (3,4):
                 scoped=nodes[i%n].log().split(f"MallShell authenticated role={i+1}")[-1]
-                assert "source=10 action=21" not in scoped and "state device=10 " not in scoped
+                assert "source=10 action=" not in scoped and "state device=10 " not in scoped
             shot(lan,security,f"m5-load-{n}")
             click(92,260)
             lan.until("Center page=2",[security])
@@ -93,8 +95,10 @@ def run(root,source,n):
             sim.change("offline",12)
             transition(20,2,before)
             assert not stripe("stale")
-            transition(21,3,before)
-            lan.until("source=12 action=21",[security])
+            while not (event:=fault_event(old,server.log()[before:],12,0,3)):
+                lan.pump()
+            lan.until(event,[security])
+            transition(int(event.split("=")[-1]),3,before)
             assert not stripe("offline")
             before=len(server.log())
             sim.change("online",12)

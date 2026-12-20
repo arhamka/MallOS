@@ -1,4 +1,26 @@
-# M5 handoff
+# M6 handoff
+
+Work only on feature/complete-mall-operations from 0faaa9e. M5 was
+already on main. Keep both private profiles stopped during copy tests.
+Use the commands in ENVIRONMENT.md with the local Xvfb environment
+where needed. See PROJECT_LOG.md for the GTK reproduction and
+DATABASE.md for the offline backup procedure.
+
+1. Verified the issued profiles with existing open incidents. Tested both
+   zero and nonzero incident prefixes. Never change an issued disk to
+   obtain a clean test fixture.
+2. Correct workstation lifecycle, verify GTK closure, restart, duplicate
+   rejection, unaffected peers, Core-only group shutdown, network loss
+   and recovery at both sizes under TCG and KVM. Checkpoint separately.
+3. Extend the versioned catalog and migration. Follow with gateway,
+   energy and history, light commands and UTC schedules, simulated PA,
+   shop data, atomic private inventory, scoped protocol and events,
+   incident handling, reports, native views, overlays and diagnostics.
+4. Verify all demonstration scenarios A through L, capture QEMU evidence
+   and complete security, load, recovery and regression checks before
+   accepting any M6 milestone claim. No merge or M7 work.
+
+# Historical M5 handoff
 
 The active branch is feature/mall-operations. Its base is the verified
 M4 checkpoint c26ff53, also the tip of main and feature/network-authentication

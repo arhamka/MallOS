@@ -328,3 +328,15 @@ modes and the M5 simulator modes. Run tests only on disposable copies.
 Never expose device controls on the workstation network. Keep the
 one-hour reliability soak and scheduler comparison for final project
 testing. Do not merge or start M6 without explicit authorization.
+
+## 24. M6 authorization
+
+The user authorized M6 on feature/complete-mall-operations from
+0faaa9e, already shared by main, feature/mall-operations and v0.5.0-m5.
+Preserve the issued profiles and use disposable copies for all tests.
+Verify the M5 baseline, then verify and checkpoint independent GTK
+workstation lifecycle on TCG and available KVM before changing the
+mall modules. Keep the device segment isolated. Only fictional devices
+are eligible. Exclude every life-safety function. Follow the proposal
+permission matrix and require Core-enforced tenant isolation. Preserve
+session recovery notes in docs/NEXT_STEPS.md. No merge or M7 work.

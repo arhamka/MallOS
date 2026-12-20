@@ -962,3 +962,38 @@ build/m5-finish-{tcg,kvm}.log and build/m5-profiles-{tcg,kvm}.log.
 The initial KVM integration log ends at the partial-line failure.
 The finish logs contain the corrected synchronization and remaining
 checks. The project-wide one-hour soak is still outstanding.
+
+## M6 entry checks on M5 guest revision 0faaa9e
+
+Ran the ENVIRONMENT.md M5 sequence on TCG and host KVM using separate
+build trees. Scheduler stress, regression including GUI, pointer-test,
+account-test and launchtest.py --gtk passed on both. The M5 integration
+components passed through m5-gui. mall-launch-test failed for the issued
+six-guest profile on both. Its 384-record prefix already included open
+incidents 360 and 364. The simulator caused state changes at 495 and
+497 on those cases, correctly suppressing duplicate opens. Updated the
+test oracle to require either a new case at the transition sequence
+or the exact outstanding case from the prefix. Matched new scoped events
+by sequence in mall_profiles.py. Both previously failing launcher runs
+then passed including simulator restart and intact 158/384 record prefixes.
+
+| 250 ms / five roles | Reports | Frames | Input drops | Rejected |
+|---|---:|---:|---:|---:|
+| TCG four | 6891 | 3127 | 0 | 0 |
+| TCG six | 7359 | 3344 | 0 | 0 |
+| KVM four | 6424 | 2914 | 0 | 0 |
+| KVM six | 6840 | 3105 | 0 | 0 |
+
+Each build agreed with two fresh builds. Both produced server image
+SHA-256 b3e21e5169f32fb4c420efc1b1036d9d43de5929341947a864ea603fbee1a487
+and workstation image 0f6921023552ca414443151d715b4ddbfe0623b5d1dc78d6918602ccee1c6cf2.
+Local logs are build/m6-base-{tcg,kvm}.log and build/m6-resume-{tcg,kvm}.log.
+
+In a separate six-guest TCG sample with five TLS peers at the login
+screen, the first 52 transitions took 2093 ms from simulator startup.
+Ten alternating loss/restore injections reached the Core serial log
+in 51–112 ms. Maximum camera 10 sample interval was 256 ms, sampled
+host TCP send queue before each burst was empty, no devices went stale.
+Over seven seconds Core QEMU used 18.14% of one host CPU and 350096 KiB
+RSS, the other five 5.71–7.00% each. This short sample overlapped
+regression work. See build/m6-measure-before.log.
