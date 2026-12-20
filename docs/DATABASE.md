@@ -31,6 +31,18 @@ or separate files without adding filesystem nodes per product or
 event. An otherwise empty pool holds at most 524,288 records. There is
 no automatic deletion of audit history. Plan archival before exhaustion.
 
+## Development account changes
+
+A sealed database ignores edits to the initial handout and bootstrap.
+The [offline update tool](../scripts/update_accounts.py) uses a staged
+server and the regular append path for five ACCOUNT records under
+operation 10. The old record prefix must match byte for byte before
+publication. The launcher refuses a profile with an unfinished
+publication. Each file replacement uses a same-filesystem rename.
+A rerun completes outstanding replacements before rechecking the
+current credentials. Publication is recoverable per profile, with
+no distributed atomic commit across the two directories.
+
 ## Audit reads and authorization
 
 QUERY GET_AUDIT uses the requested positive record number in after.

@@ -6,7 +6,9 @@ use the M4 [verification guide](TEST_REPORT.md) before dependent work.
 
 For a live five-role demonstration use `make network-five` after
 one-time `make provision-five`. Keep the smaller default on its own
-media. After input or launcher changes run both [desktop tests](../ENVIRONMENT.md#graphical-input-tests)
+media. Use `make update-accounts` for [local password changes](NETWORK.md#development-passwords).
+Keep operator handouts private. Verify account changes with
+`make account-test` on TCG and accessible KVM. After input or launcher changes run both [desktop tests](../ENVIRONMENT.md#graphical-input-tests)
 on TCG and accessible KVM alongside the headless regression. Before
 claiming coverage on other hosts, repeat the edge and drag checks in
 their native compositor, especially with mixed monitor scaling.

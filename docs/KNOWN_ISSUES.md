@@ -16,6 +16,13 @@
   expire after 90 days. Enrollment changes enable or revoke pre-issued
   identities. There is no online CA, automatic rotation or independent
   security assessment.
+- Shared demonstration passwords are confined to isolated development.
+  They depend on ignored local input and cannot be recovered from Git.
+  Updating a sealed profile needs its current administrator credential,
+  enrolled WS-02, an intact database, sufficient journal space and
+  temporary space for a server disk copy. Stop both groups first.
+  [Recovery instructions](NETWORK.md#development-passwords) cover an
+  interrupted publication.
 - Account edits, registry administration and redacted audit reads use
   MallProto. The landing pages display permissions and events. Planned
   routes are disabled. The event feed holds five rows and resumes from

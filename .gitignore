@@ -5,6 +5,7 @@ __pycache__/
 /disks/
 /private/
 /private-five/
+/.demo-accounts
 *.node
 *.pem
 *.key

@@ -292,6 +292,11 @@ HELLO must name the certificate-derived peer ID. A second active
 connection with the same ID is refused. Correlations must increase
 within each direction of request flow. The test-only check profile is
 an independent Ring 3 TLS client with no listener or file authority.
+It also serves as the temporary maintenance client for [development
+password rotation](SECURITY.md#development-password-rotation). The host
+stages verifiers on a server copy. Only Core can publish account records
+through its existing journaled append path. No workstation receives the
+hash set. A normal boot cannot use the new maintenance operation.
 
 ## Native workstation path
 

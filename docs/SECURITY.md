@@ -48,9 +48,11 @@ are bounded. The adapter sends close_notify on orderly shutdown and
 clears the connection state on release. See ARCHITECTURE.md for entropy
 and clock assumptions. Code and licenses are pinned under vendor/crypto.
 
-The issuer generates unique 16-byte salts and synthetic development
-passwords. Only private/accounts.txt contains the initial passwords.
-It is a mode 0600 operator handout. Do not attach it to a VM. The
+The issuer generates independent 16-byte salts and uses either random
+passwords or the ignored, mode 0600 `.demo-accounts` file. Each profile
+has its own private accounts.txt operator handout. Keep it on the host.
+Short, shared demonstration passwords are suitable only for isolated
+simulation. Never reuse them elsewhere. The
 server-only accounts.bin holds hashes computed using Argon2id with
 19 MiB (19,456 KiB), two passes, one lane and a 32-byte output. This
 fits a 256 MiB VM and follows the [OWASP parameter guidance](https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html).
@@ -94,6 +96,30 @@ name and password re-entry in secret. Target is the existing user ID,
 value holds the role in the low byte and enabled in bit 8, and after is
 the shop ID. An admin cannot edit their own account through this path.
 A successful change invalidates sessions for the affected account.
+
+## Development password rotation
+
+For a sealed server, the offline operator starts a disposable copy of
+the server disk and a maintenance client using the existing WS-02
+certificate. The host supplies a staged MPW1 batch through the
+server-only BOOTSTRAP interface in place of the ordinary bootstrap.
+Each entry contains the account name, previous verifier, fresh salt
+and new verifier. A normal boot supplies no such batch. The staged
+client receives only the current administrator login through a
+temporary, owner-only fixture. The client connects over pinned mTLS,
+signs in and confirms its password for every APPLY_VERIFIER command.
+A network request cannot supply a replacement verifier.
+
+The server checks the name and previous verifier, requires an enabled
+target, rejects reused account salts and commits an ACCOUNT record.
+It preserves the existing role, shop, status and lockout state. Normal
+successful administrator login updates the login time and clears any
+previous failed attempts. The administrator rotates last, invalidating
+the confirming session. Its follow-up request with that token must fail.
+Only a verified batch with the complete prior record prefix, five
+administrator changes and no enrollment edits can be published.
+Authorization, enrollment and login policies also apply to maintenance.
+The host remains trusted as described above.
 
 ## Administrative enrollment
 

@@ -4,6 +4,9 @@ import hashlib
 import os
 from pathlib import Path
 import struct
+import ctypes
+import secrets
+import string
 
 from cryptography import x509
 from cryptography.hazmat.primitives import hashes, serialization
@@ -42,36 +45,63 @@ def write_secret(path, data):
         out.write(data)
 
 
-def accounts(root, idle=300, lifetime=1800):
-    """Store only Argon2id hashes and salts in the server bootstrap file."""
-    import ctypes
-    import secrets
-    import string
-    lib = ctypes.CDLL("libargon2.so.1")
-    fn = lib.argon2id_hash_raw
+NAMES = ("admin", "manager", "security", "facilities", "tenant", "disabled")
+HEADER = struct.Struct("<4I")
+ACCOUNT = struct.Struct("<32s16s32s4I2Q")
+
+
+def read_handout(path, names=NAMES):
+    if (path.is_symlink() or not path.is_file() or path.stat().st_uid != os.getuid()
+            or path.stat().st_mode & 0o077 or path.stat().st_nlink != 1):
+        raise ValueError(f"Expected a private, owner-only credential file at {path}")
+    entries = {}
+    for line in path.read_bytes().splitlines():
+        fields = line.split()
+        if len(fields) != 2 or any(not 33 <= byte <= 126 for field in fields for byte in field):
+            raise ValueError("Expected a username and a printable ASCII password per line")
+        name,password = (field.decode("ascii") for field in fields)
+        if name not in names or name in entries or len(password)>63:
+            raise ValueError("Unexpected account, duplicate name or invalid password length")
+        entries[name] = password
+    if set(entries) != set(names):
+        raise ValueError("Incomplete account list")
+    return entries
+
+
+def handout(entries):
+    return "".join(f"{name} {entries[name]}\n" for name in NAMES).encode("ascii")
+
+
+def verifier(password,salt):
+    fn = ctypes.CDLL("libargon2.so.1").argon2id_hash_raw
     fn.argtypes = [ctypes.c_uint32]*3 + [ctypes.c_void_p, ctypes.c_size_t]*3
     fn.restype = ctypes.c_int
-    names = ("admin", "manager", "security", "facilities", "tenant", "disabled")
-    rows = struct.pack("<4I", 0x31434341, idle, lifetime, len(names))
-    credentials = []
-    for i, name in enumerate(names):
-        password = "".join(secrets.choice(string.ascii_lowercase) for _ in range(14))
+    digest = ctypes.create_string_buffer(32)
+    secret = password.encode("ascii")
+    if len(salt)!=16 or fn(2,19456,1,secret,len(secret),salt,16,digest,32):
+        raise RuntimeError("Argon2id provisioning failed")
+    return digest.raw
+
+
+def accounts(root, idle=300, lifetime=1800, credentials=None):
+    """Store only salted Argon2id verifiers in the server bootstrap file."""
+    entries = dict(credentials or {})
+    rows = HEADER.pack(0x31434341, idle, lifetime, len(NAMES))
+    for i, name in enumerate(NAMES):
+        if name not in entries:
+            entries[name] = "".join(secrets.choice(string.ascii_lowercase) for _ in range(14))
         salt = secrets.token_bytes(16)
-        digest = ctypes.create_string_buffer(32)
-        if fn(2, 19456, 1, password.encode(), len(password), salt, 16, digest, 32):
-            raise RuntimeError("Argon2id provisioning failed")
         role = i+1 if i < 5 else 3
-        rows += struct.pack("<32s16s32s4I2Q", name.encode(), salt, digest.raw, role,
-                            1 if role == 5 else 0, int(i != 5), 0, 0, 0)
-        credentials.append(name + " " + password)
+        rows += ACCOUNT.pack(name.encode(),salt,verifier(entries[name],salt),role,
+                             int(role==5),int(i!=5),0,0,0)
     write_secret(root/"accounts.bin", rows)
-    write_secret(root/"accounts.txt", ("\n".join(credentials)+"\n").encode())
+    write_secret(root/"accounts.txt", handout(entries))
 
 
-def issue(root, count=3, scenario=None, idle=300, lifetime=1800):
+def issue(root, count=3, scenario=None, idle=300, lifetime=1800, credentials=None):
     if not 1 <= count < LIMIT:
         raise ValueError("Choose 1 to 31 workstations")
-    accounts(root, idle, lifetime)
+    accounts(root, idle, lifetime, credentials)
     ca = identity("MallOS Development Root")
     name = "wrong.internal" if scenario == "name" else "core.internal"
     server = identity(name, ca, server=True)
@@ -106,6 +136,8 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("directory", type=Path)
     parser.add_argument("--workstations", type=int, default=3)
+    parser.add_argument("--credentials",type=Path)
     args = parser.parse_args()
+    entries = read_handout(args.credentials,NAMES[:5]) if args.credentials else None
     args.directory.mkdir(mode=0o700, parents=True)
-    issue(args.directory, args.workstations)
+    issue(args.directory, args.workstations, credentials=entries)

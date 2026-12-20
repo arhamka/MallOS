@@ -4,6 +4,7 @@ Verified 20 December 2026 on feature/network-authentication, based on the verifi
 M3 commit 6ae71f7. The M3 and M2 sections below are historical evidence.
 For subsystem detail see [M4 verification](#m4-subsystem-verification).
 The [network guide](NETWORK.md) covers running the demonstration.
+See the [development account tests](#development-account-tests) for the most recent changes.
 See the [post-verification results](#post-verification-launch-profiles)
 for the launcher, pointer and current regression evidence.
 
@@ -86,9 +87,9 @@ The corrected kernel is 658,864 bytes and the initrd is 6,645,760 bytes.
 | File | SHA-256 |
 |---|---|
 | mallos.elf | `2df7f4ccc9676bd960fcdc2f7598cb23f2499e058aa300e8d44e7c8bff6e04a3` |
-| initrd.tar | `386ee59b3c949c7008d2b4bc871a75a907785a806831f3962dd561692787cf0b` |
-| server.img | `344efb93cc69df9e2390d16ed6b0afc4510a0ac0d956dc744529d2128d042ed5` |
-| workstation.img | `46e933fd3c43f1864a83c9b48a52a58910124528cec8d6e1e2eac1a62178f04f` |
+| initrd.tar | `3f2c06f6bd95b3adcc6d6b91a5ff6611d128b3eb4d8aa77a1b375eb48c6d2282` |
+| server.img | `c5507f8a04033429d61b9e89e25c9af8770ae19debf0c3d54ccab3861e9fbdd9` |
+| workstation.img | `4ab316a8fbccc1e51a7dd43d3f73344f63b6b83c8ad156487d95e0d4934a7fb1` |
 
 # MallOS M3 verification
 
@@ -645,3 +646,57 @@ the headless tests reused the live filenames. The file
 `build/repro-post.txt` records the clean-build comparison.
 No QEMU, Xvfb or Openbox process remained after testing. The project
 one-hour soak remains a separate final testing requirement.
+
+## Development account tests
+
+On 20 December 2026, the maintenance client authenticated through an
+existing WS-02 identity on a staged copy of the four-guest server.
+All 147 prior records matched byte for byte. The server appended 11
+records, ending at 158. These covered startup, connection, sign-in,
+five ACCOUNT mutations, session revocation, refusal of the old token
+and disconnect. The six-guest deployment had no server disk yet, so
+only its bootstrap and operator handout changed. The first real launch
+will still create its volumes normally.
+
+Independent comparisons verified the original CA files, all ten node
+bundles and three existing workstation volumes. Both disabled rows
+remained unchanged. All twelve account salts differed. The ten enabled
+account verifiers matched their requested local inputs with Argon2id
+at 19,456 KiB, two passes, one lane and 32 output bytes.
+
+| Disposable guest test | Four VMs | Six VMs |
+|---|---|---|
+| TCG copies before publication, updated with the private input | 5 previous passwords refused, 5 new logins | 5 previous passwords refused, 5 new logins |
+| KVM initialized fixtures with existing databases | 5 previous passwords refused, 5 new logins | 5 previous passwords refused, 5 new logins |
+| KVM copies after publication | 5 invalid attempts refused, 5 successful logins | 5 invalid attempts refused, 5 successful logins |
+| Concurrent authenticated sessions at the end of each run | 3 | 5 |
+
+The graphical test clicked the native fields and button through GTK on
+private Xvfb desktops. It checked the rejection notice, authenticated
+role, synchronized workspace, framebuffer pixels, server session count
+and persisted results for all ten attempts per profile. Three stations
+reused two windows after logging out. The five-station test kept all
+five users signed in. The test initially targeted the wrong QEMU
+window, then encountered a missing window-manager active property.
+Guest counters identified the first problem. The corrected driver
+selects by station title, verifies the QEMU PID, raises the window and
+checks X input focus before typing. Interrupted attempts are excluded.
+
+The tests also covered missing, duplicate and exposed credential input,
+profile locks, an incomplete second profile, interrupted publication,
+launcher refusal until recovery and unchanged verifiers on a second run.
+The role suite verifies that ordinary boots refuse APPLY_VERIFIER,
+including an administrator without a staged batch. TCG and KVM both
+passed the complete headless regression, including the 120 module
+checks, lockout, disabled account, pinned TLS, registry, audit, replay,
+launcher and five-user GUI tests. The updated images matched two clean
+builds and both EFI payloads matched the standalone kernel and initrd.
+Both accelerators also passed the pointer test and the six-window
+launcher test using the new provisioning mechanism. Per-accelerator
+logs are in desktop-accounts.txt.
+
+Commands and dependencies are in the [network guide](NETWORK.md#development-passwords).
+Local run logs include build/tcg/account-preview.txt,
+build/kvm/account-synthetic.txt, build/kvm/account-verify.txt,
+build/tcg/update-accounts.txt and regression-accounts.txt under each
+accelerator directory. No password text is required in a tracked file.

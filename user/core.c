@@ -60,6 +60,34 @@ static bool enrollment(struct client *c, struct record *r, unsigned enable) {
     return reply(c,RESULT,(struct body){.op=SET_ENROLLMENT,.target=id,.value=enable});
 }
 static void disconnect(struct client *c);
+// Available only on an explicitly staged maintenance boot. Neither an ordinary
+// bootstrap nor a network packet can supply replacement verifiers.
+static bool staged_verifier(unsigned id, struct account *a) {
+    struct replacement {
+        char name[32];
+        uint8_t previous[32], salt[16], hash[32];
+    };
+    struct {
+        char magic[4];
+        struct replacement entries[5];
+    } batch;
+    if (id < 1 || id > 5 || !a->enabled)
+        return false;
+    struct replacement *p = &batch.entries[id-1];
+    bool ok = call(BOOTSTRAP,(long)&batch,sizeof(batch)) == sizeof(batch) &&
+              !memcmp(batch.magic,"MPW1",4) && !memcmp(p->name,a->name,sizeof(a->name)) &&
+              !crypto_verify32(p->previous,a->hash) && crypto_verify32(p->hash,a->hash) &&
+              crypto_verify32(p->hash,(uint8_t[32]){0});
+    for (unsigned i=1; ok && i<USERS; i++)
+        if (users[i].name[0] && !memcmp(p->salt,users[i].salt,sizeof(a->salt)))
+            ok = false;
+    if (ok) {
+        memcpy(a->salt,p->salt,sizeof(a->salt));
+        memcpy(a->hash,p->hash,sizeof(a->hash));
+    }
+    crypto_wipe(&batch,sizeof(batch));
+    return ok;
+}
 static bool manage(struct client *c, struct body *b) {
     struct account *admin = users+c->session.user;
     if (admin->role != ADMIN || strcmp(b->name,"confirm") || !confirm(c->session.user,b,c->node))
@@ -67,19 +95,24 @@ static bool manage(struct client *c, struct body *b) {
     struct record r = {.actor=c->session.user,.station=c->node,.target=b->target,.operation=b->op};
     if (b->op == SET_ENROLLMENT)
         return enrollment(c,&r,b->value);
-    if (b->op != SET_ACCOUNT)
-        return reject(c,UNSUPPORTED);
-    if (!b->target || b->target >= USERS || !users[b->target].name[0] ||
-        b->target == c->session.user || b->after > UINT32_MAX || b->value > 0x105)
+    if (!b->target || b->target >= USERS || !users[b->target].name[0])
         return denied(c,FORBIDDEN);
     r.action = ACCOUNT;
     r.data.user = users[b->target];
-    r.data.user.role = b->value & 255;
-    r.data.user.enabled = b->value >> 8;
-    r.data.user.shop = b->after;
-    if (!r.data.user.role || r.data.user.role > TENANT ||
-        ((r.data.user.role == TENANT) != !!r.data.user.shop))
-        return denied(c,FORBIDDEN);
+    if (b->op == APPLY_VERIFIER) {
+        if (b->value || b->after || !staged_verifier(b->target,&r.data.user))
+            return denied(c,FORBIDDEN);
+    } else {
+        if (b->op != SET_ACCOUNT || b->target == c->session.user ||
+            b->after > UINT32_MAX || b->value > 0x105)
+            return denied(c,FORBIDDEN);
+        r.data.user.role = b->value & 255;
+        r.data.user.enabled = b->value >> 8;
+        r.data.user.shop = b->after;
+        if (!r.data.user.role || r.data.user.role > TENANT ||
+            ((r.data.user.role == TENANT) != !!r.data.user.shop))
+            return denied(c,FORBIDDEN);
+    }
     if (!commit(&r))
         return reject(c,UNAVAILABLE);
     for (unsigned i=0; i<CLIENTS; i++) {
@@ -87,6 +120,11 @@ static bool manage(struct client *c, struct body *b) {
         if (other->session.user != b->target)
             continue;
         other->subscribed = false;
+        if (other == c) {
+            if (!invalidate(&c->session,c->node,SESSION_REVOKED))
+                return false;
+            continue;
+        }
         if (!invalidate(&other->session,other->node,SESSION_REVOKED) ||
             !enqueue(&other->wire,EVENT,0,(struct body){.op=SESSION_END,.status=NO_AUTH}))
             disconnect(other);
@@ -153,7 +191,7 @@ static bool handle(struct client *c, struct message *m) {
     }
     case COMMAND:
         s->active = now();
-        if (b->op == SET_ACCOUNT || b->op == SET_ENROLLMENT)
+        if (b->op == SET_ACCOUNT || b->op == SET_ENROLLMENT || b->op == APPLY_VERIFIER)
             return manage(c,b);
         if (b->op == EDIT_MODULE)
             return module_request(c,b,true);

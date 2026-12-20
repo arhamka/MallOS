@@ -26,6 +26,7 @@ to verify desktop capture and scaled pointer coordinates.
 ```sh
 sudo apt-get install xvfb xauth openbox xdotool libxfixes3
 make pointer-test ACCEL=tcg
+make account-test ACCEL=tcg
 ACCEL=tcg python3 scripts/launchtest.py --gtk
 ```
 
@@ -37,7 +38,9 @@ verification used QEMU 8.2.2 and Ubuntu packages for Xvfb 21.1.12,
 xdotool 3.20160805.1 and Openbox 3.6.1. Those test dependencies were
 extracted in an ignored build directory with the XKB tool path relocated
 for the unprivileged run. Normal package installation uses the system
-paths. No graphical session is needed for either test.
+paths. No graphical session is needed for these tests. The credential test
+uses temporary profiles, the existing libargon2 dependency and the
+[local demonstration input](docs/NETWORK.md#development-passwords) if present.
 
 ## Initial environment audit (historical)
 

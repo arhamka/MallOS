@@ -127,7 +127,8 @@ static void login_test(struct fixture *f) {
         struct body session = exchange(AUTH,b,RESULT);
         CHECK(session.value == f->role);
         struct body q = {.op=GET_STATUS,.value=1};
-        CHECK(exchange(QUERY,q,ERROR_MSG).status == NO_AUTH);
+        if (f->mode != 19)
+            CHECK(exchange(QUERY,q,ERROR_MSG).status == NO_AUTH);
         memcpy(q.session,session.session,32);
         CHECK(exchange(QUERY,q,RESPONSE).value == f->role);
         if (f->mode == 15) {
@@ -254,6 +255,30 @@ static void login_test(struct fixture *f) {
             }
             PRINT("session reconnect verified");
         }
+        if (f->mode == 19 || f->mode == 3) {
+            struct body change = {.op=APPLY_VERIFIER,.target=2,.name="confirm"};
+            memcpy(change.session,q.session,sizeof(change.session));
+            memcpy(change.secret,f->password,sizeof(change.secret));
+            if (f->mode == 19) {
+                // Rotate the confirming administrator last. The server must
+                // immediately invalidate even the session which requested it.
+                CHECK(f->role == ADMIN);
+                for (unsigned i=0; i<5; i++) {
+                    change.target = (i+1)%5+1;
+                    CHECK(exchange(COMMAND,change,RESULT).target == change.target);
+                }
+                CHECK(exchange(QUERY,q,ERROR_MSG).status == NO_AUTH);
+                PRINT("Password update committed and session revoked");
+                crypto_wipe(&change,sizeof(change));
+                crypto_wipe(&session,sizeof(session));
+                crypto_wipe(&q,sizeof(q));
+                crypto_wipe(&b,sizeof(b));
+                crypto_wipe(f,sizeof(*f));
+                return;
+            }
+            CHECK(exchange(COMMAND,change,ERROR_MSG).status == FORBIDDEN);
+            crypto_wipe(&change,sizeof(change));
+        }
         if (f->mode == 3)
             role_test(f->role,q);
         if (f->mode == 4 || f->mode == 6) {
@@ -308,9 +333,12 @@ void application(long id) {
         drop(&w);
         return;
     }
-    CHECK(exchange(HELLO, (struct body){.target=1}, ERROR_MSG).status == UNENROLLED);
+    bool maintenance = n == sizeof(f) && f.mode == 19;
+    if (!maintenance)
+        CHECK(exchange(HELLO, (struct body){.target=1}, ERROR_MSG).status == UNENROLLED);
     CHECK(exchange(HELLO, (struct body){.target=id}, ACK).target == id);
-    CHECK(exchange(QUERY, (struct body){.op=GET_STATUS}, ERROR_MSG).status == NO_AUTH);
+    if (!maintenance)
+        CHECK(exchange(QUERY, (struct body){.op=GET_STATUS}, ERROR_MSG).status == NO_AUTH);
     PRINT("Core identity verified");
     if (n != MISSING) {
         CHECK(n == sizeof(f));

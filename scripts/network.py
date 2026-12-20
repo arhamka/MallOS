@@ -50,6 +50,8 @@ def run(args,fd):
         stop.unlink()
     if stop.is_symlink():
         raise ValueError("Unexpected stop path")
+    if os.path.lexists(media/".pending-accounts"):
+        raise SystemExit("Incomplete account publication. Resume with make update-accounts.")
     ids = ([1] if args.core else [2] if args.station else list(range(1,args.workstations+2)))
     for i in ids:
         bundle = media/f"{i}.node"

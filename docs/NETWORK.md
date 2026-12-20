@@ -15,7 +15,7 @@ This opens one server and three workstation windows. A graphical host
 session and QEMU GTK support are required. The launcher waits for the
 server listener and the secure handshake on every station. At the login
 screen, type a name from the local private/accounts.txt handout, press
-Tab, enter its generated password, then press Enter. Use only synthetic
+Tab, enter its password, then press Enter. Use only synthetic
 accounts. The first five rows are enabled. The sixth is disabled.
 Keep the handout and CA key private. No window needs the CA key.
 
@@ -80,6 +80,44 @@ node-specific keys. Keep the whole private directory paired with its
 volumes. There is no automatic key rotation or destructive reset.
 To use a separate development deployment, provision a new directory
 and pass `--directory PATH` to scripts/network.py for both start and stop.
+
+## Development passwords
+
+The four-guest and six-guest Make targets read `.demo-accounts` in
+the repository root if present. Keep it owner-only (mode 0600). Each
+line contains one username, a space and its password. Include exactly
+one line each for admin, manager, security, facilities and tenant. Use
+1–63 printable ASCII characters without whitespace for each password.
+Use a local editor and keep all development secrets out of commands,
+logs, documentation and Git. The disabled test account is managed
+separately. Without this file, fresh profiles receive random passwords.
+
+Use `make provision` and `make provision-five` only for new profiles.
+To update both existing profiles, stop any running groups with their
+matching stop targets and run `make update-accounts`. This requires
+the current handouts, an enabled administrator, WS-02 enrolled on
+initialized profiles and working guest images. The updater locks both
+profiles before preparing any change. Repeating the same request
+checks the current verifiers and leaves the profiles unchanged.
+
+For a single stopped profile, build `make -j8 all build/check.img`
+and run `python3 scripts/update_accounts.py --credentials .demo-accounts private`,
+substituting the appropriate directory. A fresh profile with no volume
+only needs the bootstrap and local handout updated. On an initialized
+profile the updater boots a temporary server copy with an authenticated
+maintenance client. See [password rotation](SECURITY.md#development-password-rotation).
+Keep enough free space for a server volume copy per initialized profile.
+If publication is interrupted, leave the private staging directory
+intact and rerun the update with the same input. The network launcher
+blocks while `.pending-accounts` exists. Resolve a pending MallFS journal
+through normal guest recovery first. Never edit the server disk directly.
+
+Run `make account-test ACCEL=tcg` or `make account-test ACCEL=kvm`
+with the [graphical test dependencies](../ENVIRONMENT.md#graphical-input-tests).
+To check disposable copies of both existing deployments, run
+`ACCEL=tcg python3 scripts/accounttest.py --credentials .demo-accounts --profiles private private-five`
+after stopping the groups. The test applies the input to the copies,
+checks failed and successful sign-ins and verifies the audit records.
 
 ## Pointer and display
 

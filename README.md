@@ -16,7 +16,7 @@ Install the [build and test dependencies](ENVIRONMENT.md). From the
 repository root run `make -j8`, then `make provision` once, followed by
 `make network` in a graphical session. This lightweight profile starts one server and three workstations.
 Use the synthetic account names
-and passwords generated in private/accounts.txt. Tab changes fields,
+and passwords in private/accounts.txt. Tab changes fields,
 Enter signs in, and Escape clears the form or logs out. Stop the group
 with `make stop`. Run `make headless` for a persistent windowless LAN.
 See the [network guide](docs/NETWORK.md) for single-guest commands,
@@ -58,6 +58,15 @@ admin, manager, security, facilities and tenant. Stop this profile with
 `make stop-five`. The default four-VM profile and its disks stay in
 `private/`. A three-station registry cannot supply five identities by
 changing the launch count alone. [Launch options](docs/NETWORK.md)
+
+## Local demonstration accounts
+
+Both launch profiles can use the same five demonstration passwords.
+The private input file `.demo-accounts` and the two generated handouts
+stay outside Git. A fresh checkout without that input generates random
+passwords. To apply local credentials to two existing, stopped profiles,
+run `make update-accounts`. This preserves certificates and appends
+changes to initialized server history. See [account setup and recovery](docs/NETWORK.md#development-passwords).
 
 ## Pointer controls
 

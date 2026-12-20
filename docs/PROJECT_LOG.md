@@ -392,3 +392,18 @@ both EFI image payloads matched the compiled files. All test VMs and
 private display processes exited. The [network guide](NETWORK.md) covers
 the next demonstration. M5 and merging to main remain outside this
 correction.
+
+### M4 development account provisioning, 20 December 2026
+
+Added an ignored local password input for both profiles, retaining
+random credentials on a clean checkout. Sealed databases now support
+a host-staged, administrator-confirmed verifier change through the
+existing mTLS and audit paths. Ordinary boots cannot apply updates.
+Both profiles were updated after disposable trials. The existing
+database grew from 147 to 158 records with its entire prefix intact.
+The six-guest profile was already issued and awaiting first boot.
+No key material, enrollment, workstation disks or disabled credentials
+changed. Updated-profile copies passed positive and negative graphical
+authentication for all five roles. See the [test evidence](TEST_REPORT.md#development-account-tests)
+and [operator instructions](NETWORK.md#development-passwords).
+Keep the feature branch isolated. M5 and merging remain unauthorized.

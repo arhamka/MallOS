@@ -84,6 +84,7 @@ the active view. A new connection always requires authentication.
 | 7 VIEW_MODULE | QUERY | Protected future operation |
 | 8 EDIT_MODULE | COMMAND | Protected future operation |
 | 9 GET_PERMISSION | QUERY | Read effective module access |
+| 10 APPLY_VERIFIER | COMMAND | Confirm administrator password and apply a [host-staged verifier](SECURITY.md#development-password-rotation) for the target user. Name is confirm, secret is the current password, value and after are zero |
 | 1000 SNAPSHOT | SYNC_RESP or EVENT | Replace stale cache with current station state |
 | 1001 CAUGHT_UP | SYNC_RESP | No later visible item |
 | 1002 SESSION_END | EVENT | EXPIRED for timeout, NO_AUTH for account change |

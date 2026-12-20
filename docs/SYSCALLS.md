@@ -160,14 +160,16 @@ count. Capacity must be 1–32768. Missing configuration fails closed.
 No ordinary process can select arbitrary firmware data.
 
 46 BOOTSTRAP uses the NODE_CONFIG buffer ABI for the server's initial
-hashed account file. Requires CAP_SERVER. CAP_SERVER also permits
+hashed account file or a separately staged MPW1 verifier batch during
+maintenance. Requires CAP_SERVER. CAP_SERVER also permits
 growth up to 32 MiB for memory-hard password checking. Guest programs
 outside the trusted server cannot open or delete /data/core.
 
 47 TEST_INPUT copies a disposable fixture from opt/mallos/check only for
 the separate check boot profile with CAP_TEST. No normal server or
-workstation application has that permission. The test launcher supplies
-only synthetic input, on a temporary virtual machine.
+workstation application has that permission. The maintenance client uses
+this interface for the current development administrator credential on
+a temporary VM. It still authenticates and confirms each change over TLS.
 
 48 RUNTIME_STATS (CAP_SERVER) copies a struct runtime_stats to RDI or
 returns BAD_ADDRESS. Seven u64 counters give RX frames, TX frames,

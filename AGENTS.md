@@ -296,3 +296,13 @@ profile (33ab0c7) and the integrated GTK pointer with PS/2 fallback
 test volumes. After launcher or input changes, supplement the regression
 suite with the graphical tests in ENVIRONMENT.md under TCG and available
 KVM. The milestone boundary, final soak and merge restrictions still apply.
+
+## 21. M4 development credentials
+
+The user authorized demonstration password changes on both local
+profiles. Keep .demo-accounts, both handouts and all issued secrets
+out of Git. Use the authenticated update workflow documented in
+docs/NETWORK.md for sealed deployments. Preserve existing disks,
+certificate identities, enrollment and append-only history. Verify
+account changes on disposable copies with make account-test alongside
+the existing regression and graphical checks. No merge or M5 work.

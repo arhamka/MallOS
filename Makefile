@@ -150,11 +150,17 @@ TLS_LIBS := build/user/proto.o build/user/wire.o build/user/tls.o build/user/sec
 build/user/tlsprobe.elf: $(TLS_LIBS) build/tests/proto.o
 build/user/tlsprobe.elf: private CFLAGS += $(CRYPTO_INC)
 build/user/tlsprobe.elf: LIBS = $(TLS_LIBS) build/tests/proto.o
-.PHONY: tls provision
+.PHONY: tls provision update-accounts account-test
+DEMO_ACCOUNTS ?= $(wildcard .demo-accounts)
+DEMO_OPTION = $(if $(DEMO_ACCOUNTS),--credentials "$(DEMO_ACCOUNTS)")
 tls: build/tlstest.img
 	python3 scripts/tlstest.py
 provision:
-	python3 scripts/provision.py private --workstations $(WORKSTATIONS)
+	python3 scripts/provision.py private --workstations $(WORKSTATIONS) $(DEMO_OPTION)
+update-accounts: all build/check.img
+	python3 scripts/update_accounts.py --credentials "$(DEMO_ACCOUNTS)" private "$(FIVE_DIR)"
+account-test: all build/check.img
+	python3 scripts/accounttest.py $(DEMO_OPTION)
 
 build/user/proto.o build/user/wire.o build/tests/proto.o: private CFLAGS := $(filter-out -mcmodel=kernel,$(CFLAGS)) $(CRYPTO_INC) -Iuser -DGUEST
 build/user/wire.o: $(CRYPTO)
@@ -221,7 +227,7 @@ WORKSTATIONS ?= 3
 FIVE_DIR ?= private-five
 .PHONY: provision-five network-five headless-five stop-five
 provision-five:
-	python3 scripts/provision.py "$(FIVE_DIR)" --workstations 5
+	python3 scripts/provision.py "$(FIVE_DIR)" --workstations 5 $(DEMO_OPTION)
 network-five headless-five: all
 	python3 scripts/network.py --directory "$(FIVE_DIR)" --workstations 5 $(if $(filter headless-five,$@),--headless)
 stop-five:

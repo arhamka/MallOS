@@ -1200,7 +1200,9 @@ not results that have been achieved.
 
 - **User authentication:** username and password verified by the server
   using Argon2id hashes; failed-attempt throttling; session tokens bound
-  to the TLS session; idle timeout.
+  to the TLS session; idle timeout. The [development provisioning
+  workflow](NETWORK.md#development-passwords) keeps shared demonstration
+  passwords local and updates sealed accounts through audited changes.
 
 - **Encrypted communication:** TLS 1.2 (mutual authentication) between
   workstations and server. The fall-back prototype channel uses
