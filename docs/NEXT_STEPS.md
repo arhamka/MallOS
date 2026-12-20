@@ -4,7 +4,7 @@ Work on feature/mall-operations. The starting checkpoint is c26ff53.
 The issued groups are private and private-five. Never run tests on
 the original volumes or log private account data.
 
-Gateway telemetry and isolation passed on TCG. Next verify MallProto command and session authorization.
+Direct MallProto tests passed. Next connect the nonblocking MallShell client and native control screens.
 
 Outstanding acceptance gates in dependency order
 

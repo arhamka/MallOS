@@ -6,6 +6,12 @@
 static bool visible(const struct entry *e, unsigned node, unsigned user, bool global) {
     if (e->action == SEEN || e->action == AUDIT_READ)
         return false;
+    if (e->action>=STATE_CHANGE && e->action<=OUTCOME) {
+        unsigned role=users[user].role;
+        if (role==FACILITIES)
+            return places[e->target].kind==DOOR && e->action==STATE_CHANGE;
+        return role==ADMIN || role==SECURITY || role==MANAGER;
+    }
     if (global && users[user].role == ADMIN)
         return true;
     if (e->action == STARTED)
@@ -19,6 +25,12 @@ struct body event_data(const struct entry *e) {
                      .after=e->seq,.timestamp=e->time};
     const char *name = description(e->action);
     memcpy(b.detail,name,strlen(name));
+    if (e->action>=STATE_CHANGE && e->action<=OUTCOME) {
+        b.target=e->target;
+        char *end=b.detail+strlen(name);
+        *end++=' ';
+        memcpy(end,places[e->target].name,strlen(places[e->target].name));
+    }
     return b;
 }
 bool next_event_after(struct body *out, uint64_t *cursor, unsigned node, unsigned user, bool global) {

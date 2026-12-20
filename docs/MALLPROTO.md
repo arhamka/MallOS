@@ -103,3 +103,27 @@ CONFIGURED, ACCOUNT, ENROLLED, REVOKED, STARTED, ONLINE_EVENT,
 OFFLINE_EVENT, SIGNED_IN, FAILED_LOGIN, SIGNED_OUT, REFUSED,
 TIMED_OUT_EVENT, LOST, SEEN, INVALID_PEER, AUDIT_READ and SESSION_REVOKED.
 SEEN and AUDIT_READ are journal-only actions.
+
+## M5 operations
+
+Core answers an authenticated QUERY with DATA_PAGE (type 14, 256
+bytes). The final 192 bytes are binary instead of canonical strings.
+All earlier type lengths and sequence checks remain in force. Requests
+20 GET_PLAN, 21 GET_DEVICES and 22 GET_HISTORY take the preceding
+index in target, initially zero, and zero value, status, time and
+after. The response echoes op. Value counts up to four packed rows.
+Target is the next cursor or zero at end. After is the commit watermark.
+GET_DEVICES status reports online workstations. The structs in mall.h
+define the wire layout. Filtered pages contain no hidden records.
+WATCH (23) takes a camera ID or zero to end a view. While subscribed
+the viewer pulls the latest 192-byte image, timestamped at Core receipt.
+An unavailable frame has length zero. Each new view appends VIEWED.
+
+COMMAND operations 24 SET_LOCK, 25 ACK_FAULT and 26 CLOSE_FAULT require
+target anchor, current state version in after, name confirm and a
+zero-padded empty secret. Value is 1 to lock, 0 otherwise. A successful
+RESULT means accepted. REQUESTED commits before sending. Its sequence
+is the command ID. OUTCOME follows the matching report or timeout.
+Replay of an old version cannot execute the command again. Events
+20 through 25 identify their device in target and invalidate cached
+state. Camera pixels never enter the event or audit history.

@@ -109,6 +109,95 @@ static void event_test(struct body q, struct body b, struct body session, unsign
         PRINT("authorized replay verified");
     }
 }
+static struct state read_device(struct body q,unsigned id) {
+    q.op=GET_DEVICES;
+    q.target=id-1;
+    q.value=0;
+    struct body b=exchange(QUERY,q,DATA_PAGE);
+    struct state s;
+    memcpy(&s,b.data,sizeof(s));
+    CHECK(b.value && s.device==id);
+    return s;
+}
+static struct body mutation(struct body q,struct state s,unsigned op) {
+    q.op=op;
+    q.target=s.device;
+    q.after=s.version;
+    q.value=op==SET_LOCK;
+    memcpy(q.name,"confirm",8);
+    return q;
+}
+static void operations_test(unsigned role,struct body q) {
+    q.value=0;
+    q.op=GET_PLAN;
+    q.target=0;
+    unsigned seen=0;
+    do {
+        struct body b=exchange(QUERY,q,DATA_PAGE);
+        for (unsigned i=0;i<b.value;i++) {
+            struct place p;
+            memcpy(&p,b.data+i*sizeof(p),sizeof(p));
+            CHECK(role!=TENANT || p.kind< CAMERA);
+            CHECK(role!=FACILITIES || p.kind!=CAMERA);
+            seen++;
+        }
+        q.target=b.target;
+    } while (q.target);
+    CHECK(seen==(role==TENANT ? 63:role==FACILITIES ? 91:115));
+    q.op=WATCH;
+    q.target=10;
+    if (role==TENANT || role==FACILITIES)
+        CHECK(exchange(QUERY,q,ERROR_MSG).status==FORBIDDEN);
+    else {
+        struct body b=exchange(QUERY,q,DATA_PAGE);
+        CHECK(b.value==FRAME_BYTES && b.data[0]);
+    }
+    if (role!=SECURITY) {
+        struct state s={.device=11};
+        CHECK(exchange(COMMAND,mutation(q,s,SET_LOCK),ERROR_MSG).status==FORBIDDEN);
+        if (role!=MANAGER)
+            CHECK(exchange(COMMAND,mutation(q,s,ACK_FAULT),ERROR_MSG).status==FORBIDDEN);
+        if (role==TENANT) {
+            q.op=GET_DEVICES;
+            CHECK(exchange(QUERY,q,ERROR_MSG).status==FORBIDDEN);
+            q.op=GET_HISTORY;
+            CHECK(exchange(QUERY,q,ERROR_MSG).status==FORBIDDEN);
+        }
+        PRINT("Scoped access verified");
+        return;
+    }
+    struct state s=read_device(q,11);
+    struct body b=mutation(q,s,SET_LOCK);
+    memset(b.name,0,32);
+    CHECK(exchange(COMMAND,b,ERROR_MSG).status==BAD_FRAME);
+    b=mutation(q,s,SET_LOCK);
+    b.target=999;
+    CHECK(exchange(COMMAND,b,ERROR_MSG).status==BAD_FRAME);
+    CHECK(exchange(COMMAND,mutation(q,read_device(q,13),SET_LOCK),ERROR_MSG).status==FORBIDDEN);
+    CHECK(exchange(COMMAND,mutation(q,read_device(q,19),SET_LOCK),ERROR_MSG).status==UNAVAILABLE);
+    s=read_device(q,19);
+    CHECK(s.stage==RAISED);
+    b=mutation(q,s,ACK_FAULT);
+    CHECK(exchange(COMMAND,b,RESULT).op==ACK_FAULT);
+    CHECK(exchange(COMMAND,b,ERROR_MSG).status==CONFLICT);
+    s=read_device(q,19);
+    CHECK(s.stage==ASSIGNED && exchange(COMMAND,mutation(q,s,CLOSE_FAULT),ERROR_MSG).status==BAD_STATE);
+    for (unsigned id=11;id<=17;id+=2) {
+        if (id==13)
+            continue;
+        b=mutation(q,read_device(q,id),SET_LOCK);
+        CHECK(exchange(COMMAND,b,RESULT).op==SET_LOCK);
+        CHECK(exchange(COMMAND,b,ERROR_MSG).status==REPEATED);
+        long end=now()+2500;
+        do {
+            delay(40);
+            s=read_device(q,id);
+        } while (now()<end && s.outcome==PENDING);
+        CHECK(s.outcome==(id==11 ? CONFIRMED:id==15 ? REJECTED:UNCERTAIN));
+        CHECK(s.bits==(id==11 ? LOCKED_BIT:0));
+    }
+    PRINT("Command safety, outcomes and incident workflow verified");
+}
 static void login_test(struct fixture *f) {
     struct body b = {.op=LOGIN};
     memcpy(b.name,f->name,sizeof(b.name));
@@ -131,6 +220,10 @@ static void login_test(struct fixture *f) {
             CHECK(exchange(QUERY,q,ERROR_MSG).status == NO_AUTH);
         memcpy(q.session,session.session,32);
         CHECK(exchange(QUERY,q,RESPONSE).value == f->role);
+        if (f->mode==21) {
+            operations_test(f->role,q);
+            return;
+        }
         if (f->mode == 15) {
             q.op = GET_AUDIT;
             q.after = session.after;

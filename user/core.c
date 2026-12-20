@@ -11,7 +11,7 @@ struct client {
     struct wire wire;
     struct session session;
     long last;
-    unsigned node, heartbeats;
+    unsigned node, heartbeats, watching;
     bool stale, subscribed, global;
     uint64_t cursor;
     long checkpoint;
@@ -132,6 +132,66 @@ static bool manage(struct client *c, struct body *b) {
     }
     return reply(c,RESULT,(struct body){.op=b->op,.target=b->target});
 }
+static bool visible_place(unsigned role,unsigned id) {
+    unsigned kind=places[id].kind;
+    return kind< CAMERA || (rights(role,kind==CAMERA ? CCTV:DOORS)&VIEW);
+}
+static bool catalog(struct client *c,const struct body *q) {
+    unsigned user=c->session.user, role=users[user].role;
+    unsigned op=q->op, id=q->target;
+    if (!sealed || gateway_fault)
+        return reject(c,UNAVAILABLE);
+    if (q->value || q->after || q->status || q->timestamp)
+        return denied(c,BAD_FRAME);
+    struct body b={.op=op,.after=sequence,.timestamp=utc()};
+    if (op==WATCH) {
+        if (!(rights(role,CCTV)&VIEW) || id>place_count || (id && places[id].kind!=CAMERA))
+            return denied(c,FORBIDDEN);
+        if (id && c->watching!=id &&
+            !commit(&(struct record){.action=VIEWED,.target=id,.operation=op,.actor=user,.station=c->node}))
+            return reject(c,UNAVAILABLE);
+        c->watching=id;
+        b.target=id;
+        const uint8_t *image=frame_bytes(id);
+        if (image) {
+            b.value=FRAME_BYTES;
+            b.timestamp=devices[id].reported;
+            memcpy(b.data,image,FRAME_BYTES);
+        }
+        return reply(c,DATA_PAGE,b);
+    }
+    if (op!=GET_PLAN && role==TENANT)
+        return denied(c,FORBIDDEN);
+    unsigned count=op==GET_HISTORY ? (archived<ARCHIVE ? archived:ARCHIVE) : place_count;
+    if (id>count)
+        return denied(c,BAD_FRAME);
+    if (op==GET_DEVICES)
+        for (unsigned i=0;i<CLIENTS;i++)
+            b.status+=peers[i].node && !peers[i].stale;
+    while (id<count && b.value<4) {
+        unsigned i=++id;
+        if (op==GET_HISTORY)
+            i=archive[(archived-id)%ARCHIVE].device;
+        if (!visible_place(role,i))
+            continue;
+        if (op==GET_PLAN)
+            memcpy(b.data+b.value++*sizeof(struct place),places+i,sizeof(struct place));
+        else if (places[i].kind>=CAMERA) {
+            struct state s=op==GET_HISTORY ? archive[(archived-id)%ARCHIVE]:devices[i];
+            if (role==FACILITIES && (s.cause & ~UNREACHABLE)) {
+                if (op==GET_HISTORY)
+                    continue;
+                s.cause=s.stage=s.active=0;
+                s.incident=s.created=s.updated=0;
+            }
+            if (role!=ADMIN && role!=SECURITY && role!=MANAGER)
+                s.requester=s.operator_id=s.closer=s.station=0;
+            memcpy(b.data+b.value++*sizeof(s),&s,sizeof(s));
+        }
+    }
+    b.target=id<count ? id:0;
+    return reply(c,DATA_PAGE,b);
+}
 static bool handle(struct client *c, struct message *m) {
     struct body *b = &m->b;
     if (m->h.correlation <= c->request)
@@ -162,6 +222,7 @@ static bool handle(struct client *c, struct message *m) {
         if (b->op != LOGIN)
             return reject(c,UNSUPPORTED);
         c->subscribed = false;
+        c->watching=0;
         int rc = authenticate(s,c->node,b);
         c->last = now();
         if (rc)
@@ -192,6 +253,16 @@ static bool handle(struct client *c, struct message *m) {
     }
     case COMMAND:
         s->active = now();
+        if (b->op>=SET_LOCK && b->op<=CLOSE_FAULT) {
+            if (strcmp(b->name,"confirm") || b->secret[0] || b->timestamp || b->status)
+                return denied(c,BAD_FRAME);
+            if (gateway_fault)
+                return reject(c,UNAVAILABLE);
+            unsigned rc=operate_device(b->target,b->op,b->value,b->after,s->user,c->node);
+            if (rc)
+                return denied(c,rc);
+            return reply(c,RESULT,(struct body){.op=b->op,.target=b->target,.after=sequence});
+        }
         if (b->op == SET_ACCOUNT || b->op == SET_ENROLLMENT || b->op == APPLY_VERIFIER)
             return manage(c,b);
         if (b->op == EDIT_MODULE)
@@ -203,6 +274,9 @@ static bool handle(struct client *c, struct message *m) {
         }
         return reject(c,UNSUPPORTED);
     case QUERY:
+        // Automatic refreshes must never keep an idle session alive.
+        if (b->op>=GET_PLAN && b->op<=WATCH)
+            return catalog(c,b);
         s->active = now();
         if (b->op == GET_AUDIT) {
             if (users[s->user].role != ADMIN)

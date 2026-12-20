@@ -142,3 +142,21 @@ An affected station must sign in again to acquire its new role. An
 admin attempting a malformed role or inconsistent tenant/shop mapping
 receives a denial. See [audit constraints](DATABASE.md) for the
 privileged rewrite and rollback limitations of this local design.
+
+## M5 authorization
+
+| Access | Admin | Manager | Security | Facilities | Tenant |
+|---|---|---|---|---|---|
+| Public plan and shops | yes | yes | yes | yes | yes |
+| CCTV view | yes | yes | yes | no | no |
+| Ordinary doors | command | view | command | view | no |
+| Incidents | manage | manage | manage | controller loss only | no |
+
+The public shop unit matches the account assignment. No other tenant
+account information travels with it. All sessions use the same M4
+certificate, token, replay and expiry checks. The device path accepts
+only registered ordinary simulated doors with capability 1, a fresh
+controller on the current connection, a closed leaf, an unchanged
+version and no outstanding request. A role check precedes dispatch.
+No real endpoints or protected operations exist. A denial appends
+REFUSED. An uncertain request is never retried automatically.

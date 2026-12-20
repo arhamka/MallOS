@@ -5,7 +5,7 @@
 
 enum message_type {
     HELLO=1, AUTH, HEARTBEAT, SUBSCRIBE, EVENT, SYNC_REQ, SYNC_RESP,
-    COMMAND, RESULT, QUERY, RESPONSE, ACK, ERROR_MSG
+    COMMAND, RESULT, QUERY, RESPONSE, ACK, ERROR_MSG, DATA_PAGE
 };
 enum result {
     SUCCESS, BAD_FRAME, BAD_STATE, NO_AUTH, FORBIDDEN, UNSUPPORTED, REPEATED,
@@ -26,7 +26,10 @@ struct body {
     uint32_t op, status, target, value;
     uint64_t after, timestamp;
     uint8_t session[32];
-    char name[32], secret[64], detail[96];
+    union {
+        struct { char name[32], secret[64], detail[96]; };
+        uint8_t data[192];
+    };
 };
 struct message {
     struct header h;

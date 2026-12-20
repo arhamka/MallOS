@@ -752,3 +752,15 @@ negative reports, four distinct incidents, stale and offline, restart
 and verified hash-chain prefix after a second guest boot. Re-ran
 scripts/isolation.py successfully with the authenticated parser.
 Command authorization and workstation display are separate gates.
+
+### M5 direct protocol gate
+
+ACCEL=tcg python3 scripts/operations_test.py passed four independent
+Ring 3 clients. Manager, Security, Facilities and Tenant received
+115, 115, 91 and 63 plan items. Only manager and security obtained
+frames. Security verified ACK, duplicate ACK and refusal of resolution
+during an outage. The simulator saw exactly three requests, for anchors
+11, 15 and 17, with confirmed, rejected and unknown results respectively.
+A protected test fixture, unknown target, offline controller, missing
+confirmation and unauthorized roles were refused. The independent log
+scan verified counts and hashes. ACCEL=tcg make protocol roles passed.

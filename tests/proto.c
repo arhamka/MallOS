@@ -10,7 +10,7 @@
 
 void codec_test(void) {
     struct message m = {0};
-    for (unsigned t=HELLO; t<=ERROR_MSG; t++) {
+    for (unsigned t=HELLO; t<=DATA_PAGE; t++) {
         CHECK(encode(&m,t,1,1));
         unsigned wire = sizeof(m.h)+m.h.length;
         for (unsigned split=0; split<wire; split++) {

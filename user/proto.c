@@ -9,7 +9,7 @@ unsigned payload_size(unsigned type) {
     case HEARTBEAT: case SUBSCRIBE: case SYNC_REQ: case QUERY: return 64;
     case COMMAND: return 160;
     case RESULT: case ACK: case ERROR_MSG: return 64;
-    case EVENT: case SYNC_RESP: case RESPONSE: return 256;
+    case EVENT: case SYNC_RESP: case RESPONSE: case DATA_PAGE: return 256;
     default: return 0;
     }
 }
@@ -57,9 +57,9 @@ int decode(struct decoder *d, const uint8_t *src, unsigned *len) {
         if (d->have == sizeof(*h) + h->length) {
             struct body *b = &d->m.b;
             memset((uint8_t *)b+h->length, 0, sizeof(*b)-h->length);
-            if (!canonical(b->name, sizeof(b->name)) ||
+            if (h->type!=DATA_PAGE && (!canonical(b->name, sizeof(b->name)) ||
                 !canonical(b->secret, sizeof(b->secret)) ||
-                !canonical(b->detail, sizeof(b->detail)))
+                !canonical(b->detail, sizeof(b->detail))))
                 return -BAD_FRAME;
             d->sequence = h->sequence;
             d->have = 0;

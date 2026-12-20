@@ -191,6 +191,8 @@ static void disconnect_field(void) {
 }
 unsigned operate_device(unsigned id,unsigned op,unsigned value,uint64_t version,
                         unsigned user,unsigned station) {
+    if (!(rights(users[user].role,op==SET_LOCK ? DOORS:INCIDENTS)&CHANGE))
+        return FORBIDDEN;
     if (!registered(id) || value>1)
         return BAD_FRAME;
     struct state s=devices[id];
@@ -198,7 +200,7 @@ unsigned operate_device(unsigned id,unsigned op,unsigned value,uint64_t version,
     if (op==SET_LOCK) {
         if (!(rights(role,DOORS)&CHANGE) || places[id].kind!=DOOR || places[id].flags!=OPERABLE)
             return FORBIDDEN;
-        if (!stream || !fresh(id))
+        if (!stream || !channels[id].serial || !fresh(id))
             return UNAVAILABLE;
         if (s.version!=version || s.outcome==PENDING)
             return REPEATED;
