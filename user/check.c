@@ -234,6 +234,44 @@ static void login_test(struct fixture *f) {
             CHECK(exchange(QUERY,q,ERROR_MSG).status == NO_AUTH);
         memcpy(q.session,session.session,32);
         CHECK(exchange(QUERY,q,RESPONSE).value == f->role);
+        if (f->mode==22) {
+            q.op=GET_ENERGY;
+            q.value=0;
+            if (f->role==SECURITY || f->role==TENANT) {
+                CHECK(exchange(QUERY,q,ERROR_MSG).status==FORBIDDEN);
+                q.target=1;
+                CHECK(exchange(QUERY,q,ERROR_MSG).status==FORBIDDEN);
+                PRINT("Energy denied");
+            } else {
+                struct body page=exchange(QUERY,q,DATA_PAGE);
+                CHECK(page.value==AREAS && page.target && page.status==255);
+                q.target=page.target;
+                page=exchange(QUERY,q,DATA_PAGE);
+                struct reading r[AREAS];
+                memcpy(r,page.data,sizeof(r));
+                CHECK(page.status==255 && r[0].watts==4000 && r[0].delta &&
+                      r[0].delta%1000000==0 && r[0].total>=r[0].delta);
+                CHECK(page.target);
+                q.target=page.target;
+                page=exchange(QUERY,q,DATA_PAGE);
+                struct reading prior[AREAS];
+                memcpy(prior,page.data,sizeof(prior));
+                for (unsigned i=0;i<AREAS;i++) {
+                    // A flush can split a batch between any two reports.
+                    // Check every meter against its own earlier counter.
+                    unsigned step=(4000+i*420)*250;
+                    unsigned count=r[i].delta/step;
+                    print("Energy meter=%u intervals=%u delta=%u",i,count,(unsigned)r[i].delta);
+                    CHECK(r[i].watts==4000+i*420 && r[i].delta==count*step && count &&
+                          r[i].total==prior[i].total+r[i].delta && r[i].total%step==0);
+                    CHECK(count+1>=r[0].delta/1000000 && count<=r[0].delta/1000000+1);
+                }
+                q.target=0xffffffff;
+                CHECK(exchange(QUERY,q,ERROR_MSG).status==CONFLICT);
+                PRINT("Energy integrals verified");
+            }
+            return;
+        }
         if (f->mode==21) {
             operations_test(f->role,q);
             return;

@@ -158,3 +158,29 @@ last committed ID. A sealed v2 catalog rejects a v1 manifest. Do not
 pass a migrated disk to a pre-M6 binary. Follow the offline backup
 procedure before upgrading. A missing plan on a legacy network boot
 does not request an upgrade.
+
+### Energy history
+
+A meter's category and unit slots store the two watt thresholds
+(default 8500 and 12000), set by facilities(warning, abnormal) before
+catalog sealing. They are not shop IDs. The only eight loads cover
+common areas. Core holds the last valid instantaneous W per meter.
+Given two accepted samples in the same source epoch, the previous
+power times the elapsed source milliseconds is added to an unsigned
+64-bit watt-millisecond total. Divide by 3,600,000,000 for kWh.
+Duplicate or regressing times, a new epoch, reset, invalid watts or
+a gap over 2000 ms cannot generate an estimated interval. No
+consumption is invented during a reboot or a communication outage.
+
+Every 5000 delivered guest ticks the server writes a 256-byte bucket
+to /data/energy. Only Core may open this file. The v1 POW1 header
+holds sequence, Core UTC and a bitmap of meters updated this window.
+Each of eight 24-byte entries has lifetime total and interval delta
+in watt-ms, latest W and peak W. Sixteen reserved bytes and a SHA-256
+digest follow. The ring retains 360 ten-second windows (92160 bytes).
+The current unflushed interval may be lost on abrupt shutdown. Replay
+checks all digests, lengths, positions and continuity. A failed write
+stops the gateway. The append-only incident log is independent of the
+ring. Alert transitions store measured watts and the configured limit
+after the existing state payload. A bad reading preserves the last
+good measurement.

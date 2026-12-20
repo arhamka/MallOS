@@ -58,13 +58,14 @@ def encode(items):
 METER, LIGHT, SPEAKER = range(7,10)
 
 
-def facilities():
+def facilities(warning=8500, abnormal=12000):
     """Schema 2 extends the immutable v1 prefix with two ordinary areas per floor."""
     items = layout()
     for area in [row for row in items if row[1]==ZONE and row[12] in (b"Crosswalk",b"South corridor")]:
         zone,_,floor,_,_,y,*_ = area
         for kind,label,x in ((METER,"Meter",120),(LIGHT,"Lights",350),(SPEAKER,"PA",580)):
             key = len(items)+1
-            items.append((key,kind,floor,zone,x,y+21,1,1,0,0,int(kind!=METER),
+            items.append((key,kind,floor,zone,x,y+21,1,1,warning if kind==METER else 0,
+                          abnormal if kind==METER else 0,int(kind!=METER),
                           kind-4,f"{label} {key}".encode()))
     return items

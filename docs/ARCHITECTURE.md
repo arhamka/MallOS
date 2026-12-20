@@ -418,3 +418,22 @@ The guest heartbeat and event policy is unchanged. There is no host
 write to guest presence state, session records or storage. Losing
 TCP connectivity cannot trigger process cleanup. A QEMU process
 exit is distinct from the guest's eventual heartbeat expiry.
+
+## M6 gateway and energy
+
+The authenticated Field adapter table accepts meter, ordinary light
+and PA report formats alongside the earlier cameras and doors. Core
+now reads up to four 4096-byte batches per service pass. One such
+pass can drain the 11680-byte lwIP receive window. It retains a
+partial record and checks each complete record separately. Core
+also polls after password verification so a group of five expensive
+Argon2id checks cannot run back to back without field service. The
+two-second stale and six-second offline policies are unchanged.
+The service still bounds work per loop and never buffers images on disk.
+
+Energy uses a separate 360-slot Core-only file and one 256-byte
+journaled write per interval. See DATABASE.md for integration and
+retention and MALLPROTO.md for bounded reads. A report timestamp
+identifies its source interval. Core UTC identifies history windows
+and incident transitions. State transitions, including recovery,
+remain part of the ordinary hash-chained incident workflow.

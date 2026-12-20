@@ -8,6 +8,8 @@ static bool visible(const struct entry *e, unsigned node, unsigned user, bool gl
         return false;
     if ((e->action>=STATE_CHANGE && e->action<=OUTCOME) || e->action==DEVICE_POLICY) {
         unsigned role=users[user].role;
+        if (places[e->target].kind>=METER)
+            return facility_access(role,places[e->target].kind);
         if (role==FACILITIES)
             return places[e->target].kind==DOOR && (e->action==STATE_CHANGE || e->action==DEVICE_POLICY);
         return role==ADMIN || role==SECURITY || role==MANAGER;

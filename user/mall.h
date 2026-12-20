@@ -21,9 +21,14 @@ bool valid_place(const struct place *p, const struct place *previous, unsigned c
 bool has_unit(unsigned unit);
 bool migrate(void);
 
+struct reading {
+    uint64_t total, delta; // watt milliseconds
+    uint32_t watts, peak;
+};
+_Static_assert(sizeof(struct reading)==24,"power sample");
 enum health_id { UNKNOWN_LINK, FRESH, LATE, DISCONNECTED };
 enum door_bits { OPENED=1, LOCKED_BIT=2, FORCED=4, HELD=8 };
-enum problem { SIGNAL_LOSS=1, FORCED_OPEN=2, HELD_OPEN=4, UNREACHABLE=8 };
+enum problem { SIGNAL_LOSS=1, FORCED_OPEN=2, HELD_OPEN=4, UNREACHABLE=8, HIGH_LOAD=16, EXCESS_LOAD=32, BAD_READING=64, COMMAND_FAULT=128 };
 enum workflow { CLEAR, RAISED, ASSIGNED, RESOLVED };
 enum outcome { NONE, PENDING, CONFIRMED, REJECTED, UNCERTAIN };
 enum { FRAME_BYTES=192, ARCHIVE=64, TILES=4 };
@@ -35,6 +40,8 @@ struct state {
 };
 _Static_assert(sizeof(struct state)==44,"device snapshot");
 static inline const char *fault_name(unsigned cause) {
-    return cause&FORCED_OPEN ? "Forced open" : cause&SIGNAL_LOSS ? "Signal lost" :
+    return cause&BAD_READING ? "Invalid reading" : cause&EXCESS_LOAD ? "Abnormal load" :
+           cause&HIGH_LOAD ? "High load" : cause&COMMAND_FAULT ? "Command failed" :
+           cause&FORCED_OPEN ? "Forced open" : cause&SIGNAL_LOSS ? "Signal lost" :
            cause&HELD_OPEN ? "Held open" : cause&UNREACHABLE ? "Controller offline" : "Normal";
 }

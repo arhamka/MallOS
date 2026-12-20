@@ -1,4 +1,4 @@
-#include "gateway.h"
+#include "energy.h"
 #include "permissions.h"
 #include <string.h>
 
@@ -9,7 +9,7 @@ struct packet {
     uint8_t pixels[FRAME_BYTES], tag[32];
 };
 _Static_assert(sizeof(struct packet)==256,"Field v1");
-static struct packet input;
+static struct packet input[16];
 static struct channel {
     long tick, deadline;
     unsigned serial;
@@ -26,10 +26,13 @@ static bool camera(unsigned bits) { return bits<=1; }
 static bool door(unsigned bits) {
     return bits<16 && (!(bits&(HELD|FORCED)) || (bits&OPENED));
 }
+static bool meter(unsigned level) { return level<=3; }
+static bool light(unsigned value) { return value<=100; }
+static bool speaker(unsigned value) { return value<=5; }
 static const struct adapter {
     unsigned kind;
     bool (*valid)(unsigned);
-} adapters[]={{0,NULL},{CAMERA,camera},{DOOR,door}};
+} adapters[]={{0,NULL},{CAMERA,camera},{DOOR,door},{METER,meter},{LIGHT,light},{SPEAKER,speaker}};
 
 static bool registered(unsigned id) {
     if (!id || id>place_count || !sealed)
@@ -42,6 +45,9 @@ static unsigned fault(unsigned id,unsigned bits,unsigned health) {
         return UNREACHABLE;
     if (places[id].kind==CAMERA)
         return bits ? SIGNAL_LOSS:0;
+    if (places[id].kind==METER)
+        return bits==3 ? BAD_READING : bits==2 ? EXCESS_LOAD : bits==1 ? HIGH_LOAD:0;
+    if (places[id].kind> METER) return 0;
     return (bits&FORCED ? FORCED_OPEN:0) | (bits&HELD ? HELD_OPEN:0);
 }
 bool state_valid(const struct record *r) {
@@ -86,9 +92,15 @@ void state_apply(const struct record *r) {
 }
 static bool persist(struct state *s,unsigned action,unsigned actor,unsigned station,unsigned op) {
     s->version=sequence+1;
-    if (!commit(&(struct record){.action=action,.actor=actor,.station=station,.target=s->device,
+    struct record row={.action=action,.actor=actor,.station=station,.target=s->device,
                 .operation=op,.result=action==OUTCOME && s->outcome!=CONFIRMED ? UNAVAILABLE:SUCCESS,
-                .data.state=*s})) {
+                .data.alert.snapshot=*s};
+    if (places[s->device].kind==METER) {
+        unsigned i=(s->device-BASE_PLACES-1)/3;
+        row.data.alert.watts=live_power[i].watts;
+        row.data.alert.limit=s->bits==2 ? places[s->device].unit:places[s->device].category;
+    }
+    if (!commit(&row)) {
         gateway_fault=true;
         PRINT("Gateway storage failure");
         return false;
@@ -100,7 +112,7 @@ static bool persist(struct state *s,unsigned action,unsigned actor,unsigned stat
 static bool transition(unsigned id,unsigned health,unsigned bits) {
     struct state s=devices[id];
     unsigned utc=call(WALL_TIME,0,0);
-    if (health==FRESH)
+    if (health==FRESH && !(places[id].kind==METER && bits==3))
         s.reported=utc;
     if (s.health==health && s.bits==bits) {
         devices[id].reported=s.reported;
@@ -157,11 +169,13 @@ static void tag(const struct packet *p,uint8_t out[32]) {
 static bool ingest(const struct packet *p) {
     unsigned id=p->id;
     if (!registered(id) || devices[id].suspended || p->version!=1 || p->direction || !p->serial ||
-        p->serial<=channels[id].serial || !adapters[places[id].adapter].valid(p->bits))
+        p->serial<=channels[id].serial ||
+        (places[id].kind!=METER && !adapters[places[id].adapter].valid(p->bits)))
         return false;
     bool cam=places[id].kind==CAMERA;
-    if (p->length!=(cam && !p->bits ? FRAME_BYTES:0) || p->result>2 ||
-        (!p->length && memcmp(p->pixels,(uint8_t[FRAME_BYTES]){0},FRAME_BYTES)))
+    bool power=places[id].kind==METER;
+    if (p->length!=(power ? 8:cam && !p->bits ? FRAME_BYTES:0) || p->result>2 ||
+        memcmp(p->pixels+p->length,(uint8_t[FRAME_BYTES]){0},FRAME_BYTES-p->length))
         return false;
     uint8_t expected[32];
     tag(p,expected);
@@ -174,11 +188,22 @@ static bool ingest(const struct packet *p) {
             (p->result==1 && !!(p->bits&LOCKED_BIT)!=s->command))
             return false;
     }
-    if (!transition(id,FRESH,p->bits))
+    unsigned bits=p->bits;
+    if (power) {
+        bits=0;
+        if (!energy_receive(id,p->bits,p->pixels,&bits)) {
+            if (bits==3) {
+                channels[id].serial=p->serial;
+                transition(id,devices[id].health,3);
+            }
+            return false;
+        }
+    }
+    if (!transition(id,FRESH,bits))
         return false;
     channels[id].serial=p->serial;
     channels[id].tick=now();
-    if (p->length) {
+    if (cam && p->length) {
         frames++;
         memcpy(channels[id].pixels,p->pixels,FRAME_BYTES);
     }
@@ -245,6 +270,8 @@ unsigned operate_device(unsigned id,unsigned op,unsigned value,uint64_t version,
     }
     if (!(rights(role,INCIDENTS)&CHANGE))
         return FORBIDDEN;
+    if (places[id].kind>=METER && !facility_access(role,places[id].kind))
+        return FORBIDDEN;
     if (s.version!=version || value)
         return CONFLICT;
     if (op==ACK_FAULT && s.stage==RAISED) {
@@ -282,8 +309,11 @@ void field_start(void) {
 void field_poll(void) {
     if (!listener || gateway_fault)
         return;
-    if (stream && now()-last>2000)
-        disconnect_field();
+    if (!energy_flush()) {
+        gateway_fault=true;
+        PRINT("Gateway storage failure");
+        return;
+    }
     if (!stream) {
         long fd=call(SOCK_ACCEPT,listener,0);
         if (fd>0) {
@@ -293,14 +323,18 @@ void field_poll(void) {
                 disconnect_field();
             else {
                 last=now();
+                energy_reset();
                 for (unsigned i=1;i<=place_count;i++)
                     channels[i].serial=0;
                 PRINT("Gateway challenge sent");
             }
         }
     }
-    for (unsigned i=0;stream && i<4;i++) {
-        long n=call3(SOCK_RECV,stream,(long)&input+have,sizeof(input)-have);
+    // Four bounded reads can drain a full 8-MSS receive window.
+    // Preserve any partial tail across polls. Service queued heartbeats
+    // before evaluating timeouts after a slow authentication.
+    for (unsigned i=0;stream && i<4 && !gateway_fault;i++) {
+        long n=call3(SOCK_RECV,stream,(long)input+have,sizeof(input)-have);
         if (n==AGAIN)
             break;
         if (n<=0) {
@@ -308,14 +342,16 @@ void field_poll(void) {
             break;
         }
         have+=n;
-        if (have==sizeof(input)) {
-            have=0;
-            if (ingest(&input))
-                last=now();
-            else
-                rejected++;
+        unsigned count=have/sizeof(*input);
+        for (unsigned j=0;j<count && !gateway_fault;j++) {
+            if (ingest(input+j)) last=now();
+            else rejected++;
         }
+        have%=sizeof(*input);
+        if (count && have) memcpy(input,input+count,have);
     }
+    if (stream && now()-last>2000)
+        disconnect_field();
     for (unsigned i=1;i<=place_count && !gateway_fault;i++) {
         if (!registered(i) || devices[i].suspended)
             continue;

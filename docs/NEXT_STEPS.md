@@ -12,8 +12,8 @@ DATABASE.md for the offline backup procedure.
 2. Verified independent workstation lifecycle, including GTK closure, restart, duplicate
    rejection, unaffected peers, Core-only group shutdown, network loss
    and recovery at both sizes under TCG and KVM. See TEST_REPORT.md.
-3. Verified catalog migration after 24c664c. Next extend the gateway,
-   energy and history, light commands and UTC schedules, simulated PA,
+3. Verified catalog migration at 0e6c050 after 24c664c. Verified the gateway,
+   energy acquisition and history. Next implement light commands and UTC schedules, simulated PA,
    shop data, atomic private inventory, scoped protocol and events,
    incident handling, reports, native views, overlays and diagnostics.
 4. Verify all demonstration scenarios A through L, capture QEMU evidence

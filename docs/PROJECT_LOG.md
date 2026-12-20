@@ -523,3 +523,20 @@ Validated all 24 new locations, adapters and flags before appending.
 Passed both accelerators on disposable issued profiles, including
 interrupted import and legacy regressions. Existing mall launchers
 still select the legacy plan until the gateway is enabled.
+
+## Energy acquisition
+
+Implemented source-epoch and elapsed-time validation, integrated
+eight field meters, added bounded energy storage and scoped MallProto
+history. Meter plan fields now encode warning and abnormal thresholds.
+The schema work used only disposable copies. The v2 test fixture at
+0e6c050 had no thresholds and must not be reused as deployed media.
+No issued deployment was upgraded.
+
+The first TCG client test assumed every meter had the same number
+of updates within an interval. Different parts of a TCP burst can
+land on opposite sides of a history write. The test now checks each
+integral against its own previous counter and calibrated sample period
+and allows only a single interval of difference across the burst.
+A later overloaded TCG run exposed a real freshness failure during
+authentication. See TEST_REPORT.md for the change and observations.

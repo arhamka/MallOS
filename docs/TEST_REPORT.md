@@ -1063,3 +1063,29 @@ one seal was present and reboot appended only STARTED. Downgrade
 was refused. Both original v1 domain and database regression tests
 passed. See build/m6-area-{tcg,kvm}.log. This establishes the
 catalog only. It does not exercise M6 telemetry.
+
+### M6 energy and telemetry
+
+Ran `python3 scripts/energy_test.py` twice with `make gateway-test
+operations-test` between runs on each accelerator after batching.
+The simulator sent authenticated reports at 250 ms intervals. All
+five guest roles exercised GET_ENERGY. Three read data and verified
+every integral. Security and Tenant received FORBIDDEN for live and
+historical common-area measurements. One calibrated TCG window gave
+40000000 watt-ms for 40 intervals at 4000 W. A KVM window gave
+39000000 for 39. Warning, abnormal, recovery, invalid, duplicate,
+out-of-order, epoch reset, stale, offline and restored inputs ran
+through the real field NIC. Core correlated one case, preserved the
+audit prefix and replayed the retained buckets on reboot. Rechecked
+area_test.py and make storage on both accelerators. No full ring
+wrap test yet. No native charts at this checkpoint.
+
+The original overloaded TCG run failed the live availability assertion.
+Across five simultaneous password verifications the report count rose
+from 11156 to 11204. 52 devices went stale. The first batched TCG
+run went from 8740 to 9804 across its login samples. These intervals
+differ in length, so this is not a throughput ratio. Both repeated
+TCG and KVM runs had zero unintended stale transitions. Only the
+deliberately disconnected meter 116 went stale then offline. Host
+contention remains a risk. Logs are build/m6-before-auth-burst.log,
+build/m6-after-auth-burst-{tcg,kvm}.log and build/m6-batch-{tcg,kvm}.log.

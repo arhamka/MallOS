@@ -39,7 +39,7 @@ bool valid_place(const struct place *p,const struct place *previous,unsigned cou
                 return false;
         return p->unit && p->category && p->category<=5 && p->flags<=1 && !p->adapter;
     }
-    if (p->category || p->unit)
+    if (p->kind==METER ? (!p->category || p->unit<=p->category) : (p->category || p->unit))
         return false;
     if (p->kind>=METER) {
         if (count<BASE_PLACES || count>=EXTENDED_PLACES ||
@@ -87,7 +87,7 @@ bool migrate(void) {
         if (!users[u].shop)
             continue;
         unsigned j=0;
-        while (j<plan.count && plan.rows[j].unit!=users[u].shop)
+        while (j<plan.count && (plan.rows[j].kind!=SHOP || plan.rows[j].unit!=users[u].shop))
             j++;
         if (j==plan.count)
             return false;

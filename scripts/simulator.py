@@ -8,10 +8,10 @@ import socket
 import struct
 import threading
 import time
-from mall import CAMERA, DOOR, HEADER, PLACE
+from mall import CAMERA, DOOR, HEADER, PLACE, METER, LIGHT, SPEAKER
 
 WIRE = struct.Struct("<8I192s")
-CONTROLS = {"loss","normal","forced","held","offline","online","fail","timeout","stop"}
+CONTROLS = {"loss","normal","forced","held","offline","online","fail","timeout","stop","peak","warning","invalid","reset","duplicate","backwards"}
 
 
 def pixels(device, serial):
@@ -22,14 +22,20 @@ def pixels(device, serial):
 
 
 class Simulator(threading.Thread):
-    def __init__(self,root,interval=1,negative=False):
+    def __init__(self,root,interval=1,negative=False,peak=16500,deterministic=False):
         super().__init__()
         self.root=root
         self.interval=interval
         self.negative=negative
         self.done=threading.Event()
         data=(root/"mall.bin").read_bytes()
-        self.devices={r[0]:r[1] for r in PLACE.iter_unpack(data[HEADER.size:]) if r[1] in (CAMERA,DOOR)}
+        self.devices={r[0]:r[1] for r in PLACE.iter_unpack(data[HEADER.size:]) if r[1] in (CAMERA,DOOR,METER,LIGHT,SPEAKER)}
+        if not 1<=peak<=100000:
+            raise ValueError("Peak must be 1..100000 W")
+        self.peak=peak
+        self.deterministic=deterministic
+        self.source={}
+        self.origin=time.monotonic_ns()
         self.state={i:0 for i in self.devices}
         self.last={}
         self.disabled=set()
@@ -52,7 +58,9 @@ class Simulator(threading.Thread):
             self.disabled.add(i)
         elif action=="online":
             self.disabled.discard(i)
-        elif action in ("timeout","fail"):
+        elif action=="reset":
+            self.source[i]=(self.source.get(i,(1,0))[0]+1,0)
+        elif action in ("timeout","fail","peak","warning","invalid","duplicate","backwards"):
             self.mode[i]=action
         else:
             self.mode.pop(i,None)
@@ -67,6 +75,22 @@ class Simulator(threading.Thread):
         self.serial[i]=seq=self.serial.get(i,0)+1
         bits=self.state.get(i,0)
         image=pixels(i,seq) if self.devices.get(i)==CAMERA and not bits else b""
+        if self.devices.get(i)==METER:
+            epoch,prior=self.source.get(i,(1,0))
+            ms=prior+250 if self.deterministic else (time.monotonic_ns()-self.origin)//1000000+1
+            if ms>=2**32:
+                self.origin=time.monotonic_ns()
+                self.source={j:(e+1,0) for j,(e,_) in self.source.items()}
+                epoch,ms=epoch+1,1
+            mode=self.mode.get(i)
+            if mode in ("duplicate","backwards"):
+                ms=max(0,prior-int(mode=="backwards"))
+            else:
+                self.source[i]=(epoch,ms)
+            area=(i-116)//3
+            profile=4000+area*420+(0 if self.deterministic else (ms//1000*37+i*11)%750)
+            bits={"invalid":0xffffffff,"peak":self.peak,"warning":9400}.get(mode,profile)
+            image=struct.pack("<II",epoch,ms)
         data=WIRE.pack(1,i,seq,bits,request,result,len(image) if length is None else length,0,image)
         return data+self.mac(i,data)
 

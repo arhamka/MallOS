@@ -1,4 +1,4 @@
-#include "gateway.h"
+#include "energy.h"
 #include "wire.h"
 #include "auth.h"
 #include "events.h"
@@ -134,7 +134,8 @@ static bool manage(struct client *c, struct body *b) {
 }
 static bool visible_place(unsigned role,unsigned id) {
     unsigned kind=places[id].kind;
-    return kind< CAMERA || (rights(role,kind==CAMERA ? CCTV:DOORS)&VIEW);
+    return kind<CAMERA || (kind>=METER ? facility_access(role,kind) :
+                           (rights(role,kind==CAMERA ? CCTV:DOORS)&VIEW));
 }
 static bool catalog(struct client *c,const struct body *q) {
     unsigned user=c->session.user, role=users[user].role;
@@ -179,7 +180,7 @@ static bool catalog(struct client *c,const struct body *q) {
             memcpy(b.data+b.value++*sizeof(struct place),places+i,sizeof(struct place));
         else if (places[i].kind>=CAMERA) {
             struct state s=op==GET_HISTORY ? archive[(archived-id)%ARCHIVE]:devices[i];
-            if (role==FACILITIES && (s.cause & ~UNREACHABLE)) {
+            if (role==FACILITIES && places[i].kind==DOOR && (s.cause & ~UNREACHABLE)) {
                 if (op==GET_HISTORY)
                     continue;
                 s.cause=s.stage=s.active=0;
@@ -225,6 +226,7 @@ static bool handle(struct client *c, struct message *m) {
         c->subscribed = false;
         memset(c->watching,0,sizeof(c->watching));
         int rc = authenticate(s,c->node,b);
+        field_poll();
         c->last = now();
         if (rc)
             return reject(c,rc);
@@ -276,6 +278,14 @@ static bool handle(struct client *c, struct message *m) {
         return reject(c,UNSUPPORTED);
     case QUERY:
         // Automatic refreshes must never keep an idle session alive.
+        if (b->op==GET_ENERGY) {
+            if (!facility_access(users[s->user].role,METER))
+                return denied(c,FORBIDDEN);
+            if (!extended || gateway_fault) return reject(c,UNAVAILABLE);
+            struct body data={.op=GET_ENERGY,.after=sequence,.timestamp=utc()};
+            unsigned error=energy_query(b,&data);
+            return error ? reject(c,error) : reply(c,DATA_PAGE,data);
+        }
         if (b->op>=GET_PLAN && b->op<=WATCH)
             return catalog(c,b);
         s->active = now();

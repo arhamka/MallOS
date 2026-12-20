@@ -135,3 +135,28 @@ bounded pulls round-robin and invalidates unavailable or stale pictures.
 SET_DEVICE (27) is a confirmed COMMAND with value 1 to suspend or
 0 to resume a registered anchor. Only the System Administrator may
 apply this policy. Busy or faulted targets cannot be suspended.
+
+## M6 energy adapter
+
+Field v1 carries instantaneous watts in bits. The first eight image
+bytes contain a little-endian source epoch and elapsed milliseconds,
+then zero padding. The simulator advances the epoch on reset or timer
+wrap. Sequence, MAC and challenge validation precede integration.
+Values above 100000 W (including negative signed readings) are
+rejected. Three consecutive samples at the same severity change
+warning, abnormal or normal state. Invalid telemetry raises a separate
+fault. Action 21 opens a case. Later state changes reuse that incident
+until operator resolution. State levels 0–3 are normal, high, abnormal
+and invalid. Severity and location are derived from the cause and plan.
+
+Authenticated QUERY GET_ENERGY (28) returns DATA_PAGE with eight
+readings in ascending meter ID order. Target zero requests live
+measurements and returns the latest bucket ID. A positive target
+requests that absolute bucket and returns the previous retained ID
+or zero. Expired or future windows return CONFLICT. Status is the
+eight-bit availability mask, timestamp is UTC and after is the audit
+watermark. Other parameters are zero. A reading contains two u64
+watt-ms counters (cumulative and interval), u32 watts and u32 peak.
+Only Administrator, Manager and Facilities can query common loads.
+No shop meters are provided. The device connection uses the existing
+authenticated isolated simulator protocol. Modbus TCP is not implemented.

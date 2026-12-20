@@ -5,6 +5,9 @@
 #define USERS 256
 #define HISTORY 256
 enum role { ADMIN=1, MANAGER, SECURITY, FACILITIES, TENANT };
+static inline bool facility_access(unsigned role, unsigned kind) {
+    return role==ADMIN || role==MANAGER || role==FACILITIES || (role==SECURITY && kind==SPEAKER);
+}
 enum action {
     CONFIGURED=1, ACCOUNT, ENROLLED, REVOKED, STARTED, ONLINE_EVENT,
     OFFLINE_EVENT, SIGNED_IN, FAILED_LOGIN, SIGNED_OUT, REFUSED, TIMED_OUT_EVENT,
@@ -33,6 +36,7 @@ struct record {
         struct account user;
         struct place place;
         struct state state;
+        struct { struct state snapshot; unsigned watts, limit; } alert;
         struct { uint64_t locked; uint32_t failures; } login;
         struct { uint32_t interval, idle, lifetime; } config;
         uint8_t raw[144];

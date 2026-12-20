@@ -1,4 +1,4 @@
-#include "gateway.h"
+#include "energy.h"
 #include <string.h>
 
 struct account users[USERS];
@@ -229,5 +229,5 @@ bool database(void) {
         if (!stations[id].enabled)
             memset(pins[id-1],0,32);
     }
-    return migrate() && commit(&(struct record){.action=STARTED});
+    return migrate() && energy_open() && commit(&(struct record){.action=STARTED});
 }
