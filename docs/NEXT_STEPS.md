@@ -19,7 +19,7 @@ DATABASE.md for the offline backup procedure.
    atomic private inventory, scoped protocol and events at cc5f6f6. Verified
    operational history at e03000c and native energy at 0d06e0b. Verified
    native lighting and PA at 8b88e4e and the
-   directory and inventory forms at 5e9a22d. Verified reports. Next implement overlays and diagnostics.
+   directory and inventory forms at 5e9a22d. Verified reports at bcb1c30 and map layers. Next implement role dashboards, administration and diagnostics.
 4. Verify all demonstration scenarios A through L, capture QEMU evidence
    and complete security, load, recovery and regression checks before
    accepting any M6 milestone claim. No merge or M7 work.

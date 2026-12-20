@@ -616,3 +616,12 @@ Operational reports now use authenticated activity, snapshot, inventory
 and energy pages. Added shared fixed-point arithmetic tests and GTK
 scenarios. Next finish floor layers, role-specific navigation, management
 and diagnostics, verify under combined load, then complete final gates.
+
+## M6 layers after bcb1c30
+
+Added scoped map layers, zone pagination, marker health, cross-links,
+wheel and keyboard paging. Both first runs scrolled down but failed
+Page Up. The keyboard scan filter omitted the extended paging codes.
+Added them and reran both graphical tests on both accelerators. Next
+integrate role-specific dashboards and the administrative registry.
+The full input regression remains part of the final M6 retest.

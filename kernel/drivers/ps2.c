@@ -66,7 +66,7 @@ static void scan(u8 raw) {
     unsigned code = (raw & 127) + (ext ? 128 : 0);
     ext = false;
     if (!code || (code > 58 && code != 156 && code != 157 && code != 184 && code != 200 &&
-                  code != 203 && code != 205 && code != 208))
+                  code != 201 && code != 203 && code != 205 && code != 208 && code != 209))
         return;
     bool down = !(raw & 128);
     if (code == 58 && down && !held[code])

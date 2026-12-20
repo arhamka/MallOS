@@ -189,3 +189,8 @@ RUNTIME_STATS adds the device carrier byte after the station IP octet.
 
 50 DEVICE_KEY uses the private buffer convention for opt/mallos/gateway,
 a per-run 32-byte simulator key available only to CAP_SERVER.
+
+M6 preserves the INPUT event size. For absolute POINTER events, code
+1 means wheel up and 2 means wheel down. Zero remains motion or button
+input. The PS/2 keyboard now delivers the extended Page Up and Page
+Down keys (201 and 209). Relative mouse motion is unchanged.

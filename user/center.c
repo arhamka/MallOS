@@ -9,7 +9,7 @@ enum action_id { SIGNOUT=20, PREV, NEXT, LEVEL, REGION, FILTER, SEVERITY, MAGNIF
     WEST, EAST, NORTH, SOUTH, SEARCH, LOCATE, DETAILS, APPLY, CANCEL, CONFIRM,
     EXPAND, RELATED, REGISTRY, GRID, RANGE, STYLE, SLIDER, SUBMIT, EDIT_RULE, RESUME,
     TEMPLATE_PREV, TEMPLATE_NEXT, ENABLE, DAILY, QUICK, REVIEW, DISMISS,
-    NEW_ITEM=55, ALTER_ITEM, ADJUST, RETIRE, EDIT_CONTACT, STOCK_FILTER, OLDER, NEWER, SHOP_TOGGLE,
+    ZONE_PAGE, NEW_ITEM=55, ALTER_ITEM, ADJUST, RETIRE, EDIT_CONTACT, STOCK_FILTER, OLDER, NEWER, SHOP_TOGGLE,
     CATEGORY, PLUS, MINUS, REPORT_TYPE, REPORT_ITEM, ITEM_ID=600,
     INPUT_ID=70, DAY_ID=80, PRESET_ID=90, FLOOR_ID=100, SELECT_ID=300, HISTORY_ID=500 };
 enum { ROWS=7, RED=0xff797c, ACTIVE=0x123840 };
@@ -217,11 +217,13 @@ static void find_box(int x,int y,int w) {
     clickable(b,SEARCH,false);
     search.bounds=b;
     search.kind=FIELD;
-    search.caption="Search name or #ID";
+    search.caption=screen==STOCK ? "Search SKU or name":"Search name or #ID";
     controls[i]=search;
     struct view field={&search,1,view.focus==i ? 0:-1,view.hover==i ? 0:-1,-1,0};
     draw_controls(&field);
 }
+static const char *fixed3(char *buf,uint64_t value,const char *unit);
+static bool mapped(struct place *p);
 static void map_details(void) {
     int x=970;
     char buf[32];
@@ -237,24 +239,32 @@ static void map_details(void) {
     label(x,295,places[p->floor].name,SMALL,MUTED);
     label(x,321,number(buf,"Anchor   #",selected),SMALL,MUTED);
     if (p->kind==ZONE) {
-        int y=351;
-        for (unsigned i=1;i<=place_count && y<570;i++)
-            if (places[i].zone==selected) {
-                button(x,y,244,places[i].name,SELECT_ID+i,false,false);
-                y+=39;
-            }
-        if (y==363)
-            label(x,y,"No linked items",SMALL,MUTED);
+        unsigned total=0;
+        for (unsigned i=1;i<=place_count;i++) {
+            if (places[i].zone!=selected || !mapped(places+i)) continue;
+            if (total>=offset && total<offset+5)
+                button(x,351+39*(total-offset),244,places[i].name,SELECT_ID+i,false,false);
+            total++;
+        }
+        if (!total) label(x,355,"No linked items",SMALL,MUTED);
+        if (total>5) button(x,554,244,offset ? "First items":"More items",ZONE_PAGE,false,false);
         return;
     }
     label(x,358,places[p->zone].name,BODY,TEXT);
     if (p->kind==SHOP) {
         label(x,397,categories[p->category],BODY,CYAN);
         label(x,434,number(buf,"Unit ",p->unit),BODY,TEXT);
+        if (mall.extended) label(x,473,mall.shops[selected].open ? "Open":"Closed",BODY,MUTED);
     } else {
         struct state *s=mall.devices+selected;
         status(x,404,condition(s),tone(s));
         label(x,440,health[s->health],BODY,TEXT);
+        if (p->kind==METER) {
+            unsigned i=(selected-BASE_PLACES-1)/3;
+            label(x+102,440,mall.power.mask&(1u<<i) ? fixed3(buf,mall.power.power[i].watts," kW"):"--",SMALL,CYAN);
+        }
+        if (p->kind==LIGHT && s->health==FRESH)
+            label(x+103,440,number(buf,"Level %   ",s->bits),SMALL,CYAN);
         stamp(x,467,s->reported);
         if (client.role==1)
             button(x,500,244,s->suspended ? "Resume device":"Suspend device",REGISTRY,false,
@@ -276,8 +286,14 @@ static box transformed(const struct place *p) {
     return b;
 }
 static bool mapped(struct place *p) {
-    return p->floor==level && p->kind>=ZONE &&
-           (p->kind==ZONE || (match(p->id) && (!filter || p->kind==filter+3)));
+    if (p->floor!=level || p->kind<ZONE) return false;
+    if (p->kind==ZONE) return true;
+    if (!match(p->id)) return false;
+    if (filter==7) {
+        unsigned stage=mall.devices[p->id].stage;
+        return stage==RAISED || stage==ASSIGNED;
+    }
+    return !filter || p->kind==filter+3;
 }
 static void floor_map(void) {
     if (!level)
@@ -289,7 +305,7 @@ static void floor_map(void) {
             x+=130;
         }
     find_box(756,150,236);
-    const char *const layers[]={"All layers","Shops","Cameras","Doors"};
+    const char *const layers[]={"All layers","Shops","Cameras","Doors","Energy","Lighting","PA","Open incidents"};
     button(1004,150,180,layers[filter],FILTER,filter,false);
     fill((box){232,210,700,400},0x102036);
     // Register foreground targets first. Paint in the opposite order.
@@ -313,8 +329,10 @@ static void floor_map(void) {
             color edge=id==selected ? CYAN:hot ? TEXT:0x33516c;
             if (p->kind>=CAMERA) {
                 struct state *s=mall.devices+id;
-                const char *mark=p->kind==CAMERA ? "C":"D";
-                const char *flag=s->active ? "!":s->health==FRESH ? "+":
+                const char *mark=p->kind==CAMERA ? "C":p->kind==DOOR ? "D":
+                    p->kind==METER ? "E":p->kind==LIGHT ? "L":"P";
+                const char *flag=s->active ? "!":s->health==FRESH ?
+                    p->kind==LIGHT ? s->bits ? "+":"0":p->kind==SPEAKER && s->bits ? ">":"+":
                                  s->health==LATE ? "~":s->health==DISCONNECTED ? "-":"?";
                 panel(b,id==selected ? ACTIVE:NAVY,hot || id==selected ? edge:tone(s));
                 if (b.w>=31 && b.h>=25) {
@@ -324,7 +342,7 @@ static void floor_map(void) {
             } else {
                 bool shop=p->kind==SHOP;
                 panel(b,id==selected ? ACTIVE:shop ? 0x203855:0x14283e,edge);
-                if (p->h==42 && zoom==1 && b.w==700) {
+                if (p->h==42 && zoom==1 && b.w==700 && !mall.extended) {
                     char short_name[10]={0};
                     for (unsigned j=0;j<9 && p->name[j] && p->name[j]!=' ';j++)
                         short_name[j]=p->name[j];
@@ -338,7 +356,8 @@ static void floor_map(void) {
                 border((box){b.x+2,b.y+2,b.w-4,b.h-4},CYAN);
         }
     map_details();
-    label(232,641,"C Camera     D Door     + Online     ~ Stale     - Offline     ? Unknown     ! Fault",SMALL,MUTED);
+    label(232,641,mall.extended ? "C Camera   D Door   E Energy   L Light   P PA   ! Fault   ~ Stale   - Offline":
+          "C Camera     D Door     + Online     ~ Stale     - Offline     ? Unknown     ! Fault",SMALL,MUTED);
     button(868,631,88,zoom==1 ? "Zoom +":"Fit",MAGNIFY,false,false);
     const char *const pan[]={"Left","Right","Up","Down"};
     for (int i=0;i<4;i++)
@@ -668,6 +687,7 @@ static void activate(unsigned a) {
         return;
     }
     if (a>=SELECT_ID) {
+        if (screen==MAP) offset=0;
         unsigned key=a>=HISTORY_ID ? a:a-SELECT_ID;
         selected=row_id(key);
         grid=false;
@@ -677,7 +697,7 @@ static void activate(unsigned a) {
     }
     if (a>=FLOOR_ID) {
         level=a-FLOOR_ID;
-        selected=dx=dy=0;
+        selected=offset=dx=dy=0;
         zoom=1;
         print("Center floor=%u",level);
         return;
@@ -698,10 +718,20 @@ static void activate(unsigned a) {
         offset=selected=0;
         break;
     case FILTER:
+        if (screen==MAP && mall.extended) {
+            do filter=(filter+1)%8;
+            while ((filter==2 && !permitted(CAMERAS)) || (filter==3 && !permitted(ACCESS)) ||
+                (filter==4 && !permitted(POWER)) || (filter==5 && !permitted(LIGHTS)) ||
+                (filter==6 && !permitted(AUDIO)) || (filter==7 && !permitted(CASES)));
+            offset=selected=0;
+            print("Map layer=%u",filter);
+            break;
+        }
         filter=(filter+1)%(screen==DIRECTORY || screen==STOCK ? 6:screen==ACCESS ? 7:screen==CAMERAS ? 5:4);
         offset=selected=0;
         break;
     case SEVERITY: severity=(severity+1)%3; offset=selected=0; break;
+    case ZONE_PAGE: offset=offset ? 0:5; break;
     case MAGNIFY: zoom=3-zoom; dx=dy=0; break;
     case WEST: if (dx>0) dx-=175; break;
     case EAST: if (dx<700) dx+=175; break;
@@ -762,6 +792,20 @@ bool center_event(struct event e) {
         else
             sign_out();
         return true;
+    }
+    if (!confirm_op && !editing && ((e.type==POINTER && e.code) ||
+        (e.type==KEY && e.down && (e.code==201 || e.code==209)))) {
+        bool down=e.type==POINTER ? e.code==WHEEL_DOWN:e.code==209;
+        bool movements=screen==STOCK && e.type==POINTER && e.x>=900 && e.y>=450;
+        unsigned desired=movements ? down ? OLDER:NEWER:down ? NEXT:PREV;
+        for (int j=0;j<view.count;j++)
+            if (actions[j]==desired && !controls[j].disabled) {
+                activate(desired);
+                view.focus=view.hover=-1;
+                print("Center scroll page=%u offset=%u moves=%u",screen,offset,move_offset);
+                return true;
+            }
+        return false;
     }
     int old=view.hover;
     unsigned buttons=view.buttons;

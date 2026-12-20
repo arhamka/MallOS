@@ -70,6 +70,7 @@ enum error {
     UNKNOWN = -38
 };
 enum { SHIFT = 1, CTRL = 2, ALT = 4, CAPS = 8, KEY = 1, POINTER = 2 };
+enum { WHEEL_UP=1, WHEEL_DOWN=2 };
 struct event {
     unsigned type, code, down, mods, ch, x, y, buttons;
 };

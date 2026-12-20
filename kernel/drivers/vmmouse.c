@@ -50,7 +50,8 @@ int vmmouse_next(struct event *out, unsigned width, unsigned height) {
     struct result r = request(DATA,4);
     if ((r.a & 0x10000) || r.b > 65535 || r.c > 65535)
         return AGAIN;
-    *out = (struct event){.type=POINTER, .x=axis(r.b,width), .y=axis(r.c,height),
+    *out = (struct event){.type=POINTER, .code=r.d==1 ? WHEEL_DOWN:r.d==UINT32_MAX ? WHEEL_UP:0,
+                          .x=axis(r.b,width), .y=axis(r.c,height),
                           .buttons=((r.a&32)>>5) | ((r.a&16)>>3) | ((r.a&8)>>1)};
     return 1;
 }

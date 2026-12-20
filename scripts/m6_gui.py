@@ -212,6 +212,47 @@ def reports(ui,core,sim):
     print("PASS report switching, area, missing data, device, severity and time controls",flush=True)
 
 
+def layers(ui,core,sim):
+    ui.nav(1)
+    ui.click(352,349)
+    assert "select=116 kind=7 zoom=1" in ui.node.log()
+    ui.capture("map")
+    for n in range(1,5):
+        ui.click(1108,167)
+        assert f"Map layer={n}" in ui.node.log()
+    ui.click(907,649)
+    ui.click(1064,649)
+    ui.click(297,488)
+    assert "select=116 kind=7 zoom=2" in ui.node.log()
+    ui.capture("map-zoom")
+    ui.click(907,649)
+    ui.click(1108,167)
+    ui.click(582,349)
+    assert "select=117 kind=8 zoom=1" in ui.node.log()
+    ui.click(1108,167)
+    ui.click(812,349)
+    assert "select=118 kind=9 zoom=1" in ui.node.log()
+    sim.change("peak",116)
+    ui.lan.until("device=116 event=21",[core])
+    ui.lan.until("source=116 action=21",[ui.node])
+    ui.click(1108,167)
+    pause(ui.lan,.7)
+    alert=ui.capture("map-incidents")
+    assert bytes.fromhex("ff797c") in region(alert,334,334,37,32)
+    ui.click(352,349)
+    ui.click(1075,561)
+    assert "Center page=6 selection=116" in ui.node.log()
+    ui.nav(5)
+    ui.click(412,327)
+    mouse("click",5)
+    pause(ui.lan,.5)
+    assert "Center scroll page=5 offset=7" in ui.node.log()
+    keys(ui.lan,ui.node,"pgup")
+    pause(ui.lan,.25)
+    assert "Center scroll page=5 offset=0" in ui.node.log()
+    print("PASS selectable layers, energy, lighting, PA and fault hit testing, zoom, pan, details and scrolling",flush=True)
+
+
 def run(root,scenario):
     issue(root,3)
     prepare(root,rows=facilities())
@@ -234,9 +275,11 @@ def run(root,scenario):
             lan.display=GTK
             node=lan.add("workstation.img")
             lan.until("MallShell secure",[node])
-            login(lan,node,accounts[0 if scenario in ("controls","reports") else 4 if scenario=="inventory" else 3])
+            login(lan,node,accounts[0 if scenario in ("controls","reports","layers") else 4 if scenario=="inventory" else 3])
             ui=Screen(lan,node)
-            if scenario=="reports":
+            if scenario=="layers":
+                layers(ui,core,sim)
+            elif scenario=="reports":
                 reports(ui,core,sim)
             elif scenario=="inventory":
                 inventory(ui,observer,manager)

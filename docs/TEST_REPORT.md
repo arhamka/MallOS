@@ -1201,3 +1201,13 @@ The operations capture shows 79 events including the two injected
 incidents. python3 scripts/m6_gui.py inventory also passed again,
 including the three private report types. Operational and inventory
 authorization tests are described above.
+
+## M6 map and scrolling
+
+python3 scripts/m6_gui.py layers and make pointer-test passed on
+TCG and KVM. Selected meter 116 before and after zoom and horizontal
+pan, light 117 and PA 118 by layer, then navigated from the incident
+layer back to Energy. A GTK wheel event moved the shop list seven
+positions and Page Up restored the first page. Checked windowed and
+fullscreen cursor placement, field editing, login and relative PS/2
+fallback. See evidence/m6/m6-map*.png.
