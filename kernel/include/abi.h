@@ -49,7 +49,8 @@ enum call {
     BOOTSTRAP,
     TEST_INPUT,
     RUNTIME_STATS,
-    MALL_CONFIG
+    MALL_CONFIG,
+    DEVICE_KEY
 };
 struct runtime_stats {
     unsigned long rx, tx, errors, free_pages, heap, switches, uptime;

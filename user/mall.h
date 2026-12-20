@@ -19,3 +19,21 @@ extern bool sealed;
 bool valid_place(const struct place *p, const struct place *previous, unsigned count);
 bool has_unit(unsigned unit);
 bool migrate(void);
+
+enum health_id { UNKNOWN_LINK, FRESH, LATE, DISCONNECTED };
+enum door_bits { OPENED=1, LOCKED_BIT=2, FORCED=4, HELD=8 };
+enum problem { SIGNAL_LOSS=1, FORCED_OPEN=2, HELD_OPEN=4, UNREACHABLE=8 };
+enum workflow { CLEAR, RAISED, ASSIGNED, RESOLVED };
+enum outcome { NONE, PENDING, CONFIRMED, REJECTED, UNCERTAIN };
+enum { FRAME_BYTES=192, ARCHIVE=64 };
+struct state {
+    unsigned version, reported, incident, created, updated, request;
+    uint16_t device, operator_id, closer, requester, station;
+    uint8_t health, bits, cause, active, stage, command, outcome;
+    uint8_t reserved[3];
+};
+_Static_assert(sizeof(struct state)==44,"device snapshot");
+static inline const char *fault_name(unsigned cause) {
+    return cause&FORCED_OPEN ? "Forced open" : cause&SIGNAL_LOSS ? "Signal lost" :
+           cause&HELD_OPEN ? "Held open" : cause&UNREACHABLE ? "Controller offline" : "Normal";
+}

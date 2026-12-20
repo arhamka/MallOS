@@ -177,3 +177,22 @@ only the first address. TCP 9000 binds only the second. QEMU restricted
 user networking exposes this one simulated service on an ephemeral
 127.0.0.1 port to the trusted local simulator. The isolation test
 temporarily requests a second forward to the wrong interface.
+
+### Field protocol v1
+
+Core sends 32 random challenge bytes after accept. The simulator
+multiplexes independent device sequences on one TCP connection.
+Each packet contains eight little-endian u32 fields (version, anchor
+ID, serial, bits, command sequence, result, image length, direction),
+192 image bytes and HMAC-SHA256. The MAC covers challenge followed
+by the first 224 packet bytes. Each key is HMAC-SHA256 of the
+little-endian anchor ID under the ephemeral firmware key. The host
+simulator is trusted for all its devices. This segment has integrity
+checks and no confidentiality. No credentials are sent. Direction
+0 is a report. Direction 1 requests lock (1) or unlock (0). Result
+0 reports state, 1 confirms and 2 rejects. Lossless test patterns
+use two indexed pixels per byte at 24 by 16. Missing images require
+zero padding. Cameras report 1 for lost signal. Door bits 1, 2, 4
+and 8 denote open, locked, forced and held. Extend the adapter table
+in user/gateway.c with a kind and validator, update catalog checks
+and define its fault, payload and role policy before enabling it.

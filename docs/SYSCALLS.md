@@ -186,3 +186,6 @@ legacy unconfigured boots available.
 SOCK_BIND retains its two arguments. TCP 9000 selects Core eth1 and
 requires CAP_SERVER plus CAP_LISTEN. All other ports bind eth0.
 RUNTIME_STATS adds the device carrier byte after the station IP octet.
+
+50 DEVICE_KEY uses the private buffer convention for opt/mallos/gateway,
+a per-run 32-byte simulator key available only to CAP_SERVER.

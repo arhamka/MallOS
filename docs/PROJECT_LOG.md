@@ -417,3 +417,4 @@ driver, listener, storage, protocol, GUI and test paths. See the
 Keep M4 launches independent of optional simulator provisioning.
 Added a Core-only schema 1 importer with resumable sealed catalog rows. The domain gate and legacy database regression passed on TCG.
 Catalog 75607ee followed by isolated eth1 verification. Next authenticate and normalize device reports.
+TCG gateway telemetry verified after 3a56c19. Next integrate MallProto and test commands and role scoping.

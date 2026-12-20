@@ -8,7 +8,9 @@ enum role { ADMIN=1, MANAGER, SECURITY, FACILITIES, TENANT };
 enum action {
     CONFIGURED=1, ACCOUNT, ENROLLED, REVOKED, STARTED, ONLINE_EVENT,
     OFFLINE_EVENT, SIGNED_IN, FAILED_LOGIN, SIGNED_OUT, REFUSED, TIMED_OUT_EVENT,
-    LOST, SEEN, INVALID_PEER, AUDIT_READ, SESSION_REVOKED, PLACE_ADDED, PLAN_READY, LAST_ACTION
+    LOST, SEEN, INVALID_PEER, AUDIT_READ, SESSION_REVOKED, PLACE_ADDED, PLAN_READY,
+    STATE_CHANGE, INCIDENT_OPEN, INCIDENT_ACK, INCIDENT_CLOSE, REQUESTED, OUTCOME,
+    VIEWED, LAST_ACTION
 };
 struct account {
     char name[32];
@@ -30,6 +32,7 @@ struct record {
         struct station device;
         struct account user;
         struct place place;
+        struct state state;
         struct { uint64_t locked; uint32_t failures; } login;
         struct { uint32_t interval, idle, lifetime; } config;
         uint8_t raw[144];

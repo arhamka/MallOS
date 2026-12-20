@@ -1,4 +1,4 @@
-#include "db.h"
+#include "gateway.h"
 #include <string.h>
 
 struct account users[USERS];
@@ -14,7 +14,9 @@ static const char *const actions[LAST_ACTION] = {
     "Workstation offline", "User signed in", "Login failed", "User signed out",
     "Permission denied", "Session expired", "Connection lost", "Heartbeat checkpoint",
     "Workstation rejected", "Audit queried", "Session revoked",
-    "Plan item registered", "Mall plan sealed"
+    "Plan item registered", "Mall plan sealed",
+    "State changed", "Incident opened", "Acknowledged", "Resolved", "Command pending",
+    "Command result", "Camera viewed"
 };
 const char *description(unsigned action) {
     return action < LAST_ACTION ? actions[action] : actions[0];
@@ -71,13 +73,18 @@ static bool valid(const struct record *r) {
                             !strcmp(stations[i].name,s->name)))
                 return false;
         return true;
-    default: return !!interval;
+    default:
+        if (r->action>=STATE_CHANGE)
+            return state_valid(r);
+        return !!interval;
     }
 }
 static struct entry summary(const struct record *r) {
     return (struct entry){r->seq,r->time,r->action,r->actor,r->station,r->target,r->result,r->operation};
 }
 static void apply(const struct record *r) {
+    if (r->action>=STATE_CHANGE)
+        state_apply(r);
     sequence = r->seq;
     memcpy(tip,r->hash,32);
     history[sequence%HISTORY] = summary(r);

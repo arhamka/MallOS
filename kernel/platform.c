@@ -71,7 +71,8 @@ long platform_call(struct frame *f) {
     } else {
         if (!f->rsi || f->rsi > sizeof(buffer))
             return INVALID;
-        rc = firmware(f->rax == MALL_CONFIG ? "opt/mallos/mall" :
+        rc = firmware(f->rax == DEVICE_KEY ? "opt/mallos/gateway" :
+                      f->rax == MALL_CONFIG ? "opt/mallos/mall" :
                       f->rax == TEST_INPUT ? "opt/mallos/check" :
                       f->rax == BOOTSTRAP ? "opt/mallos/accounts" : "opt/mallos/node",
                       buffer, f->rsi);

@@ -124,6 +124,7 @@ static const struct {
              [WALL_TIME] = {platform_call, CAP_PRIVATE},
              [TEST_INPUT] = {platform_call, CAP_TEST},
              [RUNTIME_STATS] = {runtime_stats, CAP_SERVER},
+             [DEVICE_KEY] = {platform_call, CAP_SERVER},
              [MALL_CONFIG] = {platform_call, CAP_SERVER},
              [BOOTSTRAP] = {platform_call, CAP_SERVER},
              [NODE_CONFIG] = {platform_call, CAP_PRIVATE},

@@ -740,3 +740,15 @@ to panic. Restoring the original argument count fixed both probes.
 ACCEL=tcg python3 scripts/isolation.py verified a 32-byte challenge over
 eth1, workstation mTLS with heartbeat, failed station access to 9000
 and device-side TCP refusal on 8443. Both NICs ran in the same Core.
+
+The complete KVM baseline regression and stress also passed (local
+build/m5-baseline-kvm.log). Catalog and NIC tests used an independent
+copy under build/m5dev to keep baseline inputs unchanged.
+
+### M5 gateway
+
+On TCG, scripts/gateway_test.py passed telemetry on 52 anchors, five
+negative reports, four distinct incidents, stale and offline, restart
+and verified hash-chain prefix after a second guest boot. Re-ran
+scripts/isolation.py successfully with the authenticated parser.
+Command authorization and workstation display are separate gates.
