@@ -4,14 +4,16 @@
 #include "permissions.h"
 #include <string.h>
 
-enum screen { HOME, MAP, CAMERAS, ACCESS, CASES, DIRECTORY, POWER, LIGHTS, AUDIO, SCREENS };
+enum screen { HOME, MAP, CAMERAS, ACCESS, CASES, DIRECTORY, POWER, LIGHTS, AUDIO, STOCK, SCREENS };
 enum action_id { SIGNOUT=20, PREV, NEXT, LEVEL, REGION, FILTER, SEVERITY, MAGNIFY,
     WEST, EAST, NORTH, SOUTH, SEARCH, LOCATE, DETAILS, APPLY, CANCEL, CONFIRM,
     EXPAND, RELATED, REGISTRY, GRID, RANGE, STYLE, SLIDER, SUBMIT, EDIT_RULE, RESUME,
     TEMPLATE_PREV, TEMPLATE_NEXT, ENABLE, DAILY, QUICK, REVIEW, DISMISS,
+    NEW_ITEM=55, ALTER_ITEM, ADJUST, RETIRE, EDIT_CONTACT, STOCK_FILTER, OLDER, NEWER, SHOP_TOGGLE,
+    CATEGORY, PLUS, MINUS, ITEM_ID=600,
     INPUT_ID=70, DAY_ID=80, PRESET_ID=90, FLOOR_ID=100, SELECT_ID=300, HISTORY_ID=500 };
 enum { ROWS=7, RED=0xff797c, ACTIVE=0x123840 };
-static const char *const titles[]={"Overview","Floor map","CCTV","Doors","Incidents","Shops","Energy","Lighting","PA zones"};
+static const char *const titles[]={"Overview","Floor map","CCTV","Doors","Incidents","Shops","Energy","Lighting","PA zones","Inventory"};
 static const char *const roles[]={"","Administrator","Mall Manager","Security Operator","Facilities","Tenant"};
 static const char *const health[]={"Unknown","Online","Stale","Offline"};
 static const char *const stages[]={"Clear","Open","Acknowledged","Resolved"};
@@ -25,12 +27,13 @@ static unsigned screen,selected,level,zone,filter,severity,offset,zoom,history_i
 static unsigned confirm_op,confirm_id,confirm_value,confirm_version;
 static int dx,dy;
 static bool enlarged,grid;
-static unsigned history_device,span;
+static unsigned history_device,span,item_focus,stock_filter,move_offset,draft_category;
 static bool bars;
 static unsigned matched[MAX_PLACES+ARCHIVE+1],matches;
 
 static bool permitted(unsigned i) {
     if (i==POWER || i==LIGHTS) return mall.extended && facility_access(client.role,METER);
+    if (i==STOCK) return mall.extended && client.role==TENANT;
     if (i==AUDIO) return mall.extended && facility_access(client.role,SPEAKER);
     return i==CAMERAS ? rights(client.role,CCTV)&VIEW :
            i==ACCESS ? rights(client.role,DOORS)&VIEW :
@@ -117,6 +120,7 @@ static void route(unsigned page,unsigned id) {
     reset_form();
     need_activity(page==LIGHTS || page==AUDIO);
     history_device=span=0;
+    item_focus=stock_filter=move_offset=0;
     screen=page;
     selected=id;
     level=page==MAP ? (id ? places[id].floor:next_kind(0,FLOOR,0)):0;
@@ -390,6 +394,30 @@ static void details(unsigned key) {
     label(x+160,274,places[p->zone].name,SMALL,MUTED);
     button(x,611,160,"Show on map",LOCATE,false,false);
     if (screen==DIRECTORY) {
+        if (mall.extended) {
+            const struct listing *l=mall.shops+selected;
+            label(x,316,categories[p->category],BODY,CYAN);
+            label(x+202,316,number(buf,"Unit   ",p->unit),BODY,TEXT);
+            status(x,360,l->open ? "Open":"Closed",l->open ? OK:OFF);
+            char times[]="00:00 - 00:00";
+            for (unsigned i=0;i<2;i++) {
+                unsigned minute=i ? l->until:l->from;
+                char *out=times+8*i;
+                out[0]+=(minute/60)/10;
+                out[1]+=(minute/60)%10;
+                out[3]+=minute%60/10;
+                out[4]+=minute%10;
+            }
+            label(x+202,360,times,SMALL,TEXT);
+            label(x,401,"PUBLIC CONTACT",SMALL,MUTED);
+            label(x,432,l->contact,SMALL,TEXT);
+            if (l->tenant) label(x,477,number(buf,"Assigned account   #",l->tenant),SMALL,CYAN);
+            if (client.role==ADMIN || client.role==MANAGER || client.shop==p->unit)
+                button(x,534,285,client.role==TENANT ? "Edit my contact":"Manage listing",
+                       EDIT_CONTACT,false,client.stale || mall.pending);
+            if (client.shop==p->unit) button(x+175,611,177,"Inventory",STOCK,true,false);
+            return;
+        }
         label(x,336,categories[p->category],BOLD,CYAN);
         label(x,393,number(buf,"Unit   ",p->unit),BODY,TEXT);
         status(x,439,p->flags ? "Open":"Closed",p->flags ? OK:OFF);
@@ -541,6 +569,7 @@ static void listing(void) {
 }
 #include "power_view.h"
 #include "controller_view.h"
+#include "stock_view.h"
 
 void center_draw(void) {
     view.count=0;
@@ -571,6 +600,8 @@ void center_draw(void) {
         overview();
     else if (screen==MAP)
         floor_map();
+    else if (editing>=EDIT_SHOP) retail_form();
+    else if (screen==STOCK) inventory_view();
     else if (screen==POWER) power_view();
     else if (screen==LIGHTS || screen==AUDIO) controller_view();
     else if (enlarged) {
@@ -580,7 +611,9 @@ void center_draw(void) {
     } else
         listing();
     if (confirm_op) {
-        dialog((box){390,244,540,200},"Confirm simulated operation",places[confirm_id].name);
+        bool retail=confirm_op>=CREATE_PRODUCT && confirm_op<=ARCHIVE_PRODUCT;
+        dialog((box){390,244,540,200},retail ? "Confirm inventory change":"Confirm simulated operation",
+            retail ? fields[1].text:places[confirm_id].name);
         label(406,324,confirm_op>=SET_LIGHT ? review:confirm_op==SET_DEVICE ?
               (confirm_value ? "Suspend device reports?":"Resume device reports?") :
               confirm_op==ACK_FAULT ? "Acknowledge incident?" :
@@ -600,6 +633,28 @@ static void activate(unsigned a) {
         view.focus=view.hover=-1;
         mall.notice=NULL;
         return;
+    }
+    if (a>=ITEM_ID) {
+        item_focus=a-ITEM_ID;
+        move_offset=0;
+        return;
+    }
+    if (a>=NEW_ITEM && a<=EDIT_CONTACT) {
+        retail_edit(a);
+        return;
+    }
+    if (a==REVIEW && editing>=EDIT_SHOP) {
+        retail_review();
+        return;
+    }
+    switch (a) {
+    case STOCK_FILTER: stock_filter=(stock_filter+1)%5; offset=item_focus=0; return;
+    case NEWER: move_offset-=3; return;
+    case OLDER: move_offset+=3; return;
+    case PLUS: editing=ADD_STOCK; return;
+    case MINUS: editing=REMOVE_STOCK; return;
+    case CATEGORY: draft_category=draft_category%5+1; return;
+    case SHOP_TOGGLE: shop_open=!shop_open; return;
     }
     if (a>=SLIDER && a<FLOOR_ID) {
         controller_action(a);
@@ -635,7 +690,7 @@ static void activate(unsigned a) {
         offset=selected=0;
         break;
     case FILTER:
-        filter=(filter+1)%(screen==DIRECTORY ? 6:screen==ACCESS ? 7:screen==CAMERAS ? 5:4);
+        filter=(filter+1)%(screen==DIRECTORY || screen==STOCK ? 6:screen==ACCESS ? 7:screen==CAMERAS ? 5:4);
         offset=selected=0;
         break;
     case SEVERITY: severity=(severity+1)%3; offset=selected=0; break;
@@ -678,6 +733,10 @@ static void activate(unsigned a) {
             // endpoint. The current level column is still telemetry only.
             if (confirm_op==SET_LIGHT) light_focus=selected;
         } else change_device(confirm_id,confirm_version,confirm_op,confirm_value);
+        if (confirm_op==CREATE_PRODUCT) {
+            stock_filter=filter=offset=item_focus=0;
+            clear(&search);
+        }
         view.focus=view.hover=-1;
         confirm_op=0;
         break;

@@ -112,6 +112,61 @@ def controls(ui,core,sim,observer):
     print("PASS native preset/slider review, cancel, exact 42%, schedule, two UTC events, PA template, playback and observer",flush=True)
 
 
+def inventory(ui,observer,manager):
+    lan=ui.lan
+    readers=[ui.node,observer]
+    lan.until("Inventory synced unit=1 products=3",readers)
+    ui.nav(9)
+    original=ui.capture("inventory")
+    assert bytes.fromhex("fbbf24") in region(original,808,382,70,38)
+    assert bytes.fromhex("ff797c") in region(original,806,422,74,38)
+    def type_in(x,y,text,erase=0):
+        ui.click(x,y)
+        keys(lan,ui.node,*(["backspace"]*erase),*text)
+    def submit(op,action):
+        ui.click(1020,608)
+        assert f"op={op}" in ui.node.log()
+        ui.click(767,401)
+        lan.until(f"action={action}\n",[ui.node,observer])
+        pause(lan,1.1)
+    ui.click(1056,260)
+    ui.capture("inventory-add")
+    type_in(410,285,"new1")
+    type_in(720,285,"satchel")
+    type_in(419,384,"25000")
+    type_in(1050,384,"10",1)
+    submit(39,33)
+    ui.click(365,480)
+    ui.click(982,417)
+    type_in(713,388,"4",1)
+    submit(40,34)
+    ui.click(1137,415)
+    ui.click(608,360)
+    type_in(440,466,"6")
+    ui.capture("stock-adjust")
+    submit(42,36)
+    low=ui.capture("low-stock")
+    assert bytes.fromhex("fbbf24") in region(low,1090,335,135,40)
+    ui.click(1144,416)
+    type_in(450,462,"5")
+    submit(41,35)
+    assert bytes.fromhex("22c55e") in region(ui.capture("replenished"),1090,335,135,40)
+    ui.click(352,265)
+    keys(lan,ui.node,*"satchel")
+    assert "search length=7" in ui.node.log()
+    ui.capture("inventory-search")
+    ui.nav(5)
+    ui.capture("directory")
+    ui.click(980,554)
+    type_in(933,295,"desk",25)
+    submit(36,32)
+    ui.capture("directory-edited")
+    for op in (33,34,35,36):
+        assert f"action={op}\n" not in manager.log()
+    assert "Inventory synced" not in manager.log()
+    print("PASS inventory create, edit, low and replenished, scoped multi-session delivery, search and directory edit",flush=True)
+
+
 def run(root,scenario):
     issue(root,3)
     prepare(root,rows=facilities())
@@ -121,6 +176,12 @@ def run(root,scenario):
         lan.until("Core listening")
         with Simulator(root,.25) as sim:
             lan.until("device=139 event=20 health=1")
+            if scenario=="inventory":
+                observer=lan.add("workstation.img")
+                manager=lan.add("workstation.img")
+                lan.until("MallShell secure",[observer,manager])
+                login(lan,observer,accounts[4])
+                login(lan,manager,accounts[1])
             if scenario=="controls":
                 observer=lan.add("workstation.img")
                 lan.until("MallShell secure",[observer])
@@ -128,9 +189,11 @@ def run(root,scenario):
             lan.display=GTK
             node=lan.add("workstation.img")
             lan.until("MallShell secure",[node])
-            login(lan,node,accounts[0 if scenario=="controls" else 3])
+            login(lan,node,accounts[0 if scenario=="controls" else 4 if scenario=="inventory" else 3])
             ui=Screen(lan,node)
-            if scenario=="controls":
+            if scenario=="inventory":
+                inventory(ui,observer,manager)
+            elif scenario=="controls":
                 controls(ui,core,sim,observer)
             else:
                 assert scenario=="energy"

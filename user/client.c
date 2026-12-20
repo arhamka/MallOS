@@ -94,6 +94,7 @@ static void fetch(void) {
 }
 static void finish_cycle(void) {
     if (!mall.ready) print("MallShell plan synced through=%u",place_count);
+    if (client.role==TENANT && !mall.ready) print("Inventory synced unit=%u products=%u",client.shop,mall.products);
     changed |= !mall.ready;
     mall.ready=true;
     page=index_at=0;

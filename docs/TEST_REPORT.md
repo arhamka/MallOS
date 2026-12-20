@@ -1173,3 +1173,14 @@ state and timer. Both received the PA template 2 progress event before
 completion. The simulator observed precisely three lighting requests
 and one announcement. GTK captures under evidence/m6 include lighting,
 brightness, schedule, pa, announcement and pa-history.
+
+## M6 tenant screens
+
+python3 scripts/m6_gui.py inventory passed under GTK on TCG and KVM
+with two sessions for the same tenant and a separate manager. Actual
+key and pointer events opened the public contact editor, created NEW1
+at PKR 250.00, edited its threshold to four, removed six of ten units,
+restored five and searched for the product. The rendered status was
+amber at four and green after replenishment. Both tenant sessions
+received the private changes. The manager received none. See
+evidence/m6 for the directory, product, movement and alert captures.

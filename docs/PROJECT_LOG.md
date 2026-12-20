@@ -601,3 +601,11 @@ for both real workstations to observe each rule transition. Both
 accelerators then passed the original command sequence and PA checks.
 Next test private tenant forms and movement display with two authorized
 sessions and a concurrent non-tenant observer.
+
+## Native shop screens after 8b88e4e
+
+Added listing edits, tenant stock summaries, searchable product table,
+category and availability filters, product and quantity forms, archive,
+versioned reviews and movement history. Verified four guests on each
+accelerator. Next implement scoped reports, test calculations and
+filters, then integrate overlay navigation and diagnostics.
