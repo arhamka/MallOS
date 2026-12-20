@@ -1,0 +1,60 @@
+TCG MallOS GTK command and incident run. Selected guest serial lines.
+Guest TSC counters are independent.
+
+server-1
+[+14095739434 tsc] USER pid=33 Gateway device=11 event=20 health=1 bits=0 incident=0 stage=0 outcome=0 seq=129
+[+135002486048 tsc] USER pid=33 Gateway device=11 event=24 health=1 bits=0 incident=0 stage=0 outcome=1 seq=196
+[+135084470855 tsc] USER pid=33 Gateway device=11 event=20 health=1 bits=2 incident=0 stage=0 outcome=1 seq=197
+[+135160078160 tsc] USER pid=33 Gateway device=11 event=25 health=1 bits=2 incident=0 stage=0 outcome=2 seq=198
+[+138653698544 tsc] USER pid=33 Gateway device=11 event=21 health=1 bits=5 incident=199 stage=1 outcome=2 seq=199
+[+146415567816 tsc] USER pid=33 Gateway device=11 event=22 health=1 bits=5 incident=199 stage=2 outcome=2 seq=200
+[+147534446282 tsc] USER pid=33 Gateway device=11 event=20 health=1 bits=0 incident=199 stage=2 outcome=2 seq=201
+[+155432777776 tsc] USER pid=33 Gateway device=11 event=23 health=1 bits=0 incident=199 stage=3 outcome=2 seq=202
+[+161849543269 tsc] SERVICES devices=7 keys=0 pointer=0 dropped=0 mounts=3 descriptors=1 channels=0 messages=0 mappings=0 locks=3075 waits=268 violations=3 apps=1 width=1280 height=720 framebuffer=3686400 backbuffer=3686400 paints=48 free=53813 heap=49152
+[+161837265411 tsc] USER pid=33 Core stats secure=3 enrolled=3 online=3 sessions=3 stale=0 success=3 failures=0 records=202 rx=1291 tx=1160 free=53813
+[+161837666849 tsc] USER pid=33 Field reports=2549 rejected=0 frames=1174
+
+workstation-2
+[+18715619302 tsc] USER pid=33 MallShell authenticated role=2
+[+19998965912 tsc] USER pid=33 MallShell state device=11 version=129 health=1 bits=0 incident=0 stage=0 outcome=0
+[+20465168366 tsc] USER pid=33 MallShell plan synced through=115
+[+99475627463 tsc] USER pid=33 MallShell event=196 source=11 action=24
+[+99628478449 tsc] USER pid=33 MallShell event=197 source=11 action=20
+[+99780078235 tsc] USER pid=33 MallShell event=198 source=11 action=25
+[+100296950128 tsc] USER pid=33 MallShell state device=11 version=198 health=1 bits=2 incident=0 stage=0 outcome=2
+[+102975407609 tsc] USER pid=33 MallShell event=199 source=11 action=21
+[+103185492893 tsc] USER pid=33 MallShell state device=11 version=199 health=1 bits=5 incident=199 stage=1 outcome=2
+[+110736952002 tsc] USER pid=33 MallShell event=200 source=11 action=22
+[+111387390067 tsc] USER pid=33 MallShell state device=11 version=200 health=1 bits=5 incident=199 stage=2 outcome=2
+[+111857584456 tsc] USER pid=33 MallShell event=201 source=11 action=20
+[+112145881155 tsc] USER pid=33 MallShell state device=11 version=201 health=1 bits=0 incident=199 stage=2 outcome=2
+[+119754597695 tsc] USER pid=33 MallShell event=202 source=11 action=23
+[+120064866830 tsc] USER pid=33 MallShell state device=11 version=202 health=1 bits=0 incident=199 stage=3 outcome=2
+[+127013909427 tsc] SERVICES devices=6 keys=48 pointer=0 dropped=0 mounts=3 descriptors=0 channels=0 messages=0 mappings=0 locks=3075 waits=270 violations=3 apps=1 width=1280 height=720 framebuffer=3686400 backbuffer=3686400 paints=150 free=58822 heap=49152
+
+workstation-3
+[+25294160408 tsc] USER pid=33 MallShell authenticated role=5
+[+25896084850 tsc] USER pid=33 MallShell plan synced through=102
+[+127065810282 tsc] SERVICES devices=6 keys=46 pointer=0 dropped=0 mounts=3 descriptors=0 channels=0 messages=0 mappings=0 locks=3075 waits=270 violations=3 apps=1 width=1280 height=720 framebuffer=3686400 backbuffer=3686400 paints=113 free=58822 heap=49152
+
+workstation-4
+[+31072193042 tsc] USER pid=33 MallShell authenticated role=3
+[+32063828156 tsc] USER pid=33 MallShell state device=11 version=129 health=1 bits=0 incident=0 stage=0 outcome=0
+[+32395121689 tsc] USER pid=33 MallShell plan synced through=115
+[+93529609769 tsc] USER pid=33 Center confirmation device=11 op=24
+[+96101414800 tsc] USER pid=33 Center confirmation device=11 op=24
+[+98722085477 tsc] USER pid=33 MallShell event=196 source=11 action=24
+[+98896613702 tsc] USER pid=33 MallShell event=197 source=11 action=20
+[+99061104557 tsc] USER pid=33 MallShell event=198 source=11 action=25
+[+99248870410 tsc] USER pid=33 MallShell state device=11 version=198 health=1 bits=2 incident=0 stage=0 outcome=2
+[+102196445557 tsc] USER pid=33 MallShell event=199 source=11 action=21
+[+102425143602 tsc] USER pid=33 MallShell state device=11 version=199 health=1 bits=5 incident=199 stage=1 outcome=2
+[+107659027902 tsc] USER pid=33 Center confirmation device=11 op=25
+[+110059349201 tsc] USER pid=33 MallShell event=200 source=11 action=22
+[+110204934290 tsc] USER pid=33 MallShell state device=11 version=200 health=1 bits=5 incident=199 stage=2 outcome=2
+[+111075105109 tsc] USER pid=33 MallShell event=201 source=11 action=20
+[+111438821376 tsc] USER pid=33 MallShell state device=11 version=201 health=1 bits=0 incident=199 stage=2 outcome=2
+[+116816026631 tsc] USER pid=33 Center confirmation device=11 op=26
+[+119046756460 tsc] USER pid=33 MallShell event=202 source=11 action=23
+[+119369413267 tsc] USER pid=33 MallShell state device=11 version=202 health=1 bits=0 incident=199 stage=3 outcome=2
+[+126740625500 tsc] SERVICES devices=6 keys=64 pointer=96 dropped=0 mounts=3 descriptors=0 channels=0 messages=0 mappings=0 locks=3075 waits=268 violations=3 apps=1 width=1280 height=720 framebuffer=3686400 backbuffer=3686400 paints=522 free=58822 heap=49152

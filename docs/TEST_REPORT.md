@@ -813,3 +813,88 @@ verified the loss of live frames, then resumed reports. Inspection
 found two policy records. The TCG GTK run compared four distinct
 synthetic images in the grid and verified paging. Both retained
 the earlier assertions including the reboot check.
+
+## M5 verification on ee7984a
+
+The guest sources were identical in the two clean regression trees and
+the working checkout. Both accelerators passed the [verification
+sequence](../ENVIRONMENT.md#m5-verification) through the six-window
+legacy launcher. Tests used temporary volumes. A separate run of
+the account and launcher checks used copies of the issued profiles.
+
+| Regression | TCG | KVM |
+|---|---|---|
+| UEFI server, workstation, invalid role and probe | Pass | Pass |
+| Scheduler stress, 12,000 ticks | Pass | Pass |
+| MallFS migration, interrupted writes, corrupt payload, recovery, exhaustion | Pass | Pass |
+| MallDB replay, chain checks, full volume and enrollment | Pass | Pass |
+| Network streams, TLS negative cases, authentication, lockout and expiry | Pass | Pass |
+| 120 role decisions, cross-tenant checks, event replay and presence | Pass | Pass |
+| Five native sessions, offline handling, reconnect and sign-out | Pass | Pass |
+| GTK 1280 by 720, fullscreen 1600 by 900, edges, drags and PS/2 fallback | Pass | Pass |
+| Account updates, five denials and five sign-ins at each group size | Pass | Pass |
+| Four and six guest launch, exclusion, stop and restart | Pass | Pass |
+
+Observed normal workstation login readiness was 8.39 s on TCG and
+8.55 s on KVM. With the long scheduler test enabled, these times were
+31.32 s and 29.07 s. These are single host-time samples. Builds in the
+working tree and fresh source copies yielded these SHA-256 digests.
+
+```text
+2ad4be00ceadd701697c9217a8cc31425aefd8c32d7b463bcce260699250744e  mallos.elf
+59ea9814adc2bbc34ec21097a24630916a1cba6685a0edf06e0d2ce0061ab69d  initrd.tar
+b3e21e5169f32fb4c420efc1b1036d9d43de5929341947a864ea603fbee1a487  server.img
+0f6921023552ca414443151d715b4ddbfe0623b5d1dc78d6918602ccee1c6cf2  workstation.img
+```
+
+### Native framebuffer and serial evidence
+
+These are QEMU captures of the TCG GTK run. [Core](evidence/m5/core.png)
+and [Command Center](evidence/m5/overview.png) show the same simulation.
+The [tenant view](evidence/m5/tenant.png) omits operational telemetry.
+
+- Inspect [parking](evidence/m5/floor-0.png), [ground](evidence/m5/floor-1.png),
+  [first](evidence/m5/floor-2.png) and [second](evidence/m5/floor-3.png),
+  [zoom and pan](evidence/m5/zoom.png) and [shop search](evidence/m5/directory.png).
+- Compare [map fault](evidence/m5/map-fault.png) and [signal loss](evidence/m5/loss.png)
+  with [restored preview](evidence/m5/cctv.png) and [grid](evidence/m5/grid.png).
+- Follow [door #11](evidence/m5/doors.png) through [confirmation](evidence/m5/confirm-24.png),
+  [Security result](evidence/m5/locked.png) and [Manager update](evidence/m5/manager-command.png).
+  The subsequent [forced-open incident](evidence/m5/incident.png)
+  remained open until [resolution](evidence/m5/resolved.png).
+
+In the [guest serial extract](evidence/m5/synchronization.txt), Core
+records request 196, observed state 197 and successful result 198.
+Security and Manager applied version 198 with the lock bit set.
+Incident 199 advanced through acknowledgement 200, physical restoration
+201 and resolution 202. Tenant received no device state. The TSC clocks
+belong to different VMs. Use sequence numbers to correlate these events.
+
+The final sample in this capture shows 2,549 accepted reports, 1,174
+frames and zero rejects. Core had 53,813 free 4 KiB pages and Security
+had 58,822. Each reported 49,152 bytes of kernel heap in use, a
+3,686,400-byte framebuffer and an equally sized backbuffer. Security
+recorded 64 keys, 96 pointer events, 522 paints and no dropped input.
+
+### M5 synchronization samples
+
+The six-guest KVM test initially recognized a partial serial line.
+The saved Core log contained the full event 192. The reader now waits
+for the sequence and newline within the LAN deadline before timing
+delivery. The reruns measured the following host wall times. The first
+interval begins with the simulator fault request and includes waiting
+for the next one-second report. The second starts when the test observes
+the complete Core event. Both end when Administrator, Manager and
+Security have applied the corresponding state version. These timings
+include polling overhead and exclude subsequent framebuffer rendering.
+
+| Accelerator | Guests | Event | Fault to three caches | Publication to three caches |
+|---|---:|---:|---:|---:|
+| TCG | 4 | 186 | 1.044 s | 45 ms |
+| TCG | 6 | 192 | 0.972 s | 96 ms |
+| KVM | 4 | 186 | 0.983 s | 54 ms |
+| KVM | 6 | 192 | 0.985 s | 55 ms |
+
+All four runs passed the two-second publication limit and the missed
+forced-open recovery after reconnect. The six-guest runs also checked
+that Facilities and Tenant had no camera state or camera event.

@@ -32,9 +32,11 @@ def run(root,stations):
             lan.until(f"online={stations} sessions={stations} stale=0",[server])
             start=time.monotonic()
             sim.change("loss",10)
-            lan.until("device=10 event=21",[server])
+            # QEMU can flush a serial line between any two digits.
+            while not (event:=re.search(r"device=10 event=21 [^\r\n]*seq=(\d+)\r?\n",server.log())):
+                lan.pump()
             publish=time.monotonic()
-            seq=re.search(r"device=10 event=21 .*seq=(\d+)",server.log())[1]
+            seq=event[1]
             lan.until(f"state device=10 version={seq} health=1 bits=1",clients[:3])
             elapsed=time.monotonic()-publish
             assert elapsed<2
