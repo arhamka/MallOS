@@ -437,3 +437,24 @@ retention and MALLPROTO.md for bounded reads. A report timestamp
 identifies its source interval. Core UTC identifies history windows
 and incident transitions. State transitions, including recovery,
 remain part of the ordinary hash-chained incident workflow.
+
+### Extended workstation cache
+
+MallShell learns the schema from the authenticated subscription reply.
+It serializes page requests by correlation, validates page types and
+bounds, and resets the cache on logout or disconnect. Directory IDs
+join to immutable geometry. The tenant branch fetches its own products
+and movements. Operational roles read filtered snapshots and only
+meter-authorized roles request energy and schedules. Operational history
+has a separate staging array to avoid partial pages on display.
+History backfill shares the same single outstanding read, yields to
+refresh and camera polling and is capped at 20 older samples per guest
+second. Live readings and controls never wait on a full backfill.
+
+The energy chart plots aggregate sampled endpoint watts where every
+selected meter reported. Time on the horizontal axis is UTC. Grid
+values are kW. Peak is the maximum of simultaneous stored sample sums.
+Energy is the sum of available stored watt-ms increments divided by
+3600000000 for kWh, displayed to three decimals. Missing coverage is
+flagged and chart lines break over sampling gaps. Current load uses
+online meters only. The selected meter total is cumulative.

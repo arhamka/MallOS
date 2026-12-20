@@ -25,7 +25,19 @@ struct preview_tile {
     long received;
     uint8_t image[FRAME_BYTES];
 };
+struct interval_sample {
+    unsigned number,time,mask;
+    struct reading power[AREAS];
+};
 struct mall_cache {
+    bool extended,activity_full,loading_activity;
+    unsigned products,movements,activities;
+    struct product items[PRODUCT_LIMIT];
+    struct movement moves[MOVEMENTS];
+    struct activity activity[ACTIVITY_LIMIT];
+    struct listing shops[MAX_PLACES+1];
+    struct schedule timers[MAX_PLACES+1];
+    struct interval_sample power, samples[ENERGY_SLOTS];
     bool enabled,ready,pending;
     unsigned presence,history_count,server_time;
     struct preview_tile tiles[TILES];
@@ -33,6 +45,8 @@ struct mall_cache {
     const char *notice;
 };
 extern struct mall_cache mall;
+void send_change(struct body b);
+void need_activity(bool enabled);
 void change_device(unsigned id,unsigned version,unsigned operation,unsigned value);
 void watch_camera(unsigned slot,unsigned id);
 void center_reset(void);

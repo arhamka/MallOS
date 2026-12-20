@@ -1,5 +1,6 @@
 #include "client.h"
 #include "wire.h"
+#include "db.h"
 #include <string.h>
 
 struct connection client;
@@ -17,13 +18,24 @@ unsigned place_count;
 static unsigned page,index_at,reading,slot,history_index;
 static uint64_t page_request;
 static long refresh,preview;
-static bool dirty;
+static bool dirty,shops_dirty,activity_dirty,activity_open;
+static unsigned bucket,backfill,activity_count;
+static long next_sample;
+static struct activity staging[ACTIVITY_LIMIT];
+
+void need_activity(bool enabled) {
+    activity_open=enabled;
+    activity_dirty|=enabled;
+}
 static void clear_mall(void) {
     crypto_wipe(&mall,sizeof(mall));
     crypto_wipe(places,sizeof(places));
     page=index_at=reading=slot=history_index=place_count=0;
     page_request=refresh=preview=0;
-    dirty=false;
+    dirty=shops_dirty=activity_open=activity_dirty=false;
+    bucket=backfill=activity_count=0;
+    next_sample=0;
+    crypto_wipe(staging,sizeof(staging));
 }
 void watch_camera(unsigned slot,unsigned id) {
     struct preview_tile *tile=mall.tiles+slot;
@@ -33,20 +45,33 @@ void watch_camera(unsigned slot,unsigned id) {
     tile->frame_id=0;
     preview=0;
 }
-void change_device(unsigned id,unsigned version,unsigned op,unsigned value) {
+void send_change(struct body b) {
     if (!mall.ready || mall.pending || leaving || client.stale)
         return;
     mall.pending=true;
     mall.notice="Awaiting Core";
-    send_request(COMMAND,(struct body){.op=op,.target=id,.after=version,.value=value,.name="confirm"});
+    send_request(COMMAND,b);
+}
+void change_device(unsigned id,unsigned version,unsigned op,unsigned value) {
+    send_change((struct body){.op=op,.target=id,.after=version,.value=value,.name="confirm"});
 }
 static void fetch(void) {
     if (!mall.enabled || !client.live || client.stale || leaving || page_request)
         return;
     long t=now();
-    if (!page && (dirty || t>=refresh) && client.role!=5) {
+    if (!page && (dirty || t>=refresh) && (mall.extended || client.role!=TENANT)) {
         dirty=false;
-        page=GET_DEVICES;
+        page=client.role==TENANT ? GET_PRODUCTS:GET_DEVICES;
+        if (shops_dirty && mall.extended) {
+            page=GET_SHOPS;
+            shops_dirty=false;
+        }
+    }
+    if (!page && activity_open && activity_dirty && client.role!=TENANT) {
+        activity_count=0;
+        activity_dirty=false;
+        mall.loading_activity=true;
+        page=GET_ACTIVITY;
     }
     bool frame=false;
     for (unsigned j=1;j<=TILES;j++) {
@@ -58,11 +83,117 @@ static void fetch(void) {
             break;
         }
     }
-    if (!frame && !page)
+    if (!frame && !page && (!bucket || t<next_sample))
         return;
-    reading=frame ? WATCH:page;
+    reading=frame ? WATCH:page ? page:GET_ENERGY;
     page_request=stream.sequence+1;
-    send_request(QUERY,(struct body){.op=reading,.target=frame ? mall.tiles[slot].desired:index_at,.value=frame ? slot:0});
+    bool stock=reading==GET_PRODUCTS || reading==GET_MOVES;
+    send_request(QUERY,(struct body){.op=reading,
+        .target=frame ? mall.tiles[slot].desired:stock ? client.shop:page ? index_at:bucket,
+        .value=frame ? slot:stock ? index_at:0});
+}
+static void finish_cycle(void) {
+    if (!mall.ready) print("MallShell plan synced through=%u",place_count);
+    changed |= !mall.ready;
+    mall.ready=true;
+    page=index_at=0;
+    refresh=now()+500;
+}
+static bool extension_page(const struct body *b) {
+    unsigned count=b->value;
+    if (reading==GET_ENERGY) {
+        if (count!=AREAS || b->status>=256 || (bucket && !page && b->target>=bucket))
+            return false;
+        struct interval_sample *s=page ? &mall.power:mall.samples+bucket%ENERGY_SLOTS;
+        bool live=page!=0;
+        changed|=live || !b->target || !(bucket%16);
+        s->number=live ? b->target:bucket;
+        s->time=b->timestamp;
+        s->mask=b->status;
+        memcpy(s->power,b->data,sizeof(s->power));
+        // Fill history opportunistically, one reply at a time. Live refresh
+        // and heartbeat work always take precedence over older samples.
+        if (live) {
+            if (b->target && mall.samples[b->target%ENERGY_SLOTS].number!=b->target) {
+                if (bucket && !backfill && bucket!=b->target) backfill=bucket;
+                bucket=b->target;
+            }
+            finish_cycle();
+        } else {
+            next_sample=now()+25;
+            bucket=b->target;
+            if (bucket && mall.samples[bucket%ENERGY_SLOTS].number==bucket) {
+                bucket=backfill;
+                backfill=0;
+            }
+            if (!bucket) changed=true;
+        }
+        return true;
+    }
+    if (reading==GET_ACTIVITY) {
+        if (count>6 || count+activity_count>ACTIVITY_LIMIT || (b->target && !count)) return false;
+        for (unsigned j=0;j<count;j++) {
+            struct activity a;
+            memcpy(&a,b->data+j*sizeof(a),sizeof(a));
+            if (!a.seq || (activity_count && a.seq>=staging[activity_count-1].seq) ||
+                a.device>place_count || (a.device && places[a.device].kind<CAMERA) ||
+                a.health>DISCONNECTED || a.stage>RESOLVED || a.outcome>UNCERTAIN) return false;
+            staging[activity_count++]=a;
+        }
+        index_at=b->target;
+        if (!index_at) {
+            memcpy(mall.activity,staging,activity_count*sizeof(*staging));
+            mall.activities=activity_count;
+            mall.activity_full=b->status;
+            mall.loading_activity=false;
+            changed=true;
+            page=0;
+        }
+        return true;
+    }
+    if (b->target && b->target<=index_at) return false;
+    if (reading==GET_SHOPS) {
+        if (count>3 || b->target>MAX_PLACES) return false;
+        for (unsigned i=0;i<count;i++) {
+            struct listing l;
+            memcpy(&l,b->data+i*sizeof(l),sizeof(l));
+            if (!l.id || l.id>place_count || places[l.id].kind!=SHOP || l.contact[39]) return false;
+            mall.shops[l.id]=l;
+        }
+    } else if (reading==GET_TIMERS) {
+        if (count>4 || index_at+count>AREAS) return false;
+        for (unsigned i=0;i<count;i++) {
+            struct schedule t;
+            memcpy(&t,b->data+i*sizeof(t),sizeof(t));
+            if (t.device>place_count || places[t.device].kind!=LIGHT || t.result>UNCERTAIN) return false;
+            mall.timers[t.device]=t;
+        }
+    } else if (reading==GET_PRODUCTS) {
+        if (count>2 || index_at+count>PRODUCT_LIMIT || b->status!=client.shop) return false;
+        for (unsigned i=0;i<count;i++) {
+            struct product p;
+            memcpy(&p,b->data+i*sizeof(p),sizeof(p));
+            if (p.shop!=client.shop || !valid_product(&p) || p.status>RETIRED ||
+                p.id!=(client.shop-1)*PRODUCT_LIMIT+index_at+i+1) return false;
+            changed|=mall.items[index_at+i].version!=p.version;
+            mall.items[index_at+i]=p;
+        }
+        if (!b->target) mall.products=index_at+count;
+    } else if (reading==GET_MOVES) {
+        if (count>6 || index_at+count>MOVEMENTS || b->status!=client.shop) return false;
+        memcpy(mall.moves+index_at,b->data,count*sizeof(struct movement));
+        if (!b->target) mall.movements=index_at+count;
+    } else return false;
+    index_at=b->target;
+    if (!index_at) {
+        if (page==GET_SHOPS) {
+            changed=true;
+            page=client.role==TENANT ? GET_PRODUCTS:GET_DEVICES;
+        } else if (page==GET_PRODUCTS) page=GET_MOVES;
+        else if (page==GET_TIMERS) page=GET_ENERGY;
+        else finish_cycle();
+    }
+    return true;
 }
 static bool received_page(struct body *b) {
     if (!mall.enabled || b->op!=reading)
@@ -86,6 +217,7 @@ static bool received_page(struct body *b) {
         }
         return true;
     }
+    if (mall.extended && reading>=GET_ENERGY) return extension_page(b);
     if (b->value>4 || b->target>MAX_PLACES || (b->target && b->target<=index_at))
         return false;
     mall.server_time=b->timestamp;
@@ -94,7 +226,7 @@ static bool received_page(struct body *b) {
             struct place p;
             memcpy(&p,b->data+j*sizeof(p),sizeof(p));
             if (!p.id || p.id>MAX_PLACES || p.id<=place_count || p.floor>=p.id || p.zone>=p.id ||
-                p.kind<MALL || p.kind>DOOR || p.name[23] || p.category>5 ||
+                p.kind<MALL || p.kind>SPEAKER || p.name[23] || (p.kind!=METER && p.category>5) ||
                 p.x+p.w>PLAN_WIDTH || p.y+p.h>PLAN_HEIGHT)
                 return false;
             places[p.id]=p;
@@ -130,19 +262,16 @@ static bool received_page(struct body *b) {
     index_at=b->target;
     if (index_at)
         return true;
-    if (page==GET_PLAN && client.role!=5)
+    if (page==GET_PLAN && mall.extended) page=GET_SHOPS;
+    else if (page==GET_PLAN && client.role!=5)
         page=GET_DEVICES;
     else if (page==GET_DEVICES) {
         page=GET_HISTORY;
         history_index=0;
     } else {
         mall.history_count=history_index;
-        if (!mall.ready)
-            print("MallShell plan synced through=%u",place_count);
-        changed |= !mall.ready;
-        mall.ready=true;
-        page=0;
-        refresh=now()+500;
+        if (mall.extended && facility_access(client.role,METER)) page=GET_TIMERS;
+        else finish_cycle();
     }
     return true;
 }
@@ -215,7 +344,8 @@ static void event(const struct body *b) {
     if (!client.role || leaving || b->after <= cursor)
         return;
     cursor = b->after;
-    dirty=true;
+    dirty=activity_dirty=true;
+    shops_dirty|=b->op==SHOP_EDIT || b->op==ACCOUNT || b->op==SNAPSHOT;
     if (b->op == SNAPSHOT)
         memset(client.feed,0,sizeof(client.feed));
     memmove(client.feed+1,client.feed,4*sizeof(*client.feed));
@@ -282,6 +412,10 @@ static bool process(struct message *m) {
         if (type==DATA_PAGE)
             return received_page(b);
         if (type==ERROR_MSG) {
+            if (!page && reading==GET_ENERGY && b->status==CONFLICT) {
+                bucket=backfill=0;
+                return true;
+            }
             mall.ready=false;
             mall.notice="Core data unavailable";
             return false;
@@ -348,6 +482,7 @@ static bool process(struct message *m) {
     if (type == ACK && b->op == SUBSCRIBE) {
         client.live = changed = true;
         if (b->value==1) {
+            mall.extended=b->status==1;
             mall.enabled=true;
             page=GET_PLAN;
         }

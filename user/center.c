@@ -3,12 +3,12 @@
 #include "permissions.h"
 #include <string.h>
 
-enum screen { HOME, MAP, CAMERAS, ACCESS, CASES, DIRECTORY, SCREENS };
-enum action_id { SIGNOUT=10, PREV, NEXT, LEVEL, REGION, FILTER, SEVERITY, MAGNIFY,
+enum screen { HOME, MAP, CAMERAS, ACCESS, CASES, DIRECTORY, POWER, SCREENS };
+enum action_id { SIGNOUT=20, PREV, NEXT, LEVEL, REGION, FILTER, SEVERITY, MAGNIFY,
     WEST, EAST, NORTH, SOUTH, SEARCH, LOCATE, DETAILS, APPLY, CANCEL, CONFIRM,
-    EXPAND, RELATED, REGISTRY, GRID, FLOOR_ID=100, SELECT_ID=300, HISTORY_ID=500 };
+    EXPAND, RELATED, REGISTRY, GRID, RANGE, STYLE, FLOOR_ID=100, SELECT_ID=300, HISTORY_ID=500 };
 enum { ROWS=7, RED=0xff797c, ACTIVE=0x123840 };
-static const char *const titles[]={"Overview","Floor map","CCTV","Doors","Incidents","Shops"};
+static const char *const titles[]={"Overview","Floor map","CCTV","Doors","Incidents","Shops","Energy"};
 static const char *const roles[]={"","Administrator","Mall Manager","Security Operator","Facilities","Tenant"};
 static const char *const health[]={"Unknown","Online","Stale","Offline"};
 static const char *const stages[]={"Clear","Open","Acknowledged","Resolved"};
@@ -22,10 +22,12 @@ static unsigned screen,selected,level,zone,filter,severity,offset,zoom,history_i
 static unsigned confirm_op,confirm_id,confirm_value,confirm_version;
 static int dx,dy;
 static bool enlarged,grid;
-static unsigned history_device;
+static unsigned history_device,span;
+static bool bars;
 static unsigned matched[MAX_PLACES+ARCHIVE+1],matches;
 
 static bool permitted(unsigned i) {
+    if (i==POWER) return mall.extended && client.role!=3 && client.role!=5;
     return i==CAMERAS ? rights(client.role,CCTV)&VIEW :
            i==ACCESS ? rights(client.role,DOORS)&VIEW :
            i==CASES ? rights(client.role,INCIDENTS)&VIEW : true;
@@ -98,12 +100,17 @@ static const char *condition(const struct state *s) {
         return health[s->health];
     if (s->active)
         return fault_name(s->active);
-    return places[s->device].kind==CAMERA ? "Signal OK":
+    unsigned kind=places[s->device].kind;
+    if (kind==LIGHT) return s->bits ? "Lights on":"Lights off";
+    if (kind==SPEAKER) return s->bits ? "Playing":"Idle";
+    if (kind==METER) return "Normal";
+    return kind==CAMERA ? "Signal OK":
            s->bits&OPENED ? "Open":s->bits&LOCKED_BIT ? "Locked":"Closed";
 }
-static bool critical(const struct state *s) { return s->cause&(FORCED_OPEN|SIGNAL_LOSS); }
+static bool critical(const struct state *s) { return s->cause&(FORCED_OPEN|SIGNAL_LOSS|EXCESS_LOAD|BAD_READING); }
 static void route(unsigned page,unsigned id) {
-    history_device=0;
+    need_activity(false);
+    history_device=span=0;
     screen=page;
     selected=id;
     level=page==MAP ? (id ? places[id].floor:next_kind(0,FLOOR,0)):0;
@@ -152,7 +159,7 @@ static void overview(void) {
         if (p->kind==CAMERA) {
             cameras++;
             live+=s->health==FRESH && !s->bits;
-        } else {
+        } else if (p->kind==DOOR) {
             doors++;
             open+=s->health==FRESH && !!(s->bits&OPENED);
         }
@@ -526,6 +533,8 @@ static void listing(void) {
             watch_camera(i,i ? 0:selected);
     details(key);
 }
+#include "power_view.h"
+
 void center_draw(void) {
     view.count=0;
     fill((box){0,0,1280,720},NAVY);
@@ -535,10 +544,7 @@ void center_draw(void) {
     for (unsigned i=0;i<SCREENS;i++)
         if (permitted(i))
             button(16,131+55*i,172,titles[i],i,i==screen,!mall.ready);
-    label(24,523,"SIMULATION",SMALL,CYAN);
-    label(24,562,"Energy, lighting, PA",SMALL,OFF);
-    label(24,590,"Inventory, reports",SMALL,OFF);
-    label(24,618,"Unavailable",SMALL,OFF);
+    label(24,680,"SIMULATED SITE",SMALL,CYAN);
     label(232,24,places[1].name,BOLD,TEXT);
     char login_name[17]={0};
     memcpy(login_name,client.name,16);
@@ -558,6 +564,7 @@ void center_draw(void) {
         overview();
     else if (screen==MAP)
         floor_map();
+    else if (screen==POWER) power_view();
     else if (enlarged) {
         image(299,144,32,0);
         label(840,93,"SYNTHETIC",BOLD,CYAN);
@@ -596,6 +603,8 @@ static void activate(unsigned a) {
         return;
     }
     switch (a) {
+    case RANGE: span=(span+1)%3; break;
+    case STYLE: bars=!bars; break;
     case SIGNOUT: sign_out(); break;
     case GRID: grid=!grid; offset=0; break;
     case PREV: offset-=grid ? TILES:ROWS; selected=0; break;
@@ -617,7 +626,7 @@ static void activate(unsigned a) {
     case EAST: if (dx<700) dx+=175; break;
     case NORTH: if (dy>0) dy-=100; break;
     case SOUTH: if (dy<400) dy+=100; break;
-    case DETAILS: route(places[selected].kind==CAMERA ? CAMERAS:
+    case DETAILS: route(places[selected].kind==METER ? POWER:places[selected].kind==CAMERA ? CAMERAS:
                         places[selected].kind==DOOR ? ACCESS:DIRECTORY,selected); break;
     case LOCATE: route(MAP,selected); break;
     case RELATED:

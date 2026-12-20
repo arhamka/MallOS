@@ -1,7 +1,6 @@
 #pragma once
 #include "gateway.h"
 
-enum { ENERGY_SLOTS=360 };
 bool energy_open(void);
 bool energy_flush(void);
 void energy_reset(void);

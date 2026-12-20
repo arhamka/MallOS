@@ -1145,3 +1145,19 @@ verified decreasing page cursors, scope, presence visibility, invalid
 cursors and tenant refusal. python3 scripts/control_test.py passed
 again on both. Used the copied tree build/m6-activity for isolated
 test runs. No graphical reporting claim at this checkpoint.
+
+## M6 MallShell pages and energy
+
+python3 scripts/mall_sync.py --extended passed at four and six VMs
+on TCG and KVM, including authorized replay after a real link outage.
+From Core camera fault publication to all three authorized caches,
+four guests took 44 ms on TCG and 118 ms on KVM. Six took 182 ms
+and 24 ms respectively. End to end, including the simulator, the
+same runs took 227, 262, 962 and 713 ms. These are individual runs.
+
+python3 scripts/m6_gui.py energy passed twice per accelerator on
+GTK under Xvfb. Tested line and bar pixels, the floor and range
+controls, abnormal load, meter disconnect and the linked map. The
+second pass used bounded incremental backfill. See the native TCG
+captures in evidence/m6/m6-{energy,history,abnormal,energy-offline}.png.
+The full python3 scripts/mall_gui.py regression passed on both accelerators.

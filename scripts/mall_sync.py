@@ -3,6 +3,8 @@ from pathlib import Path
 import re
 import tempfile
 import time
+import sys
+from mall import facilities
 from database import inspect
 from gui import count, keys, LAN, pause, shot
 from provision import issue
@@ -16,9 +18,9 @@ def login(lan,node,row,times=1):
     count(lan,node,"MallShell plan synced",times)
 
 
-def run(root,stations):
+def run(root,stations,extended=False):
     issue(root,stations)
-    prepare(root)
+    prepare(root,rows=facilities() if extended else None)
     accounts=(root/"accounts.txt").read_text().splitlines()
     with LAN(root,180,f"sync{stations}-") as lan:
         server=lan.add("server.img")
@@ -66,4 +68,4 @@ def run(root,stations):
 if __name__=="__main__":
     for stations in (3,5):
         with tempfile.TemporaryDirectory() as tmp:
-            run(Path(tmp),stations)
+            run(Path(tmp),stations,"--extended" in sys.argv)

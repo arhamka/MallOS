@@ -580,3 +580,12 @@ lighting, PA and operational reports can query the same scoped rows.
 Both accelerators passed activity_test and control_test. Next connect
 MallShell to the new page types and verify the energy screen with
 live and historical simulator readings and actual QEMU input.
+
+## M6 MallShell cache and power view after e03000c
+
+Verified native live load, integrated energy, sampled peak, UTC chart,
+meter details and connectivity. Limited older sample reads after
+inspection found a new bucket could trigger a full history fetch.
+Rechecked GTK on both accelerators. Next wire lighting, rule and
+PA forms, verify acknowledgement, playback and schedule execution,
+then inventory editing, reports, layers and role dashboards.

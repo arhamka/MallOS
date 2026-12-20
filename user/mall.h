@@ -88,7 +88,7 @@ static inline bool valid_product(const struct product *p) {
 }
 
 
-enum { ACTIVITY_LIMIT=256 };
+enum { ACTIVITY_LIMIT=256, ENERGY_SLOTS=360 };
 struct activity {
     unsigned seq,time,incident,request;
     uint16_t device,actor,node;
