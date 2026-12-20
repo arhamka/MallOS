@@ -16,7 +16,8 @@ static const char *const actions[LAST_ACTION] = {
     "Workstation rejected", "Audit queried", "Session revoked",
     "Plan item registered", "Mall plan sealed",
     "State changed", "Incident opened", "Acknowledged", "Resolved", "Command pending",
-    "Command result", "Camera viewed", "Registry changed", "Area registered", "Areas sealed"
+    "Command result", "Camera viewed", "Registry changed", "Area registered", "Areas sealed",
+    "Schedule updated", "Schedule failed"
 };
 const char *description(unsigned action) {
     return action < LAST_ACTION ? actions[action] : actions[0];
@@ -39,6 +40,7 @@ static bool valid(const struct record *r) {
     const struct station *s = &r->data.device;
     unsigned id = r->target;
     switch (r->action) {
+    case TIMER_EDIT: case TIMER_MISSED: return valid_timer(r);
     case AREA_ADDED:
         return sealed && !extended && r->operation==2 && id==r->data.place.id &&
                r->data.place.kind>=METER && valid_place(&r->data.place,places+1,place_count);
@@ -96,6 +98,9 @@ static void apply(const struct record *r) {
     if (r->station)
         stations[r->station].seen = r->time;
     switch (r->action) {
+    case TIMER_EDIT: case TIMER_MISSED:
+        timer_apply(r);
+        break;
     case AREAS_READY:
         extended=true;
         break;

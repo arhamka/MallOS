@@ -256,14 +256,21 @@ static bool handle(struct client *c, struct message *m) {
     }
     case COMMAND:
         s->active = now();
-        if (b->op>=SET_LOCK && b->op<=SET_DEVICE) {
+        if ((b->op>=SET_LOCK && b->op<=SET_DEVICE) || b->op==SET_LIGHT || b->op==ANNOUNCE) {
             if (strcmp(b->name,"confirm") || b->secret[0] || b->timestamp || b->status)
                 return denied(c,BAD_FRAME);
             if (gateway_fault)
                 return reject(c,UNAVAILABLE);
-            unsigned rc=operate_device(b->target,b->op,b->value,b->after,s->user,c->node);
+            unsigned rc=dispatch_device(b->target,b->op,b->value,b->after,s->user,c->node,0);
             if (rc)
                 return denied(c,rc);
+            return reply(c,RESULT,(struct body){.op=b->op,.target=b->target,.after=sequence});
+        }
+        if (b->op==SET_TIMER || b->op==RESUME_TIMER) {
+            if (strcmp(b->name,"confirm") || b->secret[0]) return denied(c,BAD_FRAME);
+            if (gateway_fault) return reject(c,UNAVAILABLE);
+            unsigned rc=edit_timer(b,s->user,c->node);
+            if (rc) return denied(c,rc);
             return reply(c,RESULT,(struct body){.op=b->op,.target=b->target,.after=sequence});
         }
         if (b->op == SET_ACCOUNT || b->op == SET_ENROLLMENT || b->op == APPLY_VERIFIER)
@@ -278,6 +285,13 @@ static bool handle(struct client *c, struct message *m) {
         return reject(c,UNSUPPORTED);
     case QUERY:
         // Automatic refreshes must never keep an idle session alive.
+        if (b->op==GET_TIMERS) {
+            if (!(rights(users[s->user].role,LIGHTING)&VIEW)) return denied(c,FORBIDDEN);
+            if (!extended || gateway_fault) return reject(c,UNAVAILABLE);
+            struct body data={.op=GET_TIMERS,.after=sequence,.timestamp=utc()};
+            unsigned error=timer_page(b,&data);
+            return error ? reject(c,error) : reply(c,DATA_PAGE,data);
+        }
         if (b->op==GET_ENERGY) {
             if (!facility_access(users[s->user].role,METER))
                 return denied(c,FORBIDDEN);

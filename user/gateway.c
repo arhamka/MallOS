@@ -28,7 +28,7 @@ static bool door(unsigned bits) {
 }
 static bool meter(unsigned level) { return level<=3; }
 static bool light(unsigned value) { return value<=100; }
-static bool speaker(unsigned value) { return value<=5; }
+static bool speaker(unsigned value) { return value<=5 || (value>=9 && value<=13); }
 static const struct adapter {
     unsigned kind;
     bool (*valid)(unsigned);
@@ -40,7 +40,13 @@ static bool registered(unsigned id) {
     unsigned a=places[id].adapter;
     return a && a<sizeof(adapters)/sizeof(*adapters) && adapters[a].kind==places[id].kind;
 }
-static unsigned fault(unsigned id,unsigned bits,unsigned health) {
+static bool valid_command(unsigned id, unsigned command) {
+    unsigned kind=places[id].kind;
+    return places[id].flags==OPERABLE && ((kind==DOOR && command<=1) ||
+           (kind==LIGHT && command<=100) || (kind==SPEAKER && command>=1 && command<=5));
+}
+static unsigned fault(unsigned id,unsigned bits,unsigned health,bool failure) {
+    if (failure) return COMMAND_FAULT;
     if (health==DISCONNECTED)
         return UNREACHABLE;
     if (places[id].kind==CAMERA)
@@ -61,9 +67,10 @@ bool state_valid(const struct record *r) {
         !adapters[places[id].adapter].valid(s->bits) || s->outcome>UNCERTAIN ||
         s->stage>RESOLVED || s->incident>s->version || s->request>s->version ||
         s->operator_id>=USERS || s->closer>=USERS || s->requester>=USERS ||
-        s->station>STATIONS || s->command>1 ||
-        (s->request && (places[id].kind!=DOOR || places[id].flags!=OPERABLE)) ||
-        s->active!=fault(id,s->bits,s->health) || (s->active && (!s->stage || s->stage==RESOLVED)))
+        s->station>STATIONS || s->automatic>1 || s->failure>1 ||
+        (s->automatic && places[id].kind!=LIGHT) || (s->failure && places[id].kind<LIGHT) ||
+        (s->request ? !valid_command(id,s->command) : s->command!=0) ||
+        s->active!=fault(id,s->bits,s->health,s->failure) || (s->active && (!s->stage || s->stage==RESOLVED)))
         return false;
     const struct state *old=devices+id;
     switch (r->action) {
@@ -73,7 +80,10 @@ bool state_valid(const struct record *r) {
     case INCIDENT_OPEN: return s->incident==r->seq && s->active && s->stage==RAISED;
     case INCIDENT_ACK: return old->stage==RAISED && s->stage==ASSIGNED && s->operator_id==r->actor;
     case INCIDENT_CLOSE: return old->stage==ASSIGNED && s->stage==RESOLVED && s->closer==r->actor;
-    case REQUESTED: return s->request==r->seq && s->outcome==PENDING && r->actor==s->requester;
+    case REQUESTED:
+        if (s->automatic && (r->operation!=RUN_TIMER || r->data.control.edge<=timers[id].last ||
+            r->data.control.edge>r->time || r->actor!=timers[id].actor)) return false;
+        return s->request==r->seq && s->outcome==PENDING && r->actor==s->requester;
     case OUTCOME: return old->outcome==PENDING && old->request==s->request && s->outcome>PENDING;
     default: return r->action==STATE_CHANGE;
     }
@@ -83,6 +93,7 @@ void state_apply(const struct record *r) {
         return;
     struct state s=r->data.state;
     devices[r->target]=s;
+    if (places[r->target].kind==LIGHT) timer_apply(r);
     if (r->action==INCIDENT_CLOSE)
         archive[archived++%ARCHIVE]=s;
     if (r->action==OUTCOME) {
@@ -90,7 +101,7 @@ void state_apply(const struct record *r) {
         failed_commands+=s.outcome!=CONFIRMED;
     }
 }
-static bool persist(struct state *s,unsigned action,unsigned actor,unsigned station,unsigned op) {
+static bool save_state(struct state *s,unsigned action,unsigned actor,unsigned station,unsigned op,unsigned edge) {
     s->version=sequence+1;
     struct record row={.action=action,.actor=actor,.station=station,.target=s->device,
                 .operation=op,.result=action==OUTCOME && s->outcome!=CONFIRMED ? UNAVAILABLE:SUCCESS,
@@ -100,6 +111,7 @@ static bool persist(struct state *s,unsigned action,unsigned actor,unsigned stat
         row.data.alert.watts=live_power[i].watts;
         row.data.alert.limit=s->bits==2 ? places[s->device].unit:places[s->device].category;
     }
+    if (edge) row.data.control.edge=edge;
     if (!commit(&row)) {
         gateway_fault=true;
         PRINT("Gateway storage failure");
@@ -109,19 +121,23 @@ static bool persist(struct state *s,unsigned action,unsigned actor,unsigned stat
           s->device,action,s->health,s->bits,s->incident,s->stage,s->outcome,s->version);
     return true;
 }
-static bool transition(unsigned id,unsigned health,unsigned bits) {
+static bool persist(struct state *s,unsigned action,unsigned actor,unsigned station,unsigned op) {
+    return save_state(s,action,actor,station,op,0);
+}
+static bool update_state(unsigned id,unsigned health,unsigned bits,bool failure) {
     struct state s=devices[id];
     unsigned utc=call(WALL_TIME,0,0);
-    if (health==FRESH && !(places[id].kind==METER && bits==3))
+    if (!failure && health==FRESH && !(places[id].kind==METER && bits==3))
         s.reported=utc;
-    if (s.health==health && s.bits==bits) {
+    if (s.health==health && s.bits==bits && s.failure==failure) {
         devices[id].reported=s.reported;
         return true;
     }
     s.device=id;
     s.health=health;
     s.bits=bits;
-    s.active=fault(id,bits,health);
+    s.failure=failure;
+    s.active=fault(id,bits,health,failure);
     unsigned action=STATE_CHANGE;
     if (s.active && (!s.stage || s.stage==RESOLVED)) {
         action=INCIDENT_OPEN;
@@ -136,10 +152,18 @@ static bool transition(unsigned id,unsigned health,unsigned bits) {
     }
     return persist(&s,action,0,0,s.active);
 }
+static bool transition(unsigned id,unsigned health,unsigned bits) {
+    return update_state(id,health,bits,false);
+}
+void controller_failure(unsigned id) {
+    update_state(id,devices[id].health,devices[id].bits,true);
+}
 static void finish(unsigned id,unsigned outcome) {
     struct state s=devices[id];
     s.outcome=outcome;
-    persist(&s,OUTCOME,s.requester,s.station,s.request);
+    if (persist(&s,OUTCOME,s.requester,s.station,s.request) &&
+        outcome!=CONFIRMED && places[id].kind>=LIGHT)
+        controller_failure(id);
 }
 bool fresh(unsigned id) {
     return registered(id) && !gateway_fault && devices[id].health==FRESH &&
@@ -183,9 +207,10 @@ static bool ingest(const struct packet *p) {
         return false;
     struct state *s=devices+id;
     if (p->request || p->result) {
-        if (cam || !p->result || s->outcome!=PENDING || s->request!=p->request ||
+        unsigned observed=places[id].kind==DOOR ? !!(p->bits&LOCKED_BIT):p->bits;
+        if (cam || power || !p->result || s->outcome!=PENDING || s->request!=p->request ||
             now()>=channels[id].deadline ||
-            (p->result==1 && !!(p->bits&LOCKED_BIT)!=s->command))
+            (p->result==1 && observed!=s->command))
             return false;
     }
     unsigned bits=p->bits;
@@ -217,8 +242,8 @@ static void disconnect_field(void) {
         call(SOCK_CLOSE,stream,0);
     stream=have=0;
 }
-unsigned operate_device(unsigned id,unsigned op,unsigned value,uint64_t version,
-                        unsigned user,unsigned station) {
+unsigned dispatch_device(unsigned id,unsigned op,unsigned value,uint64_t version,
+                        unsigned user,unsigned station,unsigned edge) {
     if (op==SET_DEVICE) {
         if (users[user].role!=ADMIN)
             return FORBIDDEN;
@@ -235,27 +260,29 @@ unsigned operate_device(unsigned id,unsigned op,unsigned value,uint64_t version,
         channels[id].tick=now();
         return SUCCESS;
     }
-    if (!(rights(users[user].role,op==SET_LOCK ? DOORS:INCIDENTS)&CHANGE))
+    unsigned role=users[user].role;
+    unsigned kind=op==SET_LOCK ? DOOR : op==SET_LIGHT || op==RUN_TIMER ? LIGHT :
+                  op==ANNOUNCE ? SPEAKER:0;
+    unsigned module=kind==DOOR ? DOORS : kind==LIGHT ? LIGHTING : kind==SPEAKER ? PA:INCIDENTS;
+    if (!(rights(role,module)&CHANGE))
         return FORBIDDEN;
-    if (!registered(id) || value>1)
+    if (!registered(id))
         return BAD_FRAME;
     struct state s=devices[id];
-    unsigned role=users[user].role;
-    if (op==SET_LOCK) {
-        if (!(rights(role,DOORS)&CHANGE) || places[id].kind!=DOOR || places[id].flags!=OPERABLE)
-            return FORBIDDEN;
-        if (!stream || !channels[id].serial || !fresh(id))
-            return UNAVAILABLE;
-        if (s.version!=version || s.outcome==PENDING)
-            return REPEATED;
-        if (s.bits&OPENED)
+    if (kind) {
+        if (places[id].kind!=kind || places[id].flags!=OPERABLE) return FORBIDDEN;
+        if (!valid_command(id,value)) return BAD_FRAME;
+        if (!stream || !channels[id].serial || !fresh(id)) return UNAVAILABLE;
+        if (s.version!=version || s.outcome==PENDING) return REPEATED;
+        if ((kind==DOOR && (s.bits&OPENED)) || (kind==SPEAKER && s.bits))
             return CONFLICT;
+        s.automatic=op==RUN_TIMER;
         s.command=value;
         s.request=sequence+1;
         s.requester=user;
         s.station=station;
         s.outcome=PENDING;
-        if (!persist(&s,REQUESTED,user,station,op))
+        if (!save_state(&s,REQUESTED,user,station,op,edge))
             return UNAVAILABLE;
         struct packet p={.version=1,.id=id,.serial=channels[id].serial,.bits=value,
                          .request=s.request,.direction=1};
@@ -268,8 +295,7 @@ unsigned operate_device(unsigned id,unsigned op,unsigned value,uint64_t version,
         }
         return SUCCESS;
     }
-    if (!(rights(role,INCIDENTS)&CHANGE))
-        return FORBIDDEN;
+    if (value>1) return BAD_FRAME;
     if (places[id].kind>=METER && !facility_access(role,places[id].kind))
         return FORBIDDEN;
     if (s.version!=version || value)
@@ -364,4 +390,5 @@ void field_poll(void) {
         else if (age>=1000 && s->health==FRESH)
             transition(i,LATE,s->bits);
     }
+    poll_timers();
 }

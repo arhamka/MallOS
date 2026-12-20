@@ -38,6 +38,7 @@ class Simulator(threading.Thread):
         self.origin=time.monotonic_ns()
         self.state={i:0 for i in self.devices}
         self.last={}
+        self.playback={}
         self.disabled=set()
         self.mode={}
         self.commands=[]
@@ -64,7 +65,8 @@ class Simulator(threading.Thread):
             self.mode[i]=action
         else:
             self.mode.pop(i,None)
-            self.state[i]={"normal":self.state[i]&2,"loss":1,"forced":5,"held":9}[action]
+            if self.devices[i] in (CAMERA,DOOR):
+                self.state[i]={"normal":self.state[i]&2,"loss":1,"forced":5,"held":9}[action]
         self.log(action,i)
 
     def mac(self,i,data):
@@ -74,6 +76,15 @@ class Simulator(threading.Thread):
     def report(self,i,request=0,result=0,length=None):
         self.serial[i]=seq=self.serial.get(i,0)+1
         bits=self.state.get(i,0)
+        if i in self.playback:
+            template,start=self.playback[i]
+            elapsed=time.monotonic()-start
+            if elapsed>=5:
+                del self.playback[i]
+                self.log("complete",i,template=template)
+                bits=self.state[i]=0
+            elif elapsed>=2:
+                bits=self.state[i]=template+8
         image=pixels(i,seq) if self.devices.get(i)==CAMERA and not bits else b""
         if self.devices.get(i)==METER:
             epoch,prior=self.source.get(i,(1,0))
@@ -96,19 +107,24 @@ class Simulator(threading.Thread):
 
     def execute(self,p):
         version,i,serial,value,req,result,size,direction,_=WIRE.unpack(p[:224])
-        if (version!=1 or self.devices.get(i)!=DOOR or direction!=1 or not req or
-                not serial or value>1 or result or size or not hmac.compare_digest(self.mac(i,p[:224]),p[224:])):
+        kind=self.devices.get(i)
+        valid=(kind==DOOR and value<=1 or kind==LIGHT and value<=100 or kind==SPEAKER and 1<=value<=5)
+        if (version!=1 or not valid or direction!=1 or not req or
+                not serial or result or size or any(p[32:224]) or not hmac.compare_digest(self.mac(i,p[:224]),p[224:])):
             raise ValueError("Bad command")
         if i in self.disabled or req<=self.last.get(i,0):
             return
         self.last[i]=req
         self.commands.append((i,req,value))
-        self.log("command",i,request=req,lock=value)
+        self.log("command",i,request=req,value=value)
         if self.mode.get(i)=="timeout":
             return
-        ok=self.mode.get(i)!="fail" and not self.state[i]&1
+        ok=self.mode.get(i)!="fail" and not (kind==DOOR and self.state[i]&1) and i not in self.playback
         if ok:
-            self.state[i]=value*2
+            self.state[i]=value*2 if kind==DOOR else value
+            if kind==SPEAKER:
+                self.playback[i]=(value,time.monotonic())
+                self.log("playing",i,template=value)
         self.sock.sendall(self.report(i,req,1 if ok else 2))
 
     def session(self):

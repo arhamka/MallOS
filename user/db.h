@@ -13,7 +13,7 @@ enum action {
     OFFLINE_EVENT, SIGNED_IN, FAILED_LOGIN, SIGNED_OUT, REFUSED, TIMED_OUT_EVENT,
     LOST, SEEN, INVALID_PEER, AUDIT_READ, SESSION_REVOKED, PLACE_ADDED, PLAN_READY,
     STATE_CHANGE, INCIDENT_OPEN, INCIDENT_ACK, INCIDENT_CLOSE, REQUESTED, OUTCOME,
-    VIEWED, DEVICE_POLICY, AREA_ADDED, AREAS_READY, LAST_ACTION
+    VIEWED, DEVICE_POLICY, AREA_ADDED, AREAS_READY, TIMER_EDIT, TIMER_MISSED, LAST_ACTION
 };
 struct account {
     char name[32];
@@ -35,6 +35,8 @@ struct record {
         struct station device;
         struct account user;
         struct place place;
+        struct schedule timer;
+        struct { struct state snapshot; unsigned edge; } control;
         struct state state;
         struct { struct state snapshot; unsigned watts, limit; } alert;
         struct { uint64_t locked; uint32_t failures; } login;

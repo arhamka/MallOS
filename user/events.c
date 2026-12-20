@@ -6,12 +6,14 @@
 static bool visible(const struct entry *e, unsigned node, unsigned user, bool global) {
     if (e->action == SEEN || e->action == AUDIT_READ)
         return false;
-    if ((e->action>=STATE_CHANGE && e->action<=OUTCOME) || e->action==DEVICE_POLICY) {
+    if ((e->action>=STATE_CHANGE && e->action<=OUTCOME) || e->action==DEVICE_POLICY ||
+        e->action==TIMER_EDIT || e->action==TIMER_MISSED) {
         unsigned role=users[user].role;
         if (places[e->target].kind>=METER)
             return facility_access(role,places[e->target].kind);
         if (role==FACILITIES)
-            return places[e->target].kind==DOOR && (e->action==STATE_CHANGE || e->action==DEVICE_POLICY);
+            return places[e->target].kind==DOOR && (e->action==STATE_CHANGE || e->action==DEVICE_POLICY ||
+        e->action==TIMER_EDIT || e->action==TIMER_MISSED);
         return role==ADMIN || role==SECURITY || role==MANAGER;
     }
     if (global && users[user].role == ADMIN)
@@ -27,7 +29,8 @@ struct body event_data(const struct entry *e) {
                      .after=e->seq,.timestamp=e->time};
     const char *name = description(e->action);
     memcpy(b.detail,name,strlen(name));
-    if ((e->action>=STATE_CHANGE && e->action<=OUTCOME) || e->action==DEVICE_POLICY) {
+    if ((e->action>=STATE_CHANGE && e->action<=OUTCOME) || e->action==DEVICE_POLICY ||
+        e->action==TIMER_EDIT || e->action==TIMER_MISSED) {
         b.target=e->target;
         char *end=b.detail+strlen(name);
         *end++=' ';

@@ -1089,3 +1089,17 @@ TCG and KVM runs had zero unintended stale transitions. Only the
 deliberately disconnected meter 116 went stale then offline. Host
 contention remains a risk. Logs are build/m6-before-auth-burst.log,
 build/m6-after-auth-burst-{tcg,kvm}.log and build/m6-batch-{tcg,kvm}.log.
+
+## M6 controller service
+
+With ACCEL set to tcg and kvm, ran python3 scripts/control_test.py
+and make operations-test gateway-test. Both passed. Four concurrent
+guest test clients and a fifth on reboot exercised 11 durable requests
+and 11 outcomes. Light 117 went through 100, 42, off, scheduled 63
+and scheduled off. Both template starts progressed to completion.
+Tests covered missing confirmation, wrong role, invalid inputs,
+duplicates, protected and offline zones, refused and silent endpoints,
+correlated incidents, reconnect, rule replay and no duplicate execution.
+M5 operations and all 52 legacy devices also passed. These are service
+tests with synthetic field endpoints. Native M6 controls remain pending.
+The subsequent python3 scripts/energy_test.py regression also passed on both.

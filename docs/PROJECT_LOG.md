@@ -540,3 +540,18 @@ integral against its own previous counter and calibrated sample period
 and allows only a single interval of difference across the burst.
 A later overloaded TCG run exposed a real freshness failure during
 authentication. See TEST_REPORT.md for the change and observations.
+
+## M6 controller and schedule service after 374736b
+
+Shared the authenticated command path between simulated doors, lights,
+UTC timer edges and PA. Each transition rebuilds from the audit chain.
+The first long-running schedule check observed confirmed 63 percent
+then lost its session before off. The fixture loop never sent heartbeats.
+Corrected the fixture to send authenticated heartbeats during the wait
+and retained the Core timeout policy. Retest observed both edges. The
+runtime interface, deployment tools and reporting are still pending.
+
+Next verify shop pages for all five roles, restrict contact edits by
+account, check manager status and hour changes, stale versions, reboot
+and public field redaction. Then verify atomic stock updates by two
+sessions plus direct cross-shop requests by a second test tenant.

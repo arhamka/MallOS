@@ -36,7 +36,7 @@ struct state {
     unsigned version, reported, incident, created, updated, request;
     uint16_t device, operator_id, closer, requester, station;
     uint8_t health, bits, cause, active, stage, command, outcome;
-    uint8_t suspended, reserved[2];
+    uint8_t suspended, automatic, failure;
 };
 _Static_assert(sizeof(struct state)==44,"device snapshot");
 static inline const char *fault_name(unsigned cause) {
@@ -44,4 +44,14 @@ static inline const char *fault_name(unsigned cause) {
            cause&HIGH_LOAD ? "High load" : cause&COMMAND_FAULT ? "Command failed" :
            cause&FORCED_OPEN ? "Forced open" : cause&SIGNAL_LOSS ? "Signal lost" :
            cause&HELD_OPEN ? "Held open" : cause&UNREACHABLE ? "Controller offline" : "Normal";
+}
+
+struct schedule {
+    unsigned device,start,end,level,days,enabled,actor,version,last,next,result,manual;
+};
+_Static_assert(sizeof(struct schedule)==48,"lighting schedule");
+static inline const char *announcement(unsigned number) {
+    const char *const messages[]={"Idle","Welcome to Tideway Arcade","Closing in 30 minutes",
+        "Customer service is on Ground","Visit the seasonal market","Enjoy the food court"};
+    return number<=5 ? messages[number]:"Unknown";
 }

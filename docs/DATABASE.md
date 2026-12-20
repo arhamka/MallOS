@@ -184,3 +184,22 @@ stops the gateway. The append-only incident log is independent of the
 ring. Alert transitions store measured watts and the configured limit
 after the existing state payload. A bad reading preserves the last
 good measurement.
+
+### Lighting and simulated announcements
+
+A lighting zone has one weekly rule. TIMER_EDIT (30) stores its
+configuration, TIMER_MISSED (31) records dispatch failures. Both times
+are independent edges on the selected UTC days. Only the current
+second is eligible. Invalid clocks and backward jumps inhibit runs.
+Skipped edges during outages are never caught up. A successful manual
+command holds until rule edit or explicit resume. The original actor's
+current authorization and controller eligibility are checked each run.
+
+REQUESTED and OUTCOME persist the controller request and acknowledged
+result. Automatic requests carry their edge time in the same record
+to prevent duplicate dispatch across reboot. The two former padding
+bytes in the 44-byte snapshot store automatic and failure flags.
+Failed or uncertain light and PA operations use the existing incident
+lifecycle. The next healthy report clears the active condition while
+the case still needs human disposition. Playback progression comes
+from simulated endpoint state changes.

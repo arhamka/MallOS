@@ -160,3 +160,25 @@ watt-ms counters (cumulative and interval), u32 watts and u32 peak.
 Only Administrator, Manager and Facilities can query common loads.
 No shop meters are provided. The device connection uses the existing
 authenticated isolated simulator protocol. Modbus TCP is not implemented.
+
+## M6 controller operations
+
+Authenticated COMMAND 29 (SET_LIGHT) takes 0 for off, 1 through 100
+for the on level. Presets are ordinary level commands. ANNOUNCE (30)
+takes one of five fictional template IDs. Target is one operable
+anchor. Use the device version in after, name "confirm", empty secret
+and zero unused fields. RESULT means queued. The device snapshot
+distinguishes pending, confirmed, rejected and uncertain. A confirmed
+PA start is followed by telemetry for template ID plus 8 during
+playback and zero on completion. There is no audio path.
+
+SET_TIMER (31) uses the light as schedule ID and the timer version
+in after. Status and timestamp are the start and end seconds of the
+UTC day. Value contains brightness in bits 0–7, a Sunday-first day
+mask in bits 8–14 and enable in bit 15. RESUME_TIMER (33) releases
+manual hold. GET_TIMERS (32) pages through four schedules per reply
+using target 0 then 4. Times last and next are UTC epoch seconds or
+zero when absent. RUN_TIMER (34) is internal. Security can operate PA
+but cannot query lighting. Management can operate PA and read lights.
+Facilities can operate lights and read PA. Administrators can operate
+both. Tenants receive neither.

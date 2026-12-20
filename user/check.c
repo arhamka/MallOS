@@ -212,6 +212,119 @@ static void operations_test(unsigned role,struct body q) {
     }
     PRINT("Command safety, outcomes and incident workflow verified");
 }
+static struct state command_check(struct body q,unsigned id,unsigned op,unsigned value,unsigned expected) {
+    struct state s=read_device(q,id);
+    struct body command=mutation(q,s,op);
+    command.value=value;
+    CHECK(exchange(COMMAND,command,RESULT).op==op);
+    struct body duplicate=exchange(COMMAND,command,ERROR_MSG);
+    CHECK(duplicate.status==REPEATED);
+    long limit=now()+3000;
+    do {
+        delay(35);
+        s=read_device(q,id);
+    } while (s.outcome==PENDING && now()<limit);
+    CHECK(s.outcome==expected && s.command==value);
+    return s;
+}
+static struct schedule first_timer(struct body q, unsigned *utc) {
+    q.op=GET_TIMERS;
+    q.target=q.value=0;
+    struct body b=exchange(QUERY,q,DATA_PAGE);
+    CHECK(b.value==4 && b.target==4);
+    struct schedule t;
+    memcpy(&t,b.data,sizeof(t));
+    CHECK(t.device==117);
+    *utc=b.timestamp;
+    return t;
+}
+static void control_test(unsigned role,struct body q,bool reboot) {
+    q.value=0;
+    unsigned utc;
+    if (reboot) {
+        struct schedule t=first_timer(q,&utc);
+        CHECK(t.enabled && t.level==63 && t.result==CONFIRMED && t.last%86400==t.end && t.next>utc);
+        PRINT("Schedule replay verified");
+        return;
+    }
+    if (role!=FACILITIES) {
+        struct body bad=mutation(q,(struct state){.device=117},SET_LIGHT);
+        CHECK(exchange(COMMAND,bad,ERROR_MSG).status==FORBIDDEN);
+        bad.op=SET_TIMER;
+        CHECK(exchange(COMMAND,bad,ERROR_MSG).status==FORBIDDEN);
+    }
+    if (role==FACILITIES || role==TENANT) {
+        struct body bad=mutation(q,(struct state){.device=118},ANNOUNCE);
+        bad.value=1;
+        CHECK(exchange(COMMAND,bad,ERROR_MSG).status==FORBIDDEN);
+    }
+    if (role==FACILITIES) {
+        struct body cmd=mutation(q,read_device(q,117),SET_LIGHT);
+        cmd.value=101;
+        CHECK(exchange(COMMAND,cmd,ERROR_MSG).status==BAD_FRAME);
+        cmd.value=50;
+        memset(cmd.name,0,sizeof(cmd.name));
+        CHECK(exchange(COMMAND,cmd,ERROR_MSG).status==BAD_FRAME);
+        cmd=mutation(q,read_device(q,120),SET_LIGHT);
+        CHECK(exchange(COMMAND,cmd,ERROR_MSG).status==FORBIDDEN);
+        cmd=mutation(q,read_device(q,129),SET_LIGHT);
+        CHECK(exchange(COMMAND,cmd,ERROR_MSG).status==UNAVAILABLE);
+        CHECK(command_check(q,117,SET_LIGHT,100,CONFIRMED).bits==100);
+        CHECK(command_check(q,117,SET_LIGHT,42,CONFIRMED).bits==42);
+        CHECK(command_check(q,117,SET_LIGHT,0,CONFIRMED).bits==0);
+        command_check(q,123,SET_LIGHT,67,REJECTED);
+        command_check(q,126,SET_LIGHT,70,UNCERTAIN);
+        struct schedule t=first_timer(q,&utc);
+        CHECK(t.manual);
+        struct body timer=mutation(q,(struct state){.device=117,.version=t.version},SET_TIMER);
+        timer.value=0xff00|63;
+        timer.status=timer.timestamp=123;
+        CHECK(exchange(COMMAND,timer,ERROR_MSG).status==BAD_FRAME);
+        timer.status=(utc+4)%86400;
+        timer.timestamp=(utc+10)%86400;
+        CHECK(exchange(COMMAND,timer,RESULT).op==SET_TIMER);
+        CHECK(exchange(COMMAND,timer,ERROR_MSG).status==CONFLICT);
+        t=first_timer(q,&utc);
+        CHECK(!t.manual && t.enabled && t.next%86400==t.start);
+        long deadline=now()+8500, heartbeat=0;
+        bool saw_on=false;
+        do {
+            if (now()>=heartbeat) {
+                CHECK(exchange(HEARTBEAT,q,HEARTBEAT).timestamp>0);
+                heartbeat=now()+750;
+            }
+            delay(100);
+            struct state s=read_device(q,117);
+            saw_on|=s.automatic && s.outcome==CONFIRMED && s.bits==63;
+            if (saw_on && s.automatic && s.outcome==CONFIRMED && !s.bits) break;
+        } while (now()<deadline);
+        CHECK(saw_on && now()<deadline);
+        t=first_timer(q,&utc);
+        CHECK(t.last%86400==t.end && t.result==CONFIRMED && t.next>utc);
+        PRINT("Lighting and schedule verified");
+    } else if (role==SECURITY) {
+        struct body cmd=mutation(q,read_device(q,118),ANNOUNCE);
+        cmd.value=6;
+        CHECK(exchange(COMMAND,cmd,ERROR_MSG).status==BAD_FRAME);
+        cmd.target=121;
+        cmd.value=1;
+        CHECK(exchange(COMMAND,cmd,ERROR_MSG).status==FORBIDDEN);
+        CHECK(command_check(q,118,ANNOUNCE,3,CONFIRMED).bits==3);
+        command_check(q,124,ANNOUNCE,2,REJECTED);
+        command_check(q,127,ANNOUNCE,1,UNCERTAIN);
+        delay(1400);
+        CHECK(!read_device(q,118).bits);
+        PRINT("Announcement verified");
+    } else if (role==MANAGER) {
+        CHECK(command_check(q,130,ANNOUNCE,5,CONFIRMED).bits==5);
+        PRINT("Manager announcement verified");
+    } else {
+        CHECK(role==TENANT);
+        q.op=GET_TIMERS;
+        CHECK(exchange(QUERY,q,ERROR_MSG).status==FORBIDDEN);
+        PRINT("Tenant controls denied");
+    }
+}
 static void login_test(struct fixture *f) {
     struct body b = {.op=LOGIN};
     memcpy(b.name,f->name,sizeof(b.name));
@@ -234,6 +347,10 @@ static void login_test(struct fixture *f) {
             CHECK(exchange(QUERY,q,ERROR_MSG).status == NO_AUTH);
         memcpy(q.session,session.session,32);
         CHECK(exchange(QUERY,q,RESPONSE).value == f->role);
+        if (f->mode==23 || f->mode==24) {
+            control_test(f->role,q,f->mode==24);
+            return;
+        }
         if (f->mode==22) {
             q.op=GET_ENERGY;
             q.value=0;
