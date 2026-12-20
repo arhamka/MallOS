@@ -38,7 +38,7 @@ def test(root):
             pause(lan,1.6)
             assert server.log().count("device=10 event=21 ")==1
     rows=inspect(root/"1.raw")
-    assert [r for r in range(0,len(rows),256) if rows[r+24]==21].__len__()==4
+    assert rows[24::256].count(21)==4
     with LAN(root,80,"gateway-reboot-") as lan:
         server=lan.add("server.img")
         lan.until("Core listening")

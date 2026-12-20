@@ -31,3 +31,6 @@ struct mall_cache {
 extern struct mall_cache mall;
 void change_device(unsigned id,unsigned version,unsigned operation,unsigned value);
 void watch_camera(unsigned id);
+void center_reset(void);
+void center_draw(void);
+bool center_event(struct event e);

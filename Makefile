@@ -213,10 +213,10 @@ events: all build/check.img
 audit: all build/check.img
 	python3 scripts/audit.py
 
-build/user/client.o: $(CRYPTO)
-build/user/client.o: private CFLAGS := $(filter-out -mcmodel=kernel,$(CFLAGS)) $(CRYPTO_INC)
-build/user/shell.elf: build/user/client.o $(TLS_LIBS)
-build/user/shell.elf: LIBS += build/user/client.o $(TLS_LIBS)
+build/user/center.o build/user/client.o: $(CRYPTO)
+build/user/center.o build/user/client.o: private CFLAGS := $(filter-out -mcmodel=kernel,$(CFLAGS)) $(CRYPTO_INC)
+build/user/shell.elf: build/user/center.o build/user/client.o $(TLS_LIBS)
+build/user/shell.elf: LIBS += build/user/center.o build/user/client.o $(TLS_LIBS)
 .PHONY: gui pointer-test
 pointer-test: all
 	python3 scripts/pointer.py

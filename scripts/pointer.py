@@ -134,5 +134,6 @@ def run(lan):
     print("PASS PS/2 capture, hidden host and relative motion (+40,+10)",flush=True)
 
 
-with tempfile.TemporaryDirectory() as tmp, desktop(Path(tmp)), LAN(Path(tmp),120,"pointer-") as lan:
-    run(lan)
+if __name__=="__main__":
+    with tempfile.TemporaryDirectory() as tmp, desktop(Path(tmp)), LAN(Path(tmp),120,"pointer-") as lan:
+        run(lan)

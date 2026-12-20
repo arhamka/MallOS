@@ -1,0 +1,635 @@
+#include "client.h"
+#include "ui.h"
+#include "permissions.h"
+#include <string.h>
+
+enum screen { HOME, MAP, CAMERAS, ACCESS, CASES, DIRECTORY, SCREENS };
+enum action_id { SIGNOUT=10, PREV, NEXT, LEVEL, REGION, FILTER, SEVERITY, MAGNIFY,
+    WEST, EAST, NORTH, SOUTH, SEARCH, LOCATE, DETAILS, APPLY, CANCEL, CONFIRM,
+    EXPAND, RELATED, FLOOR_ID=100, SELECT_ID=300, HISTORY_ID=500 };
+enum { ROWS=7, RED=0xff797c, ACTIVE=0x123840 };
+static const char *const titles[]={"Overview","Floor map","CCTV","Doors","Incidents","Shops"};
+static const char *const roles[]={"","Administrator","Mall Manager","Security Operator","Facilities","Tenant"};
+static const char *const health[]={"Unknown","Online","Stale","Offline"};
+static const char *const stages[]={"Clear","Open","Acknowledged","Resolved"};
+static const char *const results[]={"No commands","Pending","Confirmed","Failed","Unknown"};
+static const char *const categories[]={"All categories","Fashion","Home","Gifts","Technology","Dining"};
+static struct control controls[128];
+static unsigned actions[128],held;
+static struct view view={controls,0,-1,-1,-1,0};
+static struct control search;
+static unsigned screen,selected,level,zone,filter,severity,offset,zoom,history_id;
+static unsigned confirm_op,confirm_id,confirm_value,confirm_version;
+static int dx,dy;
+static bool enlarged;
+static unsigned history_device;
+static unsigned matched[MAX_PLACES+ARCHIVE+1],matches;
+
+static bool permitted(unsigned i) {
+    return i==CAMERAS ? rights(client.role,CCTV)&VIEW :
+           i==ACCESS ? rights(client.role,DOORS)&VIEW :
+           i==CASES ? rights(client.role,INCIDENTS)&VIEW : true;
+}
+static unsigned next_kind(unsigned i,unsigned kind,unsigned floor) {
+    for (i++;i<=place_count;i++)
+        if (places[i].kind==kind && (!floor || places[i].floor==floor))
+            return i;
+    return 0;
+}
+static const char *number(char *buf,const char *prefix,unsigned n) {
+    size_t length=strlen(prefix);
+    memcpy(buf,prefix,length);
+    decimal(buf+length,n);
+    return buf;
+}
+static void stamp(int x,int y,unsigned t) {
+    char buf[]="00:00:00 UTC";
+    if (!t) {
+        label(x,y,"No report",SMALL,MUTED);
+        return;
+    }
+    t%=86400;
+    for (int i=6;i>=0;i-=3) {
+        buf[i]='0'+t%60/10;
+        buf[i+1]='0'+t%10;
+        t/=60;
+    }
+    label(x,y,buf,SMALL,MUTED);
+}
+static bool clickable(box b,unsigned action,bool disabled) {
+    if (view.count>=128 || (confirm_op && action!=CANCEL && action!=CONFIRM))
+        return false;
+    int i=view.count++;
+    controls[i]=(struct control){.kind=NAV,.bounds=b,.disabled=disabled};
+    actions[i]=action;
+    return !disabled && (view.hover==i || view.focus==i);
+}
+static void button(int x,int y,int w,const char *text,unsigned action,bool active,bool disabled) {
+    box b={x,y,w,38};
+    bool hot=clickable(b,action,disabled);
+    panel(b,active ? ACTIVE:hot ? 0x25405a:CARD,hot ? TEXT:active ? TEAL:EDGE);
+    label(x+(w-measure(text,SMALL))/2,y+9,text,SMALL,disabled ? OFF:active ? CYAN:TEXT);
+}
+static int lower(int c) { return c>='A' && c<='Z' ? c+32:c; }
+static bool contains(const char *s) {
+    if (!search.length)
+        return true;
+    for (;*s;s++) {
+        unsigned j=0;
+        while (j<search.length && s[j] && lower(s[j])==lower(search.text[j]))
+            ++j;
+        if (j==search.length)
+            return true;
+    }
+    return false;
+}
+static bool match(unsigned id) {
+    char buf[32];
+    struct place *p=places+id;
+    return contains(p->name) || contains(number(buf,"#",id)) ||
+           (p->unit && contains(number(buf,"Unit ",p->unit)));
+}
+static color tone(const struct state *s) {
+    return s->active ? RED:s->health==LATE ? WARN:s->health==FRESH ? OK:OFF;
+}
+static const char *condition(const struct state *s) {
+    if (s->health!=FRESH)
+        return health[s->health];
+    if (s->active)
+        return fault_name(s->active);
+    return places[s->device].kind==CAMERA ? "Signal OK":
+           s->bits&OPENED ? "Open":s->bits&LOCKED_BIT ? "Locked":"Closed";
+}
+static bool critical(const struct state *s) { return s->cause&(FORCED_OPEN|SIGNAL_LOSS); }
+static void route(unsigned page,unsigned id) {
+    history_device=0;
+    screen=page;
+    selected=id;
+    level=page==MAP ? (id ? places[id].floor:next_kind(0,FLOOR,0)):0;
+    offset=zone=filter=severity=history_id=dx=dy=0;
+    zoom=1;
+    enlarged=false;
+    clear(&search);
+    watch_camera(page==CAMERAS ? id:0);
+    mall.notice=NULL;
+    view.focus=view.hover=view.pressed=-1;
+    print("Center page=%u selection=%u floor=%u",page,id,level);
+}
+void center_reset(void) {
+    confirm_op=held=view.count=view.buttons=0;
+    route(HOME,0);
+}
+static void summary(int x,int y,const char *key,unsigned v,const char *suffix,unsigned page) {
+    char buf[32];
+    box b={x,y,238,116};
+    bool hot=clickable(b,page,false);
+    panel(b,CARD,hot ? CYAN:EDGE);
+    label(x+18,y+14,key,SMALL,MUTED);
+    number(buf,"",v);
+    label(x+18,y+44,buf,TITLE,CYAN);
+    label(x+18,y+85,suffix,SMALL,TEXT);
+}
+static void overview(void) {
+    unsigned online=0,total=0,doors=0,open=0,cameras=0,live=0,cases=0,shops=0,own=0;
+    unsigned stale=0,offline=0;
+    for (unsigned i=1;i<=place_count;i++) {
+        struct place *p=places+i;
+        struct state *s=mall.devices+i;
+        if (p->kind==SHOP) {
+            shops++;
+            if (client.shop==p->unit)
+                own=i;
+        }
+        if (p->kind<CAMERA)
+            continue;
+        total++;
+        online+=s->health==FRESH;
+        stale+=s->health==LATE;
+        offline+=s->health==DISCONNECTED;
+        cases+=s->stage==RAISED || s->stage==ASSIGNED;
+        if (p->kind==CAMERA) {
+            cameras++;
+            live+=s->health==FRESH && !s->bits;
+        } else {
+            doors++;
+            open+=s->health==FRESH && !!(s->bits&OPENED);
+        }
+    }
+    char buf[32];
+    if (own) {
+        summary(232,162,"YOUR UNIT",client.shop,places[own].name,DIRECTORY);
+        summary(486,162,"DIRECTORY",shops,"Public listings",DIRECTORY);
+    } else {
+        summary(232,162,"ACTIVE INCIDENTS",cases,"Review incidents",CASES);
+        if (permitted(CAMERAS))
+            summary(486,162,"CAMERAS WITH SIGNAL",live,number(buf,"Registered    ",cameras),CAMERAS);
+        else
+            summary(486,162,"SHOPS",shops,"Directory",DIRECTORY);
+        summary(740,162,"OPEN DOORS",open,number(buf,"Registered    ",doors),ACCESS);
+        summary(994,162,"DEVICES ONLINE",online,number(buf,"Registered    ",total),MAP);
+        label(232,304,number(buf,"Stations online   ",mall.presence),BODY,TEXT);
+        label(530,304,number(buf,"Stale   ",stale),BODY,stale ? WARN:MUTED);
+        label(760,304,number(buf,"Offline   ",offline),BODY,offline ? WARN:MUTED);
+        label(990,304,number(buf,"Unknown   ",total-online-stale-offline),BODY,MUTED);
+    }
+    panel((box){232,360,1000,311},PANEL,EDGE);
+    label(254,380,"Event timeline",BOLD,TEXT);
+    label(998,384,"Ordered by Core sequence",SMALL,MUTED);
+    for (unsigned i=0;i<5;i++) {
+        struct update *u=client.feed+i;
+        if (!u->number)
+            break;
+        int y=437+i*46;
+        line(254,y-10,1210,y-10,EDGE);
+        label(254,y,number(buf,"#",u->number),SMALL,CYAN);
+        stamp(383,y,u->timestamp);
+        label(600,y,u->text,BODY,TEXT);
+    }
+}
+static void find_box(int x,int y,int w) {
+    box b={x,y,w,38};
+    if (confirm_op || view.count>=128)
+        return;
+    int i=view.count;
+    clickable(b,SEARCH,false);
+    search.bounds=b;
+    search.kind=FIELD;
+    search.caption="Search name or #ID";
+    controls[i]=search;
+    struct view field={&search,1,view.focus==i ? 0:-1,view.hover==i ? 0:-1,-1,0};
+    draw_controls(&field);
+}
+static void map_details(void) {
+    int x=970;
+    char buf[32];
+    struct place *p=places+selected;
+    panel((box){950,210,298,400},PANEL,EDGE);
+    label(x,228,"SELECTION",SMALL,CYAN);
+    if (!selected) {
+        label(x,270,"Select a marker, shop",BODY,TEXT);
+        label(x,300,"or zone on the plan.",BODY,TEXT);
+        return;
+    }
+    label(x,264,p->name,BOLD,TEXT);
+    label(x,295,places[p->floor].name,SMALL,MUTED);
+    label(x,321,number(buf,"Anchor   #",selected),SMALL,MUTED);
+    if (p->kind==ZONE) {
+        int y=351;
+        for (unsigned i=1;i<=place_count && y<570;i++)
+            if (places[i].zone==selected) {
+                button(x,y,244,places[i].name,SELECT_ID+i,false,false);
+                y+=39;
+            }
+        if (y==363)
+            label(x,y,"No linked items",SMALL,MUTED);
+        return;
+    }
+    label(x,358,places[p->zone].name,BODY,TEXT);
+    if (p->kind==SHOP) {
+        label(x,397,categories[p->category],BODY,CYAN);
+        label(x,434,number(buf,"Unit ",p->unit),BODY,TEXT);
+    } else {
+        struct state *s=mall.devices+selected;
+        status(x,404,condition(s),tone(s));
+        label(x,440,health[s->health],BODY,TEXT);
+        stamp(x,479,s->reported);
+    }
+    button(x,542,244,"Open details",DETAILS,true,false);
+}
+static box transformed(const struct place *p) {
+    int x=232+p->x*zoom-dx,y=210+p->y*zoom-dy;
+    box b={x,y,p->w*zoom,p->h*zoom};
+    if (p->kind>=CAMERA)
+        b=(box){x-17,y-15,34,30};
+    int right=b.x+b.w,bottom=b.y+b.h;
+    if (b.x<232) b.x=232;
+    if (b.y<210) b.y=210;
+    b.w=(right>932 ? 932:right)-b.x;
+    b.h=(bottom>610 ? 610:bottom)-b.y;
+    return b;
+}
+static bool mapped(struct place *p) {
+    return p->floor==level && p->kind>=ZONE &&
+           (p->kind==ZONE || (match(p->id) && (!filter || p->kind==filter+3)));
+}
+static void floor_map(void) {
+    if (!level)
+        return;
+    int x=232;
+    for (unsigned i=1;i<=place_count;i++)
+        if (places[i].kind==FLOOR) {
+            button(x,150,122,places[i].name,FLOOR_ID+i,level==i,false);
+            x+=130;
+        }
+    find_box(756,150,236);
+    const char *const layers[]={"All layers","Shops","Cameras","Doors"};
+    button(1004,150,180,layers[filter],FILTER,filter,false);
+    fill((box){232,210,700,400},0x102036);
+    // Register foreground targets first. Paint in the opposite order.
+    for (int pass=0;pass<2;pass++)
+        for (unsigned k=1;k<=place_count;k++) {
+            unsigned id=pass ? k:place_count-k+1;
+            struct place *p=places+id;
+            if (!mapped(p))
+                continue;
+            box b=transformed(p);
+            if (b.h<8 || b.w<8)
+                continue;
+            if (!pass) {
+                clickable(b,SELECT_ID+id,false);
+                continue;
+            }
+            bool hot=false;
+            for (int i=0;i<view.count;i++)
+                if (actions[i]==SELECT_ID+id && (i==view.hover || i==view.focus))
+                    hot=true;
+            color edge=id==selected ? CYAN:hot ? TEXT:0x33516c;
+            if (p->kind>=CAMERA) {
+                struct state *s=mall.devices+id;
+                const char *mark=p->kind==CAMERA ? "C":"D";
+                const char *flag=s->active ? "!":s->health==FRESH ? "+":
+                                 s->health==LATE ? "~":s->health==DISCONNECTED ? "-":"?";
+                panel(b,id==selected ? ACTIVE:NAVY,hot || id==selected ? edge:tone(s));
+                if (b.w>=31 && b.h>=25) {
+                    label(b.x+4,b.y+4,mark,SMALL,TEXT);
+                    label(b.x+18,b.y+4,flag,SMALL,tone(s));
+                }
+            } else {
+                bool shop=p->kind==SHOP;
+                panel(b,id==selected ? ACTIVE:shop ? 0x203855:0x14283e,edge);
+                if (p->h==42 && zoom==1 && b.w==700) {
+                    char short_name[7]={0};
+                    memcpy(short_name,p->name,6);
+                    label(b.x+82,b.y+11,short_name,SMALL,MUTED);
+                }
+                if (b.w>measure(p->name,SMALL)+10 && b.h>=24 && (shop || p->h>=60))
+                    label(b.x+7,b.y+(shop ? b.h/2-10:4),p->name,SMALL,shop ? TEXT:CYAN);
+            }
+            if (id==selected && b.w>5 && b.h>5)
+                border((box){b.x+2,b.y+2,b.w-4,b.h-4},CYAN);
+        }
+    map_details();
+    label(232,641,"C Camera     D Door     + Online     ~ Stale     - Offline     ? Unknown     ! Fault",SMALL,MUTED);
+    button(868,631,88,zoom==1 ? "Zoom +":"Fit",MAGNIFY,false,false);
+    const char *const pan[]={"Left","Right","Up","Down"};
+    for (int i=0;i<4;i++)
+        button(965+71*i,631,66,pan[i],WEST+i,false,zoom==1);
+}
+static void image(int x,int y,int scale) {
+    static const color ink[]={NAVY,0x075264,0x146675,0x239b9c,0x55b2ae,0x9adfc8,0x224374,
+        0x295397,0x3875ad,0x588ec2,0x89acd0,0x58427f,0x7966b1,0xa99ace,0xc6b7dc,TEXT};
+    struct state *s=mall.devices+selected;
+    if (!selected || mall.frame_id!=selected || s->health!=FRESH || s->bits || client.stale) {
+        label(x,y+30,"Synthetic feed unavailable",BODY,MUTED);
+        return;
+    }
+    for (unsigned i=0;i<FRAME_BYTES*2;i++) {
+        unsigned v=mall.image[i/2];
+        fill((box){x+(int)(i%24)*scale,y+(int)(i/24)*scale,scale,scale},ink[i&1 ? v&15:v>>4]);
+    }
+}
+static const struct state *row_state(unsigned key) {
+    return key>=HISTORY_ID ? mall.history+key-HISTORY_ID:mall.devices+key;
+}
+static unsigned row_id(unsigned key) {
+    return key>=HISTORY_ID ? row_state(key)->device:key;
+}
+static bool include(unsigned key) {
+    unsigned i=row_id(key);
+    const struct state *s=row_state(key);
+    const struct place *p=places+i;
+    if ((history_device && history_device!=i) || !match(i) || (level && p->floor!=level) || (zone && p->zone!=zone))
+        return false;
+    if (screen==DIRECTORY)
+        return p->kind==SHOP && (!filter || p->category==filter);
+    if (screen==CASES)
+        return s->stage && (key>=HISTORY_ID || s->stage!=RESOLVED) &&
+            (!filter || filter==s->stage) && (!severity || (severity==2)==critical(s));
+    if (p->kind!=(screen==CAMERAS ? CAMERA:DOOR))
+        return false;
+    if (filter==4) return !!s->active;
+    if (filter==5) return s->health==FRESH && (s->bits&OPENED);
+    if (filter==6) return s->health==FRESH && (s->bits&LOCKED_BIT);
+    return !filter || s->health==filter;
+}
+static void details(unsigned key) {
+    char buf[32];
+    struct place *p=places+selected;
+    const struct state *s=row_state(key);
+    int x=848;
+    panel((box){826,218,418,452},PANEL,EDGE);
+    if (!selected) {
+        label(x,258,"Select an item",BODY,MUTED);
+        return;
+    }
+    label(x,236,p->name,BOLD,TEXT);
+    label(1140,240,number(buf,"#",selected),SMALL,CYAN);
+    label(x,274,places[p->floor].name,SMALL,MUTED);
+    label(x+160,274,places[p->zone].name,SMALL,MUTED);
+    button(x,611,160,"Show on map",LOCATE,false,false);
+    if (screen==DIRECTORY) {
+        label(x,336,categories[p->category],BOLD,CYAN);
+        label(x,393,number(buf,"Unit   ",p->unit),BODY,TEXT);
+        status(x,439,p->flags ? "Open":"Closed",p->flags ? OK:OFF);
+        if (client.shop==p->unit)
+            label(x,495,"Assigned to your account",BODY,CYAN);
+        return;
+    }
+    if (screen==CASES) {
+        label(x,320,number(buf,"Incident   #",s->incident),BOLD,TEXT);
+        status(x+242,322,critical(s) ? "Critical":"Warning",critical(s) ? RED:WARN);
+        label(x,363,fault_name(s->cause),BODY,TEXT);
+        label(x+194,363,stages[s->stage],SMALL,CYAN);
+        label(x,404,"Opened",SMALL,MUTED);
+        stamp(x+190,404,s->created);
+        label(x,436,"Last change",SMALL,MUTED);
+        stamp(x+190,436,s->updated);
+        label(x,468,number(buf,"Latest event    #",s->version),SMALL,MUTED);
+        label(x,501,s->active ? "Fault active":"Condition cleared",SMALL,s->active ? WARN:OK);
+        if (s->operator_id)
+            label(x,540,number(buf,"Acknowledged by user ",s->operator_id),SMALL,TEXT);
+        if (s->closer)
+            label(x,568,number(buf,"Resolved by user ",s->closer),SMALL,TEXT);
+        if (s->stage!=RESOLVED)
+            button(x+176,611,190,s->stage==RAISED ? "Acknowledge":"Resolve",APPLY,true,
+                   !(rights(client.role,INCIDENTS)&CHANGE) || client.stale || mall.pending ||
+                   (s->stage==ASSIGNED && (s->active || s->health!=FRESH)));
+        return;
+    }
+    status(x,311,health[s->health],tone(s));
+    label(x+180,311,condition(s),SMALL,TEXT);
+    if (screen==CAMERAS) {
+        image(x,349,13);
+        label(x,574,"SYNTHETIC",SMALL,CYAN);
+        stamp(x+175,574,mall.frame_id==selected ? mall.stamp:s->reported);
+        button(x+176,611,190,"Enlarge",EXPAND,false,false);
+        if (s->incident)
+            button(x+318,349,68,"Cases",RELATED,false,false);
+    } else {
+        if (!s->reported) {
+            label(x,363,"State unknown",BOLD,MUTED);
+            return;
+        }
+        label(x,363,s->bits&OPENED ? "Open":"Closed",BOLD,s->health==FRESH ? TEXT:MUTED);
+        label(x+184,363,s->bits&LOCKED_BIT ? "Locked":"Unlocked",BOLD,TEXT);
+        label(x,406,"Last report",SMALL,MUTED);
+        stamp(x+184,406,s->reported);
+        label(x,448,number(buf,"Request  #",s->request),SMALL,MUTED);
+        label(x+184,448,results[s->outcome],SMALL,CYAN);
+        if (s->incident) {
+            label(x,490,number(buf,"Incident  #",s->incident),SMALL,TEXT);
+            label(x+184,490,stages[s->stage],SMALL,TEXT);
+        }
+        label(x,552,"SIMULATED STAFF ACCESS",SMALL,CYAN);
+        if (s->incident)
+            button(x+228,540,145,"Case history",RELATED,false,false);
+        button(x+176,611,190,s->bits&LOCKED_BIT ? "Unlock":"Lock",APPLY,true,
+               p->flags!=OPERABLE || !(rights(client.role,DOORS)&CHANGE) || client.stale ||
+               mall.pending || s->outcome==PENDING || s->health!=FRESH || (s->bits&OPENED));
+    }
+}
+static void listing(void) {
+    const char *const states[]={"All states","Online","Stale","Offline","Fault","Open","Locked"};
+    const char *const priority[]={"All severities","Warning","Critical"};
+    find_box(232,150,250);
+    button(494,150,152,level ? places[level].name:"All floors",LEVEL,level,false);
+    button(658,150,198,zone ? places[zone].name:"All zones",REGION,zone,false);
+    button(868,150,175,screen==DIRECTORY ? categories[filter]:screen==CASES ?
+           (filter ? stages[filter]:"All statuses"):states[filter],FILTER,filter,false);
+    if (history_device)
+        button(1055,150,183,"All incidents",RELATED,true,false);
+    else if (screen==CASES)
+        button(1055,150,183,priority[severity],SEVERITY,severity,false);
+    matches=0;
+    unsigned key=0;
+    for (unsigned i=1;i<=place_count;i++)
+        if (include(i))
+            matched[matches++]=i;
+    if (screen==CASES)
+        for (unsigned i=0;i<mall.history_count;i++)
+            if (include(HISTORY_ID+i))
+                matched[matches++]=HISTORY_ID+i;
+    if (offset>=matches)
+        offset=0;
+    for (unsigned j=0;j<matches;j++) {
+        unsigned k=matched[j];
+        if (row_id(k)==selected && (k>=HISTORY_ID ? row_state(k)->incident==history_id:!history_id))
+            key=k;
+    }
+    if (!key && matches)
+        key=matched[offset];
+    selected=row_id(key);
+    history_id=key>=HISTORY_ID ? row_state(key)->incident:0;
+    panel((box){232,218,577,452},PANEL,EDGE);
+    label(252,236,"NAME",SMALL,MUTED);
+    label(476,236,"FLOOR",SMALL,MUTED);
+    label(642,236,screen==DIRECTORY ? "CATEGORY":"STATUS",SMALL,MUTED);
+    if (!matches)
+        label(252,308,"No matching records",BODY,MUTED);
+    for (unsigned j=offset;j<matches && j<offset+ROWS;j++) {
+        unsigned k=matched[j],id=row_id(k);
+        const struct place *p=places+id;
+        const struct state *s=row_state(k);
+        int y=268+(j-offset)*46;
+        box b={242,y,557,43};
+        bool hot=clickable(b,k>=HISTORY_ID ? k:SELECT_ID+k,false);
+        panel(b,k==key ? ACTIVE:hot ? CARD:PANEL,hot ? TEXT:k==key ? TEAL:PANEL);
+        label(252,y+11,p->name,SMALL,TEXT);
+        label(476,y+11,places[p->floor].name,SMALL,MUTED);
+        if (screen==DIRECTORY)
+            label(642,y+11,categories[p->category],SMALL,CYAN);
+        else if (screen==CASES)
+            status(620,y+11,stages[s->stage],s->stage==RESOLVED ? OK:critical(s) ? RED:WARN);
+        else
+            status(620,y+11,condition(s),tone(s));
+    }
+    char buf[32];
+    label(252,619,number(buf,"Matches    ",matches),SMALL,MUTED);
+    button(539,610,125,"Previous",PREV,false,!offset);
+    button(674,610,116,"Next",NEXT,false,offset+ROWS>=matches);
+    if (screen==CAMERAS)
+        watch_camera(selected);
+    details(key);
+}
+void center_draw(void) {
+    view.count=0;
+    fill((box){0,0,1280,720},NAVY);
+    fill((box){0,0,204,720},PANEL);
+    label(24,22,"MallOS",TITLE,CYAN);
+    label(24,82,"COMMAND CENTER",SMALL,MUTED);
+    for (unsigned i=0;i<SCREENS;i++)
+        if (permitted(i))
+            button(16,131+55*i,172,titles[i],i,i==screen,!mall.ready);
+    label(24,523,"SIMULATION",SMALL,CYAN);
+    label(24,562,"Energy, lighting, PA",SMALL,OFF);
+    label(24,590,"Inventory, reports",SMALL,OFF);
+    label(24,618,"Unavailable",SMALL,OFF);
+    label(232,24,places[1].name,BOLD,TEXT);
+    char login_name[17]={0};
+    memcpy(login_name,client.name,16);
+    label(464,26,login_name,SMALL,CYAN);
+    label(616,26,roles[client.role],SMALL,TEXT);
+    char buf[32];
+    label(808,26,number(buf,"WS-0",client.node),SMALL,MUTED);
+    status(904,26,client.stale ? "Core stale":"TLS / Core online",client.stale ? WARN:OK);
+    button(1122,17,118,"Log out",SIGNOUT,false,client.busy);
+    line(204,73,1279,73,EDGE);
+    label(232,88,titles[screen],TITLE,TEXT);
+    if (client.stale || mall.notice)
+        label(672,102,client.stale ? "Cached data   /   Commands disabled":mall.notice,SMALL,WARN);
+    if (!mall.ready)
+        label(232,176,"Loading mall records...",BODY,MUTED);
+    else if (screen==HOME)
+        overview();
+    else if (screen==MAP)
+        floor_map();
+    else if (enlarged) {
+        image(299,144,32);
+        label(840,93,"SYNTHETIC",BOLD,CYAN);
+        button(1090,150,140,"Return",EXPAND,false,false);
+    } else
+        listing();
+    if (confirm_op) {
+        dialog((box){390,244,540,200},"Confirm simulated operation",places[confirm_id].name);
+        label(406,324,confirm_op==ACK_FAULT ? "Acknowledge incident?" :
+              confirm_op==CLOSE_FAULT ? "Resolve cleared incident?" :
+              confirm_value ? "Lock this staff door?":"Unlock this staff door?",BODY,TEXT);
+        button(406,380,211,"Cancel",CANCEL,false,false);
+        button(695,380,211,"Confirm",CONFIRM,true,client.stale);
+    }
+}
+static void activate(unsigned a) {
+    if (a<SCREENS) {
+        route(a,0);
+        return;
+    }
+    if (a>=SELECT_ID) {
+        unsigned key=a>=HISTORY_ID ? a:a-SELECT_ID;
+        selected=row_id(key);
+        history_id=key>=HISTORY_ID ? row_state(key)->incident:0;
+        print("Center select=%u kind=%u zoom=%u",selected,places[selected].kind,zoom);
+        return;
+    }
+    if (a>=FLOOR_ID) {
+        level=a-FLOOR_ID;
+        selected=dx=dy=0;
+        zoom=1;
+        print("Center floor=%u",level);
+        return;
+    }
+    switch (a) {
+    case SIGNOUT: sign_out(); break;
+    case PREV: offset-=ROWS; selected=0; break;
+    case NEXT: offset+=ROWS; selected=0; break;
+    case LEVEL: level=next_kind(level,FLOOR,0); zone=offset=selected=0; break;
+    case REGION:
+        if (!level)
+            level=next_kind(0,FLOOR,0);
+        zone=next_kind(zone,ZONE,level);
+        offset=selected=0;
+        break;
+    case FILTER:
+        filter=(filter+1)%(screen==DIRECTORY ? 6:screen==ACCESS ? 7:screen==CAMERAS ? 5:4);
+        offset=selected=0;
+        break;
+    case SEVERITY: severity=(severity+1)%3; offset=selected=0; break;
+    case MAGNIFY: zoom=3-zoom; dx=dy=0; break;
+    case WEST: if (dx>0) dx-=175; break;
+    case EAST: if (dx<700) dx+=175; break;
+    case NORTH: if (dy>0) dy-=100; break;
+    case SOUTH: if (dy<400) dy+=100; break;
+    case DETAILS: route(places[selected].kind==CAMERA ? CAMERAS:
+                        places[selected].kind==DOOR ? ACCESS:DIRECTORY,selected); break;
+    case LOCATE: route(MAP,selected); break;
+    case RELATED:
+        if (screen==CASES)
+            history_device=selected=0;
+        else {
+            unsigned id=selected;
+            route(CASES,id);
+            history_device=id;
+        }
+        break;
+    case APPLY:
+        confirm_id=selected;
+        confirm_version=mall.devices[selected].version;
+        confirm_op=screen==ACCESS ? SET_LOCK:mall.devices[selected].stage==RAISED ? ACK_FAULT:CLOSE_FAULT;
+        confirm_value=screen==ACCESS && !(mall.devices[selected].bits&LOCKED_BIT);
+        print("Center confirmation device=%u op=%u",selected,confirm_op);
+        view.focus=view.hover=-1;
+        break;
+    case CONFIRM:
+        change_device(confirm_id,confirm_version,confirm_op,confirm_value);
+        confirm_op=0;
+        break;
+    case CANCEL: confirm_op=0; break;
+    case EXPAND: enlarged=!enlarged; break;
+    }
+}
+bool center_event(struct event e) {
+    if (e.type==KEY && e.ch==27) {
+        if (confirm_op)
+            confirm_op=0;
+        else if (enlarged)
+            enlarged=false;
+        else
+            sign_out();
+        return true;
+    }
+    int old=view.hover;
+    unsigned buttons=view.buttons;
+    int i=dispatch(&view,e);
+    if (e.type==POINTER && !(buttons&1) && (e.buttons&1))
+        held=view.pressed>=0 ? actions[view.pressed]+1:0;
+    if (view.focus>=0 && view.focus<view.count && actions[view.focus]==SEARCH) {
+        struct control *c=controls+view.focus;
+        if (strcmp(search.text,c->text)) {
+            offset=selected=0;
+            print("Center search length=%u",c->length);
+        }
+        search=*c;
+    }
+    if (i>=0 && (e.type==KEY || held==actions[i]+1))
+        activate(actions[i]);
+    return e.type==KEY || old!=view.hover || buttons!=view.buttons || view.pressed>=0;
+}

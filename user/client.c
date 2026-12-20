@@ -63,11 +63,13 @@ static bool received_page(struct body *b) {
         subscribed=b->target;
         preview=now()+200;
         if (subscribed==mall.watch) {
-            mall.frame_id=b->value ? subscribed:0;
+            unsigned frame_id=b->value ? subscribed:0;
+            changed |= mall.frame_id!=frame_id || (frame_id && (mall.stamp!=b->timestamp ||
+                       memcmp(mall.image,b->data,FRAME_BYTES)));
+            mall.frame_id=frame_id;
             mall.received=now();
             mall.stamp=b->timestamp;
             memcpy(mall.image,b->data,FRAME_BYTES);
-            changed=true;
         }
         return true;
     }
@@ -97,6 +99,7 @@ static bool received_page(struct body *b) {
                 mall.history[history_index++]=s;
             } else {
                 if (mall.devices[id].version!=s.version) {
+                    changed |= mall.ready;
                     print("MallShell state device=%u version=%u health=%u bits=%u incident=%u stage=%u outcome=%u",
                           id,s.version,s.health,s.bits,s.incident,s.stage,s.outcome);
                     if (id==mall.watch && (s.bits || s.health!=FRESH))
@@ -106,22 +109,24 @@ static bool received_page(struct body *b) {
             }
         }
     }
-    if (page==GET_DEVICES)
+    if (page==GET_DEVICES) {
+        changed |= mall.ready && mall.presence!=b->status;
         mall.presence=b->status;
+    }
     index_at=b->target;
     if (index_at)
         return true;
     if (page==GET_PLAN && client.role!=5)
         page=GET_DEVICES;
     else if (page==GET_DEVICES) {
-        changed=true;
         page=GET_HISTORY;
         history_index=0;
     } else {
         mall.history_count=history_index;
         if (!mall.ready)
             print("MallShell plan synced through=%u",place_count);
-        mall.ready=changed=true;
+        changed |= !mall.ready;
+        mall.ready=true;
         page=0;
         refresh=now()+500;
     }

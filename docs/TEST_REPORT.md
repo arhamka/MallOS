@@ -777,3 +777,21 @@ state and Tenant had no device states. Both administrator reconnects
 required fresh authentication and recovered the missed forced-open
 event and current bits.
 The preexisting TCG GUI suite passed with the new network client.
+
+### M5 command center and console
+
+On TCG scripts/mall_gui.py ran four real guests with three interactive
+roles. GTK clicks reached all floors, an actual shop, zone and camera,
+and a door at 2x after pan. Scaled fullscreen located the same camera.
+QEMU pixels changed on signal loss, restoration and subsequent frames.
+All 384 sampled preview cells matched a simulator phase. Cancel sent
+nothing. Confirm produced a single simulated lock and the manager
+received the confirmed result. Security acknowledged the forced-open
+incident, cleared the condition in the simulator, and resolved it.
+A second boot retained the confirmed result and resolved incident after
+login. Yuzu search and category filtering exercised the directory.
+The interactive Security log recorded 64 key events, 90 pointer events,
+448 paints and no dropped input in this run. A Core capture showed
+2,133 reports, 23 camera frames/s over its sample, 53,815 free pages,
+49,152 kernel heap bytes, 195 audit entries and three subscriptions.
+See local build/m5-gtk2.log and build/tcg/center-*.

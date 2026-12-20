@@ -114,7 +114,7 @@ static void frame(void) {
     label(x, y + 188, "Password", BOLD, TEXT);
     if (canvas.h >= 620) {
         line(0, canvas.h - 58, canvas.w - 1, canvas.h - 58, EDGE);
-        label(44, canvas.h - 39, "MallOS   /   M4 development build", SMALL, MUTED);
+        label(44, canvas.h - 39, "MallOS   /   M5 development build", SMALL, MUTED);
         const char *s = client.node ? identity : "Workstation";
         label(canvas.w - 44 - measure(s, SMALL), canvas.h - 39, s, SMALL, MUTED);
     }
@@ -240,7 +240,9 @@ static void workspace(void) {
     }
 }
 static void repaint(void) {
-    if (client.role)
+    if (mall.enabled)
+        center_draw();
+    else if (client.role)
         workspace();
     else {
         frame();
@@ -264,6 +266,7 @@ void application(long arg) {
         unsigned role = client.role;
         if (client_poll()) {
             if (role != client.role) {
+                center_reset();
                 clear(controls);
                 clear(controls+1);
                 login.focus = 0;
@@ -289,7 +292,12 @@ void application(long arg) {
             mx = e.x;
             my = e.y;
         }
-        if (client.role) {
+        if (mall.enabled) {
+            if (center_event(e)) {
+                repaint();
+                continue;
+            }
+        } else if (client.role) {
             if ((e.type == KEY && e.ch == 27) || dispatch(v,e) == 0)
                 sign_out();
             if (old != v->hover || buttons != v->buttons) {

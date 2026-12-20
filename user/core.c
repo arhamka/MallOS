@@ -406,7 +406,12 @@ void application(long id) {
             print("Core concurrent=%u", high);
         }
         if (now() >= next_report) {
-            show_console(secure,active-stale,sessions,stale);
+            unsigned subscriptions=0,views=0;
+            for (unsigned j=0;j<CLIENTS;j++) {
+                subscriptions+=peers[j].subscribed && peers[j].session.user;
+                views+=peers[j].watching && peers[j].session.user;
+            }
+            show_console(secure,active-stale,sessions,stale,subscriptions,views);
             if (sealed) print("Field reports=%u rejected=%u frames=%u",reports,rejected,frames);
             next_report = now()+500;
         }
