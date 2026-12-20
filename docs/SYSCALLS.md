@@ -178,3 +178,7 @@ Six MAC octets, carrier availability and the last IPv4 octet follow.
 The current network is fixed at 10.77.0.0/24. The syscall carries no
 session or credential data. The networked service additionally holds
 CAP_VIDEO. Its first anonymous allocation is the software canvas.
+
+49 MALL_CONFIG takes the NODE_CONFIG buffer ABI and requires CAP_SERVER.
+It selects opt/mallos/mall. Missing data returns MISSING and leaves
+legacy unconfigured boots available.

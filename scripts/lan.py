@@ -50,6 +50,9 @@ class Node:
             config = media / f"{node}.node"
             if config.exists():
                 args += ["-fw_cfg", f"name=opt/mallos/node,file={config}"]
+            plan = root / "mall.bin"
+            if node == 1 and plan.exists():
+                args += ["-fw_cfg", f"name=opt/mallos/mall,file={plan}"]
             bootstrap = media / "accounts.bin"
             if node == 1 and bootstrap.exists():
                 args += ["-fw_cfg", f"name=opt/mallos/accounts,file={bootstrap}"]

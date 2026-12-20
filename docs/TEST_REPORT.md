@@ -721,3 +721,12 @@ and scripts/launchtest.py --gtk. Both accelerators verified 1280 by 720
 windowed, 1600 by 900 fullscreen, pointer restoration, PS/2 fallback
 and five simultaneous GTK sign-ins. Each KVM profile copy recorded
 five denied and five successful logins. See build/m5-base-kvm-gtk.log.
+
+### M5 domain gate
+
+ACCEL=tcg python3 scripts/domain_test.py passed eight disposable Core
+boots. Verified unchanged sealed M4 prefix, refusal of a repeated ID,
+unknown zone, wrong floor and inconsistent safety flags, interrupted
+home write, WAL replay, 115 exact configuration records and idempotent
+restart. No legacy account or enrollment bootstrap changes were needed.
+The unmodified make database regression passed on TCG after migration support.

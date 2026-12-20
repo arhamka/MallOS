@@ -13,7 +13,8 @@ static const char *const actions[LAST_ACTION] = {
     "Workstation revoked", "Core Server started", "Workstation online",
     "Workstation offline", "User signed in", "Login failed", "User signed out",
     "Permission denied", "Session expired", "Connection lost", "Heartbeat checkpoint",
-    "Workstation rejected", "Audit queried", "Session revoked"
+    "Workstation rejected", "Audit queried", "Session revoked",
+    "Plan item registered", "Mall plan sealed"
 };
 const char *description(unsigned action) {
     return action < LAST_ACTION ? actions[action] : actions[0];
@@ -36,6 +37,16 @@ static bool valid(const struct record *r) {
     const struct station *s = &r->data.device;
     unsigned id = r->target;
     switch (r->action) {
+    case PLACE_ADDED:
+        return !sealed && r->operation==1 && id==r->data.place.id &&
+               valid_place(&r->data.place,places+1,place_count);
+    case PLAN_READY:
+        if (!id || sealed || r->operation!=1 || id!=place_count)
+            return false;
+        for (unsigned u=1; u<USERS; u++)
+            if (users[u].shop && !has_unit(users[u].shop))
+                return false;
+        return true;
     case CONFIGURED:
         return r->seq == 1 && r->data.config.interval == 2 &&
                r->data.config.idle && r->data.config.idle <= 3600 &&
@@ -45,7 +56,7 @@ static bool valid(const struct record *r) {
                r->data.login.failures < 3;
     case ACCOUNT:
         if (!id || id >= USERS || !username(a->name) || !a->role || a->role > TENANT ||
-            a->enabled > 1 || ((a->role == TENANT) != !!a->shop))
+            (sealed && a->shop && !has_unit(a->shop)) || a->enabled > 1 || ((a->role == TENANT) != !!a->shop))
             return false;
         for (unsigned i=1; i<USERS; i++)
             if (id != i && !strcmp(users[i].name, a->name))
@@ -73,6 +84,12 @@ static void apply(const struct record *r) {
     if (r->station)
         stations[r->station].seen = r->time;
     switch (r->action) {
+    case PLACE_ADDED:
+        places[++place_count]=r->data.place;
+        break;
+    case PLAN_READY:
+        sealed=true;
+        break;
     case CONFIGURED:
         interval = r->data.config.interval;
         idle = r->data.config.idle;
@@ -196,5 +213,5 @@ bool database(void) {
         if (!stations[id].enabled)
             memset(pins[id-1],0,32);
     }
-    return commit(&(struct record){.action=STARTED});
+    return migrate() && commit(&(struct record){.action=STARTED});
 }

@@ -63,3 +63,27 @@ administrative changes then fail closed. Session invalidation still
 clears live secrets even when its audit append cannot complete. There
 is no persistent emergency reserve. A full volume requires offline
 operator recovery and cannot accept a new STARTED record.
+
+## M5 mall catalog
+
+The optional Core-only MALL_CONFIG input uses the same private firmware
+path and size checks as the account bootstrap. The trusted launcher
+encodes the fictional Tideway Arcade with scripts/mall.py. A little
+endian MALL header carries version 1 and the number of 48-byte rows
+(up to 160). See user/mall.h. Rows contain twelve u16 values and a
+24-byte terminated name. IDs are one-based, dense, parent before child.
+A floor belongs to the single mall building. Plan units cover 700 by 400.
+Zones reference a floor. Shops and anchors must lie inside their zone.
+Shop units are unique and match the account shop number. Category IDs
+1 to 5 denote fashion, home, gifts, technology and dining. The shop flag
+is open. Cameras use adapter 1, ordinary doors adapter 2 and flag 1.
+Flag 2 is reserved for a non-commandable protected door.
+
+Core validates the entire input and existing assignments before import.
+MallDB v1 retains all earlier bytes. PLACE_ADDED (18) stores one row per
+checked append, operation 1. PLAN_READY (19) seals the count. Replay
+validates the row relationships again. An interrupted import requires
+the same prefix and resumes at the next missing ID. A sealed plan
+can replay without firmware and refuses a changed manifest. New
+categories can reference the existing IDs from independent typed records.
+A different schema requires a new version and explicit migration.

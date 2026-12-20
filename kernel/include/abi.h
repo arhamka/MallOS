@@ -48,7 +48,8 @@ enum call {
     NODE_CONFIG,
     BOOTSTRAP,
     TEST_INPUT,
-    RUNTIME_STATS
+    RUNTIME_STATS,
+    MALL_CONFIG
 };
 struct runtime_stats {
     unsigned long rx, tx, errors, free_pages, heap, switches, uptime;

@@ -4,9 +4,7 @@ Work on feature/mall-operations. The starting checkpoint is c26ff53.
 The issued groups are private and private-five. Never run tests on
 the original volumes or log private account data.
 
-Current gate is baseline verification. Next verify the MallDB upgrade
-against a sealed v1 history with reference validation, idempotence,
-interrupted migration, corruption and reboot checks.
+Baseline 041f7ca and TCG catalog import passed. Next verify the second NIC and prohibited network paths.
 
 Outstanding acceptance gates in dependency order
 
