@@ -515,3 +515,11 @@ identities, no stations remaining, Core network outage and a complete
 relaunch. A first screenshot used a previous two-session sample. The
 test now requires new Core statistics after restart. A separate ten-VM
 test confirmed that the surviving profile still records new faults.
+
+## Facility catalog and migration
+
+After 24c664c added a v2 plan extension over the exact v1 catalog.
+Validated all 24 new locations, adapters and flags before appending.
+Passed both accelerators on disposable issued profiles, including
+interrupted import and legacy regressions. Existing mall launchers
+still select the legacy plan until the gateway is enabled.

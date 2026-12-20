@@ -3,7 +3,7 @@
 
 struct place places[MAX_PLACES+1];
 unsigned place_count;
-bool sealed;
+bool sealed, extended;
 
 static bool inside(const struct place *p,const struct place *z) {
     return p->w && p->h && p->x>=z->x && p->y>=z->y &&
@@ -16,7 +16,7 @@ bool valid_place(const struct place *p,const struct place *previous,unsigned cou
     for (unsigned i=0; i<23; i++)
         if (p->name[i] && (p->name[i]<32 || p->name[i]>126))
             return false;
-    if ((p->kind==MALL)!=(!count) || p->kind<MALL || p->kind>DOOR)
+    if ((p->kind==MALL)!=(!count) || p->kind<MALL || p->kind>SPEAKER)
         return false;
     if (p->kind<=FLOOR) {
         if (p->zone || p->floor || p->x || p->y || p->w!=(p->kind==FLOOR ? PLAN_WIDTH:0) ||
@@ -41,6 +41,22 @@ bool valid_place(const struct place *p,const struct place *previous,unsigned cou
     }
     if (p->category || p->unit)
         return false;
+    if (p->kind>=METER) {
+        if (count<BASE_PLACES || count>=EXTENDED_PLACES ||
+            p->kind!=METER+(count-BASE_PLACES)%3 || p->adapter!=p->kind-4 ||
+            p->w!=1 || p->h!=1 || p->flags>PROTECTED ||
+            (p->kind==METER ? p->flags!=0 : !p->flags))
+            return false;
+        unsigned area=(count-BASE_PLACES)/3;
+        unsigned index=0;
+        for (unsigned i=0;i<BASE_PLACES;i++) {
+            const struct place *z=previous+i;
+            if (z->kind==ZONE && (!strcmp(z->name,"Crosswalk") || !strcmp(z->name,"South corridor"))
+                && index++==area)
+                return p->zone==z->id;
+        }
+        return false;
+    }
     if (p->kind==DOOR)
         return p->adapter==2 && (p->flags==OPERABLE || p->flags==PROTECTED);
     return !p->flags && p->adapter==(p->kind==CAMERA);
@@ -55,13 +71,16 @@ bool migrate(void) {
     static struct plan plan;
     long n=call(MALL_CONFIG,(long)&plan,sizeof(plan));
     if (n==MISSING)
-        return !place_count || sealed;
-    if (n<12 || memcmp(plan.magic,"MALL",4) || plan.version!=1 || plan.count>MAX_PLACES ||
-        !plan.count || n!=12+48L*plan.count || place_count>plan.count ||
-        (sealed && place_count!=plan.count))
+        return !place_count || (sealed && (place_count<=BASE_PLACES || extended));
+    bool upgrade=plan.version==2;
+    if (n<12 || memcmp(plan.magic,"MALL",4) || (plan.version!=1 && !upgrade) ||
+        !plan.count || plan.count>MAX_PLACES || n!=12+48L*plan.count || place_count>plan.count ||
+        (upgrade && plan.count!=EXTENDED_PLACES) || (!upgrade && sealed && place_count!=plan.count) ||
+        (upgrade && sealed && place_count<BASE_PLACES) || (!upgrade && extended))
         return false;
     for (unsigned i=0; i<plan.count; i++)
-        if (!valid_place(plan.rows+i,plan.rows,i) ||
+        if (((plan.rows[i].kind>=METER)!=(upgrade && i>=BASE_PLACES)) ||
+            !valid_place(plan.rows+i,plan.rows,i) ||
             (i<place_count && memcmp(places+i+1,plan.rows+i,sizeof(struct place))))
             return false;
     for (unsigned u=1; u<USERS; u++) {
@@ -73,12 +92,21 @@ bool migrate(void) {
         if (j==plan.count)
             return false;
     }
-    for (unsigned i=place_count; i<plan.count; i++)
-        if (!commit(&(struct record){.action=PLACE_ADDED,.target=i+1,.operation=plan.version,
+    unsigned base=upgrade ? BASE_PLACES:plan.count;
+    for (unsigned i=place_count; i<base; i++)
+        if (!commit(&(struct record){.action=PLACE_ADDED,.target=i+1,.operation=1,
                                      .data.place=plan.rows[i]}))
             return false;
     if (!sealed && !commit(&(struct record){.action=PLAN_READY,.target=place_count,.operation=1}))
         return false;
-    print("MallDB plan v1 places=%u",place_count);
+    if (upgrade && !extended) {
+        for (unsigned i=place_count;i<plan.count;i++)
+            if (!commit(&(struct record){.action=AREA_ADDED,.target=i+1,.operation=2,
+                                         .data.place=plan.rows[i]}))
+                return false;
+        if (!commit(&(struct record){.action=AREAS_READY,.target=place_count,.operation=2}))
+            return false;
+    }
+    print("MallDB plan v%u places=%u",plan.version,place_count);
     return true;
 }

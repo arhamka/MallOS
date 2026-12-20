@@ -52,4 +52,19 @@ def layout():
 
 
 def encode(items):
-    return HEADER.pack(b"MALL",1,len(items))+b"".join(PLACE.pack(*row) for row in items)
+    return HEADER.pack(b"MALL",2 if any(r[1]>DOOR for r in items) else 1,len(items))+b"".join(PLACE.pack(*row) for row in items)
+
+
+METER, LIGHT, SPEAKER = range(7,10)
+
+
+def facilities():
+    """Schema 2 extends the immutable v1 prefix with two ordinary areas per floor."""
+    items = layout()
+    for area in [row for row in items if row[1]==ZONE and row[12] in (b"Crosswalk",b"South corridor")]:
+        zone,_,floor,_,_,y,*_ = area
+        for kind,label,x in ((METER,"Meter",120),(LIGHT,"Lights",350),(SPEAKER,"PA",580)):
+            key = len(items)+1
+            items.append((key,kind,floor,zone,x,y+21,1,1,0,0,int(kind!=METER),
+                          kind-4,f"{label} {key}".encode()))
+    return items

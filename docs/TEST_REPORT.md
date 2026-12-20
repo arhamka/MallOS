@@ -1049,3 +1049,17 @@ account-test, launchtest.py --gtk, mall-launch-test and reproducible.
 See build/m6-reg-tcg.log and build/m6-reg2-kvm.log. The two independent
 clean builds per accelerator matched, with server c10f1ae65104a0f5c5b7f0a604bd801b38578f7b7d7af0f613d411279de21506
 and workstation aa486d754640129fb0183eeb9c0f35c88bb888277ea9d506d3712c013395562e.
+
+### M6 facility catalog
+
+After the lifecycle checkpoint 24c664c, built make -j8 images. Ran
+`python3 scripts/area_test.py` followed by `make domain-test database`
+with ACCEL=tcg and ACCEL=kvm. Each run prepared disposable v1 copies
+from both issued deployments and verified the 275 and 437 record
+prefixes after the initial v1 boot. Bad adapter, wrong zone and
+duplicate ID failed without changing the log. A failed home write
+produced a real journal replay. All 24 rows matched the input bytes,
+one seal was present and reboot appended only STARTED. Downgrade
+was refused. Both original v1 domain and database regression tests
+passed. See build/m6-area-{tcg,kvm}.log. This establishes the
+catalog only. It does not exercise M6 telemetry.

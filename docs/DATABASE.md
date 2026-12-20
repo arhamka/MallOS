@@ -137,3 +137,24 @@ preserve the failed copy and its logs, create another working copy from
 the complete backup and run that with the matching M5 build. Never mix
 generations of keys or disks, reissue identities or overwrite a newer
 audit trail. Do not run two copies of a profile simultaneously.
+
+## M6 plan schema 2
+
+Tideway retains the schema 1 catalog at IDs 1–115 and the MallDB v1
+envelope. Schema 2 adds eight ordinary common areas in floor order.
+Each floor has a Crosswalk group and a South corridor group. In each
+triple the first ID is the meter, then lighting and PA. The meter
+IDs are 116, 119, 122, 125, 128, 131, 134 and 137. These are
+disjoint loads with no parent total or shop meter. Adapters 3–5
+correspond to kinds 7–9. Meters are read-only. Lighting and PA
+default to ordinary simulated devices. Flag 2 is reserved for
+non-commandable test fixtures.
+
+The Core validates the entire input and existing prefix before
+appending. Fresh groups first seal v1. AREA_ADDED (28) stores one
+validated place with operation 2. AREAS_READY (29) seals 139 places.
+Incomplete v2 import needs a matching manifest and resumes after the
+last committed ID. A sealed v2 catalog rejects a v1 manifest. Do not
+pass a migrated disk to a pre-M6 binary. Follow the offline backup
+procedure before upgrading. A missing plan on a legacy network boot
+does not request an upgrade.

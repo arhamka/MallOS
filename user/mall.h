@@ -1,7 +1,8 @@
 #pragma once
 #include <stdint.h>
 #include <stdbool.h>
-enum kind_id { MALL=1, FLOOR, ZONE, SHOP, CAMERA, DOOR };
+enum kind_id { MALL=1, FLOOR, ZONE, SHOP, CAMERA, DOOR, METER, LIGHT, SPEAKER };
+enum { BASE_PLACES=115, AREAS=8, EXTENDED_PLACES=BASE_PLACES+3*AREAS };
 enum { MAX_PLACES=160, PLAN_WIDTH=700, PLAN_HEIGHT=400, OPERABLE=1, PROTECTED=2 };
 struct place {
     uint16_t id, kind, floor, zone, x, y, w, h, category, unit, flags, adapter;
@@ -15,7 +16,7 @@ struct plan {
 };
 extern struct place places[MAX_PLACES+1];
 extern unsigned place_count;
-extern bool sealed;
+extern bool sealed, extended;
 bool valid_place(const struct place *p, const struct place *previous, unsigned count);
 bool has_unit(unsigned unit);
 bool migrate(void);

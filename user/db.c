@@ -16,7 +16,7 @@ static const char *const actions[LAST_ACTION] = {
     "Workstation rejected", "Audit queried", "Session revoked",
     "Plan item registered", "Mall plan sealed",
     "State changed", "Incident opened", "Acknowledged", "Resolved", "Command pending",
-    "Command result", "Camera viewed", "Registry changed"
+    "Command result", "Camera viewed", "Registry changed", "Area registered", "Areas sealed"
 };
 const char *description(unsigned action) {
     return action < LAST_ACTION ? actions[action] : actions[0];
@@ -39,8 +39,13 @@ static bool valid(const struct record *r) {
     const struct station *s = &r->data.device;
     unsigned id = r->target;
     switch (r->action) {
+    case AREA_ADDED:
+        return sealed && !extended && r->operation==2 && id==r->data.place.id &&
+               r->data.place.kind>=METER && valid_place(&r->data.place,places+1,place_count);
+    case AREAS_READY:
+        return sealed && !extended && r->operation==2 && id==EXTENDED_PLACES && place_count==id;
     case PLACE_ADDED:
-        return !sealed && r->operation==1 && id==r->data.place.id &&
+        return !sealed && r->data.place.kind<=DOOR && r->operation==1 && id==r->data.place.id &&
                valid_place(&r->data.place,places+1,place_count);
     case PLAN_READY:
         if (!id || sealed || r->operation!=1 || id!=place_count)
@@ -74,7 +79,7 @@ static bool valid(const struct record *r) {
                 return false;
         return true;
     default:
-        if (r->action>=STATE_CHANGE)
+        if (r->action>=STATE_CHANGE && r->action<=DEVICE_POLICY)
             return state_valid(r);
         return !!interval;
     }
@@ -83,7 +88,7 @@ static struct entry summary(const struct record *r) {
     return (struct entry){r->seq,r->time,r->action,r->actor,r->station,r->target,r->result,r->operation};
 }
 static void apply(const struct record *r) {
-    if (r->action>=STATE_CHANGE)
+    if (r->action>=STATE_CHANGE && r->action<=DEVICE_POLICY)
         state_apply(r);
     sequence = r->seq;
     memcpy(tip,r->hash,32);
@@ -91,6 +96,10 @@ static void apply(const struct record *r) {
     if (r->station)
         stations[r->station].seen = r->time;
     switch (r->action) {
+    case AREAS_READY:
+        extended=true;
+        break;
+    case AREA_ADDED:
     case PLACE_ADDED:
         places[++place_count]=r->data.place;
         break;
