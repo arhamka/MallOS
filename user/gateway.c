@@ -239,6 +239,7 @@ unsigned operate_device(unsigned id,unsigned op,unsigned value,uint64_t version,
     s.updated=call(WALL_TIME,0,0);
     return persist(&s,op==ACK_FAULT ? INCIDENT_ACK:INCIDENT_CLOSE,user,station,op) ? SUCCESS:UNAVAILABLE;
 }
+bool field_listener_enabled(void) { return listener>0; }
 void field_start(void) {
     if (!sealed)
         return;

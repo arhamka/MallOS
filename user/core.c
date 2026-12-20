@@ -243,7 +243,7 @@ static bool handle(struct client *c, struct message *m) {
             c->subscribed = true;
             c->global = global;
             c->cursor = b->after;
-            return reply(c,ACK,(struct body){.op=SUBSCRIBE,.after=sequence});
+            return reply(c,ACK,(struct body){.op=SUBSCRIBE,.after=sequence,.value=sealed && field_listener_enabled()});
         }
         struct body event;
         uint64_t cursor = b->after;

@@ -764,3 +764,16 @@ during an outage. The simulator saw exactly three requests, for anchors
 A protected test fixture, unknown target, offline controller, missing
 confirmation and unauthorized roles were refused. The independent log
 scan verified counts and hashes. ACCEL=tcg make protocol roles passed.
+
+### M5 client synchronization
+
+TCG scripts/mall_sync.py with disposable four and six guest groups
+passed. Fault event 186 reached three authorized caches 0.028 seconds
+after the server serial marker in the four-VM run. Event 192 took
+0.178 seconds with six VMs. Fault injection to cache took 0.456 and
+0.415 seconds respectively. These are single samples measured on the
+host before the new renderer. Facilities and Tenant had no camera
+state and Tenant had no device states. Both administrator reconnects
+required fresh authentication and recovered the missed forced-open
+event and current bits.
+The preexisting TCG GUI suite passed with the new network client.

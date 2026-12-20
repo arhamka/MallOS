@@ -10,7 +10,125 @@ static uint64_t cursor, response;
 static long last, due, retry, backoff = 250;
 static bool enabled, hello, changed, leaving;
 
+static void send_request(unsigned type,struct body b);
+struct mall_cache mall;
+struct place places[MAX_PLACES+1];
+unsigned place_count;
+static unsigned page,index_at,reading,subscribed,history_index;
+static uint64_t page_request;
+static long refresh,preview;
+static bool dirty;
+static void clear_mall(void) {
+    crypto_wipe(&mall,sizeof(mall));
+    crypto_wipe(places,sizeof(places));
+    page=index_at=reading=subscribed=history_index=place_count=0;
+    page_request=refresh=preview=0;
+    dirty=false;
+}
+void watch_camera(unsigned id) {
+    if (id==mall.watch)
+        return;
+    mall.watch=id;
+    mall.frame_id=0;
+    preview=0;
+}
+void change_device(unsigned id,unsigned version,unsigned op,unsigned value) {
+    if (!mall.ready || mall.pending || leaving || client.stale)
+        return;
+    mall.pending=true;
+    mall.notice="Awaiting Core";
+    send_request(COMMAND,(struct body){.op=op,.target=id,.after=version,.value=value,.name="confirm"});
+}
+static void fetch(void) {
+    if (!mall.enabled || !client.live || client.stale || leaving || page_request)
+        return;
+    long t=now();
+    if (!page && (dirty || t>=refresh) && client.role!=5) {
+        dirty=false;
+        page=GET_DEVICES;
+    }
+    bool frame=mall.watch!=subscribed || (mall.watch && t>=preview);
+    if (!frame && !page)
+        return;
+    reading=frame ? WATCH:page;
+    page_request=stream.sequence+1;
+    send_request(QUERY,(struct body){.op=reading,.target=frame ? mall.watch:index_at});
+}
+static bool received_page(struct body *b) {
+    if (!mall.enabled || b->op!=reading)
+        return false;
+    if (b->op==WATCH) {
+        if (b->target>MAX_PLACES || (b->value && b->value!=FRAME_BYTES))
+            return false;
+        subscribed=b->target;
+        preview=now()+200;
+        if (subscribed==mall.watch) {
+            mall.frame_id=b->value ? subscribed:0;
+            mall.received=now();
+            mall.stamp=b->timestamp;
+            memcpy(mall.image,b->data,FRAME_BYTES);
+            changed=true;
+        }
+        return true;
+    }
+    if (b->value>4 || b->target>MAX_PLACES || (b->target && b->target<=index_at))
+        return false;
+    mall.server_time=b->timestamp;
+    for (unsigned j=0;j<b->value;j++) {
+        if (page==GET_PLAN) {
+            struct place p;
+            memcpy(&p,b->data+j*sizeof(p),sizeof(p));
+            if (!p.id || p.id>MAX_PLACES || p.id<=place_count || p.floor>=p.id || p.zone>=p.id ||
+                p.kind<MALL || p.kind>DOOR || p.name[23] || p.category>5 ||
+                p.x+p.w>PLAN_WIDTH || p.y+p.h>PLAN_HEIGHT)
+                return false;
+            places[p.id]=p;
+            place_count=p.id;
+        } else {
+            struct state s;
+            memcpy(&s,b->data+j*sizeof(s),sizeof(s));
+            unsigned id=s.device;
+            if (!id || id>place_count || places[id].kind<CAMERA || s.health>DISCONNECTED ||
+                s.stage>RESOLVED || s.outcome>UNCERTAIN)
+                return false;
+            if (page==GET_HISTORY) {
+                if (history_index>=ARCHIVE)
+                    return false;
+                mall.history[history_index++]=s;
+            } else {
+                if (mall.devices[id].version!=s.version) {
+                    print("MallShell state device=%u version=%u health=%u bits=%u incident=%u stage=%u outcome=%u",
+                          id,s.version,s.health,s.bits,s.incident,s.stage,s.outcome);
+                    if (id==mall.watch && (s.bits || s.health!=FRESH))
+                        mall.frame_id=0;
+                }
+                mall.devices[id]=s;
+            }
+        }
+    }
+    if (page==GET_DEVICES)
+        mall.presence=b->status;
+    index_at=b->target;
+    if (index_at)
+        return true;
+    if (page==GET_PLAN && client.role!=5)
+        page=GET_DEVICES;
+    else if (page==GET_DEVICES) {
+        changed=true;
+        page=GET_HISTORY;
+        history_index=0;
+    } else {
+        mall.history_count=history_index;
+        if (!mall.ready)
+            print("MallShell plan synced through=%u",place_count);
+        mall.ready=changed=true;
+        page=0;
+        refresh=now()+500;
+    }
+    return true;
+}
 static void reset_session(void) {
+    clear_mall();
     crypto_wipe(token,sizeof(token));
     crypto_wipe(client.name,sizeof(client.name));
     crypto_wipe(client.feed,sizeof(client.feed));
@@ -78,6 +196,7 @@ static void event(const struct body *b) {
     if (!client.role || leaving || b->after <= cursor)
         return;
     cursor = b->after;
+    dirty=true;
     if (b->op == SNAPSHOT)
         memset(client.feed,0,sizeof(client.feed));
     memmove(client.feed+1,client.feed,4*sizeof(*client.feed));
@@ -137,6 +256,29 @@ static bool process(struct message *m) {
         changed |= client.role != 0;
         return true;
     }
+    if (leaving && (type==DATA_PAGE || (type==RESULT && b->op!=LOGOUT) || type==ERROR_MSG))
+        return type!=ERROR_MSG || m->h.correlation!=stream.sequence;
+    if (page_request && page_request==m->h.correlation) {
+        page_request=0;
+        if (type==DATA_PAGE)
+            return received_page(b);
+        if (type==ERROR_MSG) {
+            mall.ready=false;
+            mall.frame_id=0;
+            mall.notice="Core data unavailable";
+            return false;
+        }
+        return false;
+    }
+    if (mall.pending && (type==RESULT || type==ERROR_MSG) &&
+        b->status!=NO_AUTH && b->status!=EXPIRED) {
+        mall.pending=false;
+        mall.notice=type==RESULT ? "Accepted by Core" :
+            b->status==FORBIDDEN ? "Access denied" : b->status==UNAVAILABLE ?
+            "Unavailable" : "State changed. Review and retry.";
+        dirty=changed=true;
+        return true;
+    }
     if (type == ERROR_MSG) {
         if (b->status == NO_AUTH || b->status == EXPIRED) {
             reset_session();
@@ -187,6 +329,10 @@ static bool process(struct message *m) {
     }
     if (type == ACK && b->op == SUBSCRIBE) {
         client.live = changed = true;
+        if (b->value==1) {
+            mall.enabled=true;
+            page=GET_PLAN;
+        }
         PRINT("MallShell synchronized");
         return true;
     }
@@ -256,6 +402,11 @@ static void advance(void) {
 }
 bool client_poll(void) {
     advance();
+    fetch();
+    if (mall.frame_id && (client.stale || now()-mall.received>=1000)) {
+        mall.frame_id=0;
+        changed=true;
+    }
     bool redraw = changed;
     changed = false;
     return redraw;
