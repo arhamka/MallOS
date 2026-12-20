@@ -187,7 +187,7 @@ static bool catalog(struct client *c,const struct body *q) {
                 s.cause=s.stage=s.active=0;
                 s.incident=s.created=s.updated=0;
             }
-            if (role!=ADMIN && role!=SECURITY && role!=MANAGER)
+            if (role==FACILITIES && places[i].kind==DOOR)
                 s.requester=s.operator_id=s.closer=s.station=0;
             memcpy(b.data+b.value++*sizeof(s),&s,sizeof(s));
         }
@@ -247,7 +247,7 @@ static bool handle(struct client *c, struct message *m) {
             c->subscribed = true;
             c->global = global;
             c->cursor = b->after;
-            return reply(c,ACK,(struct body){.op=SUBSCRIBE,.after=sequence,.value=sealed && field_listener_enabled()});
+            return reply(c,ACK,(struct body){.op=SUBSCRIBE,.after=sequence,.status=extended,.value=sealed && field_listener_enabled()});
         }
         struct body event;
         uint64_t cursor = b->after;
@@ -294,6 +294,11 @@ static bool handle(struct client *c, struct message *m) {
         return reject(c,UNSUPPORTED);
     case QUERY:
         // Automatic refreshes must never keep an idle session alive.
+        if (b->op==GET_ACTIVITY) {
+            struct body data={.op=b->op,.after=sequence,.timestamp=utc()};
+            unsigned rc=activity_page(b,&data,s->user);
+            return rc ? denied(c,rc):reply(c,DATA_PAGE,data);
+        }
         if (b->op==GET_PRODUCTS || b->op==GET_MOVES) {
             struct body data={.op=b->op,.after=sequence,.timestamp=utc()};
             unsigned rc=stock_page(b,&data,s->user);

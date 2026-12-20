@@ -572,6 +572,45 @@ static void inventory_test(struct body q,unsigned mode,unsigned unit) {
     CHECK(item(q,unit,3).status==RETIRED);
     PRINT("Stock changes verified");
 }
+static void activity_test(struct body q,unsigned role) {
+    q.op=GET_ACTIVITY;
+    q.value=0;
+    if (role==TENANT) {
+        CHECK(exchange(QUERY,q,ERROR_MSG).status==FORBIDDEN);
+        PRINT("Private reports only");
+        return;
+    }
+    unsigned last=UINT32_MAX,presence=0,cctv=0,pa=0,lights=0,alarms=0,energy=0,pages=0;
+    do {
+        struct body b=exchange(QUERY,q,DATA_PAGE);
+        CHECK(b.value<=6 && !b.status && ++pages<=ACTIVITY_LIMIT/6+1);
+        for (unsigned i=0;i<b.value;i++) {
+            struct activity a;
+            memcpy(&a,b.data+i*sizeof(a),sizeof(a));
+            CHECK(a.seq<last && a.time>=1704067200);
+            last=a.seq;
+            if (!a.device) {
+                CHECK(a.action==ONLINE_EVENT || a.action==OFFLINE_EVENT);
+                presence++;
+            } else {
+                CHECK(a.device<=139 && a.action>=STATE_CHANGE && a.action<=DEVICE_POLICY && a.action!=VIEWED);
+                if (a.device<=115) cctv++;
+                else if (a.device%3==1) pa++;
+                else if (a.device%3==0) lights++;
+                else energy++;
+                alarms+=a.action==INCIDENT_OPEN;
+            }
+        }
+        q.target=b.target;
+        CHECK(!q.target || q.target==last);
+    } while (q.target);
+    CHECK(!!presence==(role==ADMIN || role==MANAGER));
+    CHECK(!!cctv==(role!=FACILITIES) && !!lights==(role!=SECURITY) && !!energy==(role!=SECURITY));
+    CHECK(pa>=8 && alarms && pages>1);
+    q.target=UINT32_MAX;
+    CHECK(exchange(QUERY,q,ERROR_MSG).status==BAD_FRAME);
+    PRINT("Scoped report pages verified");
+}
 static void login_test(struct fixture *f) {
     struct body b = {.op=LOGIN};
     memcpy(b.name,f->name,sizeof(b.name));
@@ -594,6 +633,10 @@ static void login_test(struct fixture *f) {
             CHECK(exchange(QUERY,q,ERROR_MSG).status == NO_AUTH);
         memcpy(q.session,session.session,32);
         CHECK(exchange(QUERY,q,RESPONSE).value == f->role);
+        if (f->mode==32) {
+            activity_test(q,f->role);
+            return;
+        }
         if (f->mode>=27 && f->mode<=31) {
             inventory_test(q,f->mode,session.target);
             return;

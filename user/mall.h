@@ -87,4 +87,13 @@ static inline bool valid_product(const struct product *p) {
     return true;
 }
 
+
+enum { ACTIVITY_LIMIT=256 };
+struct activity {
+    unsigned seq,time,incident,request;
+    uint16_t device,actor,node;
+    uint8_t action,health,bits,cause,stage,command,outcome,automatic,suspended,active;
+};
+_Static_assert(sizeof(struct activity)==32,"activity page");
+
 enum { ALERT_NONE, ALERT_LOW, ALERT_EMPTY, ALERT_CLEARED };

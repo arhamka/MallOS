@@ -226,3 +226,17 @@ zero unused fields. Mutations return product ID and committed version.
 Refresh after conflicts. Event actions 33 through 37 contain the
 product ID and transition code (0 unchanged, 1 low, 2 empty, 3 cleared).
 No product data is included in public directory or audit responses.
+
+### Operations history
+
+SUBSCRIBE ACK now uses status 1 to advertise the extended catalog.
+GET_ACTIVITY (44) pages through the newest 256 retained operational
+events by descending sequence. Target zero starts a read. Use the last
+returned sequence as the exclusive upper bound until the next cursor
+is zero. DATA_PAGE holds up to six 32-byte rows. Status 1 signals
+index wrap. Core reconstructs this index from the durable log on boot.
+It contains presence changes, device state, commands, schedules and
+incident transitions. It excludes inventory, directory, credentials
+and account changes. Administrator and Manager can read all indexed
+rows. Security sees cameras, doors and PA. Facilities sees lights,
+meters and PA. Tenants use their private product and movement pages.

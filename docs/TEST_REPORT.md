@@ -1136,3 +1136,12 @@ The directory test and make roles events audit also passed on both,
 including 120 role checks and a full-volume refusal. The extra
 capacity and redaction checks ran in build/m6-stock-more on a copied
 tree, with the tested sources brought back to the branch.
+
+## M6 activity queries
+
+With ACCEL=tcg and kvm, python3 scripts/activity_test.py replayed a
+signal loss and abnormal load across Core reboot. Five guest clients
+verified decreasing page cursors, scope, presence visibility, invalid
+cursors and tenant refusal. python3 scripts/control_test.py passed
+again on both. Used the copied tree build/m6-activity for isolated
+test runs. No graphical reporting claim at this checkpoint.

@@ -16,8 +16,8 @@ DATABASE.md for the offline backup procedure.
    energy acquisition and history at 374736b. Verified service commands,
    UTC schedules and simulated PA at ae94157. Verified shop directory
    service at 56f20b6. Verified
-   atomic private inventory, scoped protocol and events. Next implement
-   operational history and report queries, native views, overlays and diagnostics.
+   atomic private inventory, scoped protocol and events at cc5f6f6. Verified
+   operational history and report queries. Next implement native views, overlays and diagnostics.
 4. Verify all demonstration scenarios A through L, capture QEMU evidence
    and complete security, load, recovery and regression checks before
    accepting any M6 milestone claim. No merge or M7 work.

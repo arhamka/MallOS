@@ -95,6 +95,7 @@ static struct entry summary(const struct record *r) {
 static void apply(const struct record *r) {
     if (r->action>=STATE_CHANGE && r->action<=DEVICE_POLICY)
         state_apply(r);
+    activity_apply(r);
     sequence = r->seq;
     memcpy(tip,r->hash,32);
     history[sequence%HISTORY] = summary(r);

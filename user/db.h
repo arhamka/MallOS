@@ -63,6 +63,8 @@ bool commit(struct record *r);
 bool audit_lookup(uint64_t seq, struct entry *out);
 bool username(const char *s);
 const char *description(unsigned action);
+void activity_apply(const struct record *r);
+unsigned activity_page(const struct body *q,struct body *b,unsigned user);
 extern unsigned product_count;
 bool inventory_init(void);
 bool valid_stock(const struct record *r);

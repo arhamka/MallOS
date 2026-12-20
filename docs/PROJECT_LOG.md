@@ -572,3 +572,11 @@ the direct multi-principal test and the subsequent capacity extension.
 Rechecked the directory, roles, events and audit regressions. No GUI
 claims yet. Next expose the role-scoped operating history needed for
 PA and lighting, then wire the native workstation pages.
+
+## M6 operations history after cc5f6f6
+
+Added the shared bounded activity index before the native views so
+lighting, PA and operational reports can query the same scoped rows.
+Both accelerators passed activity_test and control_test. Next connect
+MallShell to the new page types and verify the energy screen with
+live and historical simulator readings and actual QEMU input.
