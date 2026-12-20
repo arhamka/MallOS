@@ -182,3 +182,20 @@ zero when absent. RUN_TIMER (34) is internal. Security can operate PA
 but cannot query lighting. Management can operate PA and read lights.
 Facilities can operate lights and read PA. Administrators can operate
 both. Tenants receive neither.
+
+### Shop pages
+
+GET_SHOPS (35) takes the previous place cursor in target, initially
+zero. A DATA_PAGE contains up to three 64-byte listings, the next
+cursor or zero and the audit watermark. Join the ID to GET_PLAN for
+the public geometry, category, name and unit. The contact is public.
+Only management and the assigned tenant receive the first active
+tenant account ID. Zero also covers unavailable associations.
+
+EDIT_SHOP (36) takes the place ID, expected version in after, "confirm"
+in name, public contact in the command text field and operating flag
+in value. Status and timestamp are opening and closing minutes of the
+local business day, from 0 through 1440 with closing after opening.
+A tenant may only change their own contact. Manager and Administrator
+can also change hours and status. SHOP_EDIT (32) persists the listing
+and publishes its place ID without the editor's account ID.

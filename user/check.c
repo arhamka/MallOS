@@ -325,6 +325,58 @@ static void control_test(unsigned role,struct body q,bool reboot) {
         PRINT("Tenant controls denied");
     }
 }
+static void directory_test(struct body q,unsigned role,bool replay) {
+    struct listing first={0},second={0};
+    q.op=GET_SHOPS;
+    q.target=q.value=0;
+    unsigned seen=0;
+    do {
+        struct body b=exchange(QUERY,q,DATA_PAGE);
+        CHECK(b.value<=3);
+        for (unsigned i=0;i<b.value;i++) {
+            struct listing l;
+            memcpy(&l,b.data+i*sizeof(l),sizeof(l));
+            CHECK(l.version && l.contact[0] && l.from<l.until);
+            if (!seen) first=l;
+            if (seen==1) second=l;
+            CHECK(l.tenant==(!seen && (role==ADMIN || role==MANAGER || role==TENANT) ? 5u:0u));
+            seen++;
+        }
+        q.target=b.target;
+    } while(q.target);
+    CHECK(seen==30 && first.id && second.id!=first.id);
+    if (replay) {
+        CHECK(!strcmp(first.contact,"New shop desk") && first.open);
+        CHECK(!strcmp(second.contact,"Management desk") && !second.open && second.from==480);
+        PRINT("Verified listing replay");
+        return;
+    }
+    struct listing l=role==TENANT ? first:second;
+    struct body edit={.op=EDIT_SHOP,.target=l.id,.after=l.version,.value=l.open,
+        .status=l.from,.timestamp=l.until,.name="confirm",.secret="New shop desk"};
+    memcpy(edit.session,q.session,32);
+    if (role==TENANT) {
+        edit.target=second.id;
+        CHECK(exchange(COMMAND,edit,ERROR_MSG).status==FORBIDDEN);
+        edit.target=first.id;
+        edit.value=0;
+        CHECK(exchange(COMMAND,edit,ERROR_MSG).status==FORBIDDEN);
+        edit.value=1;
+    } else if (role==MANAGER) {
+        edit.value=0;
+        edit.status=1500;
+        CHECK(exchange(COMMAND,edit,ERROR_MSG).status==BAD_FRAME);
+        edit.status=480;
+        memcpy(edit.secret,"Management desk",16);
+    } else if (role!=ADMIN) {
+        CHECK(exchange(COMMAND,edit,ERROR_MSG).status==FORBIDDEN);
+    }
+    if (role==TENANT || role==MANAGER) {
+        CHECK(exchange(COMMAND,edit,RESULT).op==EDIT_SHOP);
+        CHECK(exchange(COMMAND,edit,ERROR_MSG).status==CONFLICT);
+    }
+    PRINT("Verified scoped directory");
+}
 static void login_test(struct fixture *f) {
     struct body b = {.op=LOGIN};
     memcpy(b.name,f->name,sizeof(b.name));
@@ -347,6 +399,10 @@ static void login_test(struct fixture *f) {
             CHECK(exchange(QUERY,q,ERROR_MSG).status == NO_AUTH);
         memcpy(q.session,session.session,32);
         CHECK(exchange(QUERY,q,RESPONSE).value == f->role);
+        if (f->mode==25 || f->mode==26) {
+            directory_test(q,f->role,f->mode==26);
+            return;
+        }
         if (f->mode==23 || f->mode==24) {
             control_test(f->role,q,f->mode==24);
             return;

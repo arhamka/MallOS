@@ -555,3 +555,11 @@ Next verify shop pages for all five roles, restrict contact edits by
 account, check manager status and hour changes, stale versions, reboot
 and public field redaction. Then verify atomic stock updates by two
 sessions plus direct cross-shop requests by a second test tenant.
+
+## M6 directory service after ae94157
+
+Appended resumable per-shop listing records. Verified public contact
+data, restricted association fields, editing and replay with all five
+roles. No workstation UI changes at this checkpoint. Next integrate
+the bounded per-unit inventory projection and test simultaneous
+writers, private event delivery and negative direct requests.

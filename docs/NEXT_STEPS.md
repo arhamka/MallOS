@@ -14,8 +14,9 @@ DATABASE.md for the offline backup procedure.
    and recovery at both sizes under TCG and KVM. See TEST_REPORT.md.
 3. Verified catalog migration at 0e6c050 after 24c664c. Verified the gateway,
    energy acquisition and history at 374736b. Verified service commands,
-   UTC schedules and simulated PA. Next implement
-   shop data, atomic private inventory, scoped protocol and events,
+   UTC schedules and simulated PA at ae94157. Verified shop directory
+   service. Next implement
+   atomic private inventory, scoped protocol and events,
    incident handling, reports, native views, overlays and diagnostics.
 4. Verify all demonstration scenarios A through L, capture QEMU evidence
    and complete security, load, recovery and regression checks before

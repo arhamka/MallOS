@@ -55,3 +55,9 @@ static inline const char *announcement(unsigned number) {
         "Customer service is on Ground","Visit the seasonal market","Enjoy the food court"};
     return number<=5 ? messages[number]:"Unknown";
 }
+
+struct listing {
+    unsigned id,version,open,from,until,tenant;
+    char contact[40];
+};
+_Static_assert(sizeof(struct listing)==64,"directory entry");

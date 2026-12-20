@@ -13,7 +13,7 @@ enum action {
     OFFLINE_EVENT, SIGNED_IN, FAILED_LOGIN, SIGNED_OUT, REFUSED, TIMED_OUT_EVENT,
     LOST, SEEN, INVALID_PEER, AUDIT_READ, SESSION_REVOKED, PLACE_ADDED, PLAN_READY,
     STATE_CHANGE, INCIDENT_OPEN, INCIDENT_ACK, INCIDENT_CLOSE, REQUESTED, OUTCOME,
-    VIEWED, DEVICE_POLICY, AREA_ADDED, AREAS_READY, TIMER_EDIT, TIMER_MISSED, LAST_ACTION
+    VIEWED, DEVICE_POLICY, AREA_ADDED, AREAS_READY, TIMER_EDIT, TIMER_MISSED, SHOP_EDIT, LAST_ACTION
 };
 struct account {
     char name[32];
@@ -36,6 +36,7 @@ struct record {
         struct account user;
         struct place place;
         struct schedule timer;
+        struct listing listing;
         struct { struct state snapshot; unsigned edge; } control;
         struct state state;
         struct { struct state snapshot; unsigned watts, limit; } alert;
@@ -60,3 +61,8 @@ bool commit(struct record *r);
 bool audit_lookup(uint64_t seq, struct entry *out);
 bool username(const char *s);
 const char *description(unsigned action);
+extern struct listing listings[MAX_PLACES+1];
+bool directory_init(void);
+bool valid_listing(const struct record *r);
+unsigned directory_page(const struct body *q,struct body *page,unsigned user);
+unsigned edit_listing(const struct body *q,unsigned user,unsigned node);

@@ -16,6 +16,7 @@ static bool visible(const struct entry *e, unsigned node, unsigned user, bool gl
         e->action==TIMER_EDIT || e->action==TIMER_MISSED);
         return role==ADMIN || role==SECURITY || role==MANAGER;
     }
+    if (e->action==SHOP_EDIT) return true;
     if (global && users[user].role == ADMIN)
         return true;
     if (e->action == STARTED)
@@ -27,6 +28,10 @@ static bool visible(const struct entry *e, unsigned node, unsigned user, bool gl
 struct body event_data(const struct entry *e) {
     struct body b = {.op=e->action,.status=e->result,.target=e->node,.value=e->actor,
                      .after=e->seq,.timestamp=e->time};
+    if (e->action==SHOP_EDIT) {
+        b.target=e->target;
+        b.value=0;
+    }
     const char *name = description(e->action);
     memcpy(b.detail,name,strlen(name));
     if ((e->action>=STATE_CHANGE && e->action<=OUTCOME) || e->action==DEVICE_POLICY ||

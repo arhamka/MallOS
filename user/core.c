@@ -256,6 +256,10 @@ static bool handle(struct client *c, struct message *m) {
     }
     case COMMAND:
         s->active = now();
+        if (b->op==EDIT_SHOP) {
+            unsigned rc=edit_listing(b,s->user,c->node);
+            return rc ? denied(c,rc) : reply(c,RESULT,(struct body){.op=b->op,.target=b->target,.after=sequence});
+        }
         if ((b->op>=SET_LOCK && b->op<=SET_DEVICE) || b->op==SET_LIGHT || b->op==ANNOUNCE) {
             if (strcmp(b->name,"confirm") || b->secret[0] || b->timestamp || b->status)
                 return denied(c,BAD_FRAME);
@@ -285,6 +289,11 @@ static bool handle(struct client *c, struct message *m) {
         return reject(c,UNSUPPORTED);
     case QUERY:
         // Automatic refreshes must never keep an idle session alive.
+        if (b->op==GET_SHOPS) {
+            struct body data={.op=b->op,.after=sequence,.timestamp=utc()};
+            unsigned rc=directory_page(b,&data,s->user);
+            return rc ? denied(c,rc):reply(c,DATA_PAGE,data);
+        }
         if (b->op==GET_TIMERS) {
             if (!(rights(users[s->user].role,LIGHTING)&VIEW)) return denied(c,FORBIDDEN);
             if (!extended || gateway_fault) return reject(c,UNAVAILABLE);

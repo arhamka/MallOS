@@ -203,3 +203,12 @@ Failed or uncertain light and PA operations use the existing incident
 lifecycle. The next healthy report clears the active condition while
 the case still needs human disposition. Playback progression comes
 from simulated endpoint state changes.
+
+### Directory
+
+On the first v2 start, Core appends one SHOP_EDIT per shop with a
+fictional unit extension and published hours. Restart resumes at the
+first missing listing. Listing changes supersede the old immutable
+anchor's opening flag. The directory projection joins the current
+account assignments at query time. Version conflicts require refresh.
+The base catalog, account rows and earlier updates are preserved.

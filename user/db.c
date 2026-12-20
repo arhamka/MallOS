@@ -17,7 +17,7 @@ static const char *const actions[LAST_ACTION] = {
     "Plan item registered", "Mall plan sealed",
     "State changed", "Incident opened", "Acknowledged", "Resolved", "Command pending",
     "Command result", "Camera viewed", "Registry changed", "Area registered", "Areas sealed",
-    "Schedule updated", "Schedule failed"
+    "Schedule updated", "Schedule failed", "Listing changed"
 };
 const char *description(unsigned action) {
     return action < LAST_ACTION ? actions[action] : actions[0];
@@ -40,6 +40,7 @@ static bool valid(const struct record *r) {
     const struct station *s = &r->data.device;
     unsigned id = r->target;
     switch (r->action) {
+    case SHOP_EDIT: return valid_listing(r);
     case TIMER_EDIT: case TIMER_MISSED: return valid_timer(r);
     case AREA_ADDED:
         return sealed && !extended && r->operation==2 && id==r->data.place.id &&
@@ -100,6 +101,9 @@ static void apply(const struct record *r) {
     switch (r->action) {
     case TIMER_EDIT: case TIMER_MISSED:
         timer_apply(r);
+        break;
+    case SHOP_EDIT:
+        listings[r->target]=r->data.listing;
         break;
     case AREAS_READY:
         extended=true;
@@ -234,5 +238,5 @@ bool database(void) {
         if (!stations[id].enabled)
             memset(pins[id-1],0,32);
     }
-    return migrate() && energy_open() && commit(&(struct record){.action=STARTED});
+    return migrate() && directory_init() && energy_open() && commit(&(struct record){.action=STARTED});
 }

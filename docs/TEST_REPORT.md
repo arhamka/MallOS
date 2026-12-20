@@ -1103,3 +1103,16 @@ correlated incidents, reconnect, rule replay and no duplicate execution.
 M5 operations and all 52 legacy devices also passed. These are service
 tests with synthetic field endpoints. Native M6 controls remain pending.
 The subsequent python3 scripts/energy_test.py regression also passed on both.
+
+## M6 directory service
+
+Ran python3 scripts/directory_test.py and python3 scripts/area_test.py
+under TCG and KVM. All five roles read 30 listings. Only management
+and the assigned account saw the first tenant ID. A tenant changed
+its own public contact and could neither change status nor edit another
+listing. Management updated hours, status and contact. Invalid hours,
+unauthorized and stale writes were rejected. Reboot retained exactly
+30 initial listings and two edits. Four- and six-guest profile copies
+preserved their respective 275- and 437-record v1 prefixes, rejected
+invalid anchors and downgrade, and resumed after a disk write fault.
+The make domain-test events regressions passed under both accelerators.
