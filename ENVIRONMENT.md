@@ -167,3 +167,37 @@ Offline account provisioning uses the host libargon2.so.1 via ctypes.
 Guest verification uses the pinned Monocypher implementation. These
 implementations must agree on Argon2id version 19 and the parameters
 documented in [the security notes](docs/SECURITY.md).
+
+## M5 verification
+
+Use the existing toolchain and Xvfb setup. M5 additionally requires
+QEMU user networking (libslirp) with restricted loopback forwarding.
+No TAP, bridge, external device address or host network privilege
+is needed. Each run uses independent temporary storage. Keep both
+interactive groups stopped during profile-copy tests.
+
+```sh
+make -j8 images
+export ACCEL=tcg
+make stress
+make -j8 images
+make regression
+make pointer-test account-test
+python3 scripts/launchtest.py --gtk
+make m5-integration
+python3 scripts/mall_profiles.py
+make reproducible
+```
+
+Repeat with ACCEL=kvm where available. M5 integration includes
+domain-test, isolation-test, gateway-test, operations-test, m5-sync,
+m5-gui and mall-launch-test. Run individually to inspect a specific
+failure. GTK tests run on their own display. The issued-profile tests
+use snapshot copies when available and disposable generated profiles
+otherwise. No test should boot the original local data disks. QEMU
+captures go to build/evidence/ACCEL and serial logs to build/ACCEL.
+The separate mall_profiles.py run signs in all five roles, navigates
+by GTK pointer under 250 ms telemetry, checks role-specific event
+delivery and matches camera freshness transitions by sequence between
+Core and Security. Allow the previous group to finish before starting
+another to reduce disk contention during startup.

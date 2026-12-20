@@ -898,3 +898,67 @@ include polling overhead and exclude subsequent framebuffer rendering.
 All four runs passed the two-second publication limit and the missed
 forced-open recovery after reconnect. The six-guest runs also checked
 that Facilities and Tenant had no camera state or camera event.
+
+### M5 acceptance scenarios
+
+Each row passed on TCG and KVM with the final guest binaries. The
+integration components ran in stages. After the serial reader fix,
+the synchronization and launcher tests ran again on both accelerators,
+along with the KVM graphical and reboot checks.
+
+| Scenario | Runtime check | Observed outcome |
+|---|---|---|
+| A · Normal operation | domain-test, m5-gui | 115 objects, 30 shops, 24 cameras, 28 doors, four distinct floors, zoom, pan, filters, shop and zone selection |
+| B · Signal loss | gateway-test, m5-gui | Actual map marker changed, unavailable preview, incident, restored frames matching all 384 pattern cells and four distinct grid feeds |
+| C · Forced door | gateway-test, m5-gui | Forced and held faults, duplicate suppression, ACK, refused early closure and resolution after clearing |
+| D · Command | operations-test, m5-gui | Cancel transmitted nothing. One confirmed lock reached the simulator through Core. Refusal and timeout produced separate outcomes |
+| E · Denial | operations-test | No dispatch for unauthorized, protected, missing, duplicate or offline targets. Only Administrator changed suspension. Facilities and Tenant could not view feeds |
+| F · Device loss | gateway-test, mall-launch-test | Stale then offline, reconnect, active case retained, fresh challenge on simulator restart |
+| G · Station loss | m5-sync | Fresh login, missed event replay, matching state and filtered delivery |
+| H · Isolation | isolation-test | Core accepted Field on 9000 and mutual TLS on 8443. Both wrong-interface paths were refused |
+| I · Recovery | domain-test, gateway-test, m5-gui | Injected storage error and replay, idempotent migration, preserved chain, confirmed lock result and resolved incident after reboot |
+
+The gateway rejected five invalid reports covering unknown identity,
+size and frame inconsistency, invalid authentication and replay.
+The launcher tests preserved all 158 existing records for the four-VM
+profile and all 44 for the six-VM profile on both accelerators. They
+also exercised live controls, simulator stop and start, whole-group
+stop and control socket removal. No deployed volume was used for I/O
+by a test VM.
+
+### Issued profiles under higher telemetry load
+
+The final scripts/mall_profiles.py runs passed with a 250 ms simulator
+interval. The counts below are Core samples during the test, so they
+depend on elapsed time. Each row had zero rejected reports and zero
+recorded input drops. All five roles authenticated at both sizes.
+The four-guest group reused two stations after sign-out. The six-guest
+group ran all five sessions concurrently.
+
+| Accelerator | Guests | Reports | Frames | Camera 12 stale / offline / restored versions |
+|---|---:|---:|---:|---|
+| TCG | 4 | 6,607 | 2,996 | 341 / 342 / 343 |
+| TCG | 6 | 6,579 | 2,984 | 227 / 228 / 229 |
+| KVM | 4 | 7,047 | 3,197 | 341 / 342 / 343 |
+| KVM | 6 | 6,631 | 3,005 | 227 / 228 / 229 |
+
+The test verifies the calibration stripe in the GTK preview before
+the outage, its absence while stale and [offline](evidence/m5/camera-offline.png)
+and its return on [recovery](evidence/m5/camera-recovered.png). Camera
+10 remained in signal loss. The two conditions were distinct. The
+test checks the original database prefix after group shutdown.
+
+An earlier KVM run overlapped other suites. During startup, seven
+devices exceeded the offline threshold before their next report
+arrived. Device 12 also went stale and recovered. The original test
+misread this old transition as the injected outage. The final test
+requires a new transition and the same version at Security. In each
+final group only the two injected incidents opened. The effect of
+host contention remains a [timing limit](KNOWN_ISSUES.md#m5-operating-limits).
+
+The local aggregate logs are build/m5-full-{tcg,kvm}.log,
+build/m5-final-integration-tcg.log, build/m5-final-kvm.log,
+build/m5-finish-{tcg,kvm}.log and build/m5-profiles-{tcg,kvm}.log.
+The initial KVM integration log ends at the partial-line failure.
+The finish logs contain the corrected synchronization and remaining
+checks. The project-wide one-hour soak is still outstanding.

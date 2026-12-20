@@ -22,7 +22,11 @@
 - Frame timestamps are Core receipt times. Synthetic 24 by 16 indexed
   patterns are deliberately small. There is no recording or export.
   Device and input timing depend on delivered guest ticks. A stalled
-  host can delay fault detection. This is not a real-time system.
+  host can delay fault detection. Heavy concurrent builds or VM groups
+  can also delay initial reports beyond the stale or offline thresholds.
+  During an overloaded KVM run, Core recorded seven controller timeouts
+  while processing the startup queue. The devices recovered. Such cases
+  still need operator review. Run one demonstration group at a time.
 - Energy, lighting, PA, full inventory and reports remain outside M5.
   The project-wide continuous one-hour reliability soak and scheduler
   comparison are still required for final project testing.

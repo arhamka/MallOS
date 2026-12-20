@@ -1,44 +1,34 @@
-# M5 recovery and verification
+# M5 handoff
 
-Work on feature/mall-operations. The starting checkpoint is c26ff53.
-The issued groups are private and private-five. Never run tests on
-the original volumes or log private account data.
+The active branch is feature/mall-operations. Its base is the verified
+M4 checkpoint c26ff53, also the tip of main and feature/network-authentication
+at M5 entry. Keep this feature branch separate. No merge or M6 work
+is authorized. Preserve M1 through M4 and the verified M5 guest code
+at ee7984a. The synchronization reader correction is at 2b6e30e.
 
-Verified catalog, NIC isolation, real simulator telemetry, command and
-incident controls, scoped synchronization, graphical interaction and
-launcher snapshots. The review adds SET_DEVICE and four WATCH slots.
-Next finish the current full-suite runs under build/review/build
-(KVM) and build/final/build (TCG), rerun M5 on both accelerators and
-run scripts/mall_profiles.py under the Xvfb environment. Rebuild the
-working checkout and verify reproducibility before final reporting.
-Preserve the one-hour project soak and scheduler comparison. No merge
-or M6 development is authorized.
+## Reproduce the demonstration
 
-## Historical handoff after M4
+1. Follow [the M5 verification sequence](../ENVIRONMENT.md#m5-verification)
+   after changes. Use disposable volumes and copies of issued profiles.
+   Keep private, private-five and .demo-accounts out of version control.
+2. To demonstrate on a provisioned group follow the
+   [operator guide](../README.md#start-m5). Keep a pre-M5 backup for
+   compatibility with old binaries. The first launch seals the layout.
+   Existing account updates still use the [authenticated procedure](NETWORK.md#development-passwords).
+3. Review the [runtime evidence](TEST_REPORT.md#m5-verification-on-ee7984a)
+   and [operating limits](KNOWN_ISSUES.md#m5-operating-limits).
+   On another desktop, recheck native scaling and the cursor at the
+   screen edges before claiming the same pointer precision.
 
-Keep feature/network-authentication separate from main. M5 is outside
-the current authorization. Retain the M1, M2, M3 and M4 checkpoints and
-use the M4 [verification guide](TEST_REPORT.md) before dependent work.
+## Deferred work
 
-For a live five-role demonstration use `make network-five` after
-one-time `make provision-five`. Keep the smaller default on its own
-media. Use `make update-accounts` for [local password changes](NETWORK.md#development-passwords).
-Keep operator handouts private. Verify account changes with
-`make account-test` on TCG and accessible KVM. After input or launcher changes run both [desktop tests](../ENVIRONMENT.md#graphical-input-tests)
-on TCG and accessible KVM alongside the headless regression. Before
-claiming coverage on other hosts, repeat the edge and drag checks in
-their native compositor, especially with mixed monitor scaling.
+When M6 is authorized, start with a versioned meter record linked to
+an existing zone, a read-only simulator adapter, scoped measurements
+and a retention test on a disposable copy of an M5 database.
+Energy history and alerts, lighting, PA, tenant inventory and reports
+are future modules. Keep life-safety infrastructure and real equipment
+outside the simulation. Plan offline key rotation, archival, capacity
+alerts and load tests before expanding beyond five workstations.
 
-The first proposed M5 task is to define the simulated device gateway
-contract and restricted second network. Specify device identity, allowed
-telemetry, routing, fault states, Core-only command authorization and
-audit before adding a simulator. Keep workstation sockets confined to
-Core. Future CCTV, doors, lighting, energy, inventory, incidents, PA and
-shop modules currently have permission categories only. Never add
-control paths to protected life-safety systems or real equipment.
-
-Retain the project-wide one-hour multi-VM reliability soak, scheduler
-comparison and performance measurements for final project testing.
-Before larger simulated deployments, plan log archival, offline key
-rotation, capacity alerts, and load tests beyond the verified five
-interactive workstations.
+The one-hour continuous multi-VM reliability soak, scheduler comparison
+and final performance measurements remain part of final project testing.

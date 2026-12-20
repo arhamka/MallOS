@@ -434,3 +434,30 @@ verified four distinct grid tiles, paging and post-reboot command state.
 The additional work used isolated build trees to keep the preceding
 regression images unchanged. Verification continues with the same
 sources on both accelerators.
+
+### M5 validation on 20 December 2026
+
+The final guest revision ee7984a passed the 12,000-tick scheduler
+stress, M1 through M4 regressions, account tests, GTK pointer tests
+and legacy GTK launcher in separate TCG and KVM trees. Both reproduced
+the same kernel, archive and boot disk digests as the working checkout.
+Both accelerators passed the M5 integration components. During the KVM
+six-VM synchronization run, the host read a partial serial line. The
+saved log showed the rest of sequence 192. Checkpoint 2b6e30e waits
+for complete lines. Both group sizes passed on both accelerators
+after that fix.
+
+The additional load test uses a dedicated X display and verifies
+each window's title and process ID before typing. A generic window
+search matched a different guest and the PID assertion correctly
+stopped the first attempt before credential entry. In a heavily loaded
+KVM run the first startup delay for camera 12 predated the test's
+deliberate outage. The reader now follows only newly appended transitions
+and requires the exact version from Security before inspecting pixels.
+
+All four final load runs passed with only the two deliberately
+injected incidents and no reported input loss. Both launcher sizes
+preserved the issued audit prefixes. The [test report](TEST_REPORT.md#m5-verification-on-ee7984a)
+contains timings, resource samples, screenshots, recovery evidence
+and reproduction guidance. Temporary test groups stopped and the
+duplicate build trees were removed. No merge or M6 work was performed.

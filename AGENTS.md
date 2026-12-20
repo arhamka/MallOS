@@ -317,3 +317,14 @@ gates in docs/NEXT_STEPS.md and the proposal in docs/PROJECT_SPEC.md.
 Keep the simulated device segment isolated with Core as the only
 application intermediary. No real devices or life-safety control.
 Do not merge to main or begin M6. Retain the final one-hour soak.
+
+## 23. M5 verified boundary
+
+Keep feature/mall-operations separate from main. The tested guest
+revision is ee7984a. Use the M5 verification commands in ENVIRONMENT.md
+on TCG and accessible KVM, including the issued-profile load check,
+and retain the evidence in docs/TEST_REPORT.md. Keep the M4 launch
+modes and the M5 simulator modes. Run tests only on disposable copies.
+Never expose device controls on the workstation network. Keep the
+one-hour reliability soak and scheduler comparison for final project
+testing. Do not merge or start M6 without explicit authorization.
