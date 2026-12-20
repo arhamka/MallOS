@@ -51,7 +51,7 @@ and requires a new login after the server is reachable.
 For a separately provisioned default directory, `WORKSTATIONS=N` still
 selects the issuance and launch count. Increasing the launch count
 does not issue keys or alter a sealed registry. Use the matching stop
-target from another terminal in this checkout, Ctrl+C, or close a window.
+target from another terminal in this checkout, Ctrl+C, or close the Core window.
 The launcher holds an exclusive directory lock, watches a private stop
 request, closes the socket pairs
 and reaps the VMs. The stop command waits for lock release. There is no
@@ -234,3 +234,39 @@ additional samples. Freshness thresholds are two and six guest seconds.
 A restart creates new simulator state and sends fresh reports.
 A new group uses a new ephemeral key. The network launcher cleans up
 the simulator, temporary files and QEMU guests when stopped.
+
+
+### Independent workstations
+
+Start the group as usual. Leave the launch terminal open. Close an
+individual workstation through the window manager. The launcher
+reaps that child and detaches only its Ethernet port. Core continues
+to serve even with zero workstations. With the two-second heartbeat
+interval, after four guest seconds without a heartbeat Core marks the
+station stale and excludes it from the online count. After twelve
+guest seconds it goes offline and Core invalidates its session. No
+automatic VM restart occurs.
+
+| Group | Reopen a closed workstation | Allowed WS values |
+|---|---|---|
+| Three | `make restart-workstation WS=2` | 2 through 4 |
+| Five | `make restart-workstation-five WS=6` | 2 through 6 |
+
+Use the same MALL_DIR (three) or FIVE_DIR (five) override on start,
+restart and stop. This also works with network and headless launches.
+The command starts a closed node and refuses a live duplicate. It
+reports process launch. Wait for secure login before entering a
+credential. If Core still has the previous session, allow the old
+heartbeat lease to expire. MallShell retries its connection. The new
+guest uses the same identity, MAC, IP and disk and fresh entropy.
+Sign in again for a scoped snapshot. Never reissue the group to reopen
+a workstation.
+
+The directory owner controls a private Unix datagram socket named
+.stations. Requests carry just the provisioned node number. No shell
+commands, emulator commands, arbitrary disk paths or network listeners
+are exposed. Stop requests, Ctrl+C or Core window closure shut down
+only this launcher and its children. A network link outage while Core
+is running leaves the windows open. Standalone modes retain single-VM
+lifetime. QEMU monitor quit requests allow two seconds before bounded
+terminate and kill fallback. MallFS recovery still applies on reboot.

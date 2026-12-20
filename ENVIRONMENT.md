@@ -201,3 +201,20 @@ by GTK pointer under 250 ms telemetry, checks role-specific event
 delivery and matches camera freshness transitions by sequence between
 Core and Security. Allow the previous group to finish before starting
 another to reduce disk contention during startup.
+
+## M6 workstation lifecycle
+
+With the X11 tools above, run `make lifecycle-test ACCEL=tcg` and on a
+KVM host `make lifecycle-test ACCEL=kvm`. The test needs access to its
+own QEMU processes under /proc. It uses the existing stdio monitor
+pipe for screenshots and link changes. Window close is Openbox Alt+F4
+on private Xvfb. The tests copy stopped profiles or issue temporary
+ones. Captures go to build/evidence/ACCEL/lifecycle-*.png. No WSLg
+interaction is involved.
+
+To check deployment isolation additionally run
+`ACCEL=tcg python3 scripts/profile_isolation.py` and repeat under KVM.
+This separate headless test needs capacity for ten QEMU processes at
+once. It issues two disposable profiles, stops the smaller one, checks
+the six surviving PIDs and a new persistent door incident in the larger
+group, then stops it and verifies both audit chains.

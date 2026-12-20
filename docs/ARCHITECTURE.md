@@ -399,3 +399,22 @@ Events wait when 1 KiB is queued. The durable event cursor supports
 page and four preview buffers. A preview occupies 192 bytes. The
 gateway retains only the newest frame per camera. No image data enters
 the append log. Motion uses the existing cursor dirty rectangles.
+
+## M6 deployment supervision
+
+The launcher holds the exclusive profile lock. LiveLAN overrides
+the test relay's strict port-closure policy. It handles child exit,
+EOF, reset and broken pipe by unregistering the affected workstation
+socket, discarding that port's queues and reaping the child. Closing
+Core ends the context, which requests QEMU quit for the remaining
+guests and stops the simulator thread. Each launcher owns only its
+own child handles, selector and private control endpoints. The
+workstation command endpoint accepts one decimal node ID and the
+launcher validates membership and checks for an existing process
+before opening the provisioned volume. The main loop serializes
+starts with removals. The LAN continues with only Core present.
+
+The guest heartbeat and event policy is unchanged. There is no host
+write to guest presence state, session records or storage. Losing
+TCP connectivity cannot trigger process cleanup. A QEMU process
+exit is distinct from the guest's eventual heartbeat expiry.

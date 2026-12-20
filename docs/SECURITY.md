@@ -169,3 +169,14 @@ location remains an offline schema migration. No role can authorize
 an unregistered or protected target. Viewing is audited at the start
 of each camera subscription, including individual grid slots. The
 prototype does not implement recording or footage export.
+
+## Workstation relaunch
+
+The launcher accepts station numbers on a local Unix datagram socket
+inside the owner-only profile directory. Only an existing profile
+member with a private identity and dedicated volume may restart.
+The launcher's live node list prevents duplicate processes. The Core
+certificate pin, enrollment and one-active-connection checks remain
+authoritative. Restart does not transfer session tokens. The process
+owner is trusted as before. No new MallProto messages or syscalls
+are needed for relaunch.

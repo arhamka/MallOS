@@ -9,9 +9,9 @@ DATABASE.md for the offline backup procedure.
 1. Verified the issued profiles with existing open incidents. Tested both
    zero and nonzero incident prefixes. Never change an issued disk to
    obtain a clean test fixture.
-2. Correct workstation lifecycle, verify GTK closure, restart, duplicate
+2. Verified independent workstation lifecycle, including GTK closure, restart, duplicate
    rejection, unaffected peers, Core-only group shutdown, network loss
-   and recovery at both sizes under TCG and KVM. Checkpoint separately.
+   and recovery at both sizes under TCG and KVM. See TEST_REPORT.md.
 3. Extend the versioned catalog and migration. Follow with gateway,
    energy and history, light commands and UTC schedules, simulated PA,
    shop data, atomic private inventory, scoped protocol and events,

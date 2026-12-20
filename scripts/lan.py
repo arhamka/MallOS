@@ -107,6 +107,7 @@ class LAN:
         self.nodes = []
         self.selector = selectors.DefaultSelector()
         self.cleanup = ExitStack()
+        self.cleanup.callback(self.stop_nodes)
         self.deadline = time.monotonic()+timeout
         self.filter = lambda node, data: True
 
@@ -115,10 +116,19 @@ class LAN:
         if not 1 <= number <= 32 or any(n.id == number for n in self.nodes):
             raise ValueError("Invalid or duplicate LAN address")
         node = Node(self.root, number, Path("build") / image, self.prefix, self.media, self.display)
-        self.cleanup.callback(node.stop)
         self.nodes.append(node)
         self.selector.register(node.sock, selectors.EVENT_READ, node)
         return node
+
+    def stop_nodes(self):
+        with ExitStack() as stack:
+            for node in self.nodes:
+                stack.callback(node.stop)
+
+    def closed(self, node):
+        # Strict by default for automated guest tests.
+        node.log()
+        raise RuntimeError("Unexpected port closure")
 
     def pump(self):
         if time.monotonic() > self.deadline:
@@ -129,10 +139,13 @@ class LAN:
             raise TimeoutError("LAN deadline exceeded")
         for key, events in self.selector.select(.01):
             n = key.data
-            data = n.sock.recv(65536)
+            try:
+                data = n.sock.recv(65536)
+            except ConnectionError:
+                data = b""
             if not data:
-                n.log()
-                raise RuntimeError("Unexpected port closure")
+                self.closed(n)
+                continue
             n.buf.extend(data)
             while len(n.buf) >= 4:
                 length, = struct.unpack_from(">I", n.buf)
@@ -147,12 +160,14 @@ class LAN:
                         if (peer != n and (peer.id == 1 or n.id == 1)
                                 and len(peer.send) < 1048576):
                             peer.send.extend(packet)
-        for n in self.nodes:
+        for n in tuple(self.nodes):
             if n.send:
                 try:
                     del n.send[:n.sock.send(n.send)]
                 except BlockingIOError:
                     pass
+                except ConnectionError:
+                    self.closed(n)
 
     def until(self, marker, nodes=None):
         while True:

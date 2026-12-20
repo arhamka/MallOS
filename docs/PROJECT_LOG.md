@@ -497,3 +497,21 @@ Idle and worker frames still run with interrupts enabled. Assert an
 aligned start, log the observed wait and keep the original 64–66 tick
 limit. The direct roles rerun measured 64 ticks in all six guests
 on each accelerator. Both 12,000-tick stress runs passed.
+
+## Independent launcher lifecycle
+
+The relay now separates the strict automated test policy from live
+deployments. Only the selected station is detached on port loss or
+process exit. Restart is serialized on an owner-only local socket
+under the same profile lock. Core shutdown asks each child to quit
+and falls back to bounded process cleanup. No guest heartbeat or
+session changes were required. The default group stop target now
+uses the same MALL_DIR override as launch. The five-station launcher
+retains FIVE_DIR. See NETWORK.md for restart semantics.
+
+Verified the lifetime failure before the change and exercised the
+correction through Openbox window close, including two different
+identities, no stations remaining, Core network outage and a complete
+relaunch. A first screenshot used a previous two-session sample. The
+test now requires new Core statistics after restart. A separate ten-VM
+test confirmed that the surviving profile still records new faults.

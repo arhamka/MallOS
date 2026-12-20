@@ -25,6 +25,12 @@ Keep a backup before migration if you need to run the old M4 binary.
 | Core + three stations | `make mall` | `make stop` |
 | Core + five stations | `make mall-five` | `make stop-five` |
 
+Closing a workstation window leaves Core, the other stations and the
+simulator running. To reopen WS-02, run `make restart-workstation WS=2`
+in another terminal. For WS-06 in the larger deployment, run
+`make restart-workstation-five WS=6`. Sign in again. Closing **Core**
+stops its entire group. See [workstation lifecycle](docs/NETWORK.md#independent-workstations).
+
 Use the existing private handout for the selected group. Sign in as
 Security on one workstation and Manager on another. The overview shows
 authorized live totals. Select **Floor map** to inspect the B1, ground,

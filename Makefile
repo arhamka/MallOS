@@ -235,11 +235,11 @@ stop-five:
 
 .PHONY: network headless stop standalone-core standalone-station launch-test
 network headless: all
-	python3 scripts/network.py --workstations $(WORKSTATIONS) $(if $(filter headless,$@),--headless)
+	python3 scripts/network.py --directory "$(MALL_DIR)" --workstations $(WORKSTATIONS) $(if $(filter headless,$@),--headless)
 standalone-core standalone-station: all
 	python3 scripts/network.py --$(subst standalone-,,$@)
 stop:
-	python3 scripts/network.py --stop
+	python3 scripts/network.py --directory "$(MALL_DIR)" --stop
 launch-test: all
 	python3 scripts/launchtest.py
 
@@ -309,3 +309,11 @@ mall-launch-test: all
 	python3 scripts/mall_launch_test.py
 m5-integration: all build/check.img
 	$(MAKE) -j1 domain-test isolation-test gateway-test operations-test m5-sync m5-gui mall-launch-test
+
+.PHONY: restart-workstation restart-workstation-five lifecycle-test
+restart-workstation:
+	python3 scripts/network.py --directory "$(MALL_DIR)" --restart "$(WS)"
+restart-workstation-five:
+	python3 scripts/network.py --directory "$(FIVE_DIR)" --restart "$(WS)"
+lifecycle-test: all
+	ACCEL=$(ACCEL) python3 scripts/lifecycle.py

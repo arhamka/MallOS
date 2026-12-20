@@ -1014,3 +1014,38 @@ The complete make regression sequence then passed on both accelerators
 (build/m6-reg2-tcg.log and build/m6-reg2-kvm.log). The TCG build matched
 two fresh builds. All boost waits sampled from the regression serial
 logs were 64 or 65.
+
+### M6 independent workstation lifecycle
+
+The initial reproducer on 0faaa9e lost all four guests on an Alt+F4
+to WS-02. The new scripts/lifecycle.py drives actual QEMU GTK windows
+on a dedicated Xvfb display. It checks each PID against the launcher's
+children, opens two authenticated sessions, closes WS-02 and waits for
+Core stale, offline and one surviving session. New camera and door
+events must reach WS-03. Restart checks the same disk inode, private
+bundle, IP and MAC, another successful login, current device state
+and duplicate rejection. All windows except Core are then closed
+sequentially. Reports continue with zero stations. WS-03 is restarted
+and the Core workstation NIC is disconnected, then restored in QEMU.
+The two processes stay up. Finally Core window closure must reap all
+remaining children and remove temporary storage and control sockets.
+The same media must boot, stop with its Make target and preserve the
+complete verified audit prefix. The test never boots the original disks.
+
+Six-guest TCG QEMU captures show [one station absent](evidence/m6/lifecycle-5-offline.png),
+[the restored sessions](evidence/m6/lifecycle-5-recovered.png),
+[Core link loss](evidence/m6/lifecycle-5-link-down.png) and
+[secure reconnection](evidence/m6/lifecycle-5-link-restored.png).
+The guest labels are from M5 at this launcher checkpoint. The host
+WSLg compositor was not driven directly.
+
+Both accelerators also passed scripts/profile_isolation.py with ten
+concurrent guests. Stopping the four-guest group preserved all six
+other PIDs and the other simulator. A new forced-door incident was
+committed and both databases passed independent hash-chain inspection.
+
+The final TCG and KVM runs passed both lifecycle sizes, pointer-test,
+account-test, launchtest.py --gtk, mall-launch-test and reproducible.
+See build/m6-reg-tcg.log and build/m6-reg2-kvm.log. The two independent
+clean builds per accelerator matched, with server c10f1ae65104a0f5c5b7f0a604bd801b38578f7b7d7af0f613d411279de21506
+and workstation aa486d754640129fb0183eeb9c0f35c88bb888277ea9d506d3712c013395562e.
