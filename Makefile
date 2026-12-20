@@ -266,3 +266,46 @@ regression: images
 	$(MAKE) gui
 reproducible: all
 	python3 scripts/reproduce.py
+
+# Optional isolated simulation. A profile lock guards the entire group.
+MALL_DIR ?= private
+INTERVAL ?= 1
+.PHONY: mall mall-five mall-headless mall-headless-five
+mall mall-headless: all
+	python3 scripts/network.py --directory "$(MALL_DIR)" --workstations 3 --mall --interval "$(INTERVAL)" $(if $(filter mall-headless,$@),--headless)
+mall-five mall-headless-five: all
+	python3 scripts/network.py --directory "$(FIVE_DIR)" --workstations 5 --mall --interval "$(INTERVAL)" $(if $(filter mall-headless-five,$@),--headless)
+
+SCENARIOS := simulators stop-simulators camera-loss camera-restore door-forced door-held door-normal device-offline device-online door-fail door-timeout
+.PHONY: $(SCENARIOS)
+simulators: SCENE=start
+stop-simulators: SCENE=stop
+camera-loss: SCENE=loss
+camera-restore: SCENE=restore
+door-forced: SCENE=forced
+door-held: SCENE=held
+door-normal: SCENE=normal
+device-offline: SCENE=offline
+device-online: SCENE=online
+door-fail: SCENE=fail
+door-timeout: SCENE=timeout
+$(SCENARIOS):
+	python3 scripts/scenario.py "$(MALL_DIR)" $(SCENE) $(if $(DEVICE),"$(DEVICE)")
+
+.PHONY: domain-test gateway-test isolation-test operations-test m5-gui m5-sync mall-launch-test m5-integration
+domain-test: all
+	python3 scripts/domain_test.py
+isolation-test: all build/check.img
+	python3 scripts/isolation.py
+gateway-test: all
+	python3 scripts/gateway_test.py
+operations-test: all build/check.img
+	python3 scripts/operations_test.py
+m5-gui: all
+	python3 scripts/mall_gui.py
+m5-sync: all
+	python3 scripts/mall_sync.py
+mall-launch-test: all
+	python3 scripts/mall_launch_test.py
+m5-integration: all build/check.img
+	$(MAKE) -j1 domain-test isolation-test gateway-test operations-test m5-sync m5-gui mall-launch-test

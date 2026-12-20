@@ -421,3 +421,4 @@ TCG gateway telemetry verified after 3a56c19. Next integrate MallProto and test 
 After gateway 0b48630, verified scoped MallProto operations and direct guest clients. Next connect MallShell.
 Verified native client synchronization against Core after 232a901. Next render and exercise the operational screens.
 After 8a2db06, exercised the native Command Center in windowed and fullscreen GTK and captured Core counters. Reboot retained command and incident outcomes.
+After GUI 0a317dc, verified simulator lifecycle and controls with both profile copies. Run final M5 integration and M1 through M4 regression on both accelerators.

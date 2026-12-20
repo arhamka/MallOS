@@ -196,3 +196,41 @@ zero padding. Cameras report 1 for lost signal. Door bits 1, 2, 4
 and 8 denote open, locked, forced and held. Extend the adapter table
 in user/gateway.c with a kind and validator, update catalog checks
 and define its fault, payload and role policy before enabling it.
+
+### Running Tideway Arcade
+
+Use the issued M4 profiles unchanged. Do not reprovision. On a new
+checkout follow the provisioning section once per group. Stop the
+corresponding legacy group before starting. The M5 launcher acquires
+the same lock. The first launch appends the versioned fictional plan
+and seals it. Subsequent runs require identical configuration. Use an
+independent copy if retaining a database readable by the old M4 binary.
+Older binaries cannot decode the new action types.
+
+| Action | Three stations | Five stations |
+|---|---|---|
+| Launch with simulators | `make mall` | `make mall-five` |
+| Without windows | `make mall-headless` | `make mall-headless-five` |
+| Stop entire group | `make stop` | `make stop-five` |
+
+The operator can use the following commands from another terminal.
+Append `MALL_DIR=private-five` to each control for the larger profile.
+Use `DEVICE=ID` to address a different compatible anchor in the plan.
+The default camera is #10 and the default staff door is #11.
+
+| Command | Simulator operation |
+|---|---|
+| `make camera-loss`, `make camera-restore` | Remove or restore the synthetic signal |
+| `make door-forced`, `make door-held` | Report an open leaf with the selected fault |
+| `make door-normal` | Clear fault and close the simulated leaf |
+| `make device-offline`, `make device-online` | Suspend or resume this device's reports |
+| `make door-fail`, `make door-timeout` | Reject or ignore requests until door-normal |
+| `make stop-simulators`, `make simulators` | Disconnect or restart all simulated endpoints |
+
+These local commands reach only the simulator through a private Unix
+socket. The simulator process environment is trusted. The default
+heartbeat is one second. Set INTERVAL from 0.25 to 1 on launch for
+additional samples. Freshness thresholds are two and six guest seconds.
+A restart creates new simulator state and sends fresh reports.
+A new group uses a new ephemeral key. The network launcher cleans up
+the simulator, temporary files and QEMU guests when stopped.

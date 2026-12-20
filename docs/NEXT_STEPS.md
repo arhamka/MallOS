@@ -4,7 +4,7 @@ Work on feature/mall-operations. The starting checkpoint is c26ff53.
 The issued groups are private and private-five. Never run tests on
 the original volumes or log private account data.
 
-TCG native controls and reboot passed. Next verify the demonstration launcher and complete both accelerator suites.
+GUI 0a317dc and TCG demonstration launcher passed. Next run both accelerator suites, stress and reproducibility.
 
 Outstanding acceptance gates in dependency order
 

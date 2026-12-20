@@ -795,3 +795,11 @@ The interactive Security log recorded 64 key events, 90 pointer events,
 2,133 reports, 23 camera frames/s over its sample, 53,815 free pages,
 49,152 kernel heap bytes, 195 audit entries and three subscriptions.
 See local build/m5-gtk2.log and build/tcg/center-*.
+
+### M5 launcher gate
+
+TCG scripts/mall_launch_test.py ran both actual groups on temporary
+snapshots. All 158 original smaller-profile records and 44 original
+larger-profile records remained byte-identical. Loss and forced-open
+events, simulator stop, restart with a fresh challenge, launcher stop
+and control-socket cleanup passed. No source volumes were booted.

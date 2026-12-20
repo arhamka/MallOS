@@ -76,6 +76,10 @@ def run(args,fd):
     signal.signal(signal.SIGINT,finish)
     with tempfile.TemporaryDirectory() as tmp, LAN(Path(tmp),90,"live-",media,
             "none" if args.headless else GTK) as lan:
+        group=None
+        if args.mall:
+            from scenario import Group
+            group=Group(lan,args.interval)
         for i in ids:
             lan.add("server.img" if i == 1 else "workstation.img",i)
         ready = False
@@ -83,6 +87,8 @@ def run(args,fd):
             if any(n.vm.poll() == 0 for n in lan.nodes):
                 break
             lan.pump()
+            if group:
+                group.tick(lan.nodes[0])
             if ready:
                 if any(n.vm.poll() is not None for n in lan.nodes):
                     raise RuntimeError("Guest exited unexpectedly")
@@ -95,6 +101,8 @@ def run(args,fd):
                     "MallShell ready" if args.station else "MallShell secure")
                 return marker in log
             if all(started(n) for n in lan.nodes):
+                if group and (not group.sim or f"Gateway device={max(group.sim.devices)} " not in lan.nodes[0].log()):
+                    continue
                 ready = True
                 lan.deadline = float("inf")
                 print(f"Ready with {len(ids)} guests. Press Ctrl+C to stop this group.",flush=True)
@@ -107,10 +115,13 @@ if __name__ == "__main__":
     parser.add_argument("--directory",type=Path,default=Path("private"))
     parser.add_argument("--workstations",type=int,choices=range(1,13),default=3)
     parser.add_argument("--headless",action="store_true")
+    parser.add_argument("--interval",type=float,default=1)
     mode = parser.add_mutually_exclusive_group()
-    for option in ("core","station","stop"):
+    for option in ("core","station","stop","mall"):
         mode.add_argument("--"+option,action="store_true")
     args = parser.parse_args()
+    if not .25<=args.interval<=1:
+        parser.error("Simulator interval must be between 0.25 and 1 second")
     os.umask(0o077)
     root = args.directory
     if (root.is_symlink() or not root.is_dir() or root.stat().st_uid != os.getuid()
