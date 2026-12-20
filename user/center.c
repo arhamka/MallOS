@@ -6,7 +6,7 @@
 enum screen { HOME, MAP, CAMERAS, ACCESS, CASES, DIRECTORY, SCREENS };
 enum action_id { SIGNOUT=10, PREV, NEXT, LEVEL, REGION, FILTER, SEVERITY, MAGNIFY,
     WEST, EAST, NORTH, SOUTH, SEARCH, LOCATE, DETAILS, APPLY, CANCEL, CONFIRM,
-    EXPAND, RELATED, FLOOR_ID=100, SELECT_ID=300, HISTORY_ID=500 };
+    EXPAND, RELATED, REGISTRY, GRID, FLOOR_ID=100, SELECT_ID=300, HISTORY_ID=500 };
 enum { ROWS=7, RED=0xff797c, ACTIVE=0x123840 };
 static const char *const titles[]={"Overview","Floor map","CCTV","Doors","Incidents","Shops"};
 static const char *const roles[]={"","Administrator","Mall Manager","Security Operator","Facilities","Tenant"};
@@ -21,7 +21,7 @@ static struct control search;
 static unsigned screen,selected,level,zone,filter,severity,offset,zoom,history_id;
 static unsigned confirm_op,confirm_id,confirm_value,confirm_version;
 static int dx,dy;
-static bool enlarged;
+static bool enlarged,grid;
 static unsigned history_device;
 static unsigned matched[MAX_PLACES+ARCHIVE+1],matches;
 
@@ -93,6 +93,7 @@ static color tone(const struct state *s) {
     return s->active ? RED:s->health==LATE ? WARN:s->health==FRESH ? OK:OFF;
 }
 static const char *condition(const struct state *s) {
+    if (s->suspended) return "Suspended";
     if (s->health!=FRESH)
         return health[s->health];
     if (s->active)
@@ -108,9 +109,10 @@ static void route(unsigned page,unsigned id) {
     level=page==MAP ? (id ? places[id].floor:next_kind(0,FLOOR,0)):0;
     offset=zone=filter=severity=history_id=dx=dy=0;
     zoom=1;
-    enlarged=false;
+    grid=enlarged=false;
     clear(&search);
-    watch_camera(page==CAMERAS ? id:0);
+    for (unsigned i=0;i<TILES;i++)
+        watch_camera(i,(!i && page==CAMERAS) ? id:0);
     mall.notice=NULL;
     view.focus=view.hover=view.pressed=-1;
     print("Center page=%u selection=%u floor=%u",page,id,level);
@@ -232,7 +234,11 @@ static void map_details(void) {
         struct state *s=mall.devices+selected;
         status(x,404,condition(s),tone(s));
         label(x,440,health[s->health],BODY,TEXT);
-        stamp(x,479,s->reported);
+        stamp(x,467,s->reported);
+        if (client.role==1)
+            button(x,500,244,s->suspended ? "Resume device":"Suspend device",REGISTRY,false,
+                   s->active || s->stage==RAISED || s->stage==ASSIGNED ||
+                   mall.pending || s->outcome==PENDING || client.stale);
     }
     button(x,542,244,"Open details",DETAILS,true,false);
 }
@@ -298,9 +304,11 @@ static void floor_map(void) {
                 bool shop=p->kind==SHOP;
                 panel(b,id==selected ? ACTIVE:shop ? 0x203855:0x14283e,edge);
                 if (p->h==42 && zoom==1 && b.w==700) {
-                    char short_name[7]={0};
-                    memcpy(short_name,p->name,6);
-                    label(b.x+82,b.y+11,short_name,SMALL,MUTED);
+                    char short_name[10]={0};
+                    for (unsigned j=0;j<9 && p->name[j] && p->name[j]!=' ';j++)
+                        short_name[j]=p->name[j];
+                    if (measure(short_name,SMALL)<=76)
+                        label(b.x+80,b.y+11,short_name,SMALL,MUTED);
                 }
                 if (b.w>measure(p->name,SMALL)+10 && b.h>=24 && (shop || p->h>=60))
                     label(b.x+7,b.y+(shop ? b.h/2-10:4),p->name,SMALL,shop ? TEXT:CYAN);
@@ -315,16 +323,17 @@ static void floor_map(void) {
     for (int i=0;i<4;i++)
         button(965+71*i,631,66,pan[i],WEST+i,false,zoom==1);
 }
-static void image(int x,int y,int scale) {
+static void image(int x,int y,int scale,unsigned slot) {
+    const struct preview_tile *tile=mall.tiles+slot;
     static const color ink[]={NAVY,0x075264,0x146675,0x239b9c,0x55b2ae,0x9adfc8,0x224374,
         0x295397,0x3875ad,0x588ec2,0x89acd0,0x58427f,0x7966b1,0xa99ace,0xc6b7dc,TEXT};
-    struct state *s=mall.devices+selected;
-    if (!selected || mall.frame_id!=selected || s->health!=FRESH || s->bits || client.stale) {
+    struct state *s=mall.devices+tile->desired;
+    if (!tile->desired || tile->frame_id!=tile->desired || s->health!=FRESH || s->bits || client.stale) {
         label(x,y+30,"Synthetic feed unavailable",BODY,MUTED);
         return;
     }
     for (unsigned i=0;i<FRAME_BYTES*2;i++) {
-        unsigned v=mall.image[i/2];
+        unsigned v=tile->image[i/2];
         fill((box){x+(int)(i%24)*scale,y+(int)(i/24)*scale,scale,scale},ink[i&1 ? v&15:v>>4]);
     }
 }
@@ -399,9 +408,9 @@ static void details(unsigned key) {
     status(x,311,health[s->health],tone(s));
     label(x+180,311,condition(s),SMALL,TEXT);
     if (screen==CAMERAS) {
-        image(x,349,13);
+        image(x,349,13,0);
         label(x,574,"SYNTHETIC",SMALL,CYAN);
-        stamp(x+175,574,mall.frame_id==selected ? mall.stamp:s->reported);
+        stamp(x+175,574,mall.tiles[0].frame_id==selected ? mall.tiles[0].stamp:s->reported);
         button(x+176,611,190,"Enlarge",EXPAND,false,false);
         if (s->incident)
             button(x+318,349,68,"Cases",RELATED,false,false);
@@ -436,7 +445,9 @@ static void listing(void) {
     button(658,150,198,zone ? places[zone].name:"All zones",REGION,zone,false);
     button(868,150,175,screen==DIRECTORY ? categories[filter]:screen==CASES ?
            (filter ? stages[filter]:"All statuses"):states[filter],FILTER,filter,false);
-    if (history_device)
+    if (screen==CAMERAS)
+        button(1055,150,183,grid ? "List":"Camera grid",GRID,grid,false);
+    else if (history_device)
         button(1055,150,183,"All incidents",RELATED,true,false);
     else if (screen==CASES)
         button(1055,150,183,priority[severity],SEVERITY,severity,false);
@@ -451,6 +462,29 @@ static void listing(void) {
                 matched[matches++]=HISTORY_ID+i;
     if (offset>=matches)
         offset=0;
+    if (grid) {
+        for (unsigned i=0;i<TILES;i++) {
+            unsigned id=offset+i<matches ? matched[offset+i]:0;
+            watch_camera(i,id);
+            int x=232+(i%2)*508,y=201+(i/2)*216;
+            box b={x,y,494,207};
+            bool hot=clickable(b,SELECT_ID+id,!id);
+            panel(b,PANEL,hot ? TEAL:EDGE);
+            if (id) {
+                image(x+10,y+15,11,i);
+                label(x+290,y+24,places[id].name,BOLD,TEXT);
+                label(x+290,y+63,places[places[id].floor].name,SMALL,MUTED);
+                status(x+290,y+101,condition(mall.devices+id),tone(mall.devices+id));
+                label(x+290,y+138,"SYNTHETIC",SMALL,CYAN);
+                stamp(x+290,y+163,mall.tiles[i].frame_id ? mall.tiles[i].stamp:0);
+            }
+        }
+        if (!matches)
+            label(250,234,"No matching cameras",BODY,MUTED);
+        button(969,640,125,"Previous",PREV,false,!offset);
+        button(1104,640,130,"Next",NEXT,false,offset+TILES>=matches);
+        return;
+    }
     for (unsigned j=0;j<matches;j++) {
         unsigned k=matched[j];
         if (row_id(k)==selected && (k>=HISTORY_ID ? row_state(k)->incident==history_id:!history_id))
@@ -488,7 +522,8 @@ static void listing(void) {
     button(539,610,125,"Previous",PREV,false,!offset);
     button(674,610,116,"Next",NEXT,false,offset+ROWS>=matches);
     if (screen==CAMERAS)
-        watch_camera(selected);
+        for (unsigned i=0;i<TILES;i++)
+            watch_camera(i,i ? 0:selected);
     details(key);
 }
 void center_draw(void) {
@@ -524,14 +559,16 @@ void center_draw(void) {
     else if (screen==MAP)
         floor_map();
     else if (enlarged) {
-        image(299,144,32);
+        image(299,144,32,0);
         label(840,93,"SYNTHETIC",BOLD,CYAN);
         button(1090,150,140,"Return",EXPAND,false,false);
     } else
         listing();
     if (confirm_op) {
         dialog((box){390,244,540,200},"Confirm simulated operation",places[confirm_id].name);
-        label(406,324,confirm_op==ACK_FAULT ? "Acknowledge incident?" :
+        label(406,324,confirm_op==SET_DEVICE ?
+              (confirm_value ? "Suspend device reports?":"Resume device reports?") :
+              confirm_op==ACK_FAULT ? "Acknowledge incident?" :
               confirm_op==CLOSE_FAULT ? "Resolve cleared incident?" :
               confirm_value ? "Lock this staff door?":"Unlock this staff door?",BODY,TEXT);
         button(406,380,211,"Cancel",CANCEL,false,false);
@@ -546,6 +583,7 @@ static void activate(unsigned a) {
     if (a>=SELECT_ID) {
         unsigned key=a>=HISTORY_ID ? a:a-SELECT_ID;
         selected=row_id(key);
+        grid=false;
         history_id=key>=HISTORY_ID ? row_state(key)->incident:0;
         print("Center select=%u kind=%u zoom=%u",selected,places[selected].kind,zoom);
         return;
@@ -559,8 +597,9 @@ static void activate(unsigned a) {
     }
     switch (a) {
     case SIGNOUT: sign_out(); break;
-    case PREV: offset-=ROWS; selected=0; break;
-    case NEXT: offset+=ROWS; selected=0; break;
+    case GRID: grid=!grid; offset=0; break;
+    case PREV: offset-=grid ? TILES:ROWS; selected=0; break;
+    case NEXT: offset+=grid ? TILES:ROWS; selected=0; break;
     case LEVEL: level=next_kind(level,FLOOR,0); zone=offset=selected=0; break;
     case REGION:
         if (!level)
@@ -590,11 +629,16 @@ static void activate(unsigned a) {
             history_device=id;
         }
         break;
+    case REGISTRY:
     case APPLY:
         confirm_id=selected;
         confirm_version=mall.devices[selected].version;
         confirm_op=screen==ACCESS ? SET_LOCK:mall.devices[selected].stage==RAISED ? ACK_FAULT:CLOSE_FAULT;
         confirm_value=screen==ACCESS && !(mall.devices[selected].bits&LOCKED_BIT);
+        if (a==REGISTRY) {
+            confirm_op=SET_DEVICE;
+            confirm_value=!mall.devices[selected].suspended;
+        }
         print("Center confirmation device=%u op=%u",selected,confirm_op);
         view.focus=view.hover=-1;
         break;

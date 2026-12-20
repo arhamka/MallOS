@@ -101,6 +101,14 @@ def run(root):
             pause(lan,1.2)
             assert region(image,848,349,312,208)!=region(capture("cctv-next"),848,349,312,208)
             print("PASS map, selection, zoom/pan, fullscreen, live signal loss and synthetic frame change",flush=True)
+            click(1140,168)
+            pause(lan,1.5)
+            grid=capture("grid")
+            tiles=[region(grid,242+508*(j%2),216+216*(j//2),264,176) for j in range(4)]
+            assert len(set(tiles))==4 and all(bytes.fromhex("e6edf7") in tile for tile in tiles)
+            click(1160,662)
+            pause(lan,1.3)
+            assert region(capture("grid-next"),242,216,264,176)!=tiles[0]
             nav(3)
             capture("doors")
             click(1100,628)

@@ -803,3 +803,13 @@ snapshots. All 158 original smaller-profile records and 44 original
 larger-profile records remained byte-identical. Loss and forced-open
 events, simulator stop, restart with a fresh challenge, launcher stop
 and control-socket cleanup passed. No source volumes were booted.
+
+### Registry administration and grid
+
+The TCG direct protocol extension ran Administrator as the fifth
+client alongside Security, Manager, Facilities and Tenant. The four
+non-administrators were refused. Administrator suspended camera #12,
+verified the loss of live frames, then resumed reports. Inspection
+found two policy records. The TCG GTK run compared four distinct
+synthetic images in the grid and verified paging. Both retained
+the earlier assertions including the reboot check.

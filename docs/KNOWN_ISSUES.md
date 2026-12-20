@@ -1,4 +1,33 @@
-# M4 operating limits
+# M5 operating limits
+
+- This educational simulation uses a trusted operator, host, firmware,
+  launcher and simulator. The device stream is authenticated, with a
+  new key per group launch. Its loopback port is local to the host.
+  A privileged host or a process able to access the temporary key
+  can impersonate the simulator. One simulator connection represents
+  all anchors. Losing it eventually raises a fault on every active
+  controller. No claim of production security or real hardware support.
+- The versioned catalog is fixed once sealed. The deployed schema has
+  one building, up to 160 records and a 700 by 400 plan per floor.
+  Additional mall layouts need their own validated configuration and
+  fresh profile or explicit migration. Older binaries reject new
+  action types. A simulator restart resets simulated physical values.
+  The server retains all command outcomes and incident history.
+- A recurring fault while an incident is still open belongs to the
+  same case. One active case is tracked per device. The live timeline
+  displays five events. The UI can query 64 recent resolutions and
+  older transitions remain in MallDB. There is no automatic archive.
+  Resolve through the operator workflow after clearing the fault.
+  A command timeout is uncertain, even if later telemetry agrees.
+- Frame timestamps are Core receipt times. Synthetic 24 by 16 indexed
+  patterns are deliberately small. There is no recording or export.
+  Device and input timing depend on delivered guest ticks. A stalled
+  host can delay fault detection. This is not a real-time system.
+- Energy, lighting, PA, full inventory and reports remain outside M5.
+  The project-wide continuous one-hour reliability soak and scheduler
+  comparison are still required for final project testing.
+
+# Historical M4 operating limits
 
 - The target is single-vCPU Q35 under QEMU, OVMF, PS/2, 1280 by 720
   RGB and transitional VirtIO block and network adapters. No physical

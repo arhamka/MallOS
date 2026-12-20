@@ -422,3 +422,15 @@ After gateway 0b48630, verified scoped MallProto operations and direct guest cli
 Verified native client synchronization against Core after 232a901. Next render and exercise the operational screens.
 After 8a2db06, exercised the native Command Center in windowed and fullscreen GTK and captured Core counters. Reboot retained command and incident outcomes.
 After GUI 0a317dc, verified simulator lifecycle and controls with both profile copies. Run final M5 integration and M1 through M4 regression on both accelerators.
+
+### Final M5 review
+
+Launcher checkpoint 2e088d5 passed the KVM M5 integration suite including
+both issued profile snapshots. Review identified two additional items.
+Added administrator suspension and resumption of registered anchors
+and up to four simultaneous audited camera slots. TCG operations_test
+passed five concurrent protocol clients and the expanded GTK test
+verified four distinct grid tiles, paging and post-reboot command state.
+The additional work used isolated build trees to keep the preceding
+regression images unchanged. Verification continues with the same
+sources on both accelerators.

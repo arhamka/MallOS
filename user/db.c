@@ -16,7 +16,7 @@ static const char *const actions[LAST_ACTION] = {
     "Workstation rejected", "Audit queried", "Session revoked",
     "Plan item registered", "Mall plan sealed",
     "State changed", "Incident opened", "Acknowledged", "Resolved", "Command pending",
-    "Command result", "Camera viewed"
+    "Command result", "Camera viewed", "Registry changed"
 };
 const char *description(unsigned action) {
     return action < LAST_ACTION ? actions[action] : actions[0];

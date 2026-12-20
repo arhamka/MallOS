@@ -127,3 +127,11 @@ is the command ID. OUTCOME follows the matching report or timeout.
 Replay of an old version cannot execute the command again. Events
 20 through 25 identify their device in target and invalidate cached
 state. Camera pixels never enter the event or audit history.
+
+SUBSCRIBE ACK value 1 selects the operational workspace. Zero retains
+the legacy landing screen. For WATCH only, value is a slot number 0–3.
+The reply returns that slot in status. The client schedules these
+bounded pulls round-robin and invalidates unavailable or stale pictures.
+SET_DEVICE (27) is a confirmed COMMAND with value 1 to suspend or
+0 to resume a registered anchor. Only the System Administrator may
+apply this policy. Busy or faulted targets cannot be suspended.

@@ -1,11 +1,67 @@
 # MallOS
 
-MallOS is a freestanding x86-64 operating system for the simulated mall
-described in the [project specification](docs/PROJECT_SPEC.md). **M4** runs
-a Ring 3 Core Server and native MallShell workstations on a private
-QEMU LAN. Guests implement VirtIO networking, lwIP, mutual TLS,
-central authentication, permissions, presence, audit and event sync.
-Only simulated development deployments are supported.
+MallOS is a bootable x86-64 teaching OS. **M5** runs the fictional
+Tideway Arcade in QEMU. Core and MallShell are Ring 3 applications.
+A separate Python simulator supplies 24 synthetic cameras and 28
+ordinary staff doors over a restricted second VirtIO network.
+Only isolated simulation is supported.
+
+[Command Center](docs/evidence/m5/overview.png) ·
+[Floor plan](docs/evidence/m5/floor-1.png) ·
+[Four camera feeds](docs/evidence/m5/grid.png) ·
+[Door](docs/evidence/m5/locked.png) ·
+[Incident](docs/evidence/m5/incident.png)
+
+## Start M5
+
+Install the [build and test dependencies](ENVIRONMENT.md) and run
+`make -j8`. Reuse issued profiles. On a new checkout only, run
+`make provision` or `make provision-five` once for a new group.
+The first M5 launch appends the catalog to that group's MallDB.
+Keep a backup before migration if you need to run the old M4 binary.
+
+| Group | Start in a graphical terminal | Stop from a second terminal |
+|---|---|---|
+| Core + three stations | `make mall` | `make stop` |
+| Core + five stations | `make mall-five` | `make stop-five` |
+
+Use the existing private handout for the selected group. Sign in as
+Security on one workstation and Manager on another. The overview shows
+authorized live totals. Select **Floor map** to inspect the B1, ground,
+first and second levels. Select a zone for its linked locations. Select
+a marker for details. Zoom doubles plan dimensions and the four pan
+buttons move the viewport. Fit restores the original coordinates.
+Click a filter to cycle its available values. Use Tab and Shift+Tab to
+move focus, Enter to activate, and Escape to close a modal or sign out.
+
+### Demonstrate a fault and a command
+
+1. Open CCTV on Security. Switch between the list, enlarged view
+   and four-camera grid. Run `make camera-loss` for camera #10.
+   Inspect the unavailable image, map marker, incident and both timelines.
+   Run `make camera-restore` to clear the signal fault.
+2. Open Doors. Select staff door #11, choose Lock and confirm.
+   The display waits for the simulator result. Check the request and
+   confirmed state on Manager. Unlock it using the same confirmation.
+3. Run `make door-forced`. In Incidents, select staff door #11,
+   acknowledge the fault and open its location. Run `make door-normal`
+   before resolving. Acknowledgement alone never clears an active fault.
+4. Run `make device-offline` and observe the delayed then offline
+   controller. Run `make device-online` to resume reports.
+5. In Shops, search for Yuzu or a unit number. Open the matching floor.
+   The Tenant overview links the signed-in account to its own shop.
+   An administrator can suspend and resume a healthy device from its
+   map details, with confirmation. Only simulated anchors are supported.
+
+For six VMs add `MALL_DIR=private-five` to each simulator control.
+See [all controls](docs/NETWORK.md#running-tideway-arcade),
+[role boundaries](docs/SECURITY.md#m5-authorization),
+[protocol](docs/MALLPROTO.md#m5-operations) and
+[test evidence](docs/TEST_REPORT.md). Energy, lighting, PA, inventory
+and reporting are unavailable. The original `make network` and
+`make network-five` commands retain the M4 workflow without simulators.
+
+## M4 reference
 
 [View the captured administrator workspace](docs/evidence/m4/activity.png)
 or [browse all role, outage and recovery screenshots](docs/TEST_REPORT.md#graphical-login-demonstration).

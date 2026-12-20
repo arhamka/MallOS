@@ -14,22 +14,23 @@ static void send_request(unsigned type,struct body b);
 struct mall_cache mall;
 struct place places[MAX_PLACES+1];
 unsigned place_count;
-static unsigned page,index_at,reading,subscribed,history_index;
+static unsigned page,index_at,reading,slot,history_index;
 static uint64_t page_request;
 static long refresh,preview;
 static bool dirty;
 static void clear_mall(void) {
     crypto_wipe(&mall,sizeof(mall));
     crypto_wipe(places,sizeof(places));
-    page=index_at=reading=subscribed=history_index=place_count=0;
+    page=index_at=reading=slot=history_index=place_count=0;
     page_request=refresh=preview=0;
     dirty=false;
 }
-void watch_camera(unsigned id) {
-    if (id==mall.watch)
+void watch_camera(unsigned slot,unsigned id) {
+    struct preview_tile *tile=mall.tiles+slot;
+    if (tile->desired==id)
         return;
-    mall.watch=id;
-    mall.frame_id=0;
+    tile->desired=id;
+    tile->frame_id=0;
     preview=0;
 }
 void change_device(unsigned id,unsigned version,unsigned op,unsigned value) {
@@ -47,12 +48,21 @@ static void fetch(void) {
         dirty=false;
         page=GET_DEVICES;
     }
-    bool frame=mall.watch!=subscribed || (mall.watch && t>=preview);
+    bool frame=false;
+    for (unsigned j=1;j<=TILES;j++) {
+        unsigned k=(slot+j)%TILES;
+        const struct preview_tile *tile=mall.tiles+k;
+        if (tile->desired!=tile->subscribed || (tile->desired && t>=preview)) {
+            slot=k;
+            frame=true;
+            break;
+        }
+    }
     if (!frame && !page)
         return;
     reading=frame ? WATCH:page;
     page_request=stream.sequence+1;
-    send_request(QUERY,(struct body){.op=reading,.target=frame ? mall.watch:index_at});
+    send_request(QUERY,(struct body){.op=reading,.target=frame ? mall.tiles[slot].desired:index_at,.value=frame ? slot:0});
 }
 static bool received_page(struct body *b) {
     if (!mall.enabled || b->op!=reading)
@@ -60,16 +70,19 @@ static bool received_page(struct body *b) {
     if (b->op==WATCH) {
         if (b->target>MAX_PLACES || (b->value && b->value!=FRAME_BYTES))
             return false;
-        subscribed=b->target;
-        preview=now()+200;
-        if (subscribed==mall.watch) {
-            unsigned frame_id=b->value ? subscribed:0;
-            changed |= mall.frame_id!=frame_id || (frame_id && (mall.stamp!=b->timestamp ||
-                       memcmp(mall.image,b->data,FRAME_BYTES)));
-            mall.frame_id=frame_id;
-            mall.received=now();
-            mall.stamp=b->timestamp;
-            memcpy(mall.image,b->data,FRAME_BYTES);
+        if (b->status!=slot)
+            return false;
+        struct preview_tile *tile=mall.tiles+slot;
+        tile->subscribed=b->target;
+        preview=now()+(mall.tiles[1].desired ? 65:200);
+        if (tile->subscribed==tile->desired) {
+            unsigned frame_id=b->value ? tile->subscribed:0;
+            changed |= tile->frame_id!=frame_id || (frame_id && (tile->stamp!=b->timestamp ||
+                       memcmp(tile->image,b->data,FRAME_BYTES)));
+            tile->frame_id=frame_id;
+            tile->received=now();
+            tile->stamp=b->timestamp;
+            memcpy(tile->image,b->data,FRAME_BYTES);
         }
         return true;
     }
@@ -102,8 +115,9 @@ static bool received_page(struct body *b) {
                     changed |= mall.ready;
                     print("MallShell state device=%u version=%u health=%u bits=%u incident=%u stage=%u outcome=%u",
                           id,s.version,s.health,s.bits,s.incident,s.stage,s.outcome);
-                    if (id==mall.watch && (s.bits || s.health!=FRESH))
-                        mall.frame_id=0;
+                    for (unsigned k=0;k<TILES;k++)
+                        if (id==mall.tiles[k].desired && (s.bits || s.health!=FRESH))
+                            mall.tiles[k].frame_id=0;
                 }
                 mall.devices[id]=s;
             }
@@ -269,7 +283,6 @@ static bool process(struct message *m) {
             return received_page(b);
         if (type==ERROR_MSG) {
             mall.ready=false;
-            mall.frame_id=0;
             mall.notice="Core data unavailable";
             return false;
         }
@@ -408,9 +421,12 @@ static void advance(void) {
 bool client_poll(void) {
     advance();
     fetch();
-    if (mall.frame_id && (client.stale || now()-mall.received>=1000)) {
-        mall.frame_id=0;
-        changed=true;
+    for (unsigned k=0;k<TILES;k++) {
+        struct preview_tile *tile=mall.tiles+k;
+        if (tile->frame_id && (client.stale || now()-tile->received>=1000)) {
+            tile->frame_id=0;
+            changed=true;
+        }
     }
     bool redraw = changed;
     changed = false;

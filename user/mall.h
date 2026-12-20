@@ -25,12 +25,12 @@ enum door_bits { OPENED=1, LOCKED_BIT=2, FORCED=4, HELD=8 };
 enum problem { SIGNAL_LOSS=1, FORCED_OPEN=2, HELD_OPEN=4, UNREACHABLE=8 };
 enum workflow { CLEAR, RAISED, ASSIGNED, RESOLVED };
 enum outcome { NONE, PENDING, CONFIRMED, REJECTED, UNCERTAIN };
-enum { FRAME_BYTES=192, ARCHIVE=64 };
+enum { FRAME_BYTES=192, ARCHIVE=64, TILES=4 };
 struct state {
     unsigned version, reported, incident, created, updated, request;
     uint16_t device, operator_id, closer, requester, station;
     uint8_t health, bits, cause, active, stage, command, outcome;
-    uint8_t reserved[3];
+    uint8_t suspended, reserved[2];
 };
 _Static_assert(sizeof(struct state)==44,"device snapshot");
 static inline const char *fault_name(unsigned cause) {

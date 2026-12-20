@@ -87,3 +87,23 @@ the same prefix and resumes at the next missing ID. A sealed plan
 can replay without firmware and refuses a changed manifest. New
 categories can reference the existing IDs from independent typed records.
 A different schema requires a new version and explicit migration.
+
+### Device and incident history
+
+Action 20 is a state change, 21 opens an incident, 22 acknowledges it,
+23 resolves it, 24 requests a door change, 25 records its outcome, 26
+audits a camera view and 27 changes an anchor's administrative policy.
+The state payload in user/mall.h is 44 bytes. Version, incident and
+request IDs refer to committed record sequences. Times are Core UTC
+seconds. Each record preserves actor and station. The incident's device
+ID joins to immutable location data. Acknowledgement and resolution
+carry operator IDs. All historical records remain in the original
+append-only log, including the separate transitions for one case.
+The latest 64 resolutions are available to scoped workstation queries.
+
+The 128 MiB maximum data pool also contains other files. Operators
+must monitor free blocks and archive a stopped volume before exhaustion.
+The system never rotates or truncates history. A failed append prevents
+publication, and a failed device persistence operation stops gateway
+processing. Recovery requires a fresh mount. Import is forward-only
+for old binaries. Preserve a pre-upgrade snapshot if rollback is needed.

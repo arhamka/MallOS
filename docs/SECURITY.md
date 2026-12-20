@@ -160,3 +160,12 @@ controller on the current connection, a closed leaf, an unchanged
 version and no outstanding request. A role check precedes dispatch.
 No real endpoints or protected operations exist. A denial appends
 REFUSED. An uncertain request is never retried automatically.
+
+Only the System Administrator can suspend or resume registered devices.
+Suspension invalidates live availability and refuses reports. Resume
+requires fresh telemetry before viewing or commanding the device.
+The policy survives restart. Changing a catalog identity or physical
+location remains an offline schema migration. No role can authorize
+an unregistered or protected target. Viewing is audited at the start
+of each camera subscription, including individual grid slots. The
+prototype does not implement recording or footage export.

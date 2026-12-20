@@ -152,6 +152,20 @@ static void operations_test(unsigned role,struct body q) {
         struct body b=exchange(QUERY,q,DATA_PAGE);
         CHECK(b.value==FRAME_BYTES && b.data[0]);
     }
+    if (role==ADMIN) {
+        struct state s=read_device(q,12);
+        struct body change=mutation(q,s,SET_DEVICE);
+        change.value=1;
+        CHECK(exchange(COMMAND,change,RESULT).op==SET_DEVICE);
+        s=read_device(q,12);
+        CHECK(s.suspended && s.health==UNKNOWN_LINK);
+        q.target=12;
+        CHECK(!exchange(QUERY,q,DATA_PAGE).value);
+        CHECK(exchange(COMMAND,mutation(q,s,SET_DEVICE),RESULT).op==SET_DEVICE);
+        PRINT("Registry policy verified");
+        return;
+    }
+    CHECK(exchange(COMMAND,mutation(q,(struct state){.device=12},SET_DEVICE),ERROR_MSG).status==FORBIDDEN);
     if (role!=SECURITY) {
         struct state s={.device=11};
         CHECK(exchange(COMMAND,mutation(q,s,SET_LOCK),ERROR_MSG).status==FORBIDDEN);

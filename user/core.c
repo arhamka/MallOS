@@ -11,7 +11,7 @@ struct client {
     struct wire wire;
     struct session session;
     long last;
-    unsigned node, heartbeats, watching;
+    unsigned node, heartbeats, watching[TILES];
     bool stale, subscribed, global;
     uint64_t cursor;
     long checkpoint;
@@ -141,16 +141,17 @@ static bool catalog(struct client *c,const struct body *q) {
     unsigned op=q->op, id=q->target;
     if (!sealed || gateway_fault)
         return reject(c,UNAVAILABLE);
-    if (q->value || q->after || q->status || q->timestamp)
+    if ((op==WATCH ? q->value>=TILES:q->value!=0) || q->after || q->status || q->timestamp)
         return denied(c,BAD_FRAME);
     struct body b={.op=op,.after=sequence,.timestamp=utc()};
     if (op==WATCH) {
         if (!(rights(role,CCTV)&VIEW) || id>place_count || (id && places[id].kind!=CAMERA))
             return denied(c,FORBIDDEN);
-        if (id && c->watching!=id &&
+        if (id && c->watching[q->value]!=id &&
             !commit(&(struct record){.action=VIEWED,.target=id,.operation=op,.actor=user,.station=c->node}))
             return reject(c,UNAVAILABLE);
-        c->watching=id;
+        c->watching[q->value]=id;
+        b.status=q->value;
         b.target=id;
         const uint8_t *image=frame_bytes(id);
         if (image) {
@@ -222,7 +223,7 @@ static bool handle(struct client *c, struct message *m) {
         if (b->op != LOGIN)
             return reject(c,UNSUPPORTED);
         c->subscribed = false;
-        c->watching=0;
+        memset(c->watching,0,sizeof(c->watching));
         int rc = authenticate(s,c->node,b);
         c->last = now();
         if (rc)
@@ -253,7 +254,7 @@ static bool handle(struct client *c, struct message *m) {
     }
     case COMMAND:
         s->active = now();
-        if (b->op>=SET_LOCK && b->op<=CLOSE_FAULT) {
+        if (b->op>=SET_LOCK && b->op<=SET_DEVICE) {
             if (strcmp(b->name,"confirm") || b->secret[0] || b->timestamp || b->status)
                 return denied(c,BAD_FRAME);
             if (gateway_fault)
@@ -409,7 +410,8 @@ void application(long id) {
             unsigned subscriptions=0,views=0;
             for (unsigned j=0;j<CLIENTS;j++) {
                 subscriptions+=peers[j].subscribed && peers[j].session.user;
-                views+=peers[j].watching && peers[j].session.user;
+                for (unsigned k=0;k<TILES;k++)
+                    views+=peers[j].watching[k] && peers[j].session.user;
             }
             show_console(secure,active-stale,sessions,stale,subscriptions,views);
             if (sealed) print("Field reports=%u rejected=%u frames=%u",reports,rejected,frames);

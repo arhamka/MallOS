@@ -332,3 +332,70 @@ Successful rechecks for administrative operations do not create logins.
 Failed verifications include failed administrator password rechecks.
 Database size is the committed count times the fixed record size.
 Only aggregate statistics are printed to the local console.
+
+## M5 operations
+
+The M4 sections above describe the one-interface baseline. With the
+optional M5 launcher, the server sees two PCI devices. The same poll
+owner handles each independent VirtIO queue pair, dispatches Ethernet
+to its corresponding lwIP interface and runs the timer wheel once.
+Source subnet, destination interface and listener address are all
+checked. See [segmentation](NETWORK.md#m5-isolated-device-segment).
+There is no forwarding route. No workstation sees field packets.
+
+Core is the sole database writer and the only process with the field
+key. It reconstructs the versioned registry before opening listeners.
+The [catalog schema](DATABASE.md#m5-mall-catalog) gives each object
+a stable ID. The host model describes one fictional building. The
+zone and floor keys anchor geometry, shops and simulated adapters.
+The tenant account's unit associates it with a public shop. Future
+meter, lighting and PA records can reference these same anchors.
+Future inventory can use the unit as its tenant scope. Historical
+reports can use committed event IDs.
+
+The gateway authenticates reports before updating the channel sequence
+or last-heard time. A changed report appends one typed state record
+that includes its audit envelope. Repeated identical reports update
+only volatile freshness and preview data. A fault starts one case per
+device. Additional causes while open are correlated in a cause mask.
+Loss of signal, controller loss, forced opening and holding a door
+open have distinct bits. Restoring the condition clears active bits.
+The case remains open until an operator acknowledges and then resolves
+it on a fresh, clear device. The resolution snapshot also enters a
+64-entry recent history. Later faults receive a new incident ID.
+
+Commands require an exact version and confirmation. Core commits the
+pending request before writing to the simulator. Only a matching
+authenticated receipt can confirm it. Explicit refusal is failed.
+An unanswered request after 1,500 guest ticks or a pending request
+found on reboot becomes unknown. A timed-out operation is never
+automatically reissued. Normal telemetry remains authoritative for
+the observed state. The simulator never writes to MallDB.
+
+MallShell uses a single nonblocking session for M4 traffic, correlated
+[pages](MALLPROTO.md#m5-operations) and scoped live events. Updates
+invalidate the client cache. Periodic reads also refresh timestamps
+and presence without extending idle lifetime. On link loss, authentication,
+the visible model and image buffers are cleared. Reauthentication
+performs event recovery followed by a fresh scoped catalog. The map
+uses the same integer transform and clipped bounds for painting and
+hit testing. Controls keep the pressed action until release. Keyboard
+navigation uses the existing MallUI dispatch path.
+
+### Resource bounds
+
+No process, thread, socket, heap, IPC or filesystem limits were raised.
+The kernel retains 16 processes, 32 threads, a 2 MiB heap, eight IPC
+channels of eight messages, 128 input events and 32 socket descriptors.
+Core has a 32 MiB growth ceiling, MallShell 16 MiB. The 1280 by 720
+surface costs 3,686,400 bytes per buffer. Core permits 12 independent
+workstation TLS peers and one active field stream. Each NIC has two
+256-descriptor queues with 2,048-byte slots in static storage.
+lwIP retains a 1 MiB pool and 96 packet buffers. Readiness work
+is bounded to four field packets and four messages per peer per loop.
+TCP applies backpressure. Each TLS stream has a 4 KiB send queue.
+Events wait when 1 KiB is queued. The durable event cursor supports
+256 in-memory replay summaries. The client has one outstanding data
+page and four preview buffers. A preview occupies 192 bytes. The
+gateway retains only the newest frame per camera. No image data enters
+the append log. Motion uses the existing cursor dirty rectangles.

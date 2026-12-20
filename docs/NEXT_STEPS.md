@@ -4,23 +4,15 @@ Work on feature/mall-operations. The starting checkpoint is c26ff53.
 The issued groups are private and private-five. Never run tests on
 the original volumes or log private account data.
 
-GUI 0a317dc and TCG demonstration launcher passed. Next run both accelerator suites, stress and reproducibility.
-
-Outstanding acceptance gates in dependency order
-
-1. Two isolated interfaces, positive and prohibited network paths.
-2. Core adapters, authenticated telemetry, fault handling and simulator
-   controls for at least 50 simulated devices per NFR-08.
-3. Persistent state, synthetic feeds, ordinary lock and unlock with
-   confirmation, timeout, failure and deduplication, incident history.
-4. Scoped MallProto operations, direct denial tests, live fan-out and
-   reconnect with replay. Preserve table 12.2 and audit all views.
-5. Native overview, map, CCTV, doors, incidents, shops, Core metrics.
-6. Scenarios A through I on disposable media, 4 and 6 VM demonstrations,
-   Xvfb window and fullscreen, scheduler stress, regression on TCG
-   and accessible KVM, reproducibility, latency and resource evidence.
-7. Publish test evidence and instructions, record limitations and verify
-   a clean Git checkpoint. No merge or M6. Keep the final project soak.
+Verified catalog, NIC isolation, real simulator telemetry, command and
+incident controls, scoped synchronization, graphical interaction and
+launcher snapshots. The review adds SET_DEVICE and four WATCH slots.
+Next finish the current full-suite runs under build/review/build
+(KVM) and build/final/build (TCG), rerun M5 on both accelerators and
+run scripts/mall_profiles.py under the Xvfb environment. Rebuild the
+working checkout and verify reproducibility before final reporting.
+Preserve the one-hour project soak and scheduler comparison. No merge
+or M6 development is authorized.
 
 ## Historical handoff after M4
 

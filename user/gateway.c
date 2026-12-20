@@ -51,7 +51,7 @@ bool state_valid(const struct record *r) {
     if (r->action==VIEWED)
         return places[id].kind==CAMERA && r->actor && r->station;
     const struct state *s=&r->data.state;
-    if (s->device!=id || s->version!=r->seq || s->health>DISCONNECTED ||
+    if (s->device!=id || s->suspended>1 || s->version!=r->seq || s->health>DISCONNECTED ||
         !adapters[places[id].adapter].valid(s->bits) || s->outcome>UNCERTAIN ||
         s->stage>RESOLVED || s->incident>s->version || s->request>s->version ||
         s->operator_id>=USERS || s->closer>=USERS || s->requester>=USERS ||
@@ -61,6 +61,9 @@ bool state_valid(const struct record *r) {
         return false;
     const struct state *old=devices+id;
     switch (r->action) {
+    case DEVICE_POLICY:
+        return r->actor && users[r->actor].role==ADMIN && s->suspended!=old->suspended &&
+               s->health==UNKNOWN_LINK && !s->active && old->outcome!=PENDING;
     case INCIDENT_OPEN: return s->incident==r->seq && s->active && s->stage==RAISED;
     case INCIDENT_ACK: return old->stage==RAISED && s->stage==ASSIGNED && s->operator_id==r->actor;
     case INCIDENT_CLOSE: return old->stage==ASSIGNED && s->stage==RESOLVED && s->closer==r->actor;
@@ -153,7 +156,7 @@ static void tag(const struct packet *p,uint8_t out[32]) {
 }
 static bool ingest(const struct packet *p) {
     unsigned id=p->id;
-    if (!registered(id) || p->version!=1 || p->direction || !p->serial ||
+    if (!registered(id) || devices[id].suspended || p->version!=1 || p->direction || !p->serial ||
         p->serial<=channels[id].serial || !adapters[places[id].adapter].valid(p->bits))
         return false;
     bool cam=places[id].kind==CAMERA;
@@ -191,6 +194,22 @@ static void disconnect_field(void) {
 }
 unsigned operate_device(unsigned id,unsigned op,unsigned value,uint64_t version,
                         unsigned user,unsigned station) {
+    if (op==SET_DEVICE) {
+        if (users[user].role!=ADMIN)
+            return FORBIDDEN;
+        if (!registered(id) || value>1)
+            return BAD_FRAME;
+        struct state next=devices[id];
+        if (next.version!=version || next.suspended==value || next.active ||
+            next.outcome==PENDING || next.stage==RAISED || next.stage==ASSIGNED)
+            return CONFLICT;
+        next.suspended=value;
+        next.health=UNKNOWN_LINK;
+        if (!persist(&next,DEVICE_POLICY,user,station,op))
+            return UNAVAILABLE;
+        channels[id].tick=now();
+        return SUCCESS;
+    }
     if (!(rights(users[user].role,op==SET_LOCK ? DOORS:INCIDENTS)&CHANGE))
         return FORBIDDEN;
     if (!registered(id) || value>1)
@@ -245,7 +264,7 @@ void field_start(void) {
         return;
     started=now();
     for (unsigned i=1;i<=place_count;i++) {
-        if (!registered(i))
+        if (!registered(i) || devices[i].suspended)
             continue;
         devices[i].device=i;
         if (devices[i].outcome==PENDING)
@@ -298,7 +317,7 @@ void field_poll(void) {
         }
     }
     for (unsigned i=1;i<=place_count && !gateway_fault;i++) {
-        if (!registered(i))
+        if (!registered(i) || devices[i].suspended)
             continue;
         struct state *s=devices+i;
         long age=now()-(channels[i].tick ? channels[i].tick:started);
