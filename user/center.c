@@ -4,16 +4,18 @@
 #include "permissions.h"
 #include <string.h>
 
-enum screen { HOME, MAP, CAMERAS, ACCESS, CASES, DIRECTORY, POWER, LIGHTS, AUDIO, STOCK, ANALYSIS, SCREENS };
+enum screen { HOME, MAP, CAMERAS, ACCESS, CASES, DIRECTORY, POWER, LIGHTS, AUDIO, STOCK, ANALYSIS, PEOPLE, SCREENS };
 enum action_id { SIGNOUT=20, PREV, NEXT, LEVEL, REGION, FILTER, SEVERITY, MAGNIFY,
     WEST, EAST, NORTH, SOUTH, SEARCH, LOCATE, DETAILS, APPLY, CANCEL, CONFIRM,
     EXPAND, RELATED, REGISTRY, GRID, RANGE, STYLE, SLIDER, SUBMIT, EDIT_RULE, RESUME,
     TEMPLATE_PREV, TEMPLATE_NEXT, ENABLE, DAILY, QUICK, REVIEW, DISMISS,
     ZONE_PAGE, NEW_ITEM=55, ALTER_ITEM, ADJUST, RETIRE, EDIT_CONTACT, STOCK_FILTER, OLDER, NEWER, SHOP_TOGGLE,
     CATEGORY, PLUS, MINUS, REPORT_TYPE, REPORT_ITEM, ITEM_ID=600,
-    INPUT_ID=70, DAY_ID=80, PRESET_ID=90, FLOOR_ID=100, SELECT_ID=300, HISTORY_ID=500 };
+    INPUT_ID=70, DAY_ID=80, PRESET_ID=90, FLOOR_ID=100, SELECT_ID=300, HISTORY_ID=500,
+    TEAM_USERS=900, TEAM_NODES, TEAM_AUDIT, TEAM_BACK, TEAM_NEXT, TEAM_LAST,
+    TEAM_EDIT, TEAM_TOGGLE, TEAM_ROLE, TEAM_COMMIT, MEMBER_ID=1000 };
 enum { ROWS=7, RED=0xff797c, ACTIVE=0x123840 };
-static const char *const titles[]={"Overview","Floor map","CCTV","Doors","Incidents","Shops","Energy","Lighting","PA zones","Inventory","Reports"};
+static const char *const titles[]={"Overview","Floor map","CCTV","Doors","Incidents","Shops","Energy","Lighting","PA zones","Inventory","Reports","Administration"};
 static const char *const roles[]={"","Administrator","Mall Manager","Security Operator","Facilities","Tenant"};
 static const char *const health[]={"Unknown","Online","Stale","Offline"};
 static const char *const stages[]={"Clear","Open","Acknowledged","Resolved"};
@@ -33,6 +35,7 @@ static unsigned matched[MAX_PLACES+ARCHIVE+1],matches;
 
 static bool permitted(unsigned i) {
     if (i==POWER || i==LIGHTS) return mall.extended && facility_access(client.role,METER);
+    if (i==PEOPLE) return mall.extended && client.role==ADMIN;
     if (i==ANALYSIS) return mall.extended;
     if (i==STOCK) return mall.extended && client.role==TENANT;
     if (i==AUDIO) return mall.extended && facility_access(client.role,SPEAKER);
@@ -117,11 +120,14 @@ static const char *condition(const struct state *s) {
 }
 static bool critical(const struct state *s) { return s->cause&(FORCED_OPEN|SIGNAL_LOSS|EXCESS_LOAD|BAD_READING); }
 static void reset_form(void);
+static void admin_reset(void);
 static void report_reset(void);
 static unsigned report_device;
 static void route(unsigned page,unsigned id) {
     reset_form();
     report_reset();
+    admin_reset();
+    need_registry(page==PEOPLE);
     need_activity(page==LIGHTS || page==AUDIO || page==ANALYSIS);
     history_device=span=0;
     item_focus=stock_filter=move_offset=0;
@@ -139,6 +145,7 @@ static void route(unsigned page,unsigned id) {
     print("Center page=%u selection=%u floor=%u",page,id,level);
 }
 void center_reset(void) {
+    crypto_wipe(controls,sizeof(controls));
     confirm_op=held=view.count=view.buttons=0;
     route(HOME,0);
 }
@@ -594,6 +601,8 @@ static void listing(void) {
 #include "controller_view.h"
 #include "stock_view.h"
 #include "report_view.h"
+#include "dashboard.h"
+#include "administration.h"
 
 void center_draw(void) {
     view.count=0;
@@ -601,9 +610,12 @@ void center_draw(void) {
     fill((box){0,0,204,720},PANEL);
     label(24,22,"MallOS",TITLE,CYAN);
     label(24,82,"COMMAND CENTER",SMALL,MUTED);
+    unsigned row_index=0;
     for (unsigned i=0;i<SCREENS;i++)
-        if (permitted(i))
-            button(16,i<POWER ? 131+55*i:461+44*(i-POWER),172,titles[i],i,i==screen,!mall.ready);
+        if (permitted(i)) {
+            unsigned j=mall.extended ? row_index++:i;
+            button(16,j<POWER ? 131+55*j:461+44*(j-POWER),172,titles[i],i,i==screen,!mall.ready);
+        }
     label(24,680,"SIMULATED SITE",SMALL,CYAN);
     label(232,24,places[1].name,BOLD,TEXT);
     char login_name[17]={0};
@@ -620,8 +632,9 @@ void center_draw(void) {
         label(672,102,client.stale ? "Cached data   /   Commands disabled":mall.notice,SMALL,WARN);
     if (!mall.ready)
         label(232,176,"Loading mall records...",BODY,MUTED);
-    else if (screen==HOME)
-        overview();
+    else if (screen==HOME && mall.extended) dashboard();
+    else if (screen==HOME) overview();
+    else if (screen==PEOPLE) admin_view();
     else if (screen==MAP)
         floor_map();
     else if (editing>=EDIT_SHOP) retail_form();
@@ -650,13 +663,22 @@ void center_draw(void) {
 }
 static void activate(unsigned a) {
     if (a<SCREENS) {
-        route(a,0);
+        if (!permitted(a)) return;
+        unsigned id=0;
+        if (screen==HOME && mall.extended && client.role==TENANT && (a==MAP || a==DIRECTORY))
+            for (unsigned j=1;j<=place_count;j++)
+                if (places[j].kind==SHOP && places[j].unit==client.shop) id=j;
+        route(a,id);
         return;
     }
     if (a==DISMISS) {
         reset_form();
         view.focus=view.hover=-1;
         mall.notice=NULL;
+        return;
+    }
+    if (a>=TEAM_USERS) {
+        admin_action(a);
         return;
     }
     if (a>=ITEM_ID) {
@@ -707,8 +729,8 @@ static void activate(unsigned a) {
     case STYLE: bars=!bars; break;
     case SIGNOUT: sign_out(); break;
     case GRID: grid=!grid; offset=0; break;
-    case PREV: offset-=grid ? TILES:ROWS; selected=0; break;
-    case NEXT: offset+=grid ? TILES:ROWS; selected=0; break;
+    case PREV: member=0; offset-=grid ? TILES:ROWS; selected=0; break;
+    case NEXT: member=0; offset+=grid ? TILES:ROWS; selected=0; break;
     case LEVEL: report_device=0; level=next_kind(level,FLOOR,0); zone=offset=selected=0; break;
     case REGION:
         report_device=0;

@@ -635,3 +635,10 @@ Moved the initial clock baseline to listener readiness and used a single
 monotonic cutoff per sweep. Left command and health thresholds intact.
 Verified replay and real outages on both accelerators. Next finish
 the independently exercised administrative and dashboard checkpoint.
+
+## Role views after 1182c7d
+
+Added per-role overview cards and navigation, scoped reads of the
+registry, reauthenticated account and enrollment management and a native
+audit reader. Verified on both accelerators. Next measure simultaneous
+operations, recovery and Core diagnostics.

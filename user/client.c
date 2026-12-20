@@ -18,6 +18,18 @@ unsigned place_count;
 static unsigned page,index_at,reading,slot,history_index;
 static uint64_t page_request;
 static long refresh,preview;
+static bool registry_open;
+static unsigned member_count;
+static long registry_due;
+static unsigned audit_target;
+void need_registry(bool open) {
+    registry_open=open;
+    registry_due=0;
+    audit_target=0;
+}
+void read_audit(unsigned seq) {
+    if (seq && seq<=mall.watermark) audit_target=seq;
+}
 static bool dirty,shops_dirty,activity_dirty,activity_open;
 static unsigned bucket,backfill,activity_count;
 static long next_sample;
@@ -28,6 +40,7 @@ void need_activity(bool enabled) {
     activity_dirty|=enabled;
 }
 static void clear_mall(void) {
+    need_registry(false);
     crypto_wipe(&mall,sizeof(mall));
     crypto_wipe(places,sizeof(places));
     page=index_at=reading=slot=history_index=place_count=0;
@@ -51,6 +64,7 @@ void send_change(struct body b) {
     mall.pending=true;
     mall.notice="Awaiting Core";
     send_request(COMMAND,b);
+    crypto_wipe(&b,sizeof(b));
 }
 void change_device(unsigned id,unsigned version,unsigned op,unsigned value) {
     send_change((struct body){.op=op,.target=id,.after=version,.value=value,.name="confirm"});
@@ -59,6 +73,19 @@ static void fetch(void) {
     if (!mall.enabled || !client.live || client.stale || leaving || page_request)
         return;
     long t=now();
+    if (!page && registry_open && client.role==ADMIN) {
+        if (audit_target) {
+            reading=GET_AUDIT;
+            page_request=stream.sequence+1;
+            send_request(QUERY,(struct body){.op=GET_AUDIT,.after=audit_target});
+            audit_target=0;
+            return;
+        }
+        if (t>=registry_due) {
+            member_count=0;
+            page=GET_MEMBERS;
+        }
+    }
     if (!page && (dirty || t>=refresh) && (mall.extended || client.role!=TENANT)) {
         dirty=false;
         page=client.role==TENANT ? GET_PRODUCTS:GET_DEVICES;
@@ -129,6 +156,25 @@ static bool extension_page(const struct body *b) {
                 backfill=0;
             }
             if (!bucket) changed=true;
+        }
+        return true;
+    }
+    if (reading==GET_MEMBERS) {
+        if (client.role!=ADMIN || b->value>3 || member_count+count>MEMBER_LIMIT ||
+            (b->target && (b->target<=index_at || b->target>=MEMBER_LIMIT))) return false;
+        for (unsigned i=0;i<count;i++) {
+            struct member m;
+            memcpy(&m,b->data+sizeof(m)*i,sizeof(m));
+            if (m.name[31] || m.station>1 || m.role>TENANT || m.status>LATE) return false;
+            mall.members[member_count++]=m;
+        }
+        index_at=b->target;
+        if (!index_at) {
+            if (!mall.members_count) print("Registry entries=%u",member_count);
+            mall.members_count=member_count;
+            page=0;
+            changed=true;
+            registry_due=now()+750;
         }
         return true;
     }
@@ -203,6 +249,7 @@ static bool extension_page(const struct body *b) {
     return true;
 }
 static bool received_page(struct body *b) {
+    mall.watermark=b->after;
     if (!mall.enabled || b->op!=reading)
         return false;
     if (b->op==WATCH) {
@@ -416,6 +463,12 @@ static bool process(struct message *m) {
         return type!=ERROR_MSG || m->h.correlation!=stream.sequence;
     if (page_request && page_request==m->h.correlation) {
         page_request=0;
+        if (reading==GET_AUDIT && type==RESPONSE) {
+            mall.audit=*b;
+            print("Admin read record=%u",(unsigned)b->after);
+            changed=true;
+            return true;
+        }
         if (type==DATA_PAGE)
             return received_page(b);
         if (type==ERROR_MSG) {
@@ -432,6 +485,7 @@ static bool process(struct message *m) {
     if (mall.pending && (type==RESULT || type==ERROR_MSG) &&
         b->status!=NO_AUTH && b->status!=EXPIRED) {
         mall.pending=false;
+        registry_due=0;
         if (type==ERROR_MSG) print("MallShell command rejected code=%u",b->status);
         mall.notice=type==RESULT ? "Accepted by Core" :
             b->status==FORBIDDEN ? "Access denied" : b->status==UNAVAILABLE ?

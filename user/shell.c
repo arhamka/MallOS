@@ -114,7 +114,7 @@ static void frame(void) {
     label(x, y + 188, "Password", BOLD, TEXT);
     if (canvas.h >= 620) {
         line(0, canvas.h - 58, canvas.w - 1, canvas.h - 58, EDGE);
-        label(44, canvas.h - 39, "MallOS   /   M5 development build", SMALL, MUTED);
+        label(44, canvas.h - 39, "MallOS   /   M6 development build", SMALL, MUTED);
         const char *s = client.node ? identity : "Workstation";
         label(canvas.w - 44 - measure(s, SMALL), canvas.h - 39, s, SMALL, MUTED);
     }

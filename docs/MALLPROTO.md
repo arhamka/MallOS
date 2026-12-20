@@ -240,3 +240,14 @@ incident transitions. It excludes inventory, directory, credentials
 and account changes. Administrator and Manager can read all indexed
 rows. Security sees cameras, doors and PA. Facilities sees lights,
 meters and PA. Tenants use their private product and movement pages.
+
+### Administrator directory
+
+GET_MEMBERS (45) accepts a target cursor into the account and station
+slots, starting at zero. DATA_PAGE returns up to three 64-byte member
+records, a count in value and the next cursor in target (zero at EOF).
+Core builds each record from an allowlist of names, IDs, roles, unit
+assignments, enablement, presence or lock status and timestamps.
+Verifier material and enrollment keys never enter these pages. Only an
+administrator session can read them. Writes continue through SET_ACCOUNT
+and SET_ENROLLMENT with fresh administrator password verification.

@@ -30,6 +30,9 @@ struct interval_sample {
     struct reading power[AREAS];
 };
 struct mall_cache {
+    struct member members[MEMBER_LIMIT];
+    unsigned members_count,watermark;
+    struct body audit;
     bool extended,activity_full,loading_activity;
     unsigned products,movements,activities;
     struct product items[PRODUCT_LIMIT];
@@ -46,6 +49,8 @@ struct mall_cache {
 };
 extern struct mall_cache mall;
 void send_change(struct body b);
+void need_registry(bool open);
+void read_audit(unsigned seq);
 void need_activity(bool enabled);
 void change_device(unsigned id,unsigned version,unsigned operation,unsigned value);
 void watch_camera(unsigned slot,unsigned id);

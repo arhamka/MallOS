@@ -17,9 +17,15 @@ enum operation {
     GET_PLAN=20, GET_DEVICES, GET_HISTORY, WATCH, SET_LOCK, ACK_FAULT, CLOSE_FAULT, SET_DEVICE, GET_ENERGY,
     SET_LIGHT, ANNOUNCE, SET_TIMER, GET_TIMERS, RESUME_TIMER, RUN_TIMER,
     GET_SHOPS, EDIT_SHOP,
-    GET_PRODUCTS, GET_MOVES, CREATE_PRODUCT, EDIT_PRODUCT, ADD_STOCK, REMOVE_STOCK, ARCHIVE_PRODUCT, GET_ACTIVITY,
+    GET_PRODUCTS, GET_MOVES, CREATE_PRODUCT, EDIT_PRODUCT, ADD_STOCK, REMOVE_STOCK, ARCHIVE_PRODUCT, GET_ACTIVITY, GET_MEMBERS,
     SNAPSHOT=1000, CAUGHT_UP, SESSION_END
 };
+enum { MEMBER_LIMIT=288 };
+struct member {
+    unsigned id,station,role,shop,enabled,last,status,user;
+    char name[32];
+};
+_Static_assert(sizeof(struct member)==64,"sanitized registry entry");
 struct header {
     uint32_t length;
     uint16_t version, type;

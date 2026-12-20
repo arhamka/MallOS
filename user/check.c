@@ -573,8 +573,20 @@ static void inventory_test(struct body q,unsigned mode,unsigned unit) {
     PRINT("Stock changes verified");
 }
 static void activity_test(struct body q,unsigned role) {
-    q.op=GET_ACTIVITY;
+    q.op=GET_MEMBERS;
     q.value=0;
+    if (role!=ADMIN) CHECK(exchange(QUERY,q,ERROR_MSG).status==FORBIDDEN);
+    else {
+        unsigned count=0;
+        do {
+            struct body b=exchange(QUERY,q,DATA_PAGE);
+            CHECK(b.value<=3);
+            count+=b.value;
+            q.target=b.target;
+        } while (q.target);
+        CHECK(count==11);
+    }
+    q.op=GET_ACTIVITY;
     if (role==TENANT) {
         CHECK(exchange(QUERY,q,ERROR_MSG).status==FORBIDDEN);
         PRINT("Private reports only");

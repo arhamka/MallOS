@@ -195,6 +195,38 @@ static bool catalog(struct client *c,const struct body *q) {
     b.target=id<count ? id:0;
     return reply(c,DATA_PAGE,b);
 }
+static bool members(struct client *c,const struct body *q) {
+    if (users[c->session.user].role!=ADMIN) return denied(c,FORBIDDEN);
+    if (q->target>=MEMBER_LIMIT || q->value || q->timestamp || q->after || q->status)
+        return denied(c,BAD_FRAME);
+    struct body b={.op=GET_MEMBERS,.after=sequence,.timestamp=utc()};
+    unsigned i=q->target;
+    while (i<MEMBER_LIMIT && b.value<3) {
+        unsigned slot=i++;
+        struct member m={0};
+        if (slot<USERS) {
+            const struct account *a=users+slot;
+            if (!a->name[0]) continue;
+            m=(struct member){.id=slot,.role=a->role,.shop=a->shop,.enabled=a->enabled,
+                .last=a->login,.status=a->locked>b.timestamp};
+            memcpy(m.name,a->name,sizeof(m.name));
+        } else {
+            unsigned node=slot-USERS+1;
+            const struct station *d=stations+node;
+            if (!d->name[0]) continue;
+            m=(struct member){.id=node,.station=1,.role=d->role,.enabled=d->enabled,.last=d->seen};
+            memcpy(m.name,d->name,sizeof(m.name));
+            for (unsigned k=0;k<CLIENTS;k++)
+                if (peers[k].node==node) {
+                    m.status=peers[k].stale ? LATE:FRESH;
+                    m.user=peers[k].session.user;
+                }
+        }
+        memcpy(b.data+sizeof(m)*b.value++,&m,sizeof(m));
+    }
+    b.target=i<MEMBER_LIMIT ? i:0;
+    return reply(c,DATA_PAGE,b);
+}
 static bool handle(struct client *c, struct message *m) {
     struct body *b = &m->b;
     if (m->h.correlation <= c->request)
@@ -294,6 +326,7 @@ static bool handle(struct client *c, struct message *m) {
         return reject(c,UNSUPPORTED);
     case QUERY:
         // Automatic refreshes must never keep an idle session alive.
+        if (b->op==GET_MEMBERS) return members(c,b);
         if (b->op==GET_ACTIVITY) {
             struct body data={.op=b->op,.after=sequence,.timestamp=utc()};
             unsigned rc=activity_page(b,&data,s->user);

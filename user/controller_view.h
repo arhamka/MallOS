@@ -7,8 +7,10 @@ static bool timer_on;
 static char review[64];
 
 static void reset_form(void) {
-    memset(fields,0,sizeof(fields));
-    memset(&proposal,0,sizeof(proposal));
+    for (int i=0;i<view.count;i++)
+        if (controls[i].kind==SECRET) clear(controls+i);
+    crypto_wipe(fields,sizeof(fields));
+    crypto_wipe(&proposal,sizeof(proposal));
     memset(review,0,sizeof(review));
     editing=light_focus=0;
     template_id=1;
@@ -29,7 +31,7 @@ static void input_field(unsigned j,int x,int y,int w,const char *title) {
     label(x,y,title,SMALL,MUTED);
     if (confirm_op || view.count>=128) return;
     struct control *c=fields+j;
-    c->kind=FIELD;
+    c->kind=j==5 ? SECRET:FIELD;
     c->caption="";
     c->bounds=(box){x,y+24,w,42};
     int i=view.count;

@@ -30,7 +30,11 @@ class Screen:
         pause(self.lan,.23)
 
     def nav(self,page):
-        self.click(90,150+55*page if page<=6 else 480+44*(page-6))
+        role=int(self.node.log().split("MallShell authenticated role=")[-1][0])
+        order={1:[0,1,2,3,4,5,6,7,8,10,11],2:[0,1,2,3,4,5,6,7,8,10],
+               3:[0,1,2,3,4,5,8,10],4:[0,1,3,4,5,6,7,8,10],5:[0,1,5,9,10]}
+        i=order[role].index(page)
+        self.click(90,150+55*i if i<=6 else 480+44*(i-6))
         assert f"Center page={page} " in self.node.log()
 
     def capture(self,name):
@@ -253,7 +257,67 @@ def layers(ui,core,sim):
     print("PASS selectable layers, energy, lighting, PA and fault hit testing, zoom, pan, details and scrolling",flush=True)
 
 
+def dashboard_test(root):
+    issue(root,5)
+    prepare(root,rows=facilities())
+    rows=(root/"accounts.txt").read_text().splitlines()
+    with LAN(root,210,"dashboards-") as lan:
+        core=lan.add("server.img")
+        lan.until("Core listening")
+        with Simulator(root,.25) as sim:
+            lan.until("device=139 event=20 health=1")
+            clients=[lan.add("workstation.img") for _ in range(4)]
+            lan.display=GTK
+            admin=lan.add("workstation.img")
+            lan.until("MallShell secure",clients+[admin])
+            for i,node in enumerate(clients,1):
+                login(lan,node,rows[i])
+            login(lan,admin,rows[0])
+            lan.until("online=5 sessions=5 stale=0",[core])
+            screens=set()
+            for node,title in zip([admin]+clients,("admin","manager","security","facilities","tenant"),strict=True):
+                image=shot(lan,node,"m6-dashboard-"+title)
+                screens.add(region(image,230,145,990,239))
+            assert len(screens)>=4
+            ui=Screen(lan,admin)
+            ui.nav(11)
+            lan.until("Registry entries=11",[admin])
+            ui.capture("accounts")
+            ui.click(797,169)
+            lan.until("Admin read record=",[admin])
+            ui.capture("audit")
+            ui.click(568,170)
+            ui.capture("stations")
+            ui.click(968,611)
+            ui.click(345,271)
+            ui.click(419,443)
+            keys(lan,admin,*rows[0].split()[1])
+            ui.click(896,573)
+            lan.until("Registry node=2 enabled=0",[core])
+            lan.until("MallShell offline",[clients[0]])
+            pause(lan,2)
+            ui.click(963,611)
+            ui.click(341,271)
+            ui.click(419,443)
+            keys(lan,admin,*rows[0].split()[1])
+            ui.click(890,570)
+            lan.until("Registry node=2 enabled=1",[core])
+            ui.click(327,169)
+            ui.click(351,384)  # Security account
+            ui.click(963,611)
+            ui.click(341,271)
+            ui.click(419,443)
+            keys(lan,admin,*rows[0].split()[1])
+            ui.click(896,573)
+            lan.until("MallShell revoked",[clients[1]])
+            assert all(rows[0].split()[1] not in n.log() for n in lan.nodes)
+            assert not any("state device=" in n.log() for n in clients[3:])
+            print("PASS six VMs, five dashboard captures, privileged audit, live revocation, re-enrollment and account disable",flush=True)
+
+
 def run(root,scenario):
+    if scenario=="dashboards":
+        return dashboard_test(root)
     issue(root,3)
     prepare(root,rows=facilities())
     accounts=(root/"accounts.txt").read_text().splitlines()

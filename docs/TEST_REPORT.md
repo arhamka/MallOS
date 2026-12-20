@@ -1231,3 +1231,14 @@ scripts/energy_test.py and scripts/gateway_test.py on both accelerators.
 The deliberately disconnected meter still crossed LATE at 1000 ticks
 and DISCONNECTED at 3000 ticks, then recovered. The M5 gateway checks
 including malformed, duplicate, timeout and recovery cases also passed.
+
+### Role dashboards and administration
+
+Both TCG and KVM passed scripts/m6_gui.py dashboards on six disposable
+VMs. The test opens the five role views, reads the administrator audit
+log, revokes and re-enables a station and disables a user through the
+native confirmation forms. See evidence/m6/m6-dashboard-*.png and
+m6-{audit,accounts,stations}.png. scripts/activity_test.py verified
+GET_MEMBERS directly with each role. All three registry regression phases
+passed independently on both accelerators after two combined runs were
+interrupted by SIGTERM.
