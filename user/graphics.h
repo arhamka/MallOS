@@ -17,4 +17,6 @@ void line(int, int, int, int, color);
 void bitmap(int, int, const unsigned char *, int, int, color);
 int measure(const char *, enum face);
 void label(int, int, const char *, enum face, color);
+enum { CURSOR_W = 9, CURSOR_H = 18 };
+box cursor_bounds(int, int);
 void cursor(int, int);

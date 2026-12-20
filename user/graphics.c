@@ -85,9 +85,18 @@ void label(int x, int y, const char *s, enum face font, color c) {
         x += *g;
     }
 }
+// Keep the tip on the hit-tested pixel. Turn the body inward at the edges.
+box cursor_bounds(int x, int y) {
+    return clip((box){x > canvas.w - CURSOR_W ? x + 1 - CURSOR_W : x,
+                      y > canvas.h - CURSOR_H ? y + 1 - CURSOR_H : y, CURSOR_W, CURSOR_H});
+}
 void cursor(int x, int y) {
-    for (int j = 0; j < 18; j++)
+    box b = cursor_bounds(x, y);
+    int sx = b.x < x ? -1 : 1, sy = b.y < y ? -1 : 1;
+    pixel(x, y, 0x7affed);
+    for (int j = 1; j < CURSOR_H; j++)
         for (int i = 0; i <= j * 2 / 3; i++)
             if (j < 13 || i < 5)
-                pixel(x + i, y + j, i && i < j * 2 / 3 && j != 12 && j < 17 ? 0xffffff : 0x07101f);
+                pixel(x + sx * i, y + sy * j,
+                      i && i < j * 2 / 3 && j != 12 && j < 17 ? 0xffffff : 0x07101f);
 }

@@ -9,12 +9,13 @@ static char station[40];
 #define notice client.notice
 static char identity[] = "WS-00";
 static bool wide;
-static color under[18][13];
+static color under[CURSOR_H][CURSOR_W];
 
 static void pointer(bool show) {
-    for (int j = 0; j < 18 && my + j < canvas.h; j++)
-        for (int i = 0; i < 13 && mx + i < canvas.w; i++) {
-            color *p = canvas.pixels + (my + j) * canvas.w + mx + i;
+    box b = cursor_bounds(mx, my);
+    for (int j = 0; j < b.h; j++)
+        for (int i = 0; i < b.w; i++) {
+            color *p = canvas.pixels + (b.y + j) * canvas.w + b.x + i;
             if (show)
                 under[j][i] = *p;
             else
@@ -22,7 +23,7 @@ static void pointer(bool show) {
         }
     if (show)
         cursor(mx, my);
-    present((box){mx, my, 13, 18});
+    present(b);
 }
 
 static void brand(int a, int b) {
@@ -307,7 +308,8 @@ void application(long arg) {
                 submit();
             else if (e.type == KEY && e.ch >= 32)
                 notice = NULL;
-            if (e.type == KEY || old != v->hover || buttons != v->buttons) {
+            if (e.type == KEY || old != v->hover || buttons != v->buttons ||
+                v->pressed == 0 || v->pressed == 1) {
                 form();
                 present((box){x, y + 128, width, 308});
             }

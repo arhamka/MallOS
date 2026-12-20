@@ -15,7 +15,17 @@ OVMF = Path("/usr/share/OVMF")
 TIMEOUT = int(os.getenv("BOOT_TIMEOUT", "30"))
 
 
-def command(image, variables):
+GTK = "gtk,show-cursor=off,show-menubar=off"
+
+
+def pointer_mode():
+    mode = os.getenv("POINTER","absolute")
+    if mode not in ("absolute","ps2"):
+        raise ValueError("POINTER must be absolute or ps2")
+    return mode == "absolute"
+
+
+def command(image, variables, absolute=False):
     accel = os.getenv("ACCEL", "auto")
     if accel == "auto":
         accel = "kvm" if os.access("/dev/kvm", os.R_OK | os.W_OK) else "tcg"
@@ -23,7 +33,7 @@ def command(image, variables):
         raise ValueError("ACCEL must be auto, kvm or tcg")
     print(f"Booting {image} with {accel}", flush=True)
     return [
-        "qemu-system-x86_64", "-machine", "q35", "-m", "256M",
+        "qemu-system-x86_64", "-machine", "q35,vmport="+("on" if absolute else "off"), "-m", "256M",
         "-accel", accel, *(["-cpu", "host"] if accel == "kvm" else []),
         "-no-reboot", "-nic", "none",
         "-drive", f"if=pflash,format=raw,readonly=on,file={OVMF}/OVMF_CODE_4M.fd",
@@ -279,7 +289,10 @@ def main():
         with tempfile.TemporaryDirectory() as tmp:
             variables = Path(tmp) / "vars.fd"
             shutil.copyfile(OVMF / "OVMF_VARS_4M.fd", variables)
-            cmd = command(image, variables)
+            interactive = not args.test and image.stem == "workstation"
+            cmd = command(image, variables, interactive and pointer_mode())
+            if interactive:
+                cmd += ["-display",GTK]
             if args.test:
                 disk = Path(tmp) / "data.raw"
             else:

@@ -23,6 +23,19 @@ void application(long arg) {
     for (int i = 0; i < 1024; i++)
         dispatch(&v, e);
     CHECK(fields[0].length == 64);
+    draw_controls(&v);
+    CHECK(fields[0].first && fields[0].caret == 64);
+    struct event drag = {.type = POINTER, .x = 419, .y = 100, .buttons = 1};
+    dispatch(&v, drag);
+    CHECK(fields[0].anchor == 64);
+    // The press is in the padding. End three mask advances before the last caret.
+    drag.x = fields[0].bounds.x + 16 + (61 - fields[0].first) * 13;
+    dispatch(&v, drag);
+    drag.buttons = 0;
+    dispatch(&v, drag);
+    CHECK(fields[0].anchor == fields[0].caret + 3);
+    dispatch(&v, (struct event){.type = KEY, .down = 1, .ch = 8});
+    CHECK(fields[0].length == 61 && !fields[0].text[61] && !fields[0].text[63]);
     clear(fields);
     dispatch(&v, e);
     e.ch = 9;

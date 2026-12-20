@@ -6,7 +6,7 @@
 static struct event queue[RING];
 static unsigned head, count;
 u64 dropped;
-static bool held[256], caps, ext;
+static bool held[256], caps, ext, absolute;
 static unsigned skip;
 static struct device keyboard, mouse;
 static unsigned width, height, x, y, phase;
@@ -103,7 +103,28 @@ static void motion(u8 data) {
     emit((struct event){.type = POINTER, .x = x, .y = y, .buttons = flags & 7});
 }
 
+static void read_absolute(void) {
+    for (unsigned i=0; i<256; ++i) {
+        struct event e;
+        int rc = vmmouse_next(&e,width,height);
+        if (rc == AGAIN)
+            continue;
+        if (rc == IO_ERROR) {
+            absolute = false;
+            phase = 0;
+            log_start("WARN","VMMouse stopped, using PS/2\n");
+        }
+        if (rc <= 0)
+            return;
+        x = e.x;
+        y = e.y;
+        pointers++;
+        emit(e);
+    }
+}
+
 static void drain(void) {
+    bool notified = false;
     for (int i = 0; i < 64; i++) {
         u8 s = inb(0x64);
         if (!(s & 1))
@@ -114,11 +135,15 @@ static void drain(void) {
             ext = false;
             continue;
         }
-        if (s & 32)
-            motion(data);
-        else
+        if (!(s & 32))
             scan(data);
+        else if (absolute)
+            notified = true;
+        else
+            motion(data);
     }
+    if (notified)
+        read_absolute();
 }
 static bool send(u16 port, u8 value) {
     for (int i = 0; i < 100000; i++)
@@ -207,6 +232,10 @@ void ps2_init(unsigned w, unsigned h) {
         log_start("WARN", "PS2 keyboard unavailable\n");
         return;
     }
-    if (!attach(&mouse))
+    if (!attach(&mouse)) {
         log_start("WARN", "PS2 mouse unavailable\n");
+        return;
+    }
+    absolute = vmmouse_init();
+    log_start("INPUT",absolute ? "VMMouse absolute\n" : "PS/2 relative\n");
 }

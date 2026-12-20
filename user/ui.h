@@ -22,7 +22,7 @@ struct control {
     const char *caption;
     bool disabled;
     char text[65];
-    unsigned length, caret;
+    unsigned length, caret, anchor, first;
 };
 struct view {
     struct control *items;

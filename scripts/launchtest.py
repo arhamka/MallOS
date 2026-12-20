@@ -11,6 +11,7 @@ from cryptography.hazmat.primitives.serialization import Encoding, PublicFormat
 from cryptography.hazmat.primitives.asymmetric import ec
 from hashlib import sha256
 import struct
+import argparse
 
 
 def credentials(root, count):
@@ -50,7 +51,27 @@ def guests(pid):
     return ids
 
 
-def exercise(root, count):
+def sign_in(root):
+    from desktop import mouse, host_pointer
+    rows = (root/"accounts.txt").read_text().splitlines()
+    for i,row in enumerate(rows[:5],2):
+        win = mouse("search","--onlyvisible","--name",f"MallOS-workstation-{i}").splitlines()
+        assert len(win)==1
+        mouse("windowactivate","--sync",win[0])
+        for y,text in zip((280,370),row.split(),strict=True):
+            mouse("mousemove","--window",win[0],810,y)
+            time.sleep(.1)
+            mouse("click",1)
+            assert not host_pointer()[2]
+            subprocess.run(["xdotool","type","--delay","65","--file","-"],
+                           input=text,text=True,timeout=5,check=True)
+        mouse("mousemove","--window",win[0],810,450)
+        time.sleep(.1)
+        mouse("click",1)
+    time.sleep(5)
+
+
+def exercise(root, count, gtk=False):
     if count==4:
         root.mkdir(mode=0o700)
         issue(root)
@@ -59,9 +80,9 @@ def exercise(root, count):
     else:
         make = ["make","-s",f"FIVE_DIR={root}"]
         subprocess.run(make+["provision-five"],check=True,timeout=20)
-        cmd,stop = make+["headless-five"],make+["stop-five"]
+        cmd,stop = make+["network-five" if gtk else "headless-five"],make+["stop-five"]
     credentials(root,count)
-    for attempt in range(2):
+    for attempt in range(1 if gtk else 2):
         with (root/"launch.log").open("w") as out:
             p = subprocess.Popen(cmd,stdout=out)
             try:
@@ -74,6 +95,8 @@ def exercise(root, count):
                 assert len(children)==count
                 conflict = subprocess.run(cmd,capture_output=True,timeout=10)
                 assert conflict.returncode and b"already running" in conflict.stderr
+                if gtk:
+                    sign_in(root)
                 subprocess.run(stop,check=True,timeout=50)
                 assert p.wait(timeout=5)==0
                 assert not any(Path("/proc",child).exists() for child in children)
@@ -93,9 +116,25 @@ def exercise(root, count):
             assert f"NET IPv4 10.77.0.{i}/24" in log
             assert f"mac=0x52:0x54:0x0:0x4d:0x34:0x{i:x} " in log
             assert ("Core listening" if i==1 else "MallShell secure") in log
+            if gtk and i==1:
+                assert "secure=5 enrolled=5 online=5 sessions=5 stale=0 success=5 failures=0" in log
+            elif gtk:
+                assert "INPUT VMMouse absolute" in log
+                assert f"MallShell authenticated role={i-1}" in log and "MallShell synchronized" in log
+    if gtk:
+        print("PASS make network-five, six GTK windows, five simultaneous roles and stop-five")
+        return
     print(f"PASS {count} guests, distinct keys, pins, MACs, IPs, disks, lock, stop and reboot",flush=True)
 
 
+parser = argparse.ArgumentParser(description=__doc__)
+parser.add_argument("--gtk",action="store_true",help="Drive all five workstations on a private X server")
 with tempfile.TemporaryDirectory() as tmp:
-    for count in (4,6):
-        exercise(Path(tmp)/str(count),count)
+    if parser.parse_args().gtk:
+        from desktop import desktop
+        with desktop(Path(tmp)):
+            os.environ["POINTER"] = "absolute"
+            exercise(Path(tmp)/"six",6,gtk=True)
+    else:
+        for count in (4,6):
+            exercise(Path(tmp)/str(count),count)

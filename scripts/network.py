@@ -8,6 +8,7 @@ import tempfile
 import time
 
 from lan import LAN
+from qemu import GTK
 from mallfs import size
 
 
@@ -72,7 +73,7 @@ def run(args,fd):
     signal.signal(signal.SIGTERM,finish)
     signal.signal(signal.SIGINT,finish)
     with tempfile.TemporaryDirectory() as tmp, LAN(Path(tmp),90,"live-",media,
-            "none" if args.headless else "gtk") as lan:
+            "none" if args.headless else GTK) as lan:
         for i in ids:
             lan.add("server.img" if i == 1 else "workstation.img",i)
         ready = False
@@ -94,7 +95,7 @@ def run(args,fd):
             if all(started(n) for n in lan.nodes):
                 ready = True
                 lan.deadline = float("inf")
-                print(f"Ready with {len(ids)} guests. Use make stop or Ctrl+C.",flush=True)
+                print(f"Ready with {len(ids)} guests. Press Ctrl+C to stop this group.",flush=True)
     if stop.exists() and not stop.is_symlink():
         stop.unlink()
 

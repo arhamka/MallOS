@@ -13,7 +13,7 @@ import subprocess
 import tempfile
 import time
 
-from qemu import command, data_drive, OVMF
+from qemu import command, data_drive, OVMF, pointer_mode
 from mallfs import create
 
 
@@ -39,7 +39,8 @@ class Node:
             fd = guest.fileno()
             fault = root / f"{node}.fault"
             drive = f"blkdebug:{fault}:{disk}" if fault.exists() else disk
-            args = command(image, variables) + data_drive(drive) + [
+            absolute = image.stem == "workstation" and display != "none" and pointer_mode()
+            args = command(image, variables, absolute) + data_drive(drive) + [
                 "-fw_cfg", f"name=opt/mallos/seed,file={seed}",
                 "-name", f"MallOS-{image.stem}-{node}", "-display", display,
                 "-monitor", "stdio", "-serial", f"file:{self.serial}",
