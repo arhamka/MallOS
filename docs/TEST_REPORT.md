@@ -1036,7 +1036,7 @@ Six-guest TCG QEMU captures show [one station absent](evidence/m6/lifecycle-5-of
 [the restored sessions](evidence/m6/lifecycle-5-recovered.png),
 [Core link loss](evidence/m6/lifecycle-5-link-down.png) and
 [secure reconnection](evidence/m6/lifecycle-5-link-restored.png).
-The guest labels are from M5 at this launcher checkpoint. The host
+The linked captures were refreshed on the M6 image. The host
 WSLg compositor was not driven directly.
 
 Both accelerators also passed scripts/profile_isolation.py with ten
@@ -1288,3 +1288,75 @@ restart, group stop and audit chain verification. Prefix lengths were
 also passed with the original 275 and 437 record v1 fixture prefixes
 after setup. The different counts include the v1 seeding and startup
 steps of the schema test.
+
+### Regression on the final guest images
+
+Both accelerators passed make regression, make stress (12000 ticks),
+domain-test, isolation-test, gateway-test, operations-test, m5-gui,
+m5-sync and mall-launch-test. M1 through M3 covered boot, isolation,
+faults, input, graphics, IPC, synchronization, negative tests and
+filesystem recovery. M4 covered sockets and network protocols, TLS,
+roles, expiry, audit, registry, replay, connection loss and launchers.
+M5 included both NICs, cross-interface refusal, 52-device legacy
+telemetry, exact camera pixels, protected target denial, forced doors,
+case resolution and reboot. Three authorized M5 workstations received
+the committed camera transition in 57 ms and 50 ms for four and six
+TCG guests. KVM measured 24 and 21 ms respectively. The complete
+simulator-to-cache times were 504, 351, 1039 and 985 ms. The M6
+extension measurements are recorded separately above.
+
+Multiple overlapping test groups caused substantial host I/O stalls.
+The original area fixture stopped in OVMF and separate gateway and
+launcher attempts logged VirtIO block timeout lba=0 type=4 before
+MallDB refused service. In one TCG graphical run, the Core logged
+a stale workstation and a door state change between review and
+confirmation. The command returned CONFLICT (11). The KVM lifecycle
+harness also received a nonzero launcher status after a Core close
+without retaining the error detail. The harness now prints launcher
+diagnostics on failure. A competing copy attempt was refused by the
+profile lock. These failed attempts do not count as passes.
+
+Rescheduled the overlapping suites in smaller batches with TMPDIR
+on local tmpfs for disposable QEMU disks. The guest VirtIO driver,
+MallFS transaction and replay checks, deadlines and assertions were
+left intact. The earlier successful full regression and mixed workload
+also exercised host disk backed copies. Retain the one-group-at-a-time
+recommendation for interactive use. The bounded failure paths remain
+necessary when the host cannot complete a synchronous flush.
+
+The report fixture passed under ASan and UBSan. make reproducible
+matched two independent fresh builds. The clean regression copies
+and working tree produced these same images.
+
+| Artifact | SHA-256 |
+|---|---|
+| mallos.elf | 8a8ca08a8403c26fa392eb3ffd1177fea0eab6fb1dd9726fc2637850052193ae |
+| initrd.tar | 0029992c23bb9e797ed6d330f9bcaf58f3b7edece7b582bc0de2b3e2d87341d0 |
+| server.img | a1db91e86119b7725ba10948eee16af54cb15e659d223c08f2dabeb144809954 |
+| workstation.img | 79fda25e9b098b03db502c571b044c0b6e42d8c48b8639f9af1e591540b0d408 |
+
+### Lifecycle and issued profiles on schema 2
+
+The graphical lifecycle tests passed at both sizes under TCG and KVM.
+The updated TCG screenshots show the extended console with 76 endpoints
+while one station is absent and after reauthentication. With five
+enrolled stations, the offline capture shows four online and one
+session. Core retained the peer's session and processed new faults.
+Tests also verified zero stations, a second restart, loss of the
+workstation link, reconnection, Core window closure, relaunch, explicit
+stop, disk prefix and removal of child PIDs, control sockets and
+temporary runtime directories.
+
+scripts/mall_profiles.py opened the five GTK roles on copies of each
+issued deployment. At four VMs it reused two stations after logout.
+The six-VM runs held all five sessions simultaneously. All four runs
+verified the exact new signal event in the permitted clients, excluded
+other roles, checked camera pixels through late, offline and restored
+states, and preserved the audit prefix.
+
+| Acceleration and guests | Reports | Frames | Rejected | Dropped input |
+|---|---:|---:|---:|---:|
+| TCG four | 10995 | 3415 | 0 | 0 |
+| TCG six | 10311 | 3200 | 0 | 0 |
+| KVM four | 9780 | 3032 | 0 | 0 |
+| KVM six | 10692 | 3321 | 0 | 0 |

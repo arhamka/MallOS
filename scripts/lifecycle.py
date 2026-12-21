@@ -120,7 +120,7 @@ class Deployment:
         assert (self.media/f"{i}.node").read_bytes()==bundle
 
     def check_exit(self):
-        assert self.proc.wait(timeout=35)==0
+        assert self.proc.wait(timeout=35)==0,self.output.read_text()[-1500:]
         assert all(not Path("/proc",pid).exists() for pid in self.pids.values())
         assert not self.serial[1].parent.exists()
         assert not any((self.media/name).exists() for name in (".stop",".field",".stations"))

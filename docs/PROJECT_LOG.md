@@ -661,3 +661,14 @@ stop). The test now checks the complete ordered outage on each of
 116–118 before the second challenge. Both launch sizes passed on
 TCG and KVM and retained the issued audit prefixes. The post-launcher
 GTK regression and issued-profile load tests follow.
+
+## Schema 2 profile verification after 0ae1339
+
+Both sizes passed independent closure and restart, zero active
+workstations, Core-only shutdown, stop commands, duplicate refusal,
+link recovery and audit verification on TCG and KVM. The extended
+issued-profile test verified five roles, scoped events, live camera
+pixels and zero input drops with 76 endpoints. Refreshed four lifecycle
+captures. Kept the observed host contention and retry evidence in
+TEST_REPORT.md and the operating limits. All M1–M5 regression targets
+passed across the recorded runs. The two clean rebuilds match.

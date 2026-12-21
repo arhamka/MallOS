@@ -20,7 +20,7 @@ DATABASE.md for the offline backup procedure.
    operational history at e03000c and native energy at 0d06e0b. Verified
    native lighting and PA at 8b88e4e and the
    directory and inventory forms at 5e9a22d. Verified reports at bcb1c30 and map layers. Verified role dashboards and administration. Verified diagnostics, mixed workload and reboot at d991cc2. Verified extended launcher controls.
-4. Finish post-launcher GTK, profile and regression checks, capture QEMU evidence
+4. Verified post-launcher lifecycle and load on both accelerators. Finish GTK and account reruns
    and complete security, load, recovery and regression checks before
    accepting any M6 milestone claim. No merge or M7 work.
 

@@ -13,6 +13,7 @@ from provision import issue
 from qemu import GTK
 from segment import prepare
 from simulator import Simulator
+from mall import facilities
 
 
 def window(node):
@@ -31,12 +32,12 @@ def run(root,source,n):
     disk=media/"1.raw"
     old=inspect(disk) if disk.exists() else b""
     accounts=(media/"accounts.txt").read_text().splitlines()
-    prepare(root)
+    prepare(root,rows=facilities())
     with LAN(root,180,f"profiles{n}-",media) as lan:
         server=lan.add("server.img")
         lan.until("Core listening")
         with Simulator(root,.25) as sim:
-            lan.until("device=115 event=20 health=1")
+            lan.until("device=139 event=20 health=1")
             lan.display=GTK
             nodes=[lan.add("workstation.img") for _ in range(n)]
             lan.until("MallShell secure",nodes)
@@ -110,7 +111,7 @@ def run(root,source,n):
                 assert drops and all(d=="0" for d in drops)
             counters=re.findall(r"Field reports=(\d+) rejected=(\d+) frames=(\d+)",server.log())
             reports,rejected,frames=map(int,counters[-1])
-            assert reports>52 and frames>24 and rejected==0
+            assert reports>76 and frames>24 and rejected==0
             assert "Gateway storage failure" not in server.log()
             print(f"PASS {n+1} guests, five GTK roles, 250 ms simulator interval, "
                   f"{reports} reports, {frames} frames, scoped signal event and no dropped input")
