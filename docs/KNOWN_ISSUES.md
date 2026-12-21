@@ -1,4 +1,4 @@
-# M6 operating limits
+# M7 operating limits
 
 - Only isolated, fictional devices are supported. Field v1 authenticates
   the simulator. There is no external Modbus adapter. PA sends one
@@ -6,8 +6,8 @@
   playback state without audio. There are no life-safety controls.
 - Power represents eight disjoint common areas. No tenant meter is
   installed. Gaps over two seconds and resets break integration.
-  The latest unflushed ten-second window can be lost. Longer reporting,
-  CSV and footage export are unavailable. See the retention limits below.
+  The latest unflushed ten-second window can be lost. Longer reporting and CSV
+  are unavailable. CCTV export retains only the latest private still. See the retention limits below.
 - Each lighting zone has one weekly rule. Time is UTC. Missed edges
   during downtime are skipped. An accepted manual override holds until
   resume or a rule edit. A timeout records uncertainty. Inspect telemetry

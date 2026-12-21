@@ -1631,6 +1631,6 @@ announce. Only administrators can change user and station access.
 
 Core is a dedicated service console at boot. The workstation role
 presents the user login. Live synthetic camera views are audited.
-There is no video recording or export facility. History is bounded
+M7 adds an audited export of a single synthetic still to the private Core disk. There is no video recording. History is bounded
 on this teaching system. The longer reporting and reliability targets
 are described in [operating limits](KNOWN_ISSUES.md).

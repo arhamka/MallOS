@@ -167,8 +167,9 @@ requires fresh telemetry before viewing or commanding the device.
 The policy survives restart. Changing a catalog identity or physical
 location remains an offline schema migration. No role can authorize
 an unregistered or protected target. Viewing is audited at the start
-of each camera subscription, including individual grid slots. The
-prototype does not implement recording or footage export.
+of each camera subscription, including individual grid slots. M7 adds
+[confirmed still export](DATABASE.md#m7-synthetic-still) for Administrator
+and Security only. It uses the same synthetic palette as preview.
 
 ## Workstation relaunch
 
@@ -233,4 +234,6 @@ but cannot query meters or lighting. Facilities can see ordinary door
 availability without receiving CCTV or door command history. No shop
 meters or conditional management stock grants are provisioned. A
 camera subscription start records the viewer, device, station and UTC.
-No recording, footage export or private report file is produced.
+Core reserves /data/frame.ppm. The kernel rejects reads, writes and
+unlink attempts by ordinary processes, even ones with CAP_FILES.
+Video recording and private report files remain unsupported.

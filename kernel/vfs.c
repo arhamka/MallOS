@@ -98,7 +98,7 @@ static long path_call(struct process *p, struct frame *f) {
         return INVALID;
     u64 flags = f->rsi;
     bool unlink = f->rax == UNLINK;
-    if ((same(path, "/data/core") || same(path, "/data/energy")) && (unlink || !(p->caps & CAP_SERVER)))
+    if ((same(path, "/data/core") || same(path, "/data/energy") || same(path, "/data/frame.ppm")) && (unlink || !(p->caps & CAP_SERVER)))
         return DENIED;
     if (!unlink && flags != 0 && flags != F_WRITE && flags != (F_CREATE | F_WRITE) &&
         flags != (F_DIRECTORY | F_CREATE | F_WRITE))

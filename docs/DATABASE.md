@@ -240,3 +240,16 @@ map and orthographic projection. Reject other bits and invalid lengths.
 The absence of a valid file selects defaults. Save is explicit in
 Settings. These choices apply across users of one workstation. No
 identity or session data is stored. Core database schema is unchanged.
+
+## M7 synthetic still
+
+The reserved Core path /data/frame.ppm stores one 24 × 16 RGB P6
+image, 1,165 bytes including the header. Saving replaces the previous
+image in one journalled write. No caller supplies a filename. Before
+writing, Core appends a VIEWED record with operation 46, actor,
+station, timestamp, camera and SHA-256 of the complete PPM at bytes
+48–79. This records authorization even if storage subsequently fails.
+Match the digest to the file when verifying an export. A grant alone
+does not prove that the write completed. There is no recording history.
+Protect the whole disk and backups as private. The record size, existing
+records and tick-based energy retention are unchanged.

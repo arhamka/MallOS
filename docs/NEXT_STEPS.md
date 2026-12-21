@@ -62,6 +62,7 @@ energy rollups and private export storage require their own design.
 
 
 
+
 ## Current task
 
-Extend object and role checks and close the audited camera export requirement. See the latest local checkpoint with `git log -1 --oneline`.
+Verify expanded picking on both accelerators then display scheduler queues and track allocations. See the latest local checkpoint with `git log -1 --oneline`.

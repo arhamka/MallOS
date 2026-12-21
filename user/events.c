@@ -34,7 +34,8 @@ struct body event_data(const struct entry *e) {
         b.target=e->target;
         b.value=0;
     }
-    const char *name = description(e->action);
+    const char *name = e->action==VIEWED && e->operation==EXPORT_FRAME ?
+        "Frame export authorized":description(e->action);
     if (e->action>=PRODUCT_ADD && e->action<=PRODUCT_ARCHIVE) {
         b.target=e->target;
         b.value=e->result;

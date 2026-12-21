@@ -152,6 +152,19 @@ static void operations_test(unsigned role,struct body q) {
         struct body b=exchange(QUERY,q,DATA_PAGE);
         CHECK(b.value==FRAME_BYTES && b.data[0]);
     }
+    struct body save=q;
+    save.op=EXPORT_FRAME;
+    if (role==ADMIN || role==SECURITY) {
+        save.after=read_device(q,10).version;
+        CHECK(exchange(COMMAND,save,ERROR_MSG).status==BAD_FRAME);
+        memcpy(save.name,"confirm",8);
+        CHECK(exchange(COMMAND,save,RESULT).op==EXPORT_FRAME);
+        save.target=11;
+        CHECK(exchange(COMMAND,save,ERROR_MSG).status==FORBIDDEN);
+    } else {
+        memcpy(save.name,"confirm",8);
+        CHECK(exchange(COMMAND,save,ERROR_MSG).status==FORBIDDEN);
+    }
     if (role==ADMIN) {
         struct state s=read_device(q,12);
         struct body change=mutation(q,s,SET_DEVICE);

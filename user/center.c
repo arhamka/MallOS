@@ -1,5 +1,6 @@
 #include "client.h"
 #include "ui.h"
+#include "preview.h"
 #include "db.h"
 #include "permissions.h"
 #include <string.h>
@@ -18,7 +19,7 @@ enum action_id { SIGNOUT=20, PREV, NEXT, LEVEL, REGION, FILTER, SEVERITY, MAGNIF
     CATEGORY, PLUS, MINUS, REPORT_TYPE, REPORT_ITEM, ITEM_ID=600,
     INPUT_ID=70, DAY_ID=80, PRESET_ID=90, FLOOR_ID=100, SELECT_ID=300, HISTORY_ID=500,
     TEAM_USERS=900, TEAM_NODES, TEAM_AUDIT, TEAM_BACK, TEAM_NEXT, TEAM_LAST,
-    TEAM_EDIT, TEAM_TOGGLE, TEAM_ROLE, TEAM_COMMIT, MEMBER_ID=1000 };
+    TEAM_EDIT, TEAM_TOGGLE, TEAM_ROLE, TEAM_COMMIT, SAVE_FRAME, MEMBER_ID=1000 };
 enum { ROWS=7, RED=0xff797c, ACTIVE=0x123840 };
 static const char *const titles[]={"Overview","Floor map","CCTV","Doors","Incidents","Shops","Energy","Lighting","PA zones","Inventory","Reports","Administration"};
 static const char *const roles[]={"","Administrator","Mall Manager","Security Operator","Facilities","Tenant"};
@@ -387,16 +388,13 @@ static void floor_map(void) {
 }
 static void image(int x,int y,int scale,unsigned slot) {
     const struct preview_tile *tile=mall.tiles+slot;
-    static const color ink[]={NAVY,0x075264,0x146675,0x239b9c,0x55b2ae,0x9adfc8,0x224374,
-        0x295397,0x3875ad,0x588ec2,0x89acd0,0x58427f,0x7966b1,0xa99ace,0xc6b7dc,TEXT};
     struct state *s=mall.devices+tile->desired;
     if (!tile->desired || tile->frame_id!=tile->desired || s->health!=FRESH || s->bits || client.stale) {
         label(x,y+30,"Synthetic feed unavailable",BODY,MUTED);
         return;
     }
     for (unsigned i=0;i<FRAME_BYTES*2;i++) {
-        unsigned v=tile->image[i/2];
-        fill((box){x+(int)(i%24)*scale,y+(int)(i/24)*scale,scale,scale},ink[i&1 ? v&15:v>>4]);
+        fill((box){x+(int)(i%24)*scale,y+(int)(i/24)*scale,scale,scale},preview_pixel(tile->image,i));
     }
 }
 static const struct state *row_state(unsigned key) {
@@ -497,7 +495,10 @@ static void details(unsigned key) {
         image(x,349,13,0);
         label(x,574,"SYNTHETIC",SMALL,CYAN);
         stamp(x+175,574,mall.tiles[0].frame_id==selected ? mall.tiles[0].stamp:s->reported);
-        button(x+176,611,190,"Enlarge",EXPAND,false,false);
+        button(x+170,611,96,"Enlarge",EXPAND,false,false);
+        if (rights(client.role,CCTV)&EXPORT)
+            button(x+274,611,104,"Export",SAVE_FRAME,true,mall.pending || client.stale ||
+                   s->health!=FRESH || s->bits || mall.tiles[0].frame_id!=selected);
         if (s->incident)
             button(x+318,349,68,"Cases",RELATED,false,false);
     } else {
@@ -674,7 +675,8 @@ void center_draw(void) {
         bool retail=confirm_op>=CREATE_PRODUCT && confirm_op<=ARCHIVE_PRODUCT;
         dialog((box){390,244,540,200},retail ? "Confirm inventory change":"Confirm simulated operation",
             retail ? fields[1].text:places[confirm_id].name);
-        label(406,324,confirm_op>=SET_LIGHT ? review:confirm_op==SET_DEVICE ?
+        label(406,324,confirm_op==EXPORT_FRAME ? "Replace Core frame.ppm with the latest image?" :
+              confirm_op>=SET_LIGHT ? review:confirm_op==SET_DEVICE ?
               (confirm_value ? "Suspend device reports?":"Resume device reports?") :
               confirm_op==ACK_FAULT ? "Acknowledge incident?" :
               confirm_op==CLOSE_FAULT ? "Resolve cleared incident?" :
@@ -720,6 +722,14 @@ static void activate(unsigned a) {
         reset_form();
         view.focus=view.hover=-1;
         mall.notice=NULL;
+        return;
+    }
+    if (a==SAVE_FRAME && screen==CAMERAS && selected && (rights(client.role,CCTV)&EXPORT)) {
+        confirm_op=EXPORT_FRAME;
+        confirm_id=selected;
+        confirm_version=mall.devices[selected].version;
+        confirm_value=0;
+        view.focus=view.hover=-1;
         return;
     }
     if (a>=TEAM_USERS) {
@@ -831,7 +841,7 @@ static void activate(unsigned a) {
         view.focus=view.hover=-1;
         break;
     case CONFIRM:
-        if (confirm_op>=SET_LIGHT) {
+        if (confirm_op>=SET_LIGHT && confirm_op!=EXPORT_FRAME) {
             send_change(proposal);
             reset_form();
             // Retain the applied draft while the command travels to the

@@ -4,6 +4,7 @@
 #include "events.h"
 #include "permissions.h"
 #include "console.h"
+#include "preview.h"
 #include <string.h>
 
 #define CLIENTS 12
@@ -132,6 +133,41 @@ static bool manage(struct client *c, struct body *b) {
             disconnect(other);
     }
     return reply(c,RESULT,(struct body){.op=b->op,.target=b->target});
+}
+// The only export destination is a bounded Core-private MallFS file.
+// Commit the grant and exact pixel digest before the journalled replacement.
+static bool export_frame(struct client *c,const struct body *q) {
+    unsigned user=c->session.user,id=q->target;
+    if (!(rights(users[user].role,CCTV)&EXPORT) || !id || id>place_count ||
+        places[id].kind!=CAMERA || c->watching[0]!=id)
+        return denied(c,FORBIDDEN);
+    if (q->value || q->status || q->timestamp || memcmp(q->name,(char[32]){"confirm"},32) ||
+        memcmp(q->secret,(char[64]){0},64)) return denied(c,BAD_FRAME);
+    if (!sealed || gateway_fault || devices[id].version!=q->after)
+        return reject(c,CONFLICT);
+    const uint8_t *pixels=frame_bytes(id);
+    if (!pixels) return reject(c,UNAVAILABLE);
+    static const char header[]="P6\n24 16\n255\n";
+    uint8_t file[sizeof(header)-1+6*FRAME_BYTES];
+    memcpy(file,header,sizeof(header)-1);
+    for (unsigned i=0;i<2*FRAME_BYTES;i++) {
+        unsigned rgb=preview_pixel(pixels,i);
+        uint8_t *dst=file+sizeof(header)-1+3*i;
+        dst[0]=rgb>>16;
+        dst[1]=rgb>>8;
+        dst[2]=rgb;
+    }
+    struct record r={.action=VIEWED,.operation=EXPORT_FRAME,.actor=user,.station=c->node,.target=id};
+    digest(file,sizeof(file),r.data.raw);
+    if (!commit(&r)) return reject(c,UNAVAILABLE);
+    long fd=open_file("/data/frame.ppm",F_CREATE|F_WRITE);
+    if (fd<0) return reject(c,UNAVAILABLE);
+    struct info meta;
+    bool ok=!stat_file(fd,&meta) && (!meta.size || meta.size==sizeof(file)) &&
+            write_file(fd,file,sizeof(file))==sizeof(file);
+    if (close_file(fd) || !ok) return reject(c,UNAVAILABLE);
+    print("Core exported camera=%u audit=%u",id,(unsigned)r.seq);
+    return reply(c,RESULT,(struct body){.op=EXPORT_FRAME,.target=id,.after=r.seq});
 }
 static bool visible_place(unsigned role,unsigned id) {
     unsigned kind=places[id].kind;
@@ -289,6 +325,7 @@ static bool handle(struct client *c, struct message *m) {
     }
     case COMMAND:
         s->active = now();
+        if (b->op==EXPORT_FRAME) return export_frame(c,b);
         if (b->op>=CREATE_PRODUCT && b->op<=ARCHIVE_PRODUCT) {
             unsigned id=0,rc=change_stock(b,s->user,c->node,&id);
             return rc ? denied(c,rc) : reply(c,RESULT,(struct body){.op=b->op,.target=id,.after=sequence});

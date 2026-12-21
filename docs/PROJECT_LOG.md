@@ -762,3 +762,7 @@ After 34f01b7 TCG and KVM passed orbit, persistence, regression, twin and shell 
 ### Fit operational views to larger guest framebuffers and verify 1080p picks
 
 After 71fc661, verified the larger workspace under TCG and KVM, plus KVM pointer regression. The initial KVM timeout and two successful repeats are recorded in TEST_REPORT.md. Next Extend object and role checks and close the audited camera export requirement.
+
+### Audit and export confirmed synthetic camera stills on Core
+
+After 16acc1e the FR-07 export and subscription checks passed on KVM and TCG with reboot verification. M6 role grants are unchanged. Additional twin test coordinates remain under review. Next Verify expanded picking on both accelerators then display scheduler queues and track allocations.

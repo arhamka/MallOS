@@ -487,7 +487,7 @@ static bool process(struct message *m) {
         mall.pending=false;
         registry_due=0;
         if (type==ERROR_MSG) print("MallShell command rejected code=%u",b->status);
-        mall.notice=type==RESULT ? "Accepted by Core" :
+        mall.notice=type==RESULT ? (b->op==EXPORT_FRAME ? "Saved on Core as frame.ppm":"Accepted by Core") :
             b->status==FORBIDDEN ? "Access denied" : b->status==UNAVAILABLE ?
             "Unavailable" : "State changed. Review and retry.";
         dirty=changed=true;

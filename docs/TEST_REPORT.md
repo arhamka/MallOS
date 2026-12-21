@@ -1567,3 +1567,14 @@ return and logout. A first KVM run exceeded 145 s before TLS under
 high host I/O pressure. The unmodified test passed both in tmpfs and
 on ordinary disposable disk images once pressure eased. KVM pointer-test
 also passed at the default resolution with fullscreen and PS/2 fallback.
+
+### FR-07 camera audit
+
+KVM and TCG passed make operations-test and make m5-gui. Four
+subscription starts still produce four WATCH audits. Two additional
+grants for slot zero came from Security and Administrator. MallFS
+metadata, the data block checksum, record chain, camera, user, station,
+SHA-256 digest and all 384 pixels were checked independently. All three
+other roles were denied. Missing confirmation and targeting a door
+failed. GTK exercised cancel and confirmed export, then Core replayed
+the augmented chain and the incident resolution.

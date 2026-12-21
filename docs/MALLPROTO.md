@@ -251,3 +251,14 @@ assignments, enablement, presence or lock status and timestamps.
 Verifier material and enrollment keys never enter these pages. Only an
 administrator session can read them. Writes continue through SET_ACCOUNT
 and SET_ENROLLMENT with fresh administrator password verification.
+
+## M7 synthetic frame export
+
+COMMAND 46 uses target camera ID, after equal to the current state
+version and a zero-padded confirm in name. All remaining non-session
+fields are zero. Core checks EXPORT on CCTV and the current slot 0
+subscription. A stale version conflicts. No frame is written for a
+lost signal or a gateway failure. The latest available frame may differ
+from the one on screen when the request began. RESULT is sent only
+after a successful MallFS write and close. The existing WATCH operation
+23 still audits each new tile selection separately.
