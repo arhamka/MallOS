@@ -18,7 +18,7 @@ counting a suite. Keep the graphical workload on its own desktop.
 Typography, icon, surface, boot, login, shell and initial operational
 view passes are recorded in PROJECT_LOG.md. Full visual acceptance,
 final performance review and broader role checks remain. Both accelerators passed the initial 3D, profile preference and orbit tests. Follow
-with graphical review, specification gaps, concept verification,
+with the final review of the concept matrix,
 boot-selectable scheduler comparison, resource stress, failure tests,
 security review, both regression suites and continuous six-guest soak.
 Rebuild independently and package only after those pass. Capture final
@@ -55,15 +55,6 @@ capacity alerts, offline key rotation and load limits. Longer
 energy rollups and private export storage require their own design.
 
 
-
-
-
-
-
-
-
-
-
 ## Current task
 
-Finish motion and usability checks then run native scheduler comparisons. See the latest local checkpoint with `git log -1 --oneline`.
+Compare isolated FCFS and round robin boots with production MLFQ. See the latest local checkpoint with `git log -1 --oneline`.

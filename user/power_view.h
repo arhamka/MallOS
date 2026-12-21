@@ -52,6 +52,7 @@ static void chart(const struct trend *t,int x,int y,int width,int h) {
         if (at<start || at>end) continue;
         int px=start==end ? x+width/2:x+5+(at-start)*(width-10)/(end-start);
         int py=y+h-(uint64_t)t->values[i]*h/scale;
+        if (px>x+width*(int)ease(chart_start,frame_time,SLIDE_TICKS)/256) continue;
         int size=t->points<30 ? 8:2;
         if (bars) rounded((box){px-size/2,py,size,y+h-py+1},4,CYAN,TEAL,TEAL,256);
         else {

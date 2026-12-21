@@ -46,6 +46,19 @@ static void topbar(void) {
     label(615,25,number(buf,"WS-0",client.node),SMALL,MUTED);
     stamp(687,25,mall.server_time);
     glyph_button(810,16,I_BELL,ALERTS);
+    unsigned alerts=0;
+    if (permitted(CASES))
+        for (unsigned i=1;i<=place_count;i++)
+            alerts+=mall.devices[i].stage==RAISED || mall.devices[i].stage==ASSIGNED;
+    if (alerts>prior_alerts && !quiet) {
+        alert_start=frame_time;
+        moving=true;
+    }
+    prior_alerts=alerts;
+    if (alerts) {
+        int radius=5+(quiet ? 0:(256-ease(alert_start,frame_time,SLIDE_TICKS))/48);
+        rounded((box){841-radius,21-radius,2*radius,2*radius},radius,WARN,WARN,INK,256);
+    }
     glyph_button(860,16,I_SETTINGS,OPTIONS);
     bool hot=clickable((box){910,10,199,52},OPTIONS,false);
     icon(I_USER,920,24,hot ? CYAN:MUTED);
@@ -73,7 +86,9 @@ static void drawer_view(void) {
         }
         button(x+26,489,382,"Save workstation preferences",SAVE_PREFS,true,false);
         label(x+26,542,saved ? saved:"MallOS M7    /    x86-64    /    UEFI",BODY,CYAN);
-        label(x+26,579,"Isolated simulation",BODY,MUTED);
+        bool hot=clickable((box){x+22,567,392,42},QUIET,false);
+        label(x+26,578,"Quiet notification badge",BODY,hot ? CYAN:TEXT);
+        toggle(x+358,574,quiet,hot);
         label(x+26,614,client.status,BODY,TEXT);
     } else {
         unsigned n=0;

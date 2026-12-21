@@ -5,8 +5,11 @@
 #include "permissions.h"
 #include <string.h>
 
-enum { RAIL=1200, OPTIONS, ALERTS, CLOSE_DRAWER, MOTION, QUALITY, START3, ORTHO_PREF, SAVE_PREFS, CASE_LINK=1300 };
+enum { RAIL=1200, OPTIONS, ALERTS, CLOSE_DRAWER, MOTION, QUALITY, START3, ORTHO_PREF, QUIET, SAVE_PREFS, CASE_LINK=1300 };
 static bool compact,moving;
+static long hover_start=-500,chart_start=-500,dialog_start=-500,alert_start=-500;
+static bool dialog_open;
+static unsigned prior_alerts;
 #include "preferences.h"
 static unsigned drawer;
 static long rail_start=-500,drawer_start=-500,page_start=-500,frame_time,next_paint;
@@ -87,7 +90,8 @@ static void button(int x,int y,int w,const char *text,unsigned action,bool activ
     box b={x,y,w,38};
     bool hot=clickable(b,action,disabled);
     bool pressed=hot && view.pressed==view.count-1;
-    color base=pressed ? TEAL:active ? ACTIVE:hot ? GLASS:CARD;
+    unsigned heat=hot ? ease(hover_start,frame_time,FAST_TICKS):0;
+    color base=pressed ? TEAL:active ? ACTIVE:blend(CARD,GLASS,heat);
     rounded(b,RADIUS,blend(base,TEXT,hot ? 16:6),base,hot ? CYAN:active ? TEAL:EDGE,256);
     label(x+(w-measure(text,SMALL))/2,y+9,text,SMALL,disabled ? OFF:pressed ? NAVY:active ? CYAN:TEXT);
 }
@@ -143,7 +147,7 @@ static void route(unsigned page,unsigned id) {
     history_device=span=0;
     item_focus=stock_filter=move_offset=0;
     drawer=0;
-    page_start=now();
+    chart_start=page_start=now();
     screen=page;
     selected=id;
     level=page==MAP ? (id ? places[id].floor:next_kind(0,FLOOR,0)):0;
@@ -162,7 +166,9 @@ void center_reset(void) {
     static bool loaded;
     if (!loaded) { load_preferences(); loaded=true; }
     crypto_wipe(controls,sizeof(controls));
-    confirm_op=held=view.count=view.buttons=0;
+    confirm_op=held=view.count=view.buttons=prior_alerts=0;
+    dialog_open=false;
+    hover_start=dialog_start=alert_start=-500;
     route(HOME,0);
 }
 static void summary(int x,int y,const char *key,unsigned v,const char *suffix,unsigned page) {
@@ -635,7 +641,15 @@ bool center_tick(long t) {
 void center_draw(void) {
     frame_time=now();
     next_paint=frame_time+16;
-    moving=ease(page_start,frame_time,FAST_TICKS)<256 ||
+    if (!!confirm_op!=dialog_open) {
+        dialog_open=!!confirm_op;
+        dialog_start=frame_time;
+    }
+    moving=ease(hover_start,frame_time,FAST_TICKS)<256 ||
+           ease(dialog_start,frame_time,FAST_TICKS)<256 ||
+           ease(alert_start,frame_time,SLIDE_TICKS)<256 ||
+           (screen==POWER && ease(chart_start,frame_time,SLIDE_TICKS)<256) ||
+           ease(page_start,frame_time,FAST_TICKS)<256 ||
            ease(rail_start,frame_time,SLIDE_TICKS)<256 || ease(drawer_start,frame_time,FAST_TICKS)<256;
     view.count=0;
     fill((box){0,0,1280,720},NAVY);
@@ -649,8 +663,13 @@ void center_draw(void) {
     }
     if (client.stale || mall.notice)
         caption(twin ? 770:672,102,twin ? 460:380,client.stale ? "Cached data   /   Commands disabled":mall.notice,SMALL,WARN);
-    if (!mall.ready)
+    if (!mall.ready) {
         label(232,176,"Loading mall records...",BODY,MUTED);
+        rounded((box){232,218,200,4},2,EDGE,EDGE,EDGE,256);
+        int x=reduced_motion ? 0:frame_time%160;
+        rounded((box){232+x,218,40,4},2,CYAN,CYAN,CYAN,256);
+        moving|=!reduced_motion;
+    }
     else if (screen==HOME && mall.extended) dashboard();
     else if (screen==HOME) overview();
     else if (screen==PEOPLE) admin_view();
@@ -671,8 +690,15 @@ void center_draw(void) {
     } else
         listing();
     if (drawer) drawer_view();
+    unsigned progress=ease(dialog_start,frame_time,FAST_TICKS);
+    if (!confirm_op && progress<256)
+        rounded((box){390,244,540,200},SHEET_RADIUS,CARD,CARD,EDGE,160*(256-progress)/256);
     if (confirm_op) {
         bool retail=confirm_op>=CREATE_PRODUCT && confirm_op<=ARCHIVE_PRODUCT;
+        if (progress<256) {
+            int d=6+(256-progress)/16;
+            rounded((box){390-d,244-d,540+2*d,200+2*d},24,INK,INK,TEAL,(256-progress)/2);
+        }
         dialog((box){390,244,540,200},retail ? "Confirm inventory change":"Confirm simulated operation",
             retail ? fields[1].text:places[confirm_id].name);
         label(406,324,confirm_op==EXPORT_FRAME ? "Replace Core frame.ppm with the latest image?" :
@@ -697,6 +723,7 @@ static void activate(unsigned a) {
         if (a==ORTHO_PREF) prefer_ortho=!prefer_ortho;
         if (a==SAVE_PREFS) save_preferences();
         if (a==RAIL) { compact=!compact; rail_start=now(); }
+        if (a==QUIET) quiet=!quiet;
         if (a==MOTION) reduced_motion=!reduced_motion;
         if (a==CLOSE_DRAWER) drawer=0;
         if (a==OPTIONS || a==ALERTS) {
@@ -780,8 +807,8 @@ static void activate(unsigned a) {
         return;
     }
     switch (a) {
-    case RANGE: offset=0; span=(span+1)%3; break;
-    case STYLE: bars=!bars; break;
+    case RANGE: chart_start=now(); offset=0; span=(span+1)%3; break;
+    case STYLE: chart_start=now(); bars=!bars; break;
     case SIGNOUT: sign_out(); break;
     case GRID: grid=!grid; offset=0; break;
     case PREV: member=0; offset-=grid ? TILES:ROWS; selected=0; break;
@@ -889,6 +916,7 @@ bool center_event(struct event e) {
     int old=view.hover;
     unsigned buttons=view.buttons;
     int i=dispatch(&view,e);
+    if (old!=view.hover) hover_start=now();
     if (e.type==POINTER && !(buttons&1) && (e.buttons&1))
         held=view.pressed>=0 ? actions[view.pressed]+1:0;
     if (e.type==POINTER && (e.buttons&1) && held==SLIDER+1)

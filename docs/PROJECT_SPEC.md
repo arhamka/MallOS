@@ -1634,3 +1634,19 @@ presents the user login. Live synthetic camera views are audited.
 M7 adds an audited export of a single synthetic still to the private Core disk. There is no video recording. History is bounded
 on this teaching system. The longer reporting and reliability targets
 are described in [operating limits](KNOWN_ISSUES.md).
+
+## M7 scope audit
+
+FR-01 through FR-24 use the M6 functional mapping in M6_REPORT.md,
+supplemented by the M7 display, twin, FR-07 still export and FR-23
+queue counts. Server images boot to a local aggregate service console.
+Only workstation images boot to a user sign-in screen. A disk image
+meets section 20.1. No ISO is necessary.
+
+FR-13 is a Should. The ten-second ring covers about an hour. A UTC
+day or month could span missing samples, shutdowns and overwritten
+buckets. Persisting complete rollups needs additional replay and
+retention design. The workstation therefore shows the sampled span
+and marks gaps. CSV files would require an account-private storage
+boundary on shared workstations. Keep reports on screen. Modbus and
+sound playback remain outside this isolated simulation.

@@ -96,3 +96,23 @@ sampling. A reverse traversal protects source pixels. Input uses the
 inverse transform and the cursor stays in physical coordinates. The
 aspect fit preserves control sizes relative to the screen, with some
 loss of sharpness at fractional scale. It does not add working area.
+
+## Workstation interaction
+
+The upper bar shows the authenticated role, node, UTC sample and
+connection state. Open the bell for cases or recent activity and the
+gear for station preferences. Use Tab or arrows, Enter or Space and
+Escape. Save explicitly to apply the six local bits across logins.
+These bits control sidebar width, reduced motion, geometry detail,
+initial map mode, initial projection and quiet badge. None changes
+permissions, event scope or alarms. Quiet mode keeps the amber indicator
+and suppresses its size pulse.
+
+The shell checks elapsed time without sleeping inside a transition.
+Hover blends, rail width, page indicator, drawer slide, confirmation
+edge and dismissal, chart reveal and the new-incident badge settle
+independently. Labels and commands reflect the current model throughout.
+The loading stripe repeats while waiting for a plan. Reducing motion
+displays the final states immediately. An explicitly requested orbit
+still runs and can be stopped. The screen uses cycling selectors for
+filters and paged tables for long results.
