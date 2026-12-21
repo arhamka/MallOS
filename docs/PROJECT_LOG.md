@@ -672,3 +672,20 @@ pixels and zero input drops with 76 endpoints. Refreshed four lifecycle
 captures. Kept the observed host contention and retry evidence in
 TEST_REPORT.md and the operating limits. All M1–M5 regression targets
 passed across the recorded runs. The two clean rebuilds match.
+
+## M6 acceptance on 21 December 2026
+
+The final guest code d991cc2, launcher 0ae1339 and profile checks
+dbe9a21 passed the recorded gates on TCG and KVM. Both accelerators
+passed the graphical lifecycle and ten-guest deployment isolation tests,
+service suites, six native scenes, extended synchronization and mixed
+operation with persistent recovery. The extended field group contains
+76 devices. Retested account publication, network-only GTK launches,
+windowed and fullscreen pointer accuracy and PS/2 capture.
+
+The final [acceptance report](M6_REPORT.md) links the MVD, FR and OS
+concept checks, scenarios A–L, resource measurements, 42 framebuffer
+captures and operating limits. See TEST_REPORT.md for the individual
+runs, failures and completed reruns. No open critical defect was
+observed in the tested profiles. Keep deployment data offline during
+copy tests. No merge or M7 work. See NEXT_STEPS.md for the boundary.

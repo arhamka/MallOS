@@ -340,3 +340,17 @@ mall modules. Keep the device segment isolated. Only fictional devices
 are eligible. Exclude every life-safety function. Follow the proposal
 permission matrix and require Core-enforced tenant isolation. Preserve
 session recovery notes in docs/NEXT_STEPS.md. No merge or M7 work.
+
+## 25. M6 milestone boundary
+
+Preserve feature/complete-mall-operations from 0faaa9e, the independent
+launcher at 24c664c, the guest implementation at d991cc2 and the
+schema 2 launcher at 0ae1339. Use docs/M6_REPORT.md for the acceptance
+matrix and ENVIRONMENT.md for TCG and KVM verification. Test only on
+disposable images or snapshot copies of stopped profiles. Back up each
+complete deployment before schema migration. Preserve Core authorization,
+private per-unit inventory, audit history, independent workstation
+restart and the simulator-only network. Real equipment and life-safety
+controls remain excluded. Do not merge or start M7 without explicit
+authorization. Keep the one-hour soak and formal scheduler comparison
+for final project testing.

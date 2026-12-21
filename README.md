@@ -1,9 +1,10 @@
 # MallOS
 
-MallOS is a bootable x86-64 teaching OS. **M5** runs the fictional
+MallOS is a bootable x86-64 teaching OS. **M6** runs the fictional
 Tideway Arcade in QEMU. Core and MallShell are Ring 3 applications.
-A separate Python simulator supplies 24 synthetic cameras and 28
-ordinary staff doors over a restricted second VirtIO network.
+A separate Python simulator supplies 24 synthetic cameras, 28 ordinary
+staff doors and eight groups of power, lighting and announcement devices
+over a restricted second VirtIO network.
 Only isolated simulation is supported.
 
 [Command Center](docs/evidence/m5/overview.png) ·
@@ -12,13 +13,24 @@ Only isolated simulation is supported.
 [Door](docs/evidence/m5/locked.png) ·
 [Incident](docs/evidence/m5/incident.png)
 
-## Start M5
+[M6 demonstration and acceptance report](docs/M6_REPORT.md) ·
+[Dashboard](docs/evidence/m6/m6-dashboard-admin.png) ·
+[Energy](docs/evidence/m6/m6-history.png) ·
+[Lighting](docs/evidence/m6/m6-schedule.png) ·
+[Announcements](docs/evidence/m6/m6-announcement.png) ·
+[Stock](docs/evidence/m6/m6-low-stock.png) ·
+[Reports](docs/evidence/m6/m6-operations.png)
+
+## Start M6
 
 Install the [build and test dependencies](ENVIRONMENT.md) and run
 `make -j8`. Reuse issued profiles. On a new checkout only, run
 `make provision` or `make provision-five` once for a new group.
-The first M5 launch appends the catalog to that group's MallDB.
-Keep a backup before migration if you need to run the old M4 binary.
+**Back up each stopped profile before first use.** Follow the
+[upgrade procedure](docs/DATABASE.md#m6-backup-and-migration-procedure).
+The first mall launch seals schema 2 and appends directory and example
+stock records to the existing audit chain. Older binaries cannot read
+the upgraded database.
 
 | Group | Start in a graphical terminal | Stop from a second terminal |
 |---|---|---|
@@ -63,9 +75,30 @@ For six VMs add `MALL_DIR=private-five` to each simulator control.
 See [all controls](docs/NETWORK.md#running-tideway-arcade),
 [role boundaries](docs/SECURITY.md#m5-authorization),
 [protocol](docs/MALLPROTO.md#m5-operations) and
-[test evidence](docs/TEST_REPORT.md). Energy, lighting, PA, inventory
-and reporting are unavailable. The original `make network` and
+[test evidence](docs/TEST_REPORT.md). The original `make network` and
 `make network-five` commands retain the M4 workflow without simulators.
+
+### Exercise the extended modules
+
+1. On Facilities, open Energy and let several ten-second samples arrive.
+   Select a floor and zone. Use `make energy-peak`, wait for the alert
+   and use `make energy-normal`. Acknowledge and close the recovered
+   incident from an authorized management station.
+2. Select Lighting, review a level and confirm it. Check the result
+   from Manager. Set an enabled UTC schedule. Manual overrides hold
+   until resumed or the rule is edited.
+3. In PA zones, use Security, Manager or Administrator to preview and
+   confirm a fictional template. Watch the simulated progress and end
+   state. There is no audio output.
+4. On Tenant, open Inventory, edit a product, remove enough stock to
+   reach its threshold and then replenish it. Check Movements and the
+   private reports. Changes on a demonstration disk persist.
+5. Open Reports on Manager and filter recent operations. Open
+   Administration on Administrator to inspect stations and audit rows.
+
+See [facility controls](docs/NETWORK.md#m6-simulator-controls) for
+endpoint failures and recovery. See [verification](ENVIRONMENT.md#m6-verification)
+for disposable tests that include both deployment sizes.
 
 ## M4 reference
 

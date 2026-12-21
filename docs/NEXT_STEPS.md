@@ -1,60 +1,39 @@
 # M6 handoff
 
-Work only on feature/complete-mall-operations from 0faaa9e. M5 was
-already on main. Keep both private profiles stopped during copy tests.
-Use the commands in ENVIRONMENT.md with the local Xvfb environment
-where needed. See PROJECT_LOG.md for the GTK reproduction and
-DATABASE.md for the offline backup procedure.
+Keep `feature/complete-mall-operations` separate from main. Both
+main and v0.5.0-m5 already pointed to 0faaa9e at entry. The
+[lifecycle correction](NETWORK.md#independent-workstations) is
+24c664c. The final guest implementation is d991cc2. Schema 2 launcher
+controls are at 0ae1339 and the issued profile checks at dbe9a21.
+The [M6 report](M6_REPORT.md) maps the other checkpoints and evidence.
 
-1. Verified the issued profiles with existing open incidents. Tested both
-   zero and nonzero incident prefixes. Never change an issued disk to
-   obtain a clean test fixture.
-2. Verified independent workstation lifecycle, including GTK closure, restart, duplicate
-   rejection, unaffected peers, Core-only group shutdown, network loss
-   and recovery at both sizes under TCG and KVM. See TEST_REPORT.md.
-3. Verified catalog migration at 0e6c050 after 24c664c. Verified the gateway,
-   energy acquisition and history at 374736b. Verified service commands,
-   UTC schedules and simulated PA at ae94157. Verified shop directory
-   service at 56f20b6. Verified
-   atomic private inventory, scoped protocol and events at cc5f6f6. Verified
-   operational history at e03000c and native energy at 0d06e0b. Verified
-   native lighting and PA at 8b88e4e and the
-   directory and inventory forms at 5e9a22d. Verified reports at bcb1c30 and map layers. Verified role dashboards and administration. Verified diagnostics, mixed workload and reboot at d991cc2. Verified extended launcher controls.
-4. Verified post-launcher lifecycle and load on both accelerators. Finish GTK and account reruns
-   and complete security, load, recovery and regression checks before
-   accepting any M6 milestone claim. No merge or M7 work.
+## Reproduce the current work
 
-# Historical M5 handoff
+1. Use the [M6 test commands](../ENVIRONMENT.md#m6-verification)
+   and [test record](TEST_REPORT.md). Stop both interactive groups
+   during snapshot tests. Use disposable images. Keep private,
+   private-five, .demo-accounts and local handouts outside Git.
+2. Before first launch of either existing profile, make a verified
+   offline backup. Follow [the database procedure](DATABASE.md#m6-backup-and-migration-procedure).
+   Keep each profile's keys, node IDs, volumes and audit prefix together.
+3. Run the [demonstration](../README.md#start-m6) on a separate copy.
+   The first mall launch seals the extended plan. Reopening a station
+   uses its current identity. Do not provision again. See the
+   [account procedure](NETWORK.md#development-passwords) for changes.
+4. Review [operating limits](KNOWN_ISSUES.md) and use the GTK controls
+   to check cursor alignment and fullscreen scaling on the intended
+   desktop. These runs used dedicated Xvfb displays.
 
-The active branch is feature/mall-operations. Its base is the verified
-M4 checkpoint c26ff53, also the tip of main and feature/network-authentication
-at M5 entry. Keep this feature branch separate. No merge or M6 work
-is authorized. Preserve M1 through M4 and the verified M5 guest code
-at ee7984a. The synchronization reader correction is at 2b6e30e.
+## Milestone boundary
 
-## Reproduce the demonstration
+No merge and no M7 work without explicit authorization. When M7 is
+authorized, start with a one-hour instrumented six-VM soak on a
+disposable copy. Compare pre/post audit, queue, memory and guest
+scheduler counters. Keep the formal scheduler comparison, final
+performance evaluation, security review, hardening, fault injection,
+packaging, academic report, presentation and recorded demonstration
+for that milestone. Maintain the simulation-only boundary.
 
-1. Follow [the M5 verification sequence](../ENVIRONMENT.md#m5-verification)
-   after changes. Use disposable volumes and copies of issued profiles.
-   Keep private, private-five and .demo-accounts out of version control.
-2. To demonstrate on a provisioned group follow the
-   [operator guide](../README.md#start-m5). Keep a pre-M5 backup for
-   compatibility with old binaries. The first launch seals the layout.
-   Existing account updates still use the [authenticated procedure](NETWORK.md#development-passwords).
-3. Review the [runtime evidence](TEST_REPORT.md#m5-verification-on-ee7984a)
-   and [operating limits](KNOWN_ISSUES.md#m5-operating-limits).
-   On another desktop, recheck native scaling and the cursor at the
-   screen edges before claiming the same pointer precision.
-
-## Deferred work
-
-When M6 is authorized, start with a versioned meter record linked to
-an existing zone, a read-only simulator adapter, scoped measurements
-and a retention test on a disposable copy of an M5 database.
-Energy history and alerts, lighting, PA, tenant inventory and reports
-are future modules. Keep life-safety infrastructure and real equipment
-outside the simulation. Plan offline key rotation, archival, capacity
-alerts and load tests before expanding beyond five workstations.
-
-The one-hour continuous multi-VM reliability soak, scheduler comparison
-and final performance measurements remain part of final project testing.
+Before any expansion beyond five workstations, revisit archival,
+capacity alerts, offline key rotation and load limits. Longer
+energy rollups and private export storage require their own design.

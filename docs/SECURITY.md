@@ -205,3 +205,32 @@ scripts/inventory_test.py creates an extra tenant for Unit 2 only on
 fresh test media by repurposing the disabled sixth fixture before first
 boot. It never loads either issued deployment. The normal user handouts
 and the five interactive accounts are unchanged.
+
+## Effective M6 role matrix
+
+Core authorizes each operation against the active account. A disabled
+account or revoked workstation loses its session. UI visibility is a
+second layer. The offline enrollment issuer remains the only source of
+station credentials. An administrator can change existing access after
+re-entering their password. System counters are local to Core.
+
+| Scope | Administrator | Manager | Security | Facilities | Tenant |
+|---|---|---|---|---|---|
+| Cameras | View | View | View | — | — |
+| Ordinary doors | Command | View | Command | View | — |
+| Energy | View | View | — | View | — |
+| Lighting and UTC rules | Command | View | — | Command | — |
+| Simulated PA | Command | Command | Command | View | — |
+| Shop directory | Edit | Edit | View | View | Public and own contact |
+| Inventory, stock alerts and movements | — | — | — | — | Own unit |
+| Incident handling | Manage | Manage | Authorized security cases | View facility cases | — |
+| Reports | Operations | Operations | Security | Facilities | Own unit |
+| Accounts, enrollment and audit | Manage | Aggregate presence only | — | — | — |
+
+The public map contains shop and location information. Detailed state,
+events and reports have distinct scope checks. Security can inspect PA
+but cannot query meters or lighting. Facilities can see ordinary door
+availability without receiving CCTV or door command history. No shop
+meters or conditional management stock grants are provisioned. A
+camera subscription start records the viewer, device, station and UTC.
+No recording, footage export or private report file is produced.

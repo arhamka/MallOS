@@ -1360,3 +1360,60 @@ states, and preserved the audit prefix.
 | TCG six | 10311 | 3200 | 0 | 0 |
 | KVM four | 9780 | 3032 | 0 | 0 |
 | KVM six | 10692 | 3321 | 0 | 0 |
+
+### Final input, account and group checks
+
+The final TCG and KVM runs passed scripts/pointer.py in windowed
+1280×720 and fullscreen 1600×900 modes. The tests check cursor tip,
+corners, edges, text replacement, password masking, activation,
+login and native navigation. The fallback PS/2 capture moved by
+(+40,+10). scripts/launchtest.py --gtk exercised the six-window
+network-only profile, five simultaneous distinct roles and stop-five.
+scripts/accounttest.py with the local private input passed interrupted
+publication, salt uniqueness, idempotence, lock refusal, existing
+identity and prefix checks. Four- and six-VM graphical account checks
+each matched five denied and five successful sign-ins to the audit
+records. A combined KVM run ended with SIGTERM during account testing.
+Verified no surviving test guests, removed its disposable keys and
+reran the account suite successfully on its own.
+
+On schema 2, scripts/profile_isolation.py passed with ACCEL=tcg and
+then ACCEL=kvm. Each run held ten QEMU processes. Stopping the
+four-VM group left the six-VM child set unchanged. The surviving
+simulator's new door incident was committed and both groups cleaned
+up. Thirty make dry-run control mappings also matched the typed
+simulator parser for the first and last area in the selected profile.
+
+### Native screens on the final images
+
+All six scripts/m6_gui.py scenes passed again on the final TCG and
+KVM images. These cover energy, controls, inventory, reports, layers
+and dashboards. The M6 report links 42 actual 1280×720 guest
+captures, including the refreshed TCG screens. Each capture's PNG
+chunk CRC and all report links were checked locally.
+
+The final scripts/mall_sync.py --extended runs delivered a new
+camera event, verified scope, interrupted an authenticated station,
+committed a door incident, restored the link and checked missed
+event replay after a fresh sign-in. Times are single host-clock
+observations and include the slowest of three authorized clients.
+
+| Profile | Core publication to caches | Fault injection to caches |
+|---|---:|---:|
+| TCG four | 186 ms | 728 ms |
+| TCG six | 64 ms | 878 ms |
+| KVM four | 26 ms | 520 ms |
+| KVM six | 114 ms | 950 ms |
+
+### Direct service checks on the final images
+
+Both accelerator runs passed the area, energy, control, directory,
+inventory and activity service suites. One combined TCG command was
+terminated by SIGTERM during directory replay. Verified the child had
+exited, cleaned the disposable test directory and repeated directory,
+inventory and activity on separate fresh volumes. The rerun passed,
+including the two-unit isolation, concurrent update, capacity,
+audit redaction, strict pagination and reboot cases. Earlier cases
+and expected values are recorded in the subsystem sections above.
+After the last suite there were no QEMU, private Xvfb or Openbox
+test processes or temporary gateway keys left on the test host.

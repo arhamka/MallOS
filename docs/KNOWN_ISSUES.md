@@ -1,4 +1,31 @@
-# M5 operating limits
+# M6 operating limits
+
+- Only isolated, fictional devices are supported. Field v1 authenticates
+  the simulator. There is no external Modbus adapter. PA sends one
+  approved template to one eligible zone per confirmation and shows
+  playback state without audio. There are no life-safety controls.
+- Power represents eight disjoint common areas. No tenant meter is
+  installed. Gaps over two seconds and resets break integration.
+  The latest unflushed ten-second window can be lost. Longer reporting,
+  CSV and footage export are unavailable. See the retention limits below.
+- Each lighting zone has one weekly rule. Time is UTC. Missed edges
+  during downtime are skipped. An accepted manual override holds until
+  resume or a rule edit. A timeout records uncertainty. Inspect telemetry
+  and incidents before retrying.
+- Each unit has 64 lifetime SKU slots including archived items. The
+  append-only journal has no pruning or automatic archival. Inspect
+  the local free block and journal counters and back up complete groups.
+  Use a new private copy for migration tests. Never downgrade in place.
+- Timings depend on the host. Keep the demonstration separate from
+  heavy builds and other VM suites. Severe host I/O stalls can exceed
+  the bounded VirtIO flush budget, causing a fail-closed startup.
+  Preserve the disk and retry with healthy storage after stopping the
+  affected group. Never bypass a replay rejection or a profile lock.
+- The GTK tests use private Xvfb and Openbox. Other compositors and
+  display scaling may need separate checks. The project-wide soak,
+  scheduler comparison and final evaluation remain M7 work.
+
+# Historical M5 operating limits
 
 - This educational simulation uses a trusted operator, host, firmware,
   launcher and simulator. The device stream is authenticated, with a

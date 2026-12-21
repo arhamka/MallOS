@@ -218,3 +218,35 @@ This separate headless test needs capacity for ten QEMU processes at
 once. It issues two disposable profiles, stops the smaller one, checks
 the six surviving PIDs and a new persistent door incident in the larger
 group, then stops it and verifies both audit chains.
+
+## M6 verification
+
+Use the M5 dependencies and the private graphical test environment
+above. Run from the repository root with both profiles stopped. Use
+one deployment test at a time on a memory or I/O constrained host.
+
+```sh
+make -j8 images
+export ACCEL=tcg
+make regression
+make stress
+make -j8 images
+make account-test pointer-test
+python3 scripts/launchtest.py --gtk
+make m5-integration
+make m6-integration
+make reproducible
+```
+
+Repeat with ACCEL=kvm where accessible. m6-integration runs
+lifecycle-test, m6-services, m6-gui, m6-sync, m6-mixed and profile-test
+serially. The service suite includes the native report calculation
+fixture under Clang address and undefined behaviour sanitizers. GUI
+scenes can be run separately via `python3 scripts/m6_gui.py controls`
+or with energy, inventory, reports, layers or dashboards. The mixed
+test samples child CPU and RSS using Linux /proc. The two-group test
+briefly needs ten guests. Each guest still has one virtual CPU and
+256 MiB RAM. For disposable test copies only, a local temporary
+filesystem with adequate space can be selected with TMPDIR. Account
+tests can hold two complete profiles, over 1.25 GiB of raw volumes.
+Never put a persistent deployment or its backup on volatile storage.

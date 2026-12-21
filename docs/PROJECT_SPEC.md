@@ -1615,3 +1615,22 @@ request approval to proceed.
 |--------------|---------------------|---------------|----------|
 | Group Leader | \[NAME\]            |               | \[DATE\] |
 | Instructor   | \[INSTRUCTOR NAME\] |               | \[DATE\] |
+
+## M6 implementation notes for Tables 12.2 and 20.2
+
+The original proposal above remains the design record. See the
+[effective permission matrix](SECURITY.md#effective-m6-role-matrix)
+for the five actual roles and [M6 acceptance report](M6_REPORT.md)
+for the executed demonstration. The deployed plan has eight common
+area meters and no per-shop submeter. Conditional management grants
+to inventory are off. Only enrolled tenant sessions can access their
+own unit. The tenant can browse public locations and change its own
+contact. Stations retain their provisioned identity across restarts.
+Facilities commands lighting and reads PA. Manager and Security can
+announce. Only administrators can change user and station access.
+
+Core is a dedicated service console at boot. The workstation role
+presents the user login. Live synthetic camera views are audited.
+There is no video recording or export facility. History is bounded
+on this teaching system. The longer reporting and reliability targets
+are described in [operating limits](KNOWN_ISSUES.md).
