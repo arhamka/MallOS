@@ -167,18 +167,23 @@ _Noreturn void kernel_main(void) {
     physical_init(memory.response);
     vm_init();
     heap_init();
+    display_stage("INPUT AND DEVICES",0);
     devices_init();
     ps2_init(fb->width, fb->height);
     disk_init();
     net_init();
+    display_stage("MOUNTING FILESYSTEMS",0);
     vfs_init();
     KASSERT(modules.response && modules.response->module_count == 1 && modules.response->modules &&
             modules.response->modules[0]);
     const struct limine_file *rd = modules.response->modules[0];
     initrd(rd->address, rd->size);
     mallfs_init();
+    display_stage("THREAD CHECKS",0);
     thread_test();
+    display_stage("SCHEDULER CHECKS",0);
     scheduler_test();
+    display_stage("ISOLATION AND IPC",0);
     sync_test();
     process_test();
     isolation_test();
@@ -193,6 +198,7 @@ _Noreturn void kernel_main(void) {
             sleep_ticks(1);
         KASSERT(!status);
     }
+    display_stage("FOUNDATION CHECKS COMPLETE",0);
     diagnostics();
     service_stats(true);
     log_start("PASS", "Core checks complete\n");

@@ -1,4 +1,5 @@
 #include "device.h"
+#include "wordmark.h"
 u64 screen_width,screen_height,screen_bytes,updates;
 #include "task.h"
 #include <limine.h>
@@ -86,26 +87,55 @@ static uint64_t number(uint64_t x, uint64_t y, uint64_t value) {
     return text(x, y, p, 2, TEXT);
 }
 
+void display_stage(const char *message, u64 tick) {
+    if (!screen) return;
+    u64 x=(screen->width-536)/2, y=(screen->height-246)/2+232;
+    if (message) {
+        rect(x,y,536,16,NAVY);
+        text(x+30,y,message,2,TEAL);
+    }
+    // An indeterminate scanner. Position follows actual scheduler time.
+    rect(x,y-24,536,3,BORDER);
+    u64 p=(tick*2)%920;
+    rect(x+(p>460 ? 920-p:p),y-24,76,3,0x64efda);
+}
+
 void display_boot(const char *role, uint64_t usable_mib) {
-    uint64_t x = (screen->width - 536) / 2;
-    uint64_t y = (screen->height - 246) / 2;
-    rect(0, 0, screen->width, screen->height, NAVY);
-    text(x, y, "Mall", 6, TEXT);
-    text(x + 144, y, "OS", 6, TEAL);
-    text(x + 370, y + 28, "UEFI    X86_64", 2, MUTED);
-    rect(x, y + 66, 536, 2, BORDER);
-    text(x, y + 94, "Node role", 2, MUTED);
-    text(x + 232, y + 94, role, 2, TEXT);
-    text(x, y + 130, "Usable memory", 2, MUTED);
-    uint64_t end = number(x + 232, y + 130, usable_mib);
-    text(end, y + 130, " MiB", 2, TEXT);
-    text(x, y + 166, "Framebuffer", 2, MUTED);
-    end = number(x + 232, y + 166, screen->width);
-    text(end, y + 166, " x ", 2, MUTED);
-    number(end + 36, y + 166, screen->height);
-    rect(x, y + 206, 536, 2, BORDER);
-    rect(x, y + 232, 14, 14, TEAL);
-    text(x + 30, y + 232, "First boot complete", 2, TEAL);
+    u64 x=(screen->width-536)/2, y=(screen->height-246)/2;
+    rect(0,0,screen->width,screen->height,NAVY);
+    for (u64 i=0;i<y;i++) {
+        unsigned k=(y-i)*256/y;
+        rect(0,i,screen->width,1,NAVY+(k*12/256<<16)+(k*24/256<<8)+k*48/256);
+    }
+    for (unsigned i=0;i<72;i++) {
+        unsigned fold=i<36 ? i:71-i;
+        rect(x+110+i,y+fold*2/3,1,15,i<36 ? 0x68efda:TEAL);
+        if (fold<15)
+            rect(x+110+i,y+15+fold*2/3,1,41-fold,i<36 ? 0x3184ac:0x3672a4);
+    }
+    u64 pen=x+202;
+    for (unsigned g=0;g<6;g++) {
+        unsigned fg=g<4 ? TEXT:0x68efda;
+        for (unsigned j=0;j<40;j++)
+            for (unsigned i=0;i<40;i++) {
+                unsigned a=wordmark[g][1+40*j+i],c=0;
+                if (!a) continue;
+                for (int k=0;k<=16;k+=8)
+                    c|=((((fg>>k)&255)*a+((NAVY>>k)&255)*(255-a))/255)<<k;
+                rect(pen+2*i,y+2*j-10,2,2,c);
+            }
+        pen+=2*wordmark[g][0];
+    }
+    text(x,y+94,"Node role",2,MUTED);
+    text(x+232,y+94,role,2,TEXT);
+    text(x,y+130,"Usable memory",2,MUTED);
+    u64 end=number(x+232,y+130,usable_mib);
+    text(end,y+130," MiB",2,TEXT);
+    text(x,y+166,"Framebuffer",2,MUTED);
+    end=number(x+232,y+166,screen->width);
+    text(end,y+166," x ",2,MUTED);
+    number(end+36,y+166,screen->height);
+    display_stage("CPU AND MEMORY",0);
 }
 
 void display_panic(const char *reason) {

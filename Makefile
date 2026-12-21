@@ -343,3 +343,10 @@ profile-test: all
 	python3 scripts/profile_isolation.py
 m6-integration: all build/check.img
 	$(MAKE) -j1 lifecycle-test m6-services m6-gui m6-sync m6-mixed profile-test
+
+$(BUILD)/wordmark.h: assets/atlas scripts/wordmark.py
+	@mkdir -p $(BUILD)
+	python3 scripts/wordmark.py >$@
+
+$(BUILD)/kernel/drivers/display.o: $(BUILD)/wordmark.h
+$(BUILD)/kernel/drivers/display.o: CFLAGS += -I$(BUILD)

@@ -725,3 +725,7 @@ After 1e8f59b, added fourfold supersampled line art. All 40 icons met ink and bo
 ### Blend rounded surfaces and add native controls and clock-based easing
 
 After f7dcfe0 the exact edited/typed comparison caught accumulated corner alpha. Restoring the parent before each form paint fixed it. All four TCG make test boots passed, including guest blend, toggle, slider, dialog, time and reduced motion assertions. Next Redesign the boot splash.
+
+### Present actual kernel stages and an indeterminate boot scanner
+
+After cb82082, TCG make test and negative passed, including both serial roles, framebuffer glyphs, invalid role, corrupt initrd and injected read failure. Captured docs/evidence/m7/boot.png. The wordmark comes from the bundled title face. Scheduler policy is unchanged. Next Redesign the login.

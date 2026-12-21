@@ -297,7 +297,10 @@ void scheduler_test(void) {
     sleep_ticks(2);
     KASSERT(ticks-start <= 10);
     irq_restore(flags);
-    while (completed != 3) sleep_ticks(16);
+    while (completed != 3) {
+        sleep_ticks(16);
+        display_stage(NULL,ticks);
+    }
     reap();
     KASSERT(heap_used == initial && boosts >= 18 && demotions >= 100 && preemptions >= 150);
     log_start("MLFQ","duration=");
