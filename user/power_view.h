@@ -53,10 +53,10 @@ static void chart(const struct trend *t,int x,int y,int width,int h) {
         int px=start==end ? x+width/2:x+5+(at-start)*(width-10)/(end-start);
         int py=y+h-(uint64_t)t->values[i]*h/scale;
         int size=t->points<30 ? 8:2;
-        if (bars) fill((box){px-size/2,py,size,y+h-py+1},TEAL);
+        if (bars) rounded((box){px-size/2,py,size,y+h-py+1},4,CYAN,TEAL,TEAL,256);
         else {
             if (i && at-t->times[i-1]<=15) line(previous_x,previous_y,px,py,TEAL);
-            fill((box){px-2,py-2,5,5},CYAN);
+            rounded((box){px-3,py-3,7,7},3,CYAN,CYAN,CYAN,256);
         }
         previous_x=px;
         previous_y=py;
@@ -96,7 +96,7 @@ static void power_view(void) {
         panel(b,id==selected ? ACTIVE:PANEL,hot ? TEXT:id==selected ? TEAL:PANEL);
         label(248,y+8,places[id].name,SMALL,TEXT);
         label(376,y+8,mall.power.mask&(1u<<i) ? fixed3(buf,mall.power.power[i].watts," kW"):"--",SMALL,CYAN);
-        label(494,y+8,condition(s),SMALL,tone(s));
+        status(494,y+8,condition(s),tone(s));
     }
     if (!n) label(250,362,"No meters in this zone",BODY,MUTED);
     panel((box){659,296,576,384},PANEL,EDGE);

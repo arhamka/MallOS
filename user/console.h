@@ -31,7 +31,8 @@ static void show_console(unsigned secure, unsigned online, unsigned sessions, un
     }
     decimal(ip+8,stats.ip);
     fill((box){0,0,canvas.w,canvas.h},NAVY);
-    label(44,32,"MallOS",TITLE,CYAN);
+    icon(I_PULSE,46,43,CYAN);
+    label(80,32,"MallOS",TITLE,CYAN);
     label(215,32,"Core Server",TITLE,TEXT);
     status(855,44,stats.online ? "eth0 online" : "Link down",stats.online ? OK : WARN);
     status(1020,44,"Listening on TCP 8443",OK);

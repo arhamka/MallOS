@@ -159,10 +159,7 @@ static void controller_view(void) {
         label(845,315,buf,BODY,CYAN);
         button(1020,310,194,"Apply level",SUBMIT,true,disabled);
         bool hot=clickable((box){692,352,520,30},SLIDER,disabled);
-        int x=702+level_draft*5;
-        fill((box){702,365,500,5},EDGE);
-        if (x>702) fill((box){702,365,x-702,5},TEAL);
-        panel((box){x-6,356,13,22},disabled ? OFF:CYAN,hot ? TEXT:TEAL);
+        slider((box){702,352,500,30},level_draft,disabled ? OFF:hot ? CYAN:TEAL);
         const char *const presets[]={"Off","25 %","50 %","75 %","On"};
         for (unsigned i=0;i<5;i++)
             button(688+i*107,391,98,presets[i],PRESET_ID+i,level_draft==i*25,disabled);

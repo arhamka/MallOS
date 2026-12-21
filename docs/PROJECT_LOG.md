@@ -737,3 +737,7 @@ After 6387a28, updated two positional samples for the new background and mark. A
 ### Add role-aware navigation and a scoped incident drawer
 
 After b372632, TCG shell_test passed modal capture, compact navigation, reduced motion and live camera incident linking. A dashboard process received SIGTERM after revocation. Removed the abandoned temporary profile and reran dashboards successfully including all five roles and re-enrollment. Moving the transition from the page title to the selection stripe reduced median settled-title time from 133.8 to 59.6 ms, zero dropped input. Next Modernize the operational views.
+
+### Show scoped availability and stock charts on the five native dashboards
+
+After 1d9ddfa TCG m5-gui passed. The new font had maximum coverage 254 for Abnormal load. Solid markers alongside labels restored exact state-colour checks, unchanged. TCG m6-gui passed all six scenes. Preserved initial five native captures in docs/evidence/m7. Next Implement and verify native 3D math, clipping and depth handling.

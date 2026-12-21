@@ -421,7 +421,7 @@ static void details(unsigned key) {
     struct place *p=places+selected;
     const struct state *s=row_state(key);
     int x=848;
-    panel((box){826,218,418,452},PANEL,EDGE);
+    rounded((box){826,218,418,452},16,0x16293e,PANEL,EDGE,256);
     if (!selected) {
         label(x,258,"Select an item",BODY,MUTED);
         return;
@@ -628,6 +628,11 @@ void center_draw(void) {
     rail();
     topbar();
     label(232,88,titles[screen],TITLE,TEXT);
+    if (screen==HOME && !client.stale && !mall.notice) {
+        icon(I_CLOCK,1000,98,MUTED);
+        stamp(1030,98,mall.server_time);
+        status(1156,98,client.stale ? "Stale":mall.ready ? "Live":"Syncing",client.stale ? WARN:mall.ready ? OK:OFF);
+    }
     if (client.stale || mall.notice)
         label(672,102,client.stale ? "Cached data   /   Commands disabled":mall.notice,SMALL,WARN);
     if (!mall.ready)

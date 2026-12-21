@@ -105,8 +105,8 @@ static void inventory_view(void) {
         label(x[2],y+8,money(buf,p->price),SMALL,TEXT);
         label(x[3],y+8,number(buf,"",p->stock),SMALL,TEXT);
         label(x[4],y+8,number(buf,"",p->threshold),SMALL,MUTED);
-        label(x[5],y+8,p->status==AVAILABLE ? "OK":p->status==LOW ? "Low":
-              p->status==EMPTY ? "Empty":"Closed",SMALL,stock_color(p->status));
+        status(x[5]+6,y+8,p->status==AVAILABLE ? "OK":p->status==LOW ? "Low":
+              p->status==EMPTY ? "Empty":"Closed",stock_color(p->status));
     }
     if (!matches) label(247,361,"No products match these filters.",BODY,MUTED);
     label(248,639,number(buf,"Matches   ",matches),SMALL,MUTED);
@@ -117,7 +117,7 @@ static void inventory_view(void) {
     panel((box){905,298,331,381},PANEL,EDGE);
     limited_label(923,312,293,p->name,TEXT);
     label(923,342,p->sku,SMALL,CYAN);
-    label(1093,342,stock_labels[p->status],SMALL,stock_color(p->status));
+    status(1093,342,stock_labels[p->status],stock_color(p->status));
     label(923,371,categories[p->category],SMALL,MUTED);
     label(1101,371,number(buf,"ID ",p->id),SMALL,MUTED);
     disabled|=p->status==RETIRED;

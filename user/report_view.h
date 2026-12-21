@@ -220,7 +220,7 @@ static void report_view(void) {
             const struct activity *a=mall.activity+j;
             stamp(249,y,a->time);
             label(390,y,a->device ? places[a->device].name:number(buf,"WS-",a->node),SMALL,TEXT);
-            label(586,y,summary_action(a,other),SMALL,a->active ? WARN:CYAN);
+            status(586,y,summary_action(a,other),a->active ? WARN:CYAN);
             const char *extra=a->incident ? number(buf,"#",a->incident):"";
             if (a->action==REQUESTED || a->action==OUTCOME)
                 extra=places[a->device].kind==DOOR ? (a->command ? "Lock":"Unlock"):

@@ -1,10 +1,51 @@
 static void tile(int x,int y,const char *title,const char *value,const char *note,unsigned destination) {
     box b={x,y,238,107};
     bool hot=clickable(b,destination,false);
-    panel(b,CARD,hot ? CYAN:EDGE);
-    label(x+16,y+12,title,SMALL,MUTED);
-    label(x+16,y+38,value,BOLD,CYAN);
-    label(x+16,y+75,note,SMALL,TEXT);
+    color ink=destination==CASES && value[0]!='0' ? WARN:
+              destination==MAP || destination==POWER ? CYAN:0x98bfff;
+    rounded(b,16,blend(CARD,ink,hot ? 44:14),PANEL,hot ? ink:EDGE,256);
+    rounded((box){x+187,y+13,36,36},13,blend(PANEL,ink,36),blend(PANEL,ink,24),blend(PANEL,ink,36),256);
+    icon(destination,x+195,y+21,ink);
+    caption(x+16,y+12,166,title,SMALL,MUTED);
+    enum face face=measure(value,METRIC)<=166 ? METRIC:BOLD;
+    caption(x+16,y+35,166,value,face,TEXT);
+    caption(x+16,y+75,206,note,SMALL,ink);
+}
+
+static void distribution(unsigned low,unsigned empty) {
+    rounded((box){899,400,324,280},16,0x142338,PANEL,EDGE,256);
+    bool tenant=client.role==TENANT;
+    label(919,417,tenant ? "Stock levels":"Device availability",BOLD,TEXT);
+    icon(I_PULSE,1179,416,CYAN);
+    static const char *const kinds[]={"Cameras","Doors","Meters","Lighting","PA"};
+    static const char *const states[]={"In stock","Low","Empty"};
+    int y=459;
+    for (unsigned k=0;k<(tenant ? 3:5);k++) {
+        unsigned total=0,n=0;
+        color ink=CYAN;
+        if (tenant) {
+            total=mall.products;
+            n=k==0 ? total-low-empty:k==1 ? low:empty;
+            ink=k==0 ? CYAN:k==1 ? WARN:RED;
+        } else {
+            for (unsigned j=1;j<=place_count;j++)
+                if (places[j].kind==CAMERA+k) {
+                    total++;
+                    n+=mall.devices[j].health==FRESH;
+                }
+            if (!total) continue;
+            if (n<total) ink=WARN;
+        }
+        char buf[32];
+        char *p=decimal(buf,n);
+        *p++='/';
+        decimal(p,total);
+        label(919,y,tenant ? states[k]:kinds[k],SMALL,TEXT);
+        label(1200-measure(buf,SMALL),y,buf,SMALL,ink);
+        rounded((box){919,y+26,281,5},2,EDGE,EDGE,EDGE,256);
+        if (total && n) rounded((box){919,y+26,281*n/total,5},2,ink,ink,ink,256);
+        y+=42;
+    }
 }
 static void dashboard(void) {
     char a[48],b[48];
@@ -41,8 +82,8 @@ static void dashboard(void) {
             watts+=mall.power.power[(i-116)/3].watts;
         }
     }
+    unsigned low=0,empty=0,stock=0;
     if (client.role==TENANT) {
-        unsigned low=0,empty=0,stock=0;
         for (unsigned j=0;j<mall.products;j++) {
             const struct product *p=mall.items+j;
             low+=p->status==LOW;
@@ -77,17 +118,18 @@ static void dashboard(void) {
         tile(734,270,"PA PLAYING",number(a,"",playing),number(b,"Online    ",pa),AUDIO);
         tile(985,270,"REPORTS","Operations","Activity and trends",ANALYSIS);
     }
-    panel((box){232,400,992,280},PANEL,EDGE);
+    distribution(low,empty);
+    panel((box){232,400,650,280},PANEL,EDGE);
     label(250,416,"Recent events",BOLD,TEXT);
-    label(771,421,client.role==TENANT ? "Private shop feed":number(a,"Online stations    ",mall.presence),SMALL,MUTED);
-    stamp(1070,421,mall.server_time);
+    label(509,421,client.role==TENANT ? "Private shop feed":number(a,"Online stations    ",mall.presence),SMALL,MUTED);
+    stamp(735,421,mall.server_time);
     for (unsigned i=0;i<5;i++) {
         const struct update *u=client.feed+i;
         if (!u->number) break;
         int y=470+i*40;
-        line(250,y-10,1206,y-10,EDGE);
+        line(250,y-10,861,y-10,EDGE);
         label(250,y,number(a,"#",u->number),SMALL,CYAN);
-        stamp(384,y,u->timestamp);
-        label(568,y,u->text,BODY,TEXT);
+        stamp(334,y,u->timestamp);
+        caption(466,y,395,u->text,BODY,TEXT);
     }
 }

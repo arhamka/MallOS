@@ -9,6 +9,7 @@ static void stat_line(unsigned column,unsigned row,const char *title,unsigned lo
         *--end='0'+n%10;
         n/=10;
     } while (n);
+    if (!(row%2)) rounded((box){x+6,y-3,282,26},6,CARD,CARD,CARD,256);
     label(x+10,y,title,SMALL,MUTED);
     label(x+280-measure(end,SMALL),y,end,SMALL,TEXT);
 }
@@ -39,7 +40,8 @@ static void site_console(const struct runtime_stats *r,const struct capacity *s,
     for (int i=0;i<4;i++) {
         int x=35+i*308;
         panel((box){x,116,294,540},PANEL,EDGE);
-        label(x+10,129,groups[i],BODY,CYAN);
+        icon((enum symbol[]){I_SHIELD,I_SIGNAL,I_LIGHT,I_PULSE}[i],x+12,129,CYAN);
+        label(x+43,128,groups[i],BOLD,TEXT);
         line(x+9,159,x+281,159,EDGE);
     }
     stat_line(0,0,"Secure connections",secure);

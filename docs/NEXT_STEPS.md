@@ -15,9 +15,9 @@ commands in ENVIRONMENT.md before changing guest code. Local logs in
 build/m7-base-{kvm,tcg}/ are ignored. Verify exit status before
 counting a suite. Keep the graphical workload on its own desktop.
 
-Typography passed make test on KVM and TCG. Next implement native icons, components,
-motion, splash, login, shell and operational views in that order.
-Then build and test 3D math, rasterization, camera, scene, selection,
+Typography, icon, surface, boot, login, shell and initial operational
+view passes are recorded in PROJECT_LOG.md. Full visual acceptance,
+persistent preferences and performance work remain. Build and test 3D math, rasterization, camera, scene, selection,
 telemetry layers, 2D switching, preferences and performance. Follow
 with graphical review, specification gaps, concept verification,
 boot-selectable scheduler comparison, resource stress, failure tests,
@@ -59,6 +59,7 @@ energy rollups and private export storage require their own design.
 
 
 
+
 ## Current task
 
-Modernize the operational views. See the latest local checkpoint with `git log -1 --oneline`.
+Implement and verify native 3D math, clipping and depth handling. See the latest local checkpoint with `git log -1 --oneline`.
