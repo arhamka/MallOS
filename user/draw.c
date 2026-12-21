@@ -3,8 +3,26 @@
 void application(long arg) {
     (void)arg;
     graphics();
+    for (int i=0;i<FACES;i++) {
+        CHECK(measure("WW",i)>measure("ii",i));
+        CHECK(measure("00",i)==measure("0",i)*2);
+        CHECK(measure("\xff",i)==measure("?",i));
+    }
+    fill((box){100,20,120,50},NAVY);
+    CHECK(paragraph((box){100,20,measure("hello",BODY),48},"hello hello",BODY,TEXT)==2);
+    caption(160,20,32,"A label that needs truncation",MEDIUM,TEXT);
+    for (int y=20;y<68;y++) CHECK(canvas.pixels[y*canvas.w+192]==NAVY);
     CHECK(call(PRESENT, 0, 0) == BAD_ADDRESS);
     box r = {1, 0, canvas.w, 1};
+    for (int i=0;i<FACES;i++) {
+        CHECK(measure("WW",i)>measure("ii",i));
+        CHECK(measure("00",i)==measure("0",i)*2);
+        CHECK(measure("\xff",i)==measure("?",i));
+    }
+    fill((box){100,20,120,50},NAVY);
+    CHECK(paragraph((box){100,20,measure("hello",BODY),48},"hello hello",BODY,TEXT)==2);
+    caption(160,20,32,"A label that needs truncation",MEDIUM,TEXT);
+    for (int y=20;y<68;y++) CHECK(canvas.pixels[y*canvas.w+192]==NAVY);
     CHECK(call(PRESENT, (long)&r, 0) == INVALID);
     fill((box){-10, -10, 80, 80}, 0x162238);
     border((box){0, 0, 64, 64}, 0x14b8a6);

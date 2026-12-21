@@ -250,3 +250,18 @@ briefly needs ten guests. Each guest still has one virtual CPU and
 filesystem with adequate space can be selected with TMPDIR. Account
 tests can hold two complete profiles, over 1.25 GiB of raw volumes.
 Never put a persistent deployment or its backup on volatile storage.
+
+## M7 typography and baseline
+
+Normal builds include the exact font masks from Git. Optional regeneration
+requires Ubuntu 24.04 fonts-ubuntu, fontconfig and libcairo2. Run
+`python3 scripts/font.py` and check the resulting atlas against Git.
+The script pins the installed input font by SHA-256. See
+[the MallUI notes](docs/MALLUI.md). The earlier DejaVu procedure
+applies only to the M3–M6 revisions.
+
+Use `ACCEL=tcg python3 scripts/display_latency.py` and repeat with kvm.
+It uses the same private X11 tools as the pointer tests, two new
+disposable guests and a 250 ms simulator. Allow a clean desktop within
+the private X server. The measurement includes the host input and
+framebuffer capture path.

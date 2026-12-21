@@ -711,3 +711,9 @@ six-node group still executes the complete v1 migration, malformed
 bindings, interrupted write, byte comparisons, replay and downgrade
 checks. KVM passed both paths and the four-node upgrade. No guest
 or deployment changes. Continue the other M6 baseline tests and TCG.
+
+### Typography after 10f8a1d
+
+Both complete baselines passed. Integrated the [MallUI design](MALLUI.md)
+and offline variable-weight atlas with native wrapping and truncation.
+See the [test record](TEST_REPORT.md#typography). Next add the icon set.

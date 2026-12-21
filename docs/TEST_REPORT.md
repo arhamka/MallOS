@@ -1437,3 +1437,44 @@ not render-only frame times. [Original captures](evidence/m7/before/).
 
 Both returned 44 keyboard and 42 pointer events, 3,686,400 bytes each
 for the framebuffer and software backbuffer, and no open descriptors.
+
+### M6 baseline on host KVM
+
+All ENVIRONMENT.md M6 targets passed with the original M6 binaries.
+After the [snapshot fixture correction](PROJECT_LOG.md#baseline-migration-fixture-after-2a35646),
+ran m6-services through profile-test individually following the successful
+lifecycle test. The original combined run had stopped in area_test.
+Regression login readiness was 6.03 s. The stress images passed and
+normal images were rebuilt. Verified Xvfb windowed and scaled fullscreen,
+PS/2, account changes on copies, four and six GTK guests, all M5 tests,
+all M6 service and screen suites, station closure, recovery, Core close,
+scoped synchronization and two-group isolation. Issued-profile copies
+received 9,704 and 9,399 field reports with zero dropped input. The
+extended four and six guest events took 19 and 29 ms from publication to
+the third authorized cache, 450 and 1,012 ms including injection.
+Mixed six-guest operation ran 46.76 s, consumed 0.51 QEMU CPU cores
+and sampled summed RSS of 2,103 then 2,104 MiB. Field reports grew
+from 6,688 to 20,303 with zero rejected. Mixed restart verified the
+audit prefix. Current images and two fresh builds were identical.
+This short workload does not count toward the M7 soak.
+
+### M6 baseline on TCG
+
+The full sequence in ENVIRONMENT.md passed, including the corrected
+m6-integration, graphical checks, negative cases, stress and two clean
+rebuilds. Login appeared in 6.98 s. Profile copies produced 9,475 and
+9,703 reports and zero dropped input. Four and six VM extended sync
+took 156 and 41 ms from publication to the third authorized cache,
+1,068 and 904 ms including injection. Mixed operation ran 48.30 s,
+used 0.69 QEMU CPU cores and sampled RSS of 2,273 then 2,276 MiB.
+Reports rose from 6,916 to 21,060 with zero rejected. Reboot and
+audit-prefix verification passed. These runs used private Xvfb.
+
+### Typography
+
+Built separately to keep the concurrent TCG baseline unchanged.
+An initial name collision between screen size and the face dimensions
+was corrected. Both KVM and TCG passed make test, including guest
+advance, wrapping, clipping, selection, mask and bounded input tests.
+Login ready in 6.48 and 7.33 seconds respectively. Both observed 110
+keys, 8 pointer events, 190 paints and no dropped input.

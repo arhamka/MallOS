@@ -5,17 +5,17 @@ original M6 branch, main and v0.6.0-m6 all resolved to that revision.
 The user reports passing the 30 manual checks. Retain the supplied M7
 request as the acceptance checklist. No merge, release tag or publication.
 
-## Baseline in progress
+## Baseline passed on KVM and TCG
 
 Built images and captured [login](evidence/m7/before/display-login.png),
 [overview](evidence/m7/before/display-page-0.png) and
 [map](evidence/m7/before/display-page-1.png) on KVM. The paired
-display test passed on both accelerators. Complete all verification
+display test passed on both accelerators. Completed all verification
 commands in ENVIRONMENT.md before changing guest code. Local logs in
 build/m7-base-{kvm,tcg}/ are ignored. Verify exit status before
 counting a suite. Keep the graphical workload on its own desktop.
 
-Next implement native design tokens, typography, icons, components,
+Typography passed make test on KVM and TCG. Next implement native icons, components,
 motion, splash, login, shell and operational views in that order.
 Then build and test 3D math, rasterization, camera, scene, selection,
 telemetry layers, 2D switching, preferences and performance. Follow

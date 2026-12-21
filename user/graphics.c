@@ -1,6 +1,10 @@
 #include "graphics.h"
 struct surface canvas;
-static unsigned char atlas[4][95][1601];
+// Face order matches the offline rasterizer. Each cell begins with its advance.
+static const int cell_size[FACES] = {20,24,24,40,24,32};
+static const int leading[FACES] = {20,23,23,40,22,32};
+static unsigned char atlas[452010];
+static const unsigned char *faces[FACES];
 
 void graphics(void) {
     long size = call(SCREEN, 0, 0);
@@ -9,6 +13,16 @@ void graphics(void) {
     for (int i = 0; i < canvas.w * canvas.h * 4; i += 4096)
         CHECK(call(GROW, 4096, 0) == 0x10000000 + i);
     CHECK(load_file("/boot/assets/atlas", atlas, sizeof(atlas)) == sizeof(atlas));
+    size_t offset = 0;
+    for (int i=0;i<FACES;i++) {
+        faces[i] = atlas + offset;
+        int stride = cell_size[i]*cell_size[i]+1;
+        offset += 95*stride;
+        CHECK(offset <= sizeof(atlas));
+        for (int j=0;j<95;j++)
+            CHECK(faces[i][stride*j] && faces[i][stride*j] < cell_size[i]);
+    }
+    CHECK(offset == sizeof(atlas));
 }
 static int clamp(long v, int limit) {
     return v < 0 ? 0 : v > limit ? limit : v;
@@ -69,21 +83,68 @@ void bitmap(int x, int y, const unsigned char *mask, int w, int h, color c) {
             *dst = result;
         }
 }
-static unsigned char *glyph(enum face font, char c) {
-    return atlas[font][(c >= 32 && c <= 126 ? c : '?') - 32];
+static const unsigned char *glyph(enum face f, char c) {
+    return faces[f] + ((c >= 32 && c <= 126 ? c : '?') - 32)*(cell_size[f]*cell_size[f]+1);
 }
-int measure(const char *s, enum face font) {
+int measure(const char *s, enum face f) {
     int n = 0;
     while (*s)
-        n += glyph(font, *s++)[0];
+        n += *glyph(f, *s++);
     return n;
 }
-void label(int x, int y, const char *s, enum face font, color c) {
-    while (*s) {
-        const unsigned char *g = glyph(font, *s++);
-        bitmap(x, y, g + 1, 40, 40, c);
+static void run(int x, int y, const char *s, size_t n, enum face f, color c, int width) {
+    while (n-- && width > 0 && x < canvas.w) {
+        const unsigned char *g = glyph(f, *s++);
+        int w = cell_size[f];
+        if (width >= w)
+            bitmap(x, y, g+1, w, w, c);
+        else
+            for (int j=0;j<w;j++)
+                bitmap(x, y+j, g+1+j*w, width, 1, c);
         x += *g;
+        width -= *g;
     }
+}
+void label(int x, int y, const char *s, enum face f, color c) {
+    run(x,y,s,strlen(s),f,c,INT32_MAX);
+}
+void caption(int x, int y, int width, const char *s, enum face f, color c) {
+    if (measure(s,f) <= width) {
+        run(x,y,s,strlen(s),f,c,width);
+        return;
+    }
+    int used = 0, room = width-measure("...",f);
+    size_t n = 0;
+    while (s[n] && used+*glyph(f,s[n]) <= room)
+        used += *glyph(f,s[n++]);
+    run(x,y,s,n,f,c,used);
+    run(x+used,y,"...",3,f,c,width-used);
+}
+// Break long words when needed. The last visible line indicates overflow.
+int paragraph(box b, const char *s, enum face f, color c) {
+    int lines = 0;
+    while (*s && b.h >= cell_size[f] && b.w > 0) {
+        size_t n = 0, gap = 0;
+        int used = 0;
+        while (s[n] && s[n]!='\n' && used+*glyph(f,s[n]) <= b.w) {
+            if (s[n]==' ') gap=n;
+            used += *glyph(f,s[n++]);
+        }
+        if (s[n] && s[n]!='\n' && b.h-leading[f] < cell_size[f]) {
+            caption(b.x,b.y,b.w,s,f,c);
+            return lines+1;
+        }
+        if (s[n] && s[n]!=' ' && s[n]!='\n' && gap) n=gap;
+        if (!n && *s!='\n') break;
+        run(b.x,b.y,s,n,f,c,b.w);
+        s += n;
+        if (*s=='\n') s++;
+        while (*s==' ') s++;
+        b.y += leading[f];
+        b.h -= leading[f];
+        lines++;
+    }
+    return lines;
 }
 // Keep the tip on the hit-tested pixel. Turn the body inward at the edges.
 box cursor_bounds(int x, int y) {
