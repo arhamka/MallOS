@@ -58,6 +58,7 @@ energy rollups and private export storage require their own design.
 
 
 
+
 ## Current task
 
-Integrate the application shell. See the latest local checkpoint with `git log -1 --oneline`.
+Modernize the operational views. See the latest local checkpoint with `git log -1 --oneline`.

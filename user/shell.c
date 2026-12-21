@@ -258,7 +258,7 @@ void application(long arg) {
     PRINT("MallShell ready");
     for (;;) {
         unsigned role = client.role;
-        if (client_poll()) {
+        if (client_poll() || (mall.enabled && center_tick(now()))) {
             if (role != client.role) {
                 center_reset();
                 clear(controls);

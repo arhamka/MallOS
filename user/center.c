@@ -4,6 +4,10 @@
 #include "permissions.h"
 #include <string.h>
 
+enum { RAIL=1200, OPTIONS, ALERTS, CLOSE_DRAWER, MOTION, CASE_LINK=1300 };
+static bool compact,moving;
+static unsigned drawer;
+static long rail_start=-500,drawer_start=-500,page_start=-500,frame_time,next_paint;
 enum screen { HOME, MAP, CAMERAS, ACCESS, CASES, DIRECTORY, POWER, LIGHTS, AUDIO, STOCK, ANALYSIS, PEOPLE, SCREENS };
 enum action_id { SIGNOUT=20, PREV, NEXT, LEVEL, REGION, FILTER, SEVERITY, MAGNIFY,
     WEST, EAST, NORTH, SOUTH, SEARCH, LOCATE, DETAILS, APPLY, CANCEL, CONFIRM,
@@ -80,8 +84,10 @@ static bool clickable(box b,unsigned action,bool disabled) {
 static void button(int x,int y,int w,const char *text,unsigned action,bool active,bool disabled) {
     box b={x,y,w,38};
     bool hot=clickable(b,action,disabled);
-    panel(b,active ? ACTIVE:hot ? 0x25405a:CARD,hot ? TEXT:active ? TEAL:EDGE);
-    label(x+(w-measure(text,SMALL))/2,y+9,text,SMALL,disabled ? OFF:active ? CYAN:TEXT);
+    bool pressed=hot && view.pressed==view.count-1;
+    color base=pressed ? TEAL:active ? ACTIVE:hot ? GLASS:CARD;
+    rounded(b,RADIUS,blend(base,TEXT,hot ? 16:6),base,hot ? CYAN:active ? TEAL:EDGE,256);
+    label(x+(w-measure(text,SMALL))/2,y+9,text,SMALL,disabled ? OFF:pressed ? NAVY:active ? CYAN:TEXT);
 }
 static int lower(int c) { return c>='A' && c<='Z' ? c+32:c; }
 static bool contains(const char *s) {
@@ -131,6 +137,8 @@ static void route(unsigned page,unsigned id) {
     need_activity(page==LIGHTS || page==AUDIO || page==ANALYSIS);
     history_device=span=0;
     item_focus=stock_filter=move_offset=0;
+    drawer=0;
+    page_start=now();
     screen=page;
     selected=id;
     level=page==MAP ? (id ? places[id].floor:next_kind(0,FLOOR,0)):0;
@@ -604,29 +612,21 @@ static void listing(void) {
 #include "dashboard.h"
 #include "administration.h"
 
+#include "rail.h"
+bool center_tick(long t) {
+    return t>=next_paint && (ease(page_start,t,FAST_TICKS)<256 ||
+        ease(rail_start,t,SLIDE_TICKS)<256 || ease(drawer_start,t,FAST_TICKS)<256 ||
+        moving);
+}
 void center_draw(void) {
+    frame_time=now();
+    next_paint=frame_time+16;
+    moving=ease(page_start,frame_time,FAST_TICKS)<256 ||
+           ease(rail_start,frame_time,SLIDE_TICKS)<256 || ease(drawer_start,frame_time,FAST_TICKS)<256;
     view.count=0;
     fill((box){0,0,1280,720},NAVY);
-    fill((box){0,0,204,720},PANEL);
-    label(24,22,"MallOS",TITLE,CYAN);
-    label(24,82,"COMMAND CENTER",SMALL,MUTED);
-    unsigned row_index=0;
-    for (unsigned i=0;i<SCREENS;i++)
-        if (permitted(i)) {
-            unsigned j=mall.extended ? row_index++:i;
-            button(16,j<POWER ? 131+55*j:461+44*(j-POWER),172,titles[i],i,i==screen,!mall.ready);
-        }
-    label(24,680,"SIMULATED SITE",SMALL,CYAN);
-    label(232,24,places[1].name,BOLD,TEXT);
-    char login_name[17]={0};
-    memcpy(login_name,client.name,16);
-    label(464,26,login_name,SMALL,CYAN);
-    label(616,26,roles[client.role],SMALL,TEXT);
-    char buf[32];
-    label(808,26,number(buf,"WS-0",client.node),SMALL,MUTED);
-    status(904,26,client.stale ? "Core stale":"TLS / Core online",client.stale ? WARN:OK);
-    button(1122,17,118,"Log out",SIGNOUT,false,client.busy);
-    line(204,73,1279,73,EDGE);
+    rail();
+    topbar();
     label(232,88,titles[screen],TITLE,TEXT);
     if (client.stale || mall.notice)
         label(672,102,client.stale ? "Cached data   /   Commands disabled":mall.notice,SMALL,WARN);
@@ -648,6 +648,7 @@ void center_draw(void) {
         button(1090,150,140,"Return",EXPAND,false,false);
     } else
         listing();
+    if (drawer) drawer_view();
     if (confirm_op) {
         bool retail=confirm_op>=CREATE_PRODUCT && confirm_op<=ARCHIVE_PRODUCT;
         dialog((box){390,244,540,200},retail ? "Confirm inventory change":"Confirm simulated operation",
@@ -662,6 +663,20 @@ void center_draw(void) {
     }
 }
 static void activate(unsigned a) {
+    if (a>=RAIL) {
+        if (a==RAIL) { compact=!compact; rail_start=now(); }
+        if (a==MOTION) reduced_motion=!reduced_motion;
+        if (a==CLOSE_DRAWER) drawer=0;
+        if (a==OPTIONS || a==ALERTS) {
+            drawer=a;
+            drawer_start=now();
+        }
+        if (a>CASE_LINK && a<=CASE_LINK+place_count && permitted(CASES))
+            route(CASES,a-CASE_LINK);
+        view.focus=view.hover=view.pressed=-1;
+        print("Shell panel=%u compact=%u reduced=%u",drawer,compact,reduced_motion);
+        return;
+    }
     if (a<SCREENS) {
         if (!permitted(a)) return;
         unsigned id=0;
@@ -805,6 +820,7 @@ static void activate(unsigned a) {
     }
 }
 bool center_event(struct event e) {
+    if (drawer && e.type==KEY && e.ch==27) { activate(CLOSE_DRAWER); return true; }
     if (e.type==KEY && e.ch==27) {
         if (confirm_op)
             confirm_op=0;

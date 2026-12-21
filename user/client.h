@@ -57,3 +57,4 @@ void watch_camera(unsigned slot,unsigned id);
 void center_reset(void);
 void center_draw(void);
 bool center_event(struct event e);
+bool center_tick(long t);

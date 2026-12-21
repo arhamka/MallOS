@@ -1478,3 +1478,21 @@ was corrected. Both KVM and TCG passed make test, including guest
 advance, wrapping, clipping, selection, mask and bounded input tests.
 Login ready in 6.48 and 7.33 seconds respectively. Both observed 110
 keys, 8 pointer events, 190 paints and no dropped input.
+
+### M7 controls, splash and login
+
+Guest draw probes under TCG checked 40 icon bounds, coverage, packed
+colour interpolation, clock easing endpoints and midpoint, reduced
+motion, switches, slider limits and rounded dialog corners. Restoring
+the parent panel before each field draw resolved a mismatch on the
+original exact-image check for text insertion and deletion. The
+first-boot checks still match role, status and ticks. The invalid role
+and damaged initrd paths retained the red panic banner. The new mark
+and gradient changed the two corresponding login sample locations or
+colours. Extra checks compare password-region pixels before, during
+and after a hold on the eye control with dummy test input.
+
+TCG passed make test, negative, pointer-test and gui during this work.
+After fractional coverage was added to the ribbon, test and
+display_latency passed with a 58.5 ms median and zero dropped input.
+See [boot](evidence/m7/boot.png) and [login](evidence/m7/login.png).

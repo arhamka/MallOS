@@ -733,3 +733,7 @@ After cb82082, TCG make test and negative passed, including both serial roles, f
 ### Draw the native ribbon login with momentary password visibility
 
 After 6387a28, updated two positional samples for the new background and mark. Added a held-eye and remask check using dummy input. TCG test, pointer-test and gui passed. After curve smoothing, reran test and display_latency successfully. Login ready in 6.88 seconds. See docs/evidence/m7/login.png. Next Integrate the application shell.
+
+### Add role-aware navigation and a scoped incident drawer
+
+After b372632, TCG shell_test passed modal capture, compact navigation, reduced motion and live camera incident linking. A dashboard process received SIGTERM after revocation. Removed the abandoned temporary profile and reran dashboards successfully including all five roles and re-enrollment. Moving the transition from the page title to the selection stripe reduced median settled-title time from 133.8 to 59.6 ms, zero dropped input. Next Modernize the operational views.
