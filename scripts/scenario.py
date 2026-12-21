@@ -5,12 +5,13 @@ from pathlib import Path
 import socket
 import tempfile
 
-from mall import CAMERA, DOOR, layout
+from mall import CAMERA, DOOR, METER, LIGHT, SPEAKER, facilities
 from segment import prepare
 from simulator import Simulator
 
 ACTIONS={"loss":10,"restore":10,"forced":11,"held":11,"normal":11,
-         "offline":11,"online":11,"fail":11,"timeout":11,"start":0,"stop":0}
+         "offline":11,"online":11,"fail":11,"timeout":11,"start":0,"stop":0,
+         "peak":116,"warning":116}
 
 
 def parse(action,device):
@@ -20,9 +21,10 @@ def parse(action,device):
         return action,0
     if action=="restore":
         action="normal"
-    kind=next((row[1] for row in layout() if row[0]==device),None)
-    if (kind not in (DOOR,CAMERA) or (kind==DOOR and action=="loss") or
-            (kind==CAMERA and action in ("forced","held","fail","timeout"))):
+    kind=next((row[1] for row in facilities() if row[0]==device),None)
+    extra={CAMERA:("loss",),DOOR:("forced","held","fail","timeout"),
+           METER:("warning","peak"),LIGHT:("fail","timeout"),SPEAKER:("fail","timeout")}
+    if kind not in extra or action not in ("offline","online","normal",*extra[kind]):
         raise ValueError("Control unavailable for this anchor")
     return action,device
 
@@ -33,7 +35,7 @@ class Group:
         self.interval=interval
         self.sim=None
         self.started=False
-        prepare(self.root)
+        prepare(self.root,rows=facilities())
         self.control=socket.socket(socket.AF_UNIX,socket.SOCK_DGRAM)
         lan.cleanup.callback(self.control.close)
         path=lan.media/".field"
@@ -106,4 +108,4 @@ if __name__=="__main__":
     parser.add_argument("action",choices=ACTIONS)
     parser.add_argument("device",nargs="?",type=int)
     args=parser.parse_args()
-    send(args.directory,args.action,args.device or ACTIONS[args.action])
+    send(args.directory,args.action,args.device if args.device is not None else ACTIONS[args.action])

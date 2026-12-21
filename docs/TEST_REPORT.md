@@ -1276,3 +1276,15 @@ ELF text, data and BSS together total 1987280 bytes in Core and
 RSS includes shared mappings per process. These short samples cannot
 exclude long-run leaks. The full make regression sequence passed with
 these guest images on both accelerators.
+
+### Deployment controls after d991cc2
+
+Both ACCEL=tcg and ACCEL=kvm passed scripts/mall_launch_test.py at
+four and six guests. The tests check bad device kinds, real control
+socket commands, camera loss and restore, a forced door, a 16.5 kW
+meter peak, three endpoint outages and restorations, separate simulator
+restart, group stop and audit chain verification. Prefix lengths were
+158 and 384 records before any migration. Both area_test.py runs
+also passed with the original 275 and 437 record v1 fixture prefixes
+after setup. The different counts include the v1 seeding and startup
+steps of the schema test.

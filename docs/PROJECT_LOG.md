@@ -649,3 +649,15 @@ Added live facility and kernel counters, timing and queue observations
 and the mixed graphical workload with outage and reboot checks. Both
 accelerators passed the six-VM run and make regression. Next exercise
 the extended simulator through the normal deployment entry points.
+
+## Extended deployment entry points after d991cc2
+
+Both standard mall launchers now supply the 139-place plan. Added
+typed simulator controls and separate M6 test targets. The launcher
+test originally checked the last LATE transition after also stopping
+the simulator. The KVM log showed meter 116 transitions 424 (late),
+427 (offline), 430 (back online) and 486 (a second delay at stream
+stop). The test now checks the complete ordered outage on each of
+116–118 before the second challenge. Both launch sizes passed on
+TCG and KVM and retained the issued audit prefixes. The post-launcher
+GTK regression and issued-profile load tests follow.

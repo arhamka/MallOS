@@ -151,7 +151,7 @@ identity therefore depend on mutual TLS. No TAP, bridge, UDP tunnel,
 host IP listener, gateway, NAT, DHCP, forwarding or real device exists.
 The kernel allows only outbound TCP connects to the core address.
 Only the server holds listener rights in the networked demonstration.
-Future simulated gateways require a separate network and a Core-owned
+Simulated gateways use a separate network and a Core-owned
 authorization boundary. No workstation device endpoints or life-safety
 commands are supported.
 
@@ -199,9 +199,9 @@ and define its fault, payload and role policy before enabling it.
 
 ### Running Tideway Arcade
 
-Use the issued M4 profiles unchanged. Do not reprovision. On a new
+Preserve the issued profiles. Back them up before migration. Do not reprovision. On a new
 checkout follow the provisioning section once per group. Stop the
-corresponding legacy group before starting. The M5 launcher acquires
+corresponding legacy group before starting. The mall launcher acquires
 the same lock. The first launch appends the versioned fictional plan
 and seals it. Subsequent runs require identical configuration. Use an
 independent copy if retaining a database readable by the old M4 binary.
@@ -270,3 +270,41 @@ only this launcher and its children. A network link outage while Core
 is running leaves the windows open. Standalone modes retain single-VM
 lifetime. QEMU monitor quit requests allow two seconds before bounded
 terminate and kill fallback. MallFS recovery still applies on reboot.
+
+## M6 simulator controls
+
+Run `make mall` or `make mall-five` first. Both provide the v2 plan,
+one authenticated field stream and all 76 endpoints. For the larger
+profile append `MALL_DIR=private-five` to each simulator command,
+for example `make energy-peak MALL_DIR=private-five DEVICE=122`.
+The launch, station restart and stop targets for five stations use
+FIVE_DIR. Host controls change simulator behaviour only. No command
+edits guest storage, signs in a user or bypasses guest authorization.
+
+| Endpoint | Example controls |
+|---|---|
+| Meter 116 | `make energy-normal`, `make energy-warning`, `make energy-peak` |
+| Meter link | `make meter-offline`, `make meter-online` |
+| Lighting 117 | `make light-offline`, `make light-online`, `make light-fail`, `make light-timeout`, `make light-normal` |
+| PA 118 | `make pa-offline`, `make pa-online`, `make pa-fail`, `make pa-timeout`, `make pa-normal` |
+
+DEVICE overrides the example ID. Add three per area up to 137, 138
+and 139 respectively. Invalid command and device combinations fail.
+Offline pauses reporting. Online resumes it. A normal command clears
+the scenario mode. Set fail or timeout before confirming a guest
+command to see rejection or an uncertain result. Use normal to resume
+ordinary commands. Stopping all simulators may also trigger incidents.
+
+The meter payload carries source epoch and elapsed milliseconds as
+two little-endian u32 values. The bits field holds unsigned W. Base
+loads start at 4000 W and rise by 420 W per area, with a varying
+0–749 W term. Warning uses 9400 W and peak defaults to 16500 W.
+The Simulator constructor accepts peak in W and an optional deterministic
+250 ms profile. Test-only scenarios include invalid, duplicate,
+backwards and reset. See [energy storage](DATABASE.md#energy-history).
+Lighting uses 0 for off or 1–100 percent. PA uses template IDs 1–5,
+adds 8 to the ID during progress after two seconds, then reports
+zero after five seconds. Only ordinary registered test endpoints
+receive commands. The Field v1 authenticated adapter is the sole
+transport. Modbus TCP has no provisioned peer or equivalent device
+authentication in this deployment. There is no external bridge.

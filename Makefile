@@ -277,6 +277,13 @@ mall-five mall-headless-five: all
 	python3 scripts/network.py --directory "$(FIVE_DIR)" --workstations 5 --mall --interval "$(INTERVAL)" $(if $(filter mall-headless-five,$@),--headless)
 
 SCENARIOS := simulators stop-simulators camera-loss camera-restore door-forced door-held door-normal device-offline device-online door-fail door-timeout
+SCENARIOS += energy-normal energy-peak energy-warning meter-offline meter-online \
+             light-offline light-online light-fail light-timeout light-normal \
+             pa-offline pa-online pa-fail pa-timeout pa-normal
+energy-normal energy-peak energy-warning meter-offline meter-online: DEVICE ?= 116
+light-offline light-online light-fail light-timeout light-normal: DEVICE ?= 117
+pa-offline pa-online pa-fail pa-timeout pa-normal: DEVICE ?= 118
+$(filter energy-% meter-% light-% pa-%,$(SCENARIOS)): SCENE = $(lastword $(subst -, ,$@))
 .PHONY: $(SCENARIOS)
 simulators: SCENE=start
 stop-simulators: SCENE=stop
@@ -317,3 +324,22 @@ restart-workstation-five:
 	python3 scripts/network.py --directory "$(FIVE_DIR)" --restart "$(WS)"
 lifecycle-test: all
 	ACCEL=$(ACCEL) python3 scripts/lifecycle.py
+
+.PHONY: m6-services m6-gui m6-sync m6-mixed m6-integration report-test profile-test
+report-test:
+	@mkdir -p build
+	$(CC) -std=c11 -Wall -Wextra -Werror -fsanitize=address,undefined -Iuser -Ikernel/include tests/reports.c -o build/report-test
+	build/report-test
+m6-services: all build/check.img report-test
+	set -e; for suite in area energy control directory inventory activity; do python3 scripts/$${suite}_test.py; done
+m6-gui: all
+	set -e; for scene in energy controls inventory reports layers dashboards; do python3 scripts/m6_gui.py $$scene; done
+m6-sync: all
+	python3 scripts/mall_sync.py --extended
+m6-mixed: all
+	python3 scripts/mixed_test.py
+profile-test: all
+	python3 scripts/mall_profiles.py
+	python3 scripts/profile_isolation.py
+m6-integration: all build/check.img
+	$(MAKE) -j1 lifecycle-test m6-services m6-gui m6-sync m6-mixed profile-test
