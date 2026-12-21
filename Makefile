@@ -350,3 +350,15 @@ $(BUILD)/wordmark.h: assets/atlas scripts/wordmark.py
 
 $(BUILD)/kernel/drivers/display.o: $(BUILD)/wordmark.h
 $(BUILD)/kernel/drivers/display.o: CFLAGS += -I$(BUILD)
+
+# Only the geometry unit uses baseline SSE2. Never enable AVX in guests.
+build/user/raster.o: private CFLAGS := $(filter-out -mgeneral-regs-only -mcmodel=kernel,$(CFLAGS)) -msse2 -mno-avx -ffp-contract=off -Wframe-larger-than=1024
+build/tests/raster.o: private CFLAGS := $(filter-out -mcmodel=kernel,$(CFLAGS)) -Iuser -DGUEST
+build/user/raster.o build/tests/raster.o: user/raster.h user/graphics.h user/runtime.h kernel/include/abi.h
+build/user/draw.elf: build/user/raster.o build/tests/raster.o
+build/user/draw.elf: LIBS += build/user/raster.o build/tests/raster.o
+.PHONY: raster-test
+raster-test:
+	@mkdir -p build
+	$(CC) -Wall -Wextra -Werror -O2 -fsanitize=address,undefined -Iuser -Ikernel/include tests/raster.c user/raster.c -o build/raster-test
+	build/raster-test

@@ -1,8 +1,11 @@
+#include "raster.h"
 #include "ui.h"
 #include "graphics.h"
 void application(long arg) {
     (void)arg;
     graphics();
+    CHECK(raster_checks());
+    PRINT("3D visibility verified");
     for (int i=0;i<FACES;i++) {
         CHECK(measure("WW",i)>measure("ii",i));
         CHECK(measure("00",i)==measure("0",i)*2);

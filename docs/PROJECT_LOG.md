@@ -741,3 +741,7 @@ After b372632, TCG shell_test passed modal capture, compact navigation, reduced 
 ### Show scoped availability and stock charts on the five native dashboards
 
 After 1d9ddfa TCG m5-gui passed. The new font had maximum coverage 254 for Abnormal load. Solid markers alongside labels restored exact state-colour checks, unchanged. TCG m6-gui passed all six scenes. Preserved initial five native captures in docs/evidence/m7. Next Implement and verify native 3D math, clipping and depth handling.
+
+### Clip and depth-test native triangles and object identifiers
+
+After 029d16a the first near-plane test placed the remaining polygon outside the viewport. Moved its apex to distance 40 and required the centre to be picked. ASan and UBSan passed 721 camera positions. TCG make test passed including probe serial 3D visibility verified. Next Integrate orbit, pan, zoom and the authorized floor geometry.

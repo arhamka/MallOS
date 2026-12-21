@@ -60,6 +60,7 @@ energy rollups and private export storage require their own design.
 
 
 
+
 ## Current task
 
-Implement and verify native 3D math, clipping and depth handling. See the latest local checkpoint with `git log -1 --oneline`.
+Integrate orbit, pan, zoom and the authorized floor geometry. See the latest local checkpoint with `git log -1 --oneline`.

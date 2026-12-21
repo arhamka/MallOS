@@ -1,0 +1,140 @@
+#include "raster.h"
+typedef struct vector3 vec;
+typedef struct point3 point;
+typedef struct viewport view;
+enum { NEAR=64, DISTANCE=1250, LIMIT=4096 };
+
+// Fold to [-pi/2,pi/2]. Odd Taylor polynomial through ninth order.
+static float sine(int degrees) {
+    int a=degrees%360;
+    if (a<0) a+=360;
+    if (a>180) a-=360;
+    if (a>90) a=180-a;
+    if (a< -90) a= -180-a;
+    float t=a*0.01745329252f,t2=t*t;
+    return t*(1+t2*(-1.f/6+t2*(1.f/120+t2*(-1.f/5040+t2/362880))));
+}
+static bool bounded(int n,int limit) { return n>=-limit && n<=limit; }
+static bool valid(point p) { return bounded(p.x,LIMIT) && bounded(p.y,LIMIT) && bounded(p.z,LIMIT); }
+static float dot(vec a,point p) { return a.x*p.x+a.y*p.y+a.z*p.z; }
+static vec transform(const view *v,point p) {
+    return (vec){dot(v->axis[0],p),dot(v->axis[1],p),DISTANCE-dot(v->axis[2],p)};
+}
+static vec project(const view *v,vec p) {
+    float k=v->ortho ? v->focus/DISTANCE:v->focus/p.z;
+    return (vec){v->cx+p.x*k,v->cy+p.y*k,v->ortho ? 20000-p.z:1/p.z};
+}
+bool begin3(view *v,struct surface s,box b,struct sample3 *buf,size_t capacity,struct camera3 c) {
+    *v=(view){0};
+    if (!buf || !s.pixels || s.w<=0 || s.w>2048 || s.h<=0 || s.h>1536 ||
+        b.w<=0 || b.h<=0 || b.x<0 || b.y<0 || b.x>s.w-b.w || b.y>s.h-b.h ||
+        (size_t)b.w*b.h>capacity || !bounded(c.pan_x,2048) || !bounded(c.pan_y,2048) ||
+        c.scale<10 || c.scale>400 || !bounded(c.tilt,90)) return false;
+    float a=sine(c.yaw),d=sine(c.yaw%360+90),e=sine(c.tilt),f=sine(90-c.tilt);
+    v->axis[0]=(vec){d,-a,0};
+    v->axis[1]=(vec){a*e,d*e,-f};
+    v->axis[2]=(vec){a*f,d*f,e};
+    v->cx=b.w*.5f+c.pan_x;
+    v->cy=b.h*.5f+c.pan_y;
+    v->focus=c.scale*12.5f;
+    v->ortho=c.ortho;
+    v->bounds=b;
+    v->buffer=buf;
+    v->surface=s;
+    memset(buf,0,(size_t)b.w*b.h*sizeof(*buf));
+    return true;
+}
+unsigned pick3(const view *v,int x,int y) {
+    box b=v->bounds;
+    if (x<b.x || y<b.y || x>=b.x+b.w || y>=b.y+b.h) return 0;
+    return v->buffer[(y-b.y)*b.w+x-b.x].id;
+}
+static float edge(vec a,vec b,float x,float y) {
+    return (b.x-a.x)*(y-a.y)-(b.y-a.y)*(x-a.x);
+}
+static int low(int a,int b) { return a<b?a:b; }
+static int high(int a,int b) { return a>b?a:b; }
+
+// Positive screen-space winding is front facing. Reciprocal distance is
+// affine in screen coordinates. Evaluate edges incrementally at pixel centres.
+static void raster(view *v,vec a,vec b,vec c,color ink,unsigned id) {
+    float area=edge(a,b,c.x,c.y);
+    if (area<.001f) return;
+    box r=v->bounds;
+    int x0=high(0,low(a.x,low(b.x,c.x))),x1=low(r.w-1,high(a.x,high(b.x,c.x)));
+    int y0=high(0,low(a.y,low(b.y,c.y))),y1=low(r.h-1,high(a.y,high(b.y,c.y)));
+    if (x1<x0 || y1<y0) return;
+    v->triangles++;
+    float da=a.z/area,db=b.z/area,dc=c.z/area;
+    for (int y=y0;y<=y1;y++) {
+        float u=edge(b,c,x0+.5f,y+.5f),w=edge(c,a,x0+.5f,y+.5f),t=edge(a,b,x0+.5f,y+.5f);
+        struct sample3 *row=v->buffer+y*r.w;
+        color *pixels=v->surface.pixels+(r.y+y)*v->surface.w+r.x;
+        for (int x=x0;x<=x1;x++,u+=b.y-c.y,w+=c.y-a.y,t+=a.y-b.y) {
+            if (u<-.01f || w<-.01f || t<-.01f) continue;
+            float depth=u*da+w*db+t*dc;
+            if (depth>row[x].depth) {
+                row[x]=(struct sample3){depth,id};
+                pixels[x]=ink;
+            }
+        }
+    }
+}
+static void clip_triangle(view *v,vec a,vec b,vec c,color ink,unsigned id) {
+    vec input[3]={a,b,c},out[4];
+    unsigned n=0;
+    for (int i=0;i<3;i++) {
+        vec p=input[i],q=input[(i+1)%3];
+        if (p.z>=NEAR) out[n++]=project(v,p);
+        if ((p.z>=NEAR)!=(q.z>=NEAR)) {
+            float t=(NEAR-p.z)/(q.z-p.z);
+            out[n++]=project(v,(vec){p.x+t*(q.x-p.x),p.y+t*(q.y-p.y),NEAR});
+        }
+    }
+    for (unsigned i=2;i<n;i++) raster(v,out[0],out[i-1],out[i],ink,id);
+}
+void triangle3(view *v,point a,point b,point c,color ink,unsigned id) {
+    if (!v->buffer || !valid(a) || !valid(b) || !valid(c)) return;
+    clip_triangle(v,transform(v,a),transform(v,b),transform(v,c),ink,id);
+}
+static color shade(color c,unsigned n) {
+    return (((c&0xff00ff)*n>>8)&0xff00ff)|(((c&0xff00)*n>>8)&0xff00);
+}
+void block3(view *v,point p,point extent,color ink,unsigned id) {
+    if (!v->buffer || !valid(p) || !valid(extent) ||
+        extent.x<1 || extent.y<1 || extent.z<1) return;
+    point q={p.x+extent.x,p.y+extent.y,p.z+extent.z};
+    if (!valid(q)) return;
+    vec points[8];
+    for (int i=0;i<8;i++)
+        points[i]=transform(v,(point){i&1?q.x:p.x,i&2?q.y:p.y,i&4?q.z:p.z});
+    // Unit cube translated and scaled by the two corners. Ambient plus
+    // a fixed light from the upper left, precomputed for its six normals.
+    static const unsigned faces[][5]={
+        {4,5,7,6,256},{0,2,3,1,106},{0,1,5,4,184},
+        {2,6,7,3,146},{0,4,6,2,203},{1,3,7,5,125}
+    };
+    for (unsigned i=0;i<6;i++) {
+        const unsigned *f=faces[i];
+        color c=shade(ink,f[4]);
+        vec a=points[f[0]],b=points[f[1]],d=points[f[2]],e=points[f[3]];
+        clip_triangle(v,a,b,d,c,id);
+        clip_triangle(v,a,d,e,c,id);
+    }
+}
+void marker3(view *v,point p,int radius,color fill,color rim,unsigned id) {
+    if (!v->buffer || !valid(p) || radius<2 || radius>32) return;
+    vec q=transform(v,p);
+    if (q.z<NEAR) return;
+    q=project(v,q);
+    box b=v->bounds;
+    for (int j=-radius;j<=radius;j++)
+        for (int i=-radius;i<=radius;i++) {
+            int x=(int)q.x+i,y=(int)q.y+j,r=i*i+j*j;
+            if (r>radius*radius || (unsigned)x>=(unsigned)b.w || (unsigned)y>=(unsigned)b.h) continue;
+            struct sample3 *hit=v->buffer+y*b.w+x;
+            if (hit->depth>q.z) continue;
+            *hit=(struct sample3){q.z,id};
+            v->surface.pixels[(b.y+y)*v->surface.w+b.x+x]=r>(radius-2)*(radius-2) ? rim:fill;
+        }
+}
