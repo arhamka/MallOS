@@ -260,6 +260,8 @@ def smoke_test(cmd, image, cut=False):
             check_serial(serial.read_text(errors="replace"), role)
             if image.stem=="probe" and "input verified" not in log: raise RuntimeError("Missing input result")
             if image.stem=="probe" and "MallUI verified" not in log: raise RuntimeError("UI probe missing")
+            if image.stem=="probe" and "3D quota refusal and 2D recovery verified" not in log:
+                raise RuntimeError("No 2D recovery after renderer allocation failure")
             if cut or (image.stem=="probe" and "MallFS verified" not in log):
                 raise RuntimeError("Storage probe incomplete")
             check_screen(screen, role)

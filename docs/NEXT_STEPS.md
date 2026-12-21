@@ -56,6 +56,7 @@ energy rollups and private export storage require their own design.
 
 
 
+
 ## Current task
 
-Stress renderer allocation, repeated sessions and fault recovery before final regressions. See the latest local checkpoint with `git log -1 --oneline`.
+Validate reliability instrumentation, review failure and security coverage and run full regression. See the latest local checkpoint with `git log -1 --oneline`.

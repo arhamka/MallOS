@@ -1,4 +1,4 @@
-#include "raster.h"
+#include "scene_buffer.h"
 #include "ui.h"
 #include "graphics.h"
 void application(long arg) {
@@ -106,6 +106,16 @@ void application(long arg) {
     CHECK(canvas.pixels[412*canvas.w+132]==TEXT);
     slider((box){150,400,200,24},150,TEAL);
     CHECK(canvas.pixels[412*canvas.w+350]==TEXT);
+    // Leave exactly one page and force a partial allocation failure
+    // through the real Ring 3 quota. No partially built buffer may escape.
+    for (long addr=0x10000000+((canvas.w*canvas.h*4+4095)&~4095);addr<0x10fff000;addr+=4096)
+        CHECK(call(GROW,4096,0)==addr);
+    CHECK(!allocate3() && unavailable && !samples && !scene);
+    CHECK(!allocate3() && call(GROW,4096,0)==NO_MEMORY);
+    fill((box){310,390,16,8},CYAN);
+    present((box){310,390,16,8});
+    CHECK(canvas.pixels[390*canvas.w+310]==CYAN);
+    PRINT("3D quota refusal and 2D recovery verified");
     PRINT("MallUI verified");
     PRINT("graphics verified");
 }

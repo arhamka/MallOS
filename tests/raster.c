@@ -15,6 +15,8 @@ bool raster_checks(void) {
     VERIFY(!begin3(&v,s,r,buffer,4095,c));
     VERIFY(!begin3(&v,s,r,NULL,4096,c));
     VERIFY(!begin3(&v,s,(box){0,0,INT32_MAX,1},buffer,4096,c));
+    VERIFY(!begin3(&v,s,r,buffer,4096,(struct camera3){.scale=INT32_MAX}));
+    VERIFY(!pick3(&v,INT32_MAX,INT32_MIN));
     for (int mode=0;mode<2;mode++) {
         c.ortho=mode;
         VERIFY(begin3(&v,s,r,buffer,4096,c));
@@ -22,7 +24,11 @@ bool raster_checks(void) {
         triangle3(&v,p,t,q,1,2);
         triangle3(&v,p,p,t,1,3);
         triangle3(&v,p,q,(struct point3){INT32_MIN,0,0},1,4);
-        VERIFY(v.triangles==0);
+        marker3(&v,p,INT32_MAX,1,1,3);
+        block3(&v,p,(struct point3){1,INT32_MAX,1},1,4);
+        block3(&v,p,(struct point3){1,-1,1},1,4);
+        block3(&v,(struct point3){4095,0,0},(struct point3){10,10,10},1,4);
+        VERIFY(v.triangles==0 && !pick3(&v,18,18));
         triangle3(&v,p,q,t,1,5);
         VERIFY(pick3(&v,33,33)==5);
         block3(&v,(struct point3){-10,-10,10},(struct point3){20,20,5},0xff00ff,6);

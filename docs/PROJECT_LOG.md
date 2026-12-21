@@ -778,3 +778,7 @@ After d11ce80 both accelerators passed shell_test with keyboard quiet mode, flag
 ### Compare three boot-selected kernel schedules under measured workloads
 
 After 12cb963 all 324 jobs passed on KVM and TCG. Captured raw trials, charts and methods. Standard boot, probe, invalid role and keyboard checks passed on both. Next Stress renderer allocation, repeated sessions and fault recovery before final regressions.
+
+### Exercise guest graphics quota recovery and repeated authenticated scene lifecycles
+
+Both accelerators passed quota, boot, negative, recovery and resource stress after 97b5b55. The sanitizer checks passed. The isolated reliability driver is in rehearsal and remains unverified. Next Validate reliability instrumentation, review failure and security coverage and run full regression.

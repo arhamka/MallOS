@@ -1,12 +1,12 @@
 // Native plan viewer. All positions are in plan units, heights in the same scale.
-#include "raster.h"
+#include "scene_buffer.h"
 enum {
     MODE3=1600, ALL3, RESET3, PROJ3, OUT3, IN3, SPREAD3, LESS3, MORE3, LAYER3,
     YAW3, TILT3, LEFT3, RIGHT3, UP3, DOWN3, NEXT3, CASE3, ORBIT3,
-    VX=226,VY=199,VW=726,VH=410, PIXELS3=VW*VH
+    VX=226,VY=199
 };
 static const char *const layers3[]={"All layers","Shops","Cameras","Doors","Energy","Lighting","PA","Open incidents"};
-static bool twin,dragged,unavailable;
+static bool twin,dragged;
 static int anchor_x,anchor_y,drag_button;
 static struct pose { int yaw,tilt,scale,x,y,gap; } pose,target,origin,grab;
 static bool ortho,animating,orbiting;
@@ -15,8 +15,6 @@ static int initial_yaw;
 static unsigned rotations,render_ticks,max_ticks;
 static long tween;
 static struct viewport viewport;
-static struct sample3 *samples;
-static color *scene;
 static int clamp3(int n,int a,int b) { return n<a ? a:n>b ? b:n; }
 static void motion3(bool direct) {
     if (target.yaw>720 || target.yaw< -720) {
@@ -57,25 +55,6 @@ static void advance3(void) {
         between(origin.y,target.y,t),between(origin.gap,target.gap,t)};
     animating=t<256;
 }
-static bool allocate3(void) {
-    if (unavailable) return false;
-    if (samples) return true;
-    size_t bytes=PIXELS3*(sizeof(*samples)+sizeof(*scene));
-    long first=0;
-    for (size_t offset=0;offset<bytes;offset+=4096) {
-        long page=call(GROW,4096,0);
-        if (!offset) first=page;
-        if (page<0 || (unsigned long)page!=first+offset) {
-            unavailable=true;
-            return false;
-        }
-    }
-    samples=(void *)first;
-    scene=(void *)(samples+PIXELS3);
-    print("Twin allocated bytes=%u",(unsigned)((bytes+4095)&~4095ul));
-    return true;
-}
-
 // Cache architectural solids by plan id. Material overlays are resolved per frame.
 struct solid { struct point3 p,size; unsigned id,floor; color ink; };
 static struct solid solids[1800];
@@ -309,12 +288,13 @@ static void details3(void) {
     else button(x,558,236,"Isolate floor",FLOOR_ID+(p->kind==FLOOR ? selected:p->floor),true,false);
 }
 static void twin_draw(void) {
-    button(600,87,150,orbiting ? "Stop orbit":"Orbit 360",ORBIT3,orbiting,false);
     if (!built) build3();
     if (!valid_scene || !allocate3()) {
+        orbiting=animating=false;
         label(232,180,"3D unavailable. Switch to the 2D plan.",BODY,WARN);
         return;
     }
+    button(600,87,150,orbiting ? "Stop orbit":"Orbit 360",ORBIT3,orbiting,false);
     advance3();
     button(226,150,78,"All",ALL3,!level,false);
     int x=312;

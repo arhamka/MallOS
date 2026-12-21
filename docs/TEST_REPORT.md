@@ -1600,3 +1600,26 @@ and make test. See [methods, charts, job data and comparison](SCHEDULER.md).
 The supervisor verified heap recovery for every batch. The driver
 checked delivered service, response, wait, makespan, FCFS order, RR
 quantum and the equal-job feedback wait bound over 18 fresh boots.
+
+### Allocation and session stress after 97b5b55
+
+make raster-test passed Clang ASan and UBSan including invalid extents
+and oversized radii, viewport and scale. Both accelerators passed
+make test, negative and recovery. The guest graphics probe leaves
+one page of its 16 MiB quota, then calls the actual scene allocator.
+A partial failure exposes neither colour nor sample pointer. A retry
+fails, GROW returns NO_MEMORY and a 2D rectangle still presents.
+The last page remains process-owned until exit because GROW has no
+shrink operation. Further retries allocate nothing.
+
+Both ACCEL values passed python3 scripts/resource_test.py in one
+uninterrupted workstation process per run. Six signed-in sessions,
+18 cycles with floor selection, audited camera viewing, rotation and
+zoom, six report queries and logout. Every post-logout sample matched
+within each run. The kernel heaps were 49,152 bytes each. Workstation
+and Core brk growth was 7,262,208 and 23,609,344 bytes respectively.
+Their file descriptor counts were 0 and 2 and socket counts 1 and 4.
+The free page pair was 57,771 and 53,613 on TCG and 57,775 and
+53,617 on KVM. No channel, message or shared map remained in use.
+No input drops or station restarts. The audit verifier matched all
+six sign-ins and sign-outs and 18 camera starts.
