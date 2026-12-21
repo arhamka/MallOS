@@ -17,8 +17,7 @@ counting a suite. Keep the graphical workload on its own desktop.
 
 Typography, icon, surface, boot, login, shell and initial operational
 view passes are recorded in PROJECT_LOG.md. Full visual acceptance,
-persistent preferences and performance work remain. Build and test 3D math, rasterization, camera, scene, selection,
-telemetry layers, 2D switching, preferences and performance. Follow
+persistent preferences and performance work remain. Initial math, clipping, rendering, camera, picking, live layers and 2D switching passed under TCG. Complete preference and performance checks. Follow
 with graphical review, specification gaps, concept verification,
 boot-selectable scheduler comparison, resource stress, failure tests,
 security review, both regression suites and continuous six-guest soak.

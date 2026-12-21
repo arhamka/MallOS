@@ -129,7 +129,9 @@ static void reset_form(void);
 static void admin_reset(void);
 static void report_reset(void);
 static unsigned report_device;
+static void close3(void);
 static void route(unsigned page,unsigned id) {
+    close3();
     reset_form();
     report_reset();
     admin_reset();
@@ -613,10 +615,15 @@ static void listing(void) {
 #include "administration.h"
 
 #include "rail.h"
+#include "twin.h"
+static void close3(void) {
+    built=twin=animating=false;
+    drag_button=0;
+}
 bool center_tick(long t) {
     return t>=next_paint && (ease(page_start,t,FAST_TICKS)<256 ||
         ease(rail_start,t,SLIDE_TICKS)<256 || ease(drawer_start,t,FAST_TICKS)<256 ||
-        moving);
+        moving || (twin && animating));
 }
 void center_draw(void) {
     frame_time=now();
@@ -640,8 +647,11 @@ void center_draw(void) {
     else if (screen==HOME && mall.extended) dashboard();
     else if (screen==HOME) overview();
     else if (screen==PEOPLE) admin_view();
-    else if (screen==MAP)
-        floor_map();
+    else if (screen==MAP) {
+        button(431,87,154,twin ? "2D floor plan":"3D digital twin",MODE3,twin,false);
+        if (twin) twin_draw();
+        else floor_map();
+    }
     else if (editing>=EDIT_SHOP) retail_form();
     else if (screen==ANALYSIS) report_view();
     else if (screen==STOCK) inventory_view();
@@ -668,6 +678,10 @@ void center_draw(void) {
     }
 }
 static void activate(unsigned a) {
+    if (a>=MODE3 || (twin && a>=FLOOR_ID && a<=FLOOR_ID+place_count)) {
+        action3(a);
+        return;
+    }
     if (a>=RAIL) {
         if (a==RAIL) { compact=!compact; rail_start=now(); }
         if (a==MOTION) reduced_motion=!reduced_motion;
@@ -825,6 +839,7 @@ static void activate(unsigned a) {
     }
 }
 bool center_event(struct event e) {
+    if (twin && !drawer && !confirm_op && gesture3(e)) return true;
     if (drawer && e.type==KEY && e.ch==27) { activate(CLOSE_DRAWER); return true; }
     if (e.type==KEY && e.ch==27) {
         if (confirm_op)
@@ -870,6 +885,7 @@ bool center_event(struct event e) {
         struct control *c=controls+view.focus;
         if (strcmp(search.text,c->text)) {
             offset=selected=0;
+            if (twin) watch_camera(0,0);
             print("Center search length=%u",c->length);
         }
         search=*c;

@@ -745,3 +745,12 @@ After 1d9ddfa TCG m5-gui passed. The new font had maximum coverage 254 for Abnor
 ### Clip and depth-test native triangles and object identifiers
 
 After 029d16a the first near-plane test placed the remaining polygon outside the viewport. Moved its apex to distance 40 and required the centre to be picked. ASan and UBSan passed 721 camera positions. TCG make test passed including probe serial 3D visibility verified. Next Integrate orbit, pan, zoom and the authorized floor geometry.
+
+### First twin after c26e1fb
+
+Integrated the Ring 3 rasterizer with the scoped MallShell cache. TCG
+camera, depth picking and live telemetry tests passed after eliminating
+unnecessary re-rasterization and floating-point edge steps. See
+[the test log](TEST_REPORT.md#first-interactive-twin-after-c26e1fb)
+and [renderer notes](RENDERER.md). Next measure active frame rates,
+add quality settings and complete the acceptance work.

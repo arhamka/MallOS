@@ -1496,3 +1496,26 @@ TCG passed make test, negative, pointer-test and gui during this work.
 After fractional coverage was added to the ribbon, test and
 display_latency passed with a 58.5 ms median and zero dropped input.
 See [boot](evidence/m7/boot.png) and [login](evidence/m7/login.png).
+
+### First interactive twin after c26e1fb
+
+On GTK under Xvfb, KVM passed the initial camera and projection test.
+TCG showed rotation but had not processed release by the drag assertion.
+The last sample showed 17 pointer events and zero dropped events. Fixed
+the inner raster loop with 4-bit subpixel integer edges and an unsigned
+depth representation. Cached the scene separately from volatile status
+and video overlays. The same TCG drag assertion passed with yaw 76 and
+tilt 50. Pan moved by 70 and 34 pixels. Zoom reached 66 percent and
+the gap reached 152. The guest allocated 3,575,808 bytes once and built
+434 solids across four floors. make raster-test passed again under
+address and undefined behaviour sanitizers.
+
+Run `ACCEL=tcg python3 scripts/twin_test.py`. The extended TCG test
+verified the [whole site](evidence/m7/twin/building.png),
+[rotation](evidence/m7/twin/rotated.png), pan, wheel zoom,
+[separation](evidence/m7/twin/exploded.png), [ground](evidence/m7/twin/ground.png),
+[shop 31](evidence/m7/twin/shop.png), [camera 41](evidence/m7/twin/camera.png),
+[lost signal](evidence/m7/twin/incident.png), [meter 122 under load](evidence/m7/twin/peak.png),
+[controller 123](evidence/m7/twin/lighting.png), orthographic projection
+and return to 2D. These captures precede final optimization. The frame
+log includes idle time between inputs and is unsuitable as an FPS benchmark.

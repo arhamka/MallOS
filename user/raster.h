@@ -4,7 +4,7 @@
 // Plan axes x and y, elevation z. All external coordinates are integral.
 struct point3 { int x,y,z; };
 struct camera3 { int yaw, tilt, scale, pan_x, pan_y; bool ortho; };
-struct sample3 { float depth; unsigned id; };
+struct sample3 { unsigned depth; unsigned id; };
 struct vector3 { float x,y,z; };
 struct viewport {
     struct surface surface;

@@ -22,7 +22,7 @@ static vec transform(const view *v,point p) {
 }
 static vec project(const view *v,vec p) {
     float k=v->ortho ? v->focus/DISTANCE:v->focus/p.z;
-    return (vec){v->cx+p.x*k,v->cy+p.y*k,v->ortho ? 20000-p.z:1/p.z};
+    return (vec){v->cx+p.x*k,v->cy+p.y*k,v->ortho ? (20000-p.z)*32768:17179869184.f/p.z};
 }
 bool begin3(view *v,struct surface s,box b,struct sample3 *buf,size_t capacity,struct camera3 c) {
     *v=(view){0};
@@ -49,30 +49,40 @@ unsigned pick3(const view *v,int x,int y) {
     if (x<b.x || y<b.y || x>=b.x+b.w || y>=b.y+b.h) return 0;
     return v->buffer[(y-b.y)*b.w+x-b.x].id;
 }
-static float edge(vec a,vec b,float x,float y) {
+struct vertex { long x,y,z; };
+typedef struct vertex vertex;
+static vertex snap(vec p) {
+    return (vertex){(long)(p.x*16),(long)(p.y*16),(long)p.z};
+}
+static long edge(vertex a,vertex b,long x,long y) {
     return (b.x-a.x)*(y-a.y)-(b.y-a.y)*(x-a.x);
 }
 static int low(int a,int b) { return a<b?a:b; }
 static int high(int a,int b) { return a>b?a:b; }
 
-// Positive screen-space winding is front facing. Reciprocal distance is
-// affine in screen coordinates. Evaluate edges incrementally at pixel centres.
-static void raster(view *v,vec a,vec b,vec c,color ink,unsigned id) {
-    float area=edge(a,b,c.x,c.y);
-    if (area<.001f) return;
+// Positive screen-space winding is front facing. Four subpixel bits
+// keep the edge arithmetic integral even on software-emulated CPUs.
+static void raster(view *v,vec pa,vec pb,vec pc,color ink,unsigned id) {
+    vertex a=snap(pa),b=snap(pb),c=snap(pc);
+    long area=edge(a,b,c.x,c.y);
+    if (area<=0) return;
     box r=v->bounds;
-    int x0=high(0,low(a.x,low(b.x,c.x))),x1=low(r.w-1,high(a.x,high(b.x,c.x)));
-    int y0=high(0,low(a.y,low(b.y,c.y))),y1=low(r.h-1,high(a.y,high(b.y,c.y)));
+    int x0=high(0,low(a.x,low(b.x,c.x))/16),x1=low(r.w-1,high(a.x,high(b.x,c.x))/16);
+    int y0=high(0,low(a.y,low(b.y,c.y))/16),y1=low(r.h-1,high(a.y,high(b.y,c.y))/16);
     if (x1<x0 || y1<y0) return;
     v->triangles++;
-    float da=a.z/area,db=b.z/area,dc=c.z/area;
+    long du=(b.y-c.y)*16,dw=(c.y-a.y)*16,dt=(a.y-b.y)*16;
     for (int y=y0;y<=y1;y++) {
-        float u=edge(b,c,x0+.5f,y+.5f),w=edge(c,a,x0+.5f,y+.5f),t=edge(a,b,x0+.5f,y+.5f);
+        long left=x0*16+8,top=y*16+8;
+        long u=edge(b,c,left,top),w=edge(c,a,left,top),t=edge(a,b,left,top);
         struct sample3 *row=v->buffer+y*r.w;
         color *pixels=v->surface.pixels+(r.y+y)*v->surface.w+r.x;
-        for (int x=x0;x<=x1;x++,u+=b.y-c.y,w+=c.y-a.y,t+=a.y-b.y) {
-            if (u<-.01f || w<-.01f || t<-.01f) continue;
-            float depth=u*da+w*db+t*dc;
+        for (int x=x0;x<=x1;x++,u+=du,w+=dw,t+=dt) {
+            if ((u|w|t)<0) continue;
+            // Accepted barycentrics are nonnegative and sum to area.
+            // Avoid large products for geometry very close to the camera.
+            unsigned depth=area<(1L<<32) ? (u*a.z+w*b.z+t*c.z)/area:
+                (unsigned)((u*pa.z+w*pb.z+t*pc.z)/area);
             if (depth>row[x].depth) {
                 row[x]=(struct sample3){depth,id};
                 pixels[x]=ink;

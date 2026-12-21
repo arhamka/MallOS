@@ -42,3 +42,33 @@ Ring 3 graphics. No AVX state is needed. Run make raster-test for
 Clang ASan and UBSan and make test for the shared guest fixtures.
 The near-plane fixture puts the apex 40 units away and the base
 150 units away. Its clipped polygon must win at the centre pixel.
+
+## Tideway scene integration
+
+Open Floor map and select 3D digital twin. Drag with the left button
+to orbit and tilt, with the right or middle button to pan. Use the wheel
+to zoom. The four-pixel threshold distinguishes a drag from a pick.
+The controls below the viewport also support projection, reset, zoom,
+orbit, tilt and pan. Select All, Explode and Gap + or Gap - to vary
+vertical separation. Select a floor to isolate it. Use 2D floor plan
+to return to the original viewer.
+
+The guest builds static boxes once per authorized plan, using the actual
+700 by 400 coordinate system. The full plan currently yields 434
+solids. Shades, shelving, steps and partitions are schematic. Each
+solid refers to a plan ID. Height follows floor order. Markers follow
+the floor transform at their exact plan coordinates. Choosing Next
+match is explicit list navigation, independent of visibility. Mouse
+picks always use the front fragment ID. Opening details routes to the
+existing authorized views. Camera selection uses the existing audited
+tile subscription. There is no new command protocol.
+
+The 726 by 410 viewport uses one 32-bit colour and two 32-bit
+visibility words per pixel, 3,575,808 page-rounded bytes reserved once
+from the shell video heap. Static geometry remains separate from the
+per-frame material data. Changes to selection, search, pose, layer,
+availability or incident state invalidate cached pixels. The integer
+edge loop uses four subpixel bits and encoded unsigned reciprocal depth.
+Large projected triangles use a floating interpolation path to keep
+intermediate products bounded. The composited shell backbuffer is
+presented after overlays and controls.

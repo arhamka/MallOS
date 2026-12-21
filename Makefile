@@ -362,3 +362,5 @@ raster-test:
 	@mkdir -p build
 	$(CC) -Wall -Wextra -Werror -O2 -fsanitize=address,undefined -Iuser -Ikernel/include tests/raster.c user/raster.c -o build/raster-test
 	build/raster-test
+build/user/shell.elf: build/user/raster.o
+build/user/shell.elf: LIBS += build/user/raster.o
