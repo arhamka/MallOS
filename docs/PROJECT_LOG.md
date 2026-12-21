@@ -729,3 +729,7 @@ After f7dcfe0 the exact edited/typed comparison caught accumulated corner alpha.
 ### Present actual kernel stages and an indeterminate boot scanner
 
 After cb82082, TCG make test and negative passed, including both serial roles, framebuffer glyphs, invalid role, corrupt initrd and injected read failure. Captured docs/evidence/m7/boot.png. The wordmark comes from the bundled title face. Scheduler policy is unchanged. Next Redesign the login.
+
+### Draw the native ribbon login with momentary password visibility
+
+After 6387a28, updated two positional samples for the new background and mark. Added a held-eye and remask check using dummy input. TCG test, pointer-test and gui passed. After curve smoothing, reran test and display_latency successfully. Login ready in 6.88 seconds. See docs/evidence/m7/login.png. Next Integrate the application shell.

@@ -26,58 +26,43 @@ static void pointer(bool show) {
     present(b);
 }
 
+static bool reveal;
 static void brand(int a, int b) {
-    for (int j = 0; j < 3; j++)
-        for (int i = -18; i <= 18; i++) {
-            int d = i < 0 ? -i : i;
-            fill((box){a + 18 + i, b + 9 * j + d / 2, 1, 5}, j == 0   ? CYAN
-                                                             : j == 1 ? TEAL
-                                                                      : 0x237b90);
-        }
-    label(a + 50, b - 1, "MallOS", TITLE, TEXT);
+    for (int i=0;i<36;i++) {
+        int d=i<18 ? i:35-i;
+        fill((box){a+i,b+d*2/3,1,8},i<18 ? CYAN:TEAL);
+        if (d<8) fill((box){a+i,b+8+d*2/3,1,20-d},i<18 ? 0x3184ac:0x3672a4);
+    }
+    label(a+48,b-4,"MallOS",TITLE,TEXT);
 }
 
-// Orthographic floor plates and tenant footprints on a 2:1 grid.
-static int ox, oy;
-static void slab(int a, int b, int w, int h, int level, int depth, color top, color side,
-                 color edge) {
-    int sx = ox + 2 * (a - b), sy = oy + a + b - level;
-    for (int i = depth; i >= 0; i--) {
-        for (int j = 0; j <= w; j++)
-            line(sx + j * 2, sy + j + i, sx + j * 2 - h * 2, sy + j + i + h, i ? side : top);
-    }
-    int right = sx + w * 2, left = sx - h * 2, corner = right - 2 * h;
-    line(sx, sy, right, sy + w, edge);
-    line(sx, sy, left, sy + h, edge);
-    line(left, sy + h, corner, sy + w + h, edge);
-    line(right, sy + w, corner, sy + w + h, edge);
-    line(corner, sy + w + h, corner, sy + w + h + depth, edge);
+// Cubic control points in pixels. Keep eight fractional bits for coverage.
+static int curve(int t,int a,int b,int c,int d) {
+    long u=800-t;
+    return (u*u*u*a+3*u*u*t*b+3*u*t*t*c+(long)t*t*t*d)/2000000;
 }
-static void illustration(void) {
-    int l = x - 510, t = y;
-    panel((box){l, t, 470, 460}, 0x0e2033, EDGE);
-    for (int j = 12; j < 456; j += 16)
-        for (int i = 8; i < 478; i += 16)
-            pixel(l + i, t + j, 0x345268);
-    ox = l + 235;
-    oy = t + 130;
-    for (int i = -3; i <= 3; i++) {
-        line(ox - 144 + 24 * i, oy + 12 * i, ox + 144 + 24 * i, oy + 144 + 12 * i, 0x19354a);
-        line(ox + 144 - 24 * i, oy + 12 * i, ox - 144 - 24 * i, oy + 144 + 12 * i, 0x19354a);
-    }
-    for (int z = 0; z <= 72; z += 36) {
-        slab(0, 0, 94, 94, z, 7, 0x16394d, 0x0b273c, z == 72 ? CYAN : 0x35849a);
-        for (int i = 0; i < 3; i++) {
-            slab(4 + i * 29, 4, 26, 18, z + 8, 8, 0x20506a, 0x173f56, 0x4290a4);
-            slab(4 + i * 29, 72, 26, 18, z + 8, 8, z == 72 && i == 1 ? 0x117d7e : 0x20506a,
-                 0x173f56, z == 72 ? CYAN : 0x4290a4);
+static void backdrop(void) {
+    for (int j=0;j<canvas.h;j++)
+        fill((box){0,j,canvas.w,1},blend(0x10243d,INK,256*j/canvas.h));
+    int l=x-580;
+    for (int i=0;i<96;i+=2) {
+        color ink=blend(0x61f4dc,0x666bfe,i*256/96);
+        for (int j=0;j<800;j++) {
+            int h=curve(j,252+i,500-6*i,-210+7*i,156+i);
+            int fade=j<135 ? j*240/135:j>520 ? (800-j)*240/280:240;
+            unsigned weight=i%8 ? fade*2/3:fade;
+            int row=y+(h>>8);
+            for (int k=0;k<2;k++) {
+                int px=l+j,py=row+k;
+                if ((unsigned)px>=(unsigned)canvas.w || (unsigned)py>=(unsigned)canvas.h)
+                    continue;
+                color *p=canvas.pixels+py*canvas.w+px;
+                *p=blend(*p,ink,weight*(k ? h&255:256-(h&255))/256);
+            }
         }
-        slab(4, 26, 18, 42, z + 8, 8, 0x1c475e, 0x123a50, 0x4290a4);
-        slab(72, 26, 18, 42, z + 8, 8, 0x1c475e, 0x123a50, 0x4290a4);
-        slab(33, 33, 28, 28, z + 3, 3, 0x0e293c, 0x16394d, 0x29898c);
     }
-    label(l + 32, t + 344, "MALL OPERATIONS", BOLD, CYAN);
-    label(l + 32, t + 378, station, measure(station, TITLE) <= 410 ? TITLE : BOLD, TEXT);
+    label(l+54,y+332,"Command Center",TITLE,TEXT);
+    label(l+55,y+386,station,BODY,0xb7cee0);
 }
 static void layout(void) {
     wide = canvas.w >= 1080 && canvas.h >= 640;
@@ -98,36 +83,44 @@ static void layout(void) {
     my = canvas.h / 2;
 }
 static void frame(void) {
-    fill((box){0, 0, canvas.w, canvas.h}, NAVY);
+    if (wide) backdrop();
+    else fill((box){0,0,canvas.w,canvas.h},NAVY);
     if (canvas.h >= 620) {
-        brand(44, 24);
-        status(canvas.w - 390, 30, client.secure ? "TLS verified" : "System ready", OK);
-        status(canvas.w - 230, 30, client.status, client.stale ? WARN : client.secure ? OK : OFF);
-        line(0, 78, canvas.w - 1, 78, EDGE);
+        brand(44,26);
+        status(canvas.w-390,30,client.secure ? "TLS verified":"System ready",OK);
+        status(canvas.w-230,30,client.status,client.stale ? WARN:client.secure ? OK:OFF);
+        icon(I_SHIELD,canvas.w-424,30,client.secure ? CYAN:MUTED);
+        label(44,canvas.h-49,"MallOS    /    M7 preview",SMALL,MUTED);
+        const char *s=client.node ? identity:"Workstation";
+        label(canvas.w-44-measure(s,SMALL),canvas.h-49,s,SMALL,MUTED);
     }
-    if (wide)
-        illustration();
-    panel((box){x - 40, y, width + 80, 460}, PANEL, EDGE);
-    label(x, y + 29, canvas.h >= 620 ? "Workstation login" : "MallOS   /   Workstation", TITLE,
-          TEXT);
-    label(x, y + 96, "Username", BOLD, TEXT);
-    label(x, y + 188, "Password", BOLD, TEXT);
-    if (canvas.h >= 620) {
-        line(0, canvas.h - 58, canvas.w - 1, canvas.h - 58, EDGE);
-        label(44, canvas.h - 39, "MallOS   /   M6 development build", SMALL, MUTED);
-        const char *s = client.node ? identity : "Workstation";
-        label(canvas.w - 44 - measure(s, SMALL), canvas.h - 39, s, SMALL, MUTED);
+    floating((box){x-40,y,width+80,460},PANEL);
+    label(x,y+24,canvas.h>=620 ? "Sign in":"MallOS   /   Workstation",TITLE,TEXT);
+    if (canvas.h>=620) {
+        label(x,y+64,"Use your Core Server account",BODY,MUTED);
+        rounded((box){x+354,y+32,44,44},22,TINT,TINT,0x295666,256);
+        icon(I_LOCK,x+366,y+44,CYAN);
     }
+    label(x,y+98,"Username",MEDIUM,TEXT);
+    label(x,y+190,"Password",MEDIUM,TEXT);
 }
 static void form(void) {
     controls[2].disabled = client.busy;
     controls[2].caption = client.busy ? "Signing in..." : "Log in";
+    controls[1].kind=reveal ? FIELD:SECRET;
+    controls[1].bounds.w=350;
     draw_controls(&login);
+    controls[1].kind=SECRET;
+    box eye={x+356,y+220,44,48};
+    fill(eye,PANEL);
+    panel(eye,reveal ? TINT:CARD,reveal ? CYAN:EDGE);
+    icon(I_EYE,eye.x+12,eye.y+14,reveal ? CYAN:MUTED);
+    if (!client.busy) icon(I_RIGHT,x+358,y+322,NAVY);
     fill((box){x, y + 360, width, 72}, PANEL);
     if (notice && canvas.h >= 620) {
         color ink = client.busy ? CYAN : WARN;
         fill((box){x,y+372,7,7},ink);
-        label(x+16, y + 365, notice, BODY, ink);
+        caption(x+16,y+365,width-16,notice,BODY,ink);
     }
     if (canvas.h >= 620)
         label(x, y + 402, client.node ? "Core Server    /    10.77.0.1    /    TCP 8443" : "Network not configured.", SMALL, MUTED);
@@ -136,6 +129,7 @@ static void form(void) {
               SMALL, notice ? WARN : MUTED);
 }
 static void submit(void) {
+    reveal=false;
     if (!controls[0].length || !controls[1].length) {
         login.focus = controls[0].length ? 1 : 0;
         notice = "Enter both username and password.";
@@ -305,6 +299,9 @@ void application(long arg) {
                 present(logout.bounds);
             }
         } else if (!client.busy) {
+            bool showing=reveal;
+            reveal=e.type==POINTER && (e.buttons&1) && !(buttons&1) &&
+                   mx>=x+356 && mx<x+400 && my>=y+220 && my<y+268;
             if (e.type == KEY && e.ch == 27) {
                 clear(controls);
                 clear(controls + 1);
@@ -316,7 +313,7 @@ void application(long arg) {
                 submit();
             else if (e.type == KEY && e.ch >= 32)
                 notice = NULL;
-            if (e.type == KEY || old != v->hover || buttons != v->buttons ||
+            if (showing!=reveal || e.type == KEY || old != v->hover || buttons != v->buttons ||
                 v->pressed == 0 || v->pressed == 1) {
                 form();
                 present((box){x, y + 128, width, 308});
