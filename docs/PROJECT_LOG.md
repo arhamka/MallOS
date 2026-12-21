@@ -698,3 +698,16 @@ and established a repeatable two-node GTK screen latency test on both
 accelerators. Retained the three KVM reference screens. See the
 [M7 test record](TEST_REPORT.md#m7-entry-at-972703a) and
 [recovery tasks](NEXT_STEPS.md).
+
+### Baseline migration fixture after 2a35646
+
+The six-node snapshot already included 594 records with 24 AREA_ADDED
+and one AREAS_READY. The test put a v1 manifest beside it and waited
+40 seconds for a listener. Serial showed successful replay followed by
+MallDB rejection. Core correctly refuses a downgrade in user/mall.c.
+The fixture now asserts rejection and unchanged history, boots using
+the matching v2 plan and verifies the prefix. A second disposable
+six-node group still executes the complete v1 migration, malformed
+bindings, interrupted write, byte comparisons, replay and downgrade
+checks. KVM passed both paths and the four-node upgrade. No guest
+or deployment changes. Continue the other M6 baseline tests and TCG.

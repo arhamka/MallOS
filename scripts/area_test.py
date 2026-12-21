@@ -12,6 +12,24 @@ def verify(root,source,n):
     media=root/"media"
     if source.exists():
         snapshot(source,media)
+        disk=media/"1.raw"
+        original=inspect(disk) if disk.exists() else b""
+        if 28 in original[24::256]:
+            # A partially or fully upgraded deployment cannot be downgraded.
+            # Verify its real prefix, then use independent media for v1 migration.
+            plan=media/"mall.bin"
+            plan.write_bytes(encode(layout()))
+            boot(media,"MallDB rejected")
+            assert inspect(disk)==original
+            plan.write_bytes(encode(facilities()))
+            assert "plan v2 places=139" in boot(media,"Core listening")
+            restored=inspect(disk)
+            assert restored.startswith(original)
+            assert restored[24::256].count(28)==24 and restored[24::256].count(29)==1
+            print(f"PASS {n+1} guests' existing v2 prefix, downgrade refusal and replay")
+            media=root/"migration"
+            media.mkdir(mode=0o700)
+            issue(media,n)
     else:
         media.mkdir(mode=0o700)
         issue(media,n)
