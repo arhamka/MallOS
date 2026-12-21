@@ -1417,3 +1417,23 @@ audit redaction, strict pagination and reboot cases. Earlier cases
 and expected values are recorded in the subsystem sections above.
 After the last suite there were no QEMU, private Xvfb or Openbox
 test processes or temporary gateway keys left on the test host.
+
+## M7 entry at 972703a
+
+Run `ACCEL=kvm python3 scripts/display_latency.py` and repeat with
+tcg in the graphical test environment. Two disposable QEMU guests,
+GTK on private Xvfb, 250 ms simulator period. Start the station after
+Core has reported endpoint 139. Compare the full 240 by 39 title region
+to a previously captured reference for each destination. Time from XTEST
+button injection through matching QEMU PPM capture, 12 alternations
+between Overview and Floor map. Includes polling and monitor overhead.
+Other regression guests were running. These are end-to-end samples,
+not render-only frame times. [Original captures](evidence/m7/before/).
+
+| Accelerator | Station launch to secure | Median | Range | Final paints | Free pages | Kernel heap bytes | Dropped input |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| KVM | 7.585 s | 38.8 ms | 37.2–46.1 ms | 222 | 58664 | 49152 | 0 |
+| TCG | 8.067 s | 59.2 ms | 44.1–61.5 ms | 222 | 58660 | 49152 | 0 |
+
+Both returned 44 keyboard and 42 pointer events, 3,686,400 bytes each
+for the framebuffer and software backbuffer, and no open descriptors.

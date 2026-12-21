@@ -689,3 +689,12 @@ captures and operating limits. See TEST_REPORT.md for the individual
 runs, failures and completed reruns. No open critical defect was
 observed in the tested profiles. Keep deployment data offline during
 copy tests. No merge or M7 work. See NEXT_STEPS.md for the boundary.
+
+## M7 entry
+
+Verified the clean M6 tip, main and annotated release target at
+972703a. Created feature/final-release without a merge. Built images
+and established a repeatable two-node GTK screen latency test on both
+accelerators. Retained the three KVM reference screens. See the
+[M7 test record](TEST_REPORT.md#m7-entry-at-972703a) and
+[recovery tasks](NEXT_STEPS.md).

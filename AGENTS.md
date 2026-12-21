@@ -354,3 +354,14 @@ restart and the simulator-only network. Real equipment and life-safety
 controls remain excluded. Do not merge or start M7 without explicit
 authorization. Keep the one-hour soak and formal scheduler comparison
 for final project testing.
+
+## 26. M7 authorization
+
+The user authorized M7 on feature/final-release from 972703a
+(main, feature/complete-mall-operations and v0.6.0-m6). Preserve
+all profiles and prior checkpoints. Use disposable copies, retain
+the simulator-only isolation and every Core permission check.
+Keep the 2D plan functional alongside native 3D. Follow the M7
+acceptance order and recovery record in docs/NEXT_STEPS.md. Run
+the uninterrupted one-hour exercise after final code changes and
+regression. No merge, release tag or external publication is authorized.

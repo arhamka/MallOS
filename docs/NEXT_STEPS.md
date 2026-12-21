@@ -1,7 +1,34 @@
-# M6 handoff
+# M7 recovery record
 
-Keep `feature/complete-mall-operations` separate from main. Both
-main and v0.5.0-m5 already pointed to 0faaa9e at entry. The
+Work on feature/final-release, from verified M6 at 972703a. The
+original M6 branch, main and v0.6.0-m6 all resolved to that revision.
+The user reports passing the 30 manual checks. Retain the supplied M7
+request as the acceptance checklist. No merge, release tag or publication.
+
+## Baseline in progress
+
+Built images and captured [login](evidence/m7/before/display-login.png),
+[overview](evidence/m7/before/display-page-0.png) and
+[map](evidence/m7/before/display-page-1.png) on KVM. The paired
+display test passed on both accelerators. Complete all verification
+commands in ENVIRONMENT.md before changing guest code. Local logs in
+build/m7-base-{kvm,tcg}/ are ignored. Verify exit status before
+counting a suite. Keep the graphical workload on its own desktop.
+
+Next implement native design tokens, typography, icons, components,
+motion, splash, login, shell and operational views in that order.
+Then build and test 3D math, rasterization, camera, scene, selection,
+telemetry layers, 2D switching, preferences and performance. Follow
+with graphical review, specification gaps, concept verification,
+boot-selectable scheduler comparison, resource stress, failure tests,
+security review, both regression suites and continuous six-guest soak.
+Rebuild independently and package only after those pass. Capture final
+evidence and complete the academic report, presentation, demo,
+recording, viva and final acceptance matrix. All these gates remain open.
+
+## Preserved M6 handoff
+
+The
 [lifecycle correction](NETWORK.md#independent-workstations) is
 24c664c. The final guest implementation is d991cc2. Schema 2 launcher
 controls are at 0ae1339 and the issued profile checks at dbe9a21.
@@ -23,16 +50,6 @@ The [M6 report](M6_REPORT.md) maps the other checkpoints and evidence.
 4. Review [operating limits](KNOWN_ISSUES.md) and use the GTK controls
    to check cursor alignment and fullscreen scaling on the intended
    desktop. These runs used dedicated Xvfb displays.
-
-## Milestone boundary
-
-No merge and no M7 work without explicit authorization. When M7 is
-authorized, start with a one-hour instrumented six-VM soak on a
-disposable copy. Compare pre/post audit, queue, memory and guest
-scheduler counters. Keep the formal scheduler comparison, final
-performance evaluation, security review, hardening, fault injection,
-packaging, academic report, presentation and recorded demonstration
-for that milestone. Maintain the simulation-only boundary.
 
 Before any expansion beyond five workstations, revisit archival,
 capacity alerts, offline key rotation and load limits. Longer
