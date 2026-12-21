@@ -12,6 +12,18 @@ void application(long arg) {
     CHECK(paragraph((box){100,20,measure("hello",BODY),48},"hello hello",BODY,TEXT)==2);
     caption(160,20,32,"A label that needs truncation",MEDIUM,TEXT);
     for (int y=20;y<68;y++) CHECK(canvas.pixels[y*canvas.w+192]==NAVY);
+    for (int id=0; id<SYMBOL_COUNT; id++) {
+        fill((box){101,20,22,22},NAVY);
+        icon(id,102,21,CYAN);
+        unsigned ink=0;
+        for (int j=0;j<22;j++)
+            for (int i=0;i<22;i++)
+                if (canvas.pixels[(20+j)*canvas.w+101+i]!=NAVY) {
+                    CHECK(i && i<21 && j && j<21);
+                    ink++;
+                }
+        CHECK(ink>=20 && ink<320);
+    }
     CHECK(call(PRESENT, 0, 0) == BAD_ADDRESS);
     box r = {1, 0, canvas.w, 1};
     for (int i=0;i<FACES;i++) {
@@ -23,6 +35,18 @@ void application(long arg) {
     CHECK(paragraph((box){100,20,measure("hello",BODY),48},"hello hello",BODY,TEXT)==2);
     caption(160,20,32,"A label that needs truncation",MEDIUM,TEXT);
     for (int y=20;y<68;y++) CHECK(canvas.pixels[y*canvas.w+192]==NAVY);
+    for (int id=0; id<SYMBOL_COUNT; id++) {
+        fill((box){101,20,22,22},NAVY);
+        icon(id,102,21,CYAN);
+        unsigned ink=0;
+        for (int j=0;j<22;j++)
+            for (int i=0;i<22;i++)
+                if (canvas.pixels[(20+j)*canvas.w+101+i]!=NAVY) {
+                    CHECK(i && i<21 && j && j<21);
+                    ink++;
+                }
+        CHECK(ink>=20 && ink<320);
+    }
     CHECK(call(PRESENT, (long)&r, 0) == INVALID);
     fill((box){-10, -10, 80, 80}, 0x162238);
     border((box){0, 0, 64, 64}, 0x14b8a6);

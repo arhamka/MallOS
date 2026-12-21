@@ -717,3 +717,7 @@ or deployment changes. Continue the other M6 baseline tests and TCG.
 Both complete baselines passed. Integrated the [MallUI design](MALLUI.md)
 and offline variable-weight atlas with native wrapping and truncation.
 See the [test record](TEST_REPORT.md#typography). Next add the icon set.
+
+### Cache original antialiased icons for native controls
+
+After 1e8f59b, added fourfold supersampled line art. All 40 icons met ink and bounding checks in the guest. TCG make test passed all images and input checks. Next Implement reusable surfaces and animation.

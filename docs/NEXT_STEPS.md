@@ -54,3 +54,7 @@ The [M6 report](M6_REPORT.md) maps the other checkpoints and evidence.
 Before any expansion beyond five workstations, revisit archival,
 capacity alerts, offline key rotation and load limits. Longer
 energy rollups and private export storage require their own design.
+
+## Current task
+
+Implement reusable surfaces and animation. See the latest local checkpoint with `git log -1 --oneline`.

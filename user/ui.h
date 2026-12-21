@@ -39,3 +39,13 @@ void dialog(box, const char *, const char *);
 void draw_controls(struct view *);
 int dispatch(struct view *, struct event);
 void clear(struct control *);
+
+// The first twelve symbols follow the Command Center's page order.
+enum symbol {
+    I_HOME,I_PLAN,I_CAMERA,I_DOOR,I_ALERT,I_SHOP,I_POWER,I_LIGHT,I_PA,I_STOCK,I_REPORT,
+    I_ADMIN,I_TWIN,I_PULSE,I_SETTINGS,I_BELL,I_USER,I_SIGNAL,I_SHIELD,I_SEARCH,I_FILTER,
+    I_EXPAND,I_COLLAPSE,I_PLUS,I_MINUS,I_ROTATE,I_RESET,I_ONLINE,I_OFFLINE,I_EYE,I_CLOSE,
+    I_MENU,I_LEFT,I_RIGHT,I_UP,I_DOWN,I_LAYERS,I_LOCK,I_CHECK,I_CLOCK,SYMBOL_COUNT
+};
+enum { ICON_SIZE=20 };
+void icon(enum symbol, int, int, color);

@@ -193,3 +193,4 @@ void draw_controls(struct view *v) {
                             : NAVY);
     }
 }
+#include "icons.h"
