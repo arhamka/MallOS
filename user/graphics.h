@@ -22,3 +22,5 @@ int paragraph(box, const char *, enum face, color);
 enum { CURSOR_W = 9, CURSOR_H = 18 };
 box cursor_bounds(int, int);
 void cursor(int, int);
+void fit_workspace(void);
+void workspace_pointer(struct event *);

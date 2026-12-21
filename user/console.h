@@ -121,6 +121,7 @@ static void show_console(unsigned secure, unsigned online, unsigned sessions, un
         metric(858,636,"Heap bytes",stats.heap);
     }
 publish:
+    if (extended) fit_workspace();
     present((box){0,0,canvas.w,canvas.h});
     print("Core stats secure=%u enrolled=%u online=%u sessions=%u stale=%u success=%u "
           "failures=%u records=%u rx=%u tx=%u free=%u",secure,enrolled,online,sessions,stale,

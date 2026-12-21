@@ -242,6 +242,7 @@ static void repaint(void) {
         frame();
         form();
     }
+    if (mall.enabled) fit_workspace();
     present((box){0,0,canvas.w,canvas.h});
     pointer(true);
 }
@@ -287,6 +288,7 @@ void application(long arg) {
             my = e.y;
         }
         if (mall.enabled) {
+            workspace_pointer(&e);
             if (center_event(e)) {
                 repaint();
                 continue;

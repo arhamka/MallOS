@@ -12,9 +12,10 @@ START = 2048
 SIZE = 64 * 1024 * 1024 // SECTOR
 
 
-def build(role, output):
+def build(role, output, resolution="1280x720"):
     os.environ.update(TZ="UTC", SOURCE_DATE_EPOCH="1704067200")
     config = Path("boot/limine.conf").read_text()
+    config = config.replace("1280x720x32", resolution+"x32")
     if role == "workstation":
         config = config.replace("default_entry: 1", "default_entry: 2")
     elif role in ("invalid","probe","nettest","iptest","socktest","lantest","lantest-client","cryptotest","tlstest","check"):

@@ -1557,3 +1557,13 @@ and twin_test. make reproducible matched two fresh builds. On WSLg
 display :0, KVM gtk_display.py verified the visible QEMU window by PID
 and title, a secure connection and the guest login framebuffer. Only
 the private Xvfb sessions used automated desktop input and fullscreen.
+
+### M7 larger display
+
+ACCEL=tcg and ACCEL=kvm python3 scripts/hd_test.py passed on disposable
+1920 × 1080 boots. The test checks Core and workstation PNG dimensions,
+sign-in, navigation, camera 41 picking, fullscreen to 2160 × 1260,
+return and logout. A first KVM run exceeded 145 s before TLS under
+high host I/O pressure. The unmodified test passed both in tmpfs and
+on ordinary disposable disk images once pressure eased. KVM pointer-test
+also passed at the default resolution with fullscreen and PS/2 fallback.

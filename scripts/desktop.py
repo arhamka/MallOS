@@ -26,7 +26,7 @@ def stop(process):
 
 
 @contextmanager
-def desktop(root):
+def desktop(root, size="1600x900"):
     display = ":"+str(1000+secrets.randbelow(20000))
     auth = root/"Xauthority"
     auth.touch(mode=0o600)
@@ -50,7 +50,7 @@ def desktop(root):
         read,write = os.pipe()
         try:
             server = start(os.environ.get("XVFB","Xvfb"),display,"-displayfd",str(write),
-                           "-screen","0","1600x900x24","-nolisten","tcp","-nolisten","unix",
+                           "-screen","0",size+"x24","-nolisten","tcp","-nolisten","unix",
                            "-auth",str(auth),"-noreset",pass_fds=(write,))
             if not select.select([read],[],[],5)[0] or os.read(read,64).strip()!=display[1:].encode():
                 raise RuntimeError((root/"x11.log").read_text()[-800:])
@@ -61,7 +61,7 @@ def desktop(root):
         time.sleep(.35)
         if server.poll() is not None or wm.poll() is not None:
             raise RuntimeError((root/"x11.log").read_text()[-800:])
-        assert mouse("getdisplaygeometry")=="1600 900"
+        assert mouse("getdisplaygeometry")==size.replace("x"," ")
         yield
 
 

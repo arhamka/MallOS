@@ -758,3 +758,7 @@ add quality settings and complete the acceptance work.
 ### Measure full-turn frame rates and persist bounded workstation display preferences
 
 After 34f01b7 TCG and KVM passed orbit, persistence, regression, twin and shell tests. WSLg mapped the KVM GTK login and clean builds agreed. See TEST_REPORT.md for measured single and dual results. Next Verify larger framebuffer layouts and finish graphical review.
+
+### Fit operational views to larger guest framebuffers and verify 1080p picks
+
+After 71fc661, verified the larger workspace under TCG and KVM, plus KVM pointer regression. The initial KVM timeout and two successful repeats are recorded in TEST_REPORT.md. Next Extend object and role checks and close the audited camera export requirement.

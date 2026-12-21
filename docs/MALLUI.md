@@ -86,3 +86,13 @@ identical pixels for identical form state.
 The ease function takes a start tick, sample tick and duration. It
 returns cubic ease-out progress from 0 to 256. Reduced motion resolves
 immediately. At 500 Hz, FAST_TICKS and SLIDE_TICKS take 110 and 200 ms.
+
+## Larger framebuffers
+
+The default guest resolution is 1280 × 720. The sign-in form lays out
+against the physical framebuffer. Core's extended console and MallShell
+expand their 1280 × 720 workspace in place with nearest-neighbour
+sampling. A reverse traversal protects source pixels. Input uses the
+inverse transform and the cursor stays in physical coordinates. The
+aspect fit preserves control sizes relative to the screen, with some
+loss of sharpness at fractional scale. It does not add working area.

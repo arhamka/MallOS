@@ -17,7 +17,7 @@ counting a suite. Keep the graphical workload on its own desktop.
 
 Typography, icon, surface, boot, login, shell and initial operational
 view passes are recorded in PROJECT_LOG.md. Full visual acceptance,
-larger resolution checks and final performance review remain. Both accelerators passed the initial 3D, profile preference and orbit tests. Follow
+final performance review and broader role checks remain. Both accelerators passed the initial 3D, profile preference and orbit tests. Follow
 with graphical review, specification gaps, concept verification,
 boot-selectable scheduler comparison, resource stress, failure tests,
 security review, both regression suites and continuous six-guest soak.
@@ -61,6 +61,7 @@ energy rollups and private export storage require their own design.
 
 
 
+
 ## Current task
 
-Verify larger framebuffer layouts and finish graphical review. See the latest local checkpoint with `git log -1 --oneline`.
+Extend object and role checks and close the audited camera export requirement. See the latest local checkpoint with `git log -1 --oneline`.

@@ -161,3 +161,34 @@ void cursor(int x, int y) {
                 pixel(x + sx * i, y + sy * j,
                       i && i < j * 2 / 3 && j != 12 && j < 17 ? 0xffffff : 0x07101f);
 }
+
+// The operational grid uses a fixed design size. Expand backwards in
+// the existing backbuffer to avoid allocating a second full HD surface.
+static box workspace_bounds(void) {
+    int w=canvas.w, h=w*9/16;
+    if (h>canvas.h) { h=canvas.h; w=h*16/9; }
+    return (box){(canvas.w-w)/2,(canvas.h-h)/2,w,h};
+}
+void workspace_pointer(struct event *e) {
+    if (e->type!=POINTER || canvas.w<1280 || canvas.h<720) return;
+    box b=workspace_bounds();
+    int x=(int)e->x-b.x,y=(int)e->y-b.y;
+    e->x=x<0 ? 0:x>=b.w ? 1279:x*1280/b.w;
+    e->y=y<0 ? 0:y>=b.h ? 719:y*720/b.h;
+}
+void fit_workspace(void) {
+    if ((canvas.w==1280 && canvas.h==720) || canvas.w<1280 || canvas.h<720) return;
+    box b=workspace_bounds();
+    static int index[2048];
+    if (canvas.w>2048) return;
+    for (int i=0;i<b.w;i++) index[i]=i*1280/b.w;
+    for (int y=b.h-1;y>=0;y--) {
+        color *dst=canvas.pixels+(y+b.y)*canvas.w+b.x;
+        color *src=canvas.pixels+y*720/b.h*canvas.w;
+        for (int x=b.w-1;x>=0;x--) dst[x]=src[index[x]];
+    }
+    fill((box){0,0,b.x,canvas.h},0x080e19);
+    fill((box){b.x+b.w,0,canvas.w-b.w-b.x,canvas.h},0x080e19);
+    fill((box){0,0,canvas.w,b.y},0x080e19);
+    fill((box){0,b.y+b.h,canvas.w,canvas.h-b.y-b.h},0x080e19);
+}
