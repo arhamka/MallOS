@@ -364,3 +364,7 @@ raster-test:
 	build/raster-test
 build/user/shell.elf: build/user/raster.o
 build/user/shell.elf: LIBS += build/user/raster.o
+
+.PHONY: scheduler-lab
+scheduler-lab: $(BUILD)/bench-fcfs.img $(BUILD)/bench-rr.img $(BUILD)/bench-mlfq.img
+	python3 scripts/scheduler_lab.py

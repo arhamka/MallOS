@@ -50,10 +50,18 @@ static int equal(const char *a, const char *b) {
 }
 
 static bool crypto_probe, tls_probe, check;
+static unsigned lab;
 bool probe_mode, net_test, ip_test, socket_probe, lan_probe;
 static const char *boot_role(void) {
     KASSERT(executable.response && executable.response->executable_file);
     const char *cmdline = executable.response->executable_file->cmdline;
+    const char *const selectors[]={"role=bench-fcfs","role=bench-rr","role=bench-mlfq"};
+    for (unsigned i=0;cmdline && i<3;i++) {
+        if (equal(cmdline,selectors[i])) {
+            lab=i+1;
+            return "server";
+        }
+    }
     if (cmdline && equal(cmdline, "role=check")) {
         check = true;
         return "workstation";
@@ -183,6 +191,10 @@ _Noreturn void kernel_main(void) {
     thread_test();
     display_stage("SCHEDULER CHECKS",0);
     scheduler_test();
+    if (lab) {
+        scheduler_lab(lab);
+        halt();
+    }
     display_stage("ISOLATION AND IPC",0);
     sync_test();
     process_test();

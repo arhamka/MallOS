@@ -774,3 +774,7 @@ TCG and KVM passed both boot suites, expanded twin picks and mixed_test includin
 ### Animate control feedback and preserve visible alerts with quiet notifications
 
 After d11ce80 both accelerators passed shell_test with keyboard quiet mode, flags 35 and a visible alarm. Both passed energy and controls scenes including two scheduled events, operation confirmation and observer checks. Scope audit recorded in PROJECT_SPEC.md. Next Compare isolated FCFS and round robin boots with production MLFQ.
+
+### Compare three boot-selected kernel schedules under measured workloads
+
+After 12cb963 all 324 jobs passed on KVM and TCG. Captured raw trials, charts and methods. Standard boot, probe, invalid role and keyboard checks passed on both. Next Stress renderer allocation, repeated sessions and fault recovery before final regressions.

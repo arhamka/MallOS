@@ -19,11 +19,11 @@ Typography, icon, surface, boot, login, shell and initial operational
 view passes are recorded in PROJECT_LOG.md. Full visual acceptance,
 final performance review and broader role checks remain. Both accelerators passed the initial 3D, profile preference and orbit tests. Follow
 with the final review of the concept matrix,
-boot-selectable scheduler comparison, resource stress, failure tests,
+resource stress, failure tests,
 security review, both regression suites and continuous six-guest soak.
 Rebuild independently and package only after those pass. Capture final
 evidence and complete the academic report, presentation, demo,
-recording, viva and final acceptance matrix. All these gates remain open.
+recording, viva and final acceptance matrix. The scheduler comparison passed on KVM and TCG. See SCHEDULER.md.
 
 ## Preserved M6 handoff
 
@@ -55,6 +55,7 @@ capacity alerts, offline key rotation and load limits. Longer
 energy rollups and private export storage require their own design.
 
 
+
 ## Current task
 
-Compare isolated FCFS and round robin boots with production MLFQ. See the latest local checkpoint with `git log -1 --oneline`.
+Stress renderer allocation, repeated sessions and fault recovery before final regressions. See the latest local checkpoint with `git log -1 --oneline`.

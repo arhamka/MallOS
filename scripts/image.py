@@ -18,7 +18,7 @@ def build(role, output, resolution="1280x720"):
     config = config.replace("1280x720x32", resolution+"x32")
     if role == "workstation":
         config = config.replace("default_entry: 1", "default_entry: 2")
-    elif role in ("invalid","probe","nettest","iptest","socktest","lantest","lantest-client","cryptotest","tlstest","check"):
+    elif role in ("bench-fcfs","bench-rr","bench-mlfq","invalid","probe","nettest","iptest","socktest","lantest","lantest-client","cryptotest","tlstest","check"):
         config = config.replace("role=server", f"role={role}")
 
     with TemporaryDirectory(dir=output.parent) as directory:
@@ -46,7 +46,7 @@ def build(role, output, resolution="1280x720"):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("role", choices=["server", "workstation", "invalid", "probe", "nettest","iptest","socktest","lantest","lantest-client","cryptotest","tlstest","check"])
+    parser.add_argument("role", choices=["bench-fcfs","bench-rr","bench-mlfq","server", "workstation", "invalid", "probe", "nettest","iptest","socktest","lantest","lantest-client","cryptotest","tlstest","check"])
     parser.add_argument("output", type=Path)
     args = parser.parse_args()
     build(args.role, args.output)

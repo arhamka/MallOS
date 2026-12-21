@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 940 300" width="940" height="300">
+<rect width="940" height="300" rx="18" fill="#101b2d"/>
+<g font-family="DejaVu Sans, sans-serif" font-size="17" fill="#edf6ff">
+<text x="26" y="40" font-size="23">Mixed workload  /  KVM  /  three boots per policy</text>
+<text x="26" y="84" fill="#b1c2db">Mean response, ms</text>
+<text x="26" y="126">FCFS</text>
+<rect x="91" y="110" width="155.0" height="20" rx="4" fill="#ffaa72"/>
+<text x="255.0" y="126">375.7</text>
+<text x="26" y="179">RR</text>
+<rect x="91" y="163" width="7.3" height="20" rx="4" fill="#81b8ff"/>
+<text x="107.3" y="179">17.7</text>
+<text x="26" y="232">MLFQ</text>
+<rect x="91" y="216" width="4.3" height="20" rx="4" fill="#5eead4"/>
+<text x="104.3" y="232">10.3</text>
+<text x="332" y="84" fill="#b1c2db">Mean turnaround, ms</text>
+<text x="332" y="126">FCFS</text>
+<rect x="397" y="110" width="155.0" height="20" rx="4" fill="#ffaa72"/>
+<text x="561.0" y="126">537.0</text>
+<text x="332" y="179">RR</text>
+<rect x="397" y="163" width="93.5" height="20" rx="4" fill="#81b8ff"/>
+<text x="499.5" y="179">324.0</text>
+<text x="332" y="232">MLFQ</text>
+<rect x="397" y="216" width="81.4" height="20" rx="4" fill="#5eead4"/>
+<text x="487.4" y="232">282.0</text>
+<text x="638" y="84" fill="#b1c2db">Switches</text>
+<text x="638" y="126">FCFS</text>
+<rect x="703" y="110" width="78.3" height="20" rx="4" fill="#ffaa72"/>
+<text x="790.3" y="126">48.0</text>
+<text x="638" y="179">RR</text>
+<rect x="703" y="163" width="130.5" height="20" rx="4" fill="#81b8ff"/>
+<text x="842.5" y="179">80.0</text>
+<text x="638" y="232">MLFQ</text>
+<rect x="703" y="216" width="155.0" height="20" rx="4" fill="#5eead4"/>
+<text x="867.0" y="232">95.0</text>
+<text x="26" y="279" fill="#b1c2db" font-size="15">Zero baseline in each panel. Times use delivered 2 ms guest ticks.</text></g></svg>

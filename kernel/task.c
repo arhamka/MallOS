@@ -7,6 +7,10 @@ u64 switches, preemptions, boosts, demotions;
 static struct thread *idle;
 static u64 sequence;
 static unsigned quantum[4];
+enum { FCFS=1, RR=2, LAB_MLFQ=3 };
+static unsigned policy;
+static u64 started,longest[THREADS];
+static bool feedback(void) { return !policy || policy==LAB_MLFQ; }
 
 static bool configure(const unsigned values[4]) {
     for (unsigned i = 0; i < 4; ++i)
@@ -98,8 +102,8 @@ static struct thread *pick(void) {
     struct thread *best = idle;
     for (struct thread *t = threads; t < threads+THREADS; ++t) {
         if (t->state != READY || t == idle) continue;
-        if (best == idle || t->level < best->level ||
-            (t->level == best->level && t->stamp < best->stamp)) best = t;
+        if (best == idle || (feedback() && t->level != best->level ?
+                            t->level < best->level : t->stamp < best->stamp)) best = t;
     }
     return best;
 }
@@ -137,10 +141,15 @@ static bool timer(void) {
         panic("scheduler deadlock waiting for wakeup");
     if (threads->state == READY && ticks-threads->since > 2*BOOST)
         panic("scheduler deadlock waiting for dispatch");
+    if (policy && ticks-started>1500) panic("lab workload deadline");
     ++current->run;
     if (current->owner) ++current->owner->runtime;
     bool rotate = false;
-    if (current != idle && ++current->slice >= quantum[current->level]) {
+    if (policy==RR && current!=idle && ++current->slice>=4) {
+        current->slice=0;
+        rotate=true;
+    }
+    if (feedback() && current != idle && ++current->slice >= quantum[current->level]) {
         if (current->level < 3) {
             ++current->level;
             ++demotions;
@@ -148,7 +157,7 @@ static bool timer(void) {
         current->slice = 0;
         rotate = true;
     }
-    bool boost = ticks%BOOST == 0;
+    bool boost = feedback() && ticks%BOOST == 0;
     for (struct thread *t = threads; t < threads+THREADS; ++t) {
         if (t->state == BLOCKED && t->wake && ticks >= t->wake) {
             t->wake = 0;
@@ -156,7 +165,7 @@ static bool timer(void) {
         }
     }
     struct thread *best = pick();
-    return rotate || boost || (best != idle && (current == idle || best->level < current->level));
+    return rotate || boost || (best != idle && (current == idle || (feedback() && best->level < current->level)));
 }
 
 struct frame *schedule(struct frame *f) {
@@ -164,10 +173,13 @@ struct frame *schedule(struct frame *f) {
     reap();
     current->frame = f;
     if (current->state == RUNNING) ready(current);
-    if (f->vector == 32 && ticks%BOOST == 0) boost_queues();
+    if (policy==RR && current->state==BLOCKED) current->slice=0;
+    if (feedback() && f->vector == 32 && ticks%BOOST == 0) boost_queues();
     struct thread *next = pick();
     if (!next) panic("scheduler deadlock before idle initialization");
     KASSERT(next && next->state == READY);
+    if (policy && ticks-next->since>longest[next-threads])
+        longest[next-threads]=ticks-next->since;
     next->wait += ticks-next->since;
     if (current != next && f->vector == 32 && current != idle) {
         ++preemptions;
@@ -315,6 +327,92 @@ void scheduler_test(void) {
     starvation_test();
     KASSERT(heap_used == initial);
     log_start("PASS", "Preemptive MLFQ fairness boosts and idle\n");
+}
+
+// Lab-only boot. No services or user processes are scheduled under FCFS/RR.
+struct demand { unsigned bursts, cpu, sleep, level; };
+static const struct demand workloads[][6]={
+    {{1,60,0,2},{1,60,0,2},{1,60,0,2},{1,60,0,2},{1,60,0,2},{1,60,0,2}},
+    {{1,144,0,3},{1,96,0,2},{1,6,0,2},{8,2,9,2},{12,1,6,1},{6,1,14,0}},
+    {{10,2,18,2},{9,1,14,2},{7,2,12,2},{5,2,9,2},{8,1,16,1},{6,1,11,0}}
+};
+struct observation {
+    struct thread *worker;
+    const struct demand *d;
+    u64 first, finish, service, waiting, longest;
+};
+static struct observation results[6];
+static unsigned left;
+static void run_demand(void) {
+    unsigned i=0;
+    while (i<6 && results[i].worker!=current) i++;
+    KASSERT(i<6);
+    struct observation *r=results+i;
+    const struct demand *d=r->d;
+    r->first=ticks-started;
+    for (unsigned part=1;part<=d->bursts;part++) {
+        while (*(volatile u64 *)&current->run < part*d->cpu)
+            __asm__ volatile("pause" ::: "memory");
+        irq_save();
+        if (part<d->bursts) {
+            sleep_ticks(d->sleep);
+            __asm__ volatile("sti" ::: "memory");
+        }
+    }
+    r->finish=ticks-started;
+    r->service=current->run;
+    r->waiting=current->wait;
+    r->longest=longest[current-threads];
+    KASSERT(r->service==d->bursts*d->cpu);
+    KASSERT(r->finish==r->service+r->waiting+(d->bursts-1)*d->sleep);
+    if (!--left) ready(threads);
+}
+static void metric(const char *key,u64 v) { serial_write(key); serial_number(v); }
+void scheduler_lab(unsigned mode) {
+    KASSERT(mode>=1 && mode<=3);
+    irq_save();
+    u64 initial=heap_used;
+    for (unsigned w=0;w<3;w++) {
+        sleep_ticks(BOOST-ticks%BOOST);
+        KASSERT(!(ticks%BOOST));
+        memset(longest,0,sizeof(longest));
+        started=ticks;
+        u64 prior=switches,rest=idle->run;
+        policy=mode;
+        left=6;
+        for (unsigned i=0;i<6;i++) {
+            struct thread *t=thread_start(run_demand);
+            KASSERT(t);
+            t->level=workloads[w][i].level;
+            results[i]=(struct observation){.worker=t,.d=workloads[w]+i};
+        }
+        // The last job wakes the supervisor. The PIT enforces a deadline.
+        current->state=BLOCKED;
+        current->wake=0;
+        yield();
+        policy=0;
+        reap();
+        KASSERT(!left && heap_used==initial);
+        log_start("LAB","mode=");
+        serial_number(mode);
+        metric(" workload=",w);
+        metric(" ticks=",ticks-started);
+        metric(" idle=",idle->run-rest);
+        metric(" switches=",switches-prior);
+        serial_write("\n");
+        for (unsigned i=0;i<6;i++) {
+            const struct observation *r=results+i;
+            log_start("JOB","id=");
+            serial_number(i);
+            metric(" response=",r->first);
+            metric(" finish=",r->finish);
+            metric(" service=",r->service);
+            metric(" wait=",r->waiting);
+            metric(" maxgap=",r->longest);
+            serial_write("\n");
+        }
+    }
+    log_start("PASS","Scheduler comparison complete\n");
 }
 
 // Called with interrupts disabled. A vacant guard page separates user stacks.

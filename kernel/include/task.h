@@ -26,6 +26,7 @@ struct frame *schedule(struct frame *f);
 void yield(void);
 void thread_test(void);
 void scheduler_test(void);
+void scheduler_lab(unsigned);
 void sleep_ticks(u64 n);
 void ready(struct thread *t);
 extern u64 preemptions, boosts, demotions;

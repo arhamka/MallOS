@@ -1592,3 +1592,11 @@ to all floors and separating them. After logout and tenant login, the
 same station had no camera pin or restricted layers. One allocation
 only, 7,262,208 brk bytes total at 720p and zero drops on the final
 TCG sample. See the [concept matrix](OS_CONCEPTS.md).
+
+### Native scheduler lab
+
+After 12cb963, both ACCEL=kvm and ACCEL=tcg passed make scheduler-lab
+and make test. See [methods, charts, job data and comparison](SCHEDULER.md).
+The supervisor verified heap recovery for every batch. The driver
+checked delivered service, response, wait, makespan, FCFS order, RR
+quantum and the equal-job feedback wait bound over 18 fresh boots.
