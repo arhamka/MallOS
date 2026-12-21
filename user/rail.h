@@ -62,18 +62,19 @@ static void drawer_view(void) {
     label(x+25,102,drawer==OPTIONS ? "Settings":"Notifications",METRIC,TEXT);
     if (drawer==OPTIONS) {
         label(x+26,165,"Appearance",BOLD,CYAN);
-        const char *settings[]={"Compact sidebar","Reduce motion"};
-        for (int i=0;i<2;i++) {
+        const char *settings[]={"Compact sidebar","Reduce motion","Performance mode","Open map in 3D","Start in orthographic view"};
+        unsigned acts[]={RAIL,MOTION,QUALITY,START3,ORTHO_PREF};
+        bool values[]={compact,reduced_motion,performance,prefer3,prefer_ortho};
+        for (int i=0;i<5;i++) {
             int y=204+56*i;
-            bool hot=clickable((box){x+22,y,392,46},i ? MOTION:RAIL,false);
+            bool hot=clickable((box){x+22,y,392,46},acts[i],false);
             label(x+26,y+10,settings[i],BODY,hot ? CYAN:TEXT);
-            toggle(x+358,y+9,i ? reduced_motion:compact,hot);
+            toggle(x+358,y+9,values[i],hot);
         }
-        label(x+26,424,"About MallOS",BOLD,CYAN);
-        label(x+26,464,"M7 preview    /    x86-64    /    UEFI",BODY,TEXT);
-        label(x+26,504,"Isolated device simulation",BODY,MUTED);
-        label(x+26,551,client.status,BODY,TEXT);
-        caption(x+26,593,390,client.name,BODY,CYAN);
+        button(x+26,489,382,"Save workstation preferences",SAVE_PREFS,true,false);
+        label(x+26,542,saved ? saved:"MallOS M7    /    x86-64    /    UEFI",BODY,CYAN);
+        label(x+26,579,"Isolated simulation",BODY,MUTED);
+        label(x+26,614,client.status,BODY,TEXT);
     } else {
         unsigned n=0;
         if (permitted(CASES)) {

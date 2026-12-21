@@ -4,8 +4,9 @@
 #include "permissions.h"
 #include <string.h>
 
-enum { RAIL=1200, OPTIONS, ALERTS, CLOSE_DRAWER, MOTION, CASE_LINK=1300 };
+enum { RAIL=1200, OPTIONS, ALERTS, CLOSE_DRAWER, MOTION, QUALITY, START3, ORTHO_PREF, SAVE_PREFS, CASE_LINK=1300 };
 static bool compact,moving;
+#include "preferences.h"
 static unsigned drawer;
 static long rail_start=-500,drawer_start=-500,page_start=-500,frame_time,next_paint;
 enum screen { HOME, MAP, CAMERAS, ACCESS, CASES, DIRECTORY, POWER, LIGHTS, AUDIO, STOCK, ANALYSIS, PEOPLE, SCREENS };
@@ -130,6 +131,7 @@ static void admin_reset(void);
 static void report_reset(void);
 static unsigned report_device;
 static void close3(void);
+static void default_map(void);
 static void route(unsigned page,unsigned id) {
     close3();
     reset_form();
@@ -152,9 +154,12 @@ static void route(unsigned page,unsigned id) {
         watch_camera(i,(!i && page==CAMERAS) ? id:0);
     mall.notice=NULL;
     view.focus=view.hover=view.pressed=-1;
+    if (page==MAP && prefer3 && !id) default_map();
     print("Center page=%u selection=%u floor=%u",page,id,level);
 }
 void center_reset(void) {
+    static bool loaded;
+    if (!loaded) { load_preferences(); loaded=true; }
     crypto_wipe(controls,sizeof(controls));
     confirm_op=held=view.count=view.buttons=0;
     route(HOME,0);
@@ -616,14 +621,15 @@ static void listing(void) {
 
 #include "rail.h"
 #include "twin.h"
+static void default_map(void) { action3(MODE3); }
 static void close3(void) {
-    built=twin=animating=false;
+    built=twin=animating=orbiting=false;
     drag_button=0;
 }
 bool center_tick(long t) {
     return t>=next_paint && (ease(page_start,t,FAST_TICKS)<256 ||
         ease(rail_start,t,SLIDE_TICKS)<256 || ease(drawer_start,t,FAST_TICKS)<256 ||
-        moving || (twin && animating));
+        moving || (twin && (animating || orbiting)));
 }
 void center_draw(void) {
     frame_time=now();
@@ -683,6 +689,11 @@ static void activate(unsigned a) {
         return;
     }
     if (a>=RAIL) {
+        saved=NULL;
+        if (a==QUALITY) { performance=!performance; cache_valid=false; }
+        if (a==START3) prefer3=!prefer3;
+        if (a==ORTHO_PREF) prefer_ortho=!prefer_ortho;
+        if (a==SAVE_PREFS) save_preferences();
         if (a==RAIL) { compact=!compact; rail_start=now(); }
         if (a==MOTION) reduced_motion=!reduced_motion;
         if (a==CLOSE_DRAWER) drawer=0;

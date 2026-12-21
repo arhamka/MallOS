@@ -754,3 +754,7 @@ unnecessary re-rasterization and floating-point edge steps. See
 [the test log](TEST_REPORT.md#first-interactive-twin-after-c26e1fb)
 and [renderer notes](RENDERER.md). Next measure active frame rates,
 add quality settings and complete the acceptance work.
+
+### Measure full-turn frame rates and persist bounded workstation display preferences
+
+After 34f01b7 TCG and KVM passed orbit, persistence, regression, twin and shell tests. WSLg mapped the KVM GTK login and clean builds agreed. See TEST_REPORT.md for measured single and dual results. Next Verify larger framebuffer layouts and finish graphical review.

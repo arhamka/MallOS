@@ -1519,3 +1519,41 @@ verified the [whole site](evidence/m7/twin/building.png),
 [controller 123](evidence/m7/twin/lighting.png), orthographic projection
 and return to 2D. These captures precede final optimization. The frame
 log includes idle time between inputs and is unsuitable as an FPS benchmark.
+
+### Interactive orbit after 34f01b7
+
+Both accelerators passed scripts/twin_test.py with the extended
+picking and overlay assertions. The separate scripts/orbit_test.py
+used Core and two signed-in workstations under 250 ms simulated
+telemetry. First rotate one view while the second remains open, then
+overlap two eight-guest-second orbits at each detail setting. One
+trial per row. The application counts new scene renders and measures
+the raster step using its 500 Hz clock. Host time starts on observation
+of the serial begin marker after XTEST click and ends on reading the
+end record. This can miss part of the first frame. Rates are approximate
+application throughputs and do not measure physical screen refresh.
+
+| Accelerator | Active | Detail | Frames | Host seconds | FPS | ms/frame | Guest raster mean/max ms |
+|---|---|---|---:|---:|---:|---:|---:|
+| KVM | WS-02 | Full | 244 | 7.923 | 30.80 | 32.5 | 7.03 / 16 |
+| KVM | Both, WS-02 | Full | 245 | 7.925 | 30.92 | 32.3 | 6.56 / 14 |
+| KVM | Both, WS-03 | Full | 245 | 7.921 | 30.93 | 32.3 | 6.68 / 16 |
+| KVM | Both, WS-02 | Performance | 246 | 7.928 | 31.03 | 32.2 | 5.32 / 12 |
+| KVM | Both, WS-03 | Performance | 246 | 7.930 | 31.02 | 32.2 | 5.29 / 12 |
+| TCG | WS-02 | Full | 169 | 9.051 | 18.67 | 53.6 | 36.15 / 54 |
+| TCG | Both, WS-02 | Full | 153 | 9.058 | 16.89 | 59.2 | 40.10 / 58 |
+| TCG | Both, WS-03 | Full | 167 | 9.135 | 18.28 | 54.7 | 35.88 / 50 |
+| TCG | Both, WS-02 | Performance | 197 | 9.225 | 21.35 | 46.8 | 27.91 / 40 |
+| TCG | Both, WS-03 | Performance | 209 | 9.373 | 22.30 | 44.8 | 25.58 / 34 |
+
+No nonzero input-drop sample was observed. Both runs verified all
+76 devices online and reloaded performance mode and the default
+3D preference after reboot. Full detail remains default for KVM.
+Performance mode removes thin trim and furnishings to reduce work.
+
+On the preference revision both TCG and KVM passed make regression
+(including storage recovery, negative cases and isolation), shell_test
+and twin_test. make reproducible matched two fresh builds. On WSLg
+display :0, KVM gtk_display.py verified the visible QEMU window by PID
+and title, a secure connection and the guest login framebuffer. Only
+the private Xvfb sessions used automated desktop input and fullscreen.

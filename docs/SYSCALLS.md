@@ -199,3 +199,12 @@ M6 also fills three previously unused tail bytes of RUNTIME_STATS
 after device carrier. These are the counts of occupied process slots,
 non-UNUSED thread slots and READY threads, respectively. No capability
 or structure size changed. The local Core console samples these values.
+
+## M7 display preferences
+
+No new syscall numbers. The ELF loader grants CAP_DISPLAY_PREFS to
+MallShell alone. OPEN accepts the exact regular file /data/display
+for read and write there. SAVE is limited to one four-byte record
+at offset zero for this client. There is no general CAP_FILES grant
+or unlink access. The worker probe verifies denied creation. See
+[the stored format](DATABASE.md#m7-display-record).

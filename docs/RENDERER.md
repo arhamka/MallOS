@@ -72,3 +72,8 @@ edge loop uses four subpixel bits and encoded unsigned reciprocal depth.
 Large projected triangles use a floating interpolation path to keep
 intermediate products bounded. The composited shell backbuffer is
 presented after overlays and controls.
+
+Select Orbit 360 for a time-based full turn. Stop orbit or drag to
+take control. Enable Performance mode in Settings to reduce decorative
+geometry on slower guests. Use Save workstation preferences to persist
+display flags. See [measured active rates](TEST_REPORT.md#interactive-orbit-after-34f01b7).

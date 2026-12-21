@@ -16,6 +16,7 @@ void application(long status) {
     CHECK(call(SEED, 0, 0) == DENIED && call(NODE_CONFIG, 0, 0) == DENIED);
     CHECK(call(SOCK_OPEN, 0, 0) == DENIED);
     CHECK(call(OPEN, (long)"/data/state", F_WRITE) == DENIED);
+    CHECK(open_file("/data/display",F_WRITE|F_CREATE)==DENIED);
     CHECK(call(INPUT, 0, 0) == DENIED);
     CHECK(call(SCREEN, 0, 0) == DENIED);
     CHECK(call(SHARE, 0, 0) == DENIED);

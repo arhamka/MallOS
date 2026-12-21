@@ -103,7 +103,10 @@ static long path_call(struct process *p, struct frame *f) {
     if (!unlink && flags != 0 && flags != F_WRITE && flags != (F_CREATE | F_WRITE) &&
         flags != (F_DIRECTORY | F_CREATE | F_WRITE))
         return INVALID;
-    if ((unlink || flags) && !(p->caps & CAP_FILES))
+    bool preference=same(path,"/data/display");
+    if (preference && (unlink || !(p->caps & CAP_DISPLAY_PREFS) || (flags&F_DIRECTORY)))
+        return DENIED;
+    if (!preference && (unlink || flags) && !(p->caps & CAP_FILES))
         return DENIED;
     int fd = 0;
     while (fd < FD_LIMIT && p->fd[fd].node)
@@ -170,6 +173,9 @@ long file_call(struct frame *f) {
     if (n->meta.kind != REG || !len || len > 4096)
         return INVALID;
     if (f->rax == SAVE) {
+        if ((p->caps & CAP_DISPLAY_PREFS) && !(p->caps & CAP_FILES) &&
+            (d->pos || len!=4 || !same(n->meta.name,"display")))
+            return DENIED;
         if (n->parent && n->parent->parent == nodes && same(n->parent->meta.name,"data") &&
             same(n->meta.name,"core") && (!(p->caps & CAP_SERVER) || d->pos != n->meta.size))
             return DENIED;

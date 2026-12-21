@@ -229,3 +229,14 @@ Changing thresholds re-evaluates the alert. Availability or archive
 clears the alert. The most recent 64 opening and quantity movements per
 unit are indexed newest first. Full history remains in the journal.
 Replay reconstructs movements and transitions from consecutive records.
+
+## M7 display record
+
+The optional workstation MallFS file /data/display contains four bytes.
+Byte 0 is ASCII M, byte 1 is version 1, byte 2 holds the flags and byte
+3 is their one-byte complement. From bit zero up, the flags select the
+compact sidebar, reduced motion, performance detail, 3D as the initial
+map and orthographic projection. Reject other bits and invalid lengths.
+The absence of a valid file selects defaults. Save is explicit in
+Settings. These choices apply across users of one workstation. No
+identity or session data is stored. Core database schema is unchanged.

@@ -2,14 +2,17 @@
 #include "raster.h"
 enum {
     MODE3=1600, ALL3, RESET3, PROJ3, OUT3, IN3, SPREAD3, LESS3, MORE3, LAYER3,
-    YAW3, TILT3, LEFT3, RIGHT3, UP3, DOWN3, NEXT3, CASE3,
+    YAW3, TILT3, LEFT3, RIGHT3, UP3, DOWN3, NEXT3, CASE3, ORBIT3,
     VX=226,VY=199,VW=726,VH=410, PIXELS3=VW*VH
 };
 static const char *const layers3[]={"All layers","Shops","Cameras","Doors","Energy","Lighting","PA","Open incidents"};
 static bool twin,dragged,unavailable;
 static int anchor_x,anchor_y,drag_button;
 static struct pose { int yaw,tilt,scale,x,y,gap; } pose,target,origin,grab;
-static bool ortho,animating;
+static bool ortho,animating,orbiting;
+static long orbit_start;
+static int initial_yaw;
+static unsigned rotations,render_ticks,max_ticks;
 static long tween;
 static struct viewport viewport;
 static struct sample3 *samples;
@@ -36,6 +39,17 @@ static void fit3(bool direct) {
 }
 static int between(int a,int b,int fraction) { return a+(b-a)*fraction/256; }
 static void advance3(void) {
+    if (orbiting) {
+        long elapsed=frame_time-orbit_start;
+        pose.yaw=target.yaw=initial_yaw+(int)(elapsed*360/4000)%360;
+        if (elapsed>=4000) {
+            orbiting=false;
+            pose.yaw=target.yaw=initial_yaw;
+            print("Orbit end frames=%u elapsed=%u render=%u max=%u performance=%u",rotations,
+                  (unsigned)elapsed,render_ticks,max_ticks,performance);
+        }
+        return;
+    }
     if (!animating) return;
     int t=ease(tween,frame_time,SLIDE_TICKS);
     pose=(struct pose){between(origin.yaw,target.yaw,t),between(origin.tilt,target.tilt,t),
@@ -206,6 +220,8 @@ static void render3(void) {
     for (unsigned i=0;i<solid_count;i++) {
         const struct solid *s=solids+i;
         if (level && s->floor!=level) continue;
+        if (performance && (s->size.x<=2 || (s->size.z<=3 && s->p.z!=0) ||
+            (places[s->id].kind==SHOP && s->size.y==12))) continue;
         struct point3 p=s->p;
         p.z+=altitude(s->floor);
         color ink=zones[s->id] ? zones[s->id]:s->ink;
@@ -293,6 +309,7 @@ static void details3(void) {
     else button(x,558,236,"Isolate floor",FLOOR_ID+(p->kind==FLOOR ? selected:p->floor),true,false);
 }
 static void twin_draw(void) {
+    button(600,87,150,orbiting ? "Stop orbit":"Orbit 360",ORBIT3,orbiting,false);
     if (!built) build3();
     if (!valid_scene || !allocate3()) {
         label(232,180,"3D unavailable. Switch to the 2D plan.",BODY,WARN);
@@ -308,7 +325,15 @@ static void twin_draw(void) {
         }
     find_box(782,150,224);
     button(1016,150,226,layers3[filter],LAYER3,filter,false);
+    long start=now();
+    unsigned before=frame_count;
     render3();
+    if (orbiting && frame_count!=before) {
+        unsigned cost=now()-start;
+        rotations++;
+        render_ticks+=cost;
+        if (cost>max_ticks) max_ticks=cost;
+    }
     for (int y=0;y<VH;y++)
         memcpy(canvas.pixels+(VY+y)*canvas.w+VX,scene+y*VW,VW*sizeof(color));
     border((box){VX,VY,VW,VH},EDGE);
@@ -334,10 +359,23 @@ static void select3(unsigned id) {
     print("Twin pick=%u kind=%u",id,places[id].kind);
 }
 static void action3(unsigned a) {
+    if (a==ORBIT3 && !orbiting) {
+        orbiting=true;
+        animating=false;
+        cache_valid=false;
+        target=pose;
+        initial_yaw=pose.yaw%360;
+        rotations=render_ticks=max_ticks=0;
+        orbit_start=now();
+        PRINT("Orbit begin");
+        return;
+    }
+    orbiting=false;
     if (a==MODE3) {
         twin=!twin;
         drag_button=0;
         if (twin) {
+            ortho=prefer_ortho;
             level=0;
             filter=0;
             fit3(true);
@@ -405,6 +443,7 @@ static bool gesture3(struct event e) {
         if (!inside || view.pressed>=0 || view.buttons) return false;
         if (e.code) { action3(e.code==WHEEL_UP ? IN3:OUT3); return true; }
         if (!(e.buttons&7)) return false;
+        orbiting=false;
         drag_button=e.buttons&1 ? 1:e.buttons&6;
         dragged=false;
         anchor_x=x; anchor_y=y;

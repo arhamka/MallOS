@@ -265,3 +265,19 @@ It uses the same private X11 tools as the pointer tests, two new
 disposable guests and a 250 ms simulator. Allow a clean desktop within
 the private X server. The measurement includes the host input and
 framebuffer capture path.
+
+## M7 graphics checks
+
+After building images, use the M6 test environment and both ACCEL
+values. Run make raster-test and the following on disposable guests.
+
+```sh
+python3 scripts/shell_test.py
+python3 scripts/twin_test.py
+python3 scripts/orbit_test.py
+```
+
+For an additional real WSLg X11 check, run
+`GDK_BACKEND=x11 python3 scripts/gtk_display.py` from that desktop.
+It opens a temporary station and checks the mapped window and secure
+login. Input injection remains exclusive to private displays.
