@@ -5,6 +5,7 @@ struct account users[USERS];
 struct station stations[STATIONS+1];
 struct entry history[HISTORY];
 uint64_t sequence;
+unsigned journal_errors,commit_max;
 unsigned interval, idle, lifetime, successes, failures;
 static int fd;
 static uint8_t tip[32];
@@ -162,8 +163,13 @@ bool commit(struct record *r) {
     if (!valid(r))
         return false;
     digest(r, offsetof(struct record,hash),r->hash);
-    if (write_file(fd,r,sizeof(*r)) != sizeof(*r))
+    long start=now();
+    if (write_file(fd,r,sizeof(*r)) != sizeof(*r)) {
+        ++journal_errors;
         return false;
+    }
+    unsigned elapsed=now()-start;
+    if (elapsed>commit_max) commit_max=elapsed;
     apply(r);
     return true;
 }
@@ -179,6 +185,7 @@ bool audit_lookup(uint64_t seq, struct entry *out) {
     close_file(reader);
     if (ok)
         *out = summary(&r);
+    else ++journal_errors;
     crypto_wipe(&r,sizeof(r));
     return ok;
 }

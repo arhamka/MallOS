@@ -1242,3 +1242,37 @@ m6-{audit,accounts,stations}.png. scripts/activity_test.py verified
 GET_MEMBERS directly with each role. All three registry regression phases
 passed independently on both accelerators after two combined runs were
 interrupted by SIGTERM.
+
+## Six-VM load and recovery
+
+Ran scripts/mixed_test.py in private GTK displays under TCG and KVM
+with five signed-in roles and 250 ms field updates. The test keeps CCTV
+live while Manager opens energy, Facilities dims and schedules zone 117,
+Administrator sends template 1, and Tenant removes 18 units. It checks
+the exact simulator command lists, private alert scope, meter incident,
+no unplanned late reports during the operations, and 76 online endpoints
+with no pending command after reconnecting 116–118. On reboot it reads
+the incident, schedule, energy replay and private low-stock state through
+new sessions and verifies the original journal prefix. See the
+[Core capture](evidence/m6/m6-core.png).
+
+| Sample after all logins | TCG | KVM |
+|---|---:|---:|
+| Measured host seconds | 49.20 | 47.95 |
+| QEMU CPU seconds per second | 1.42 | 1.48 |
+| Sum of process RSS in MiB, start to end | 2323 to 2325 | 2152 to 2154 |
+| Reports received in sample | 14214 | 13843 |
+| Frames received in sample | 4512 | 4392 |
+| Rejected reports | 0 | 0 |
+| Peak sampled queued bytes / subscriber lag | 280 / 0 | 368 / 1 |
+| Max successful journal write / gateway pass, guest ms since boot | 6 / 132 | 70 / 544 |
+| All three late / offline / restored, host seconds from cut | 2.07 / 6.92 / 7.07 | 1.89 / 5.92 / 6.24 |
+
+Restoration began immediately after observing all three offline. The
+console sampled one process and four threads. TCG showed 53609 free
+4 KiB pages, 49152 heap bytes and 32748 free volume blocks at capture.
+ELF text, data and BSS together total 1987280 bytes in Core and
+1258536 in MallShell, excluding stacks, mappings and dynamic growth.
+RSS includes shared mappings per process. These short samples cannot
+exclude long-run leaks. The full make regression sequence passed with
+these guest images on both accelerators.

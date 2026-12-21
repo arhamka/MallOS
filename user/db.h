@@ -57,6 +57,7 @@ extern struct account users[USERS];
 extern struct station stations[STATIONS+1];
 extern struct entry history[HISTORY];
 extern uint64_t sequence;
+extern unsigned journal_errors,commit_max;
 extern unsigned interval, idle, lifetime, successes, failures;
 bool database(void);
 bool commit(struct record *r);

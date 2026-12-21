@@ -1,5 +1,6 @@
 #pragma once
 #include "ui.h"
+#include "metrics.h"
 
 // Local Core console. The rendering interface accepts aggregates only.
 static void metric(int x, int y, const char *caption, unsigned long number) {
@@ -14,7 +15,7 @@ static void metric(int x, int y, const char *caption, unsigned long number) {
     label(x+350-measure(p,BOLD),y,p,BOLD,TEXT);
 }
 static void show_console(unsigned secure, unsigned online, unsigned sessions, unsigned stale,
-                         unsigned subscriptions, unsigned views) {
+                         unsigned subscriptions, unsigned views,unsigned queued,unsigned lag) {
     struct runtime_stats stats;
     struct capacity space;
     CHECK(!call(RUNTIME_STATS,(long)&stats,0));
@@ -35,6 +36,10 @@ static void show_console(unsigned secure, unsigned online, unsigned sessions, un
     status(855,44,stats.online ? "eth0 online" : "Link down",stats.online ? OK : WARN);
     status(1020,44,"Listening on TCP 8443",OK);
     line(44,100,1236,100,EDGE);
+    if (extended) {
+        site_console(&stats,&space,enrolled,secure,online,stale,sessions,subscriptions,views,queued,lag);
+        goto publish;
+    }
     label(44,132,"WORKSTATION NETWORK",SMALL,MUTED);
     label(44,163,ip,BOLD,TEXT);
     if (!sealed) {
@@ -114,6 +119,7 @@ static void show_console(unsigned secure, unsigned online, unsigned sessions, un
         metric(858,597,"Context switches",stats.switches);
         metric(858,636,"Heap bytes",stats.heap);
     }
+publish:
     present((box){0,0,canvas.w,canvas.h});
     print("Core stats secure=%u enrolled=%u online=%u sessions=%u stale=%u success=%u "
           "failures=%u records=%u rx=%u tx=%u free=%u",secure,enrolled,online,sessions,stale,

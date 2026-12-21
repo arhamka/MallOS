@@ -642,3 +642,10 @@ Added per-role overview cards and navigation, scoped reads of the
 registry, reauthenticated account and enrollment management and a native
 audit reader. Verified on both accelerators. Next measure simultaneous
 operations, recovery and Core diagnostics.
+
+## Core diagnostics after c7cd67b
+
+Added live facility and kernel counters, timing and queue observations
+and the mixed graphical workload with outage and reboot checks. Both
+accelerators passed the six-VM run and make regression. Next exercise
+the extended simulator through the normal deployment entry points.

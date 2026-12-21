@@ -490,13 +490,16 @@ void application(long id) {
             print("Core concurrent=%u", high);
         }
         if (now() >= next_report) {
-            unsigned subscriptions=0,views=0;
+            unsigned subscriptions=0,views=0,lag=0,queued=0;
             for (unsigned j=0;j<CLIENTS;j++) {
                 subscriptions+=peers[j].subscribed && peers[j].session.user;
+                queued+=peers[j].wire.queued;
+                if (peers[j].subscribed && peers[j].session.user && sequence-peers[j].cursor>lag)
+                    lag=sequence-peers[j].cursor;
                 for (unsigned k=0;k<TILES;k++)
                     views+=peers[j].watching[k] && peers[j].session.user;
             }
-            show_console(secure,active-stale,sessions,stale,subscriptions,views);
+            show_console(secure,active-stale,sessions,stale,subscriptions,views,queued,lag);
             if (sealed) print("Field reports=%u rejected=%u frames=%u",reports,rejected,frames);
             next_report = now()+500;
         }

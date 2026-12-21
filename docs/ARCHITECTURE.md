@@ -458,3 +458,19 @@ Energy is the sum of available stored watt-ms increments divided by
 3600000000 for kWh, displayed to three decimals. Missing coverage is
 flagged and chart lines break over sampling gaps. Current load uses
 online meters only. The selected meter total is cumulative.
+
+### Core observability
+
+The v2 console joins the kernel snapshot to the in-memory catalog,
+client send queues, replay cursors, timers and gateway state. History
+used counts retained sequence positions. Lag is the largest difference
+between the current committed sequence and an authenticated subscriber's
+cursor. Queued bytes are unsent application data across TLS peers.
+Command outcomes, schedule dispatches and errors are runtime counters.
+Database size counts 256-byte audit rows. Free blocks cover the entire
+volume. The replay indicator reflects the startup chain check. Journal
+read and append failures are counted separately from transport errors.
+The maximum successful journal write and gateway sweep durations use
+delivered 500 Hz ticks and include blocking and preemption. They are
+not host wall-clock latency percentiles. The local console receives
+no per-user payloads or credentials.

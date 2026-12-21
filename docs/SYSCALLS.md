@@ -194,3 +194,8 @@ M6 preserves the INPUT event size. For absolute POINTER events, code
 1 means wheel up and 2 means wheel down. Zero remains motion or button
 input. The PS/2 keyboard now delivers the extended Page Up and Page
 Down keys (201 and 209). Relative mouse motion is unchanged.
+
+M6 also fills three previously unused tail bytes of RUNTIME_STATS
+after device carrier. These are the counts of occupied process slots,
+non-UNUSED thread slots and READY threads, respectively. No capability
+or structure size changed. The local Core console samples these values.

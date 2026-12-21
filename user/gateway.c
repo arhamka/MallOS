@@ -20,6 +20,7 @@ static long listener, stream, last, started;
 static unsigned have;
 struct state devices[MAX_PLACES+1], archive[ARCHIVE];
 unsigned archived, reports, rejected, frames, completed, failed_commands;
+unsigned poll_max;
 bool gateway_fault;
 
 static bool camera(unsigned bits) { return bits<=1; }
@@ -395,4 +396,6 @@ void field_poll(void) {
             transition(i,LATE,s->bits);
     }
     poll_timers();
+    unsigned elapsed=now()-sweep;
+    if (elapsed>poll_max) poll_max=elapsed;
 }
