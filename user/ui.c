@@ -1,19 +1,19 @@
 #include "ui.h"
+#include "surface.h"
 box row(struct stack *s, int height) {
     box r = {s->x, s->y, s->width, height};
     s->y += height + s->gap;
     return r;
 }
 void panel(box b, color bg, color edge) {
-    fill(b, bg);
-    border(b, edge);
+    rounded(b,b.h>70 ? 15:RADIUS,bg,bg,edge,256);
 }
 void status(int x, int y, const char *s, color c) {
-    fill((box){x, y + 6, 8, 8}, c);
+    rounded((box){x-1, y + 5, 10, 10},5,c,c,c,256);
     label(x + 16, y, s, SMALL, TEXT);
 }
 void dialog(box b, const char *title, const char *message) {
-    panel(b, CARD, EDGE);
+    floating(b,CARD);
     label(b.x + 16, b.y + 14, title, BOLD, TEXT);
     label(b.x + 16, b.y + 44, message, SMALL, MUTED);
 }
@@ -173,6 +173,8 @@ static void draw_field(struct control *c, bool focus, bool hot) {
 void draw_controls(struct view *v) {
     for (int i = 0; i < v->count; i++) {
         struct control *c = &v->items[i];
+        // Restore the parent before compositing antialiased corners on partial repaints.
+        fill(c->bounds,PANEL);
         bool focus = i == v->focus && !c->disabled, hot = i == v->hover;
         if (!action(c)) {
             draw_field(c, focus, hot);

@@ -55,6 +55,7 @@ Before any expansion beyond five workstations, revisit archival,
 capacity alerts, offline key rotation and load limits. Longer
 energy rollups and private export storage require their own design.
 
+
 ## Current task
 
-Implement reusable surfaces and animation. See the latest local checkpoint with `git log -1 --oneline`.
+Redesign the boot splash. See the latest local checkpoint with `git log -1 --oneline`.

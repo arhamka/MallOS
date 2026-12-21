@@ -92,7 +92,17 @@ void application(long arg) {
     draw_controls(&v);
     CHECK(canvas.pixels[102 * canvas.w + 139] == 0xe6edf7);
     dialog((box){120, 260, 320, 90}, "Panel", "Dialog");
-    CHECK(canvas.pixels[260 * canvas.w + 120] == EDGE);
+    CHECK(canvas.pixels[260 * canvas.w + 200] == 0x354761);
+    CHECK(canvas.pixels[260 * canvas.w + 120] != 0x354761);
+    CHECK(blend(0,0xffffff,128)==0x7f7f7f);
+    CHECK(ease(10,10,8)==0 && ease(10,14,8)==224 && ease(10,18,8)==256);
+    reduced_motion=true;
+    CHECK(ease(0,0,10)==256);
+    reduced_motion=false;
+    toggle(100,400,true,false);
+    CHECK(canvas.pixels[412*canvas.w+132]==TEXT);
+    slider((box){150,400,200,24},150,TEAL);
+    CHECK(canvas.pixels[412*canvas.w+350]==TEXT);
     PRINT("MallUI verified");
     PRINT("graphics verified");
 }

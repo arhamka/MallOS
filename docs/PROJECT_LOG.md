@@ -721,3 +721,7 @@ See the [test record](TEST_REPORT.md#typography). Next add the icon set.
 ### Cache original antialiased icons for native controls
 
 After 1e8f59b, added fourfold supersampled line art. All 40 icons met ink and bounding checks in the guest. TCG make test passed all images and input checks. Next Implement reusable surfaces and animation.
+
+### Blend rounded surfaces and add native controls and clock-based easing
+
+After f7dcfe0 the exact edited/typed comparison caught accumulated corner alpha. Restoring the parent before each form paint fixed it. All four TCG make test boots passed, including guest blend, toggle, slider, dialog, time and reduced motion assertions. Next Redesign the boot splash.

@@ -49,3 +49,12 @@ enum symbol {
 };
 enum { ICON_SIZE=20 };
 void icon(enum symbol, int, int, color);
+enum { RADIUS=11, SHEET_RADIUS=20, INSET=16, SHADOW=6, FAST_TICKS=55, SLIDE_TICKS=100,
+       DANGER=0xff797c, INK=0x080e19, TINT=0x123840, GLASS=0x23344e };
+color blend(color,color,unsigned);
+void rounded(box,int,color,color,color,unsigned);
+void floating(box,color);
+void toggle(int,int,bool,bool);
+void slider(box,unsigned,color);
+extern bool reduced_motion;
+unsigned ease(long,long,unsigned);

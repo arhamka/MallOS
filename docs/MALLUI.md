@@ -72,3 +72,17 @@ ellipsis and paragraph for a bounded word-wrapped area. Unsupported
 bytes use a question mark. Mask storage is 452,010 bytes, down from
 608,380 with four fixed 40 px faces. The kernel retains an independent
 emergency font usable before filesystem initialization.
+
+## Icons, surfaces and timing
+
+The 40 symbols in user/icons.h use original polylines. Rasterization
+samples four times each axis and caches a 20 by 20 coverage mask per
+symbol. The drawing probe verifies coverage and adjacent pixels for
+every icon. Rounded surfaces cache quarter-circle coverage, interpolate
+scanline colours and blend against the canvas. Restore the parent before
+painting the same translucent edge twice. Repeated editing must yield
+identical pixels for identical form state.
+
+The ease function takes a start tick, sample tick and duration. It
+returns cubic ease-out progress from 0 to 256. Reduced motion resolves
+immediately. At 500 Hz, FAST_TICKS and SLIDE_TICKS take 110 and 200 ms.
