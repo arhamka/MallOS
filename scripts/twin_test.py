@@ -60,9 +60,25 @@ def run(root):
             ui.click(464,173)
             ground=capture("ground")
             assert "Twin camera floor=23 " in node.log() and ground!=exploded
+            def pick(x,y,expected):
+                start=len(node.log())
+                ui.click(x,y)
+                actual=node.log()[start:].split("Twin pick=")[-1].splitlines()
+                assert actual and actual[0]==expected,(x,y,expected,actual[:1])
+            pick(660,510,"23 kind=2")
+            pick(476,437,"27 kind=3")
+            pick(452,407,"42 kind=6")
+            pick(711,318,"124 kind=9")
+            assert not sim.commands
             ui.click(373,392)
             assert "Twin pick=31 kind=4" in node.log()
-            ui.capture("twin-shop")
+            shop=ui.capture("twin-shop")
+            ui.click(257,169)
+            ui.click(525,632)
+            separated=ui.capture("twin-separated-shop")
+            assert region(separated,980,206,235,295)==region(shop,980,206,235,295)
+            ui.click(464,173)
+            pause(lan,.45)
             ui.click(368,436)
             assert "Twin pick=41 kind=5" in node.log()
             pause(lan,1.2)
@@ -100,6 +116,25 @@ def run(root):
             ui.click(520,108)
             assert "Twin mode=0" in node.log()
             capture("return")
+            ui.click(1190,32)
+            lan.until("MallShell logged out",[node])
+            start=len(node.log())
+            login(lan,node,(root/"accounts.txt").read_text().splitlines()[4],2)
+            ui.nav(1)
+            ui.click(510,108)
+            ui.click(464,173)
+            pause(lan,.5)
+            public=capture("tenant")
+            assert bytes.fromhex("7eb6ff") not in public and public!=ground
+            ui.click(368,436)
+            ui.click(1100,170)
+            ui.click(1100,170)
+            public_log=node.log()[start:]
+            assert "Twin layer=1" in public_log and "Twin layer=0" in public_log
+            assert "Twin pick=41" not in public_log and "state device=" not in public_log
+            assert node.log().count("Twin allocated bytes=")==1
+            assert not sim.commands
+            print("PASS floor, zone, door, PA, preserved shop selection, tenant re-login and visibility")
 
 
 if __name__=="__main__":

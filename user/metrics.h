@@ -99,12 +99,22 @@ static void site_console(const struct runtime_stats *r,const struct capacity *s,
     stat_line(3,7,"Frames received",r->rx);
     stat_line(3,8,"Frames sent",r->tx);
     stat_line(3,9,"Network errors",r->errors);
+    char levels[24], *at=levels;
+    for (int i=0;i<4;i++) {
+        if (i) *at++='/';
+        at=decimal(at,r->queue[i]);
+    }
+    label(970,491,"MLFQ ready  0 / 1 / 2 / 3",SMALL,MUTED);
+    label(1238-measure(levels,SMALL),491,levels,SMALL,CYAN);
     label(970,519,"eth0     10.77.0.1   /   TLS 1.2",SMALL,TEXT);
     label(970,551,r->devices ? "eth1     10.78.0.1":"eth1     offline",SMALL,TEXT);
     status(970,590,gateway_fault ? "Gateway fault":connected ? "Simulation live":"Gateway idle",
            gateway_fault ? WARN:connected ? OK:OFF);
     status(45,677,journal_errors ? "Check journal":"Hash chain verified on replay",journal_errors ? WARN:OK);
     label(783,677,"Isolated simulation     /     No physical equipment",SMALL,MUTED);
+    print("Capacity blocks=%u free=%u files_free=%u journal_errors=%u commands=%u failed=%u timers=%u q0=%u q1=%u q2=%u q3=%u",
+          s->blocks,s->free_blocks,s->free_inodes,journal_errors,completed,failed_commands,timer_runs,
+          r->queue[0],r->queue[1],r->queue[2],r->queue[3]);
     print("Metrics proc=%u threads=%u ready=%u queued=%u lag=%u commit_ms=%u poll_ms=%u online=%u pending=%u",
           r->processes,r->threads,r->ready,queued,lag,commit_max*2,poll_max*2,connected,pending);
 }

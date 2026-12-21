@@ -8,12 +8,15 @@ typedef long handler(struct frame *);
 static long runtime_stats(struct frame *f) {
     struct runtime_stats r = {
         network_card(0)->reads,network_card(0)->writes,network_card(0)->errors,free_pages,heap_used,switches,ticks/HZ,
-        {network_mac(0)[0],network_mac(0)[1],network_mac(0)[2],network_mac(0)[3],network_mac(0)[4],network_mac(0)[5]},network_card(0)->status == ONLINE && network_up(0),network_mac(0)[5],network_up(1),0,0,0
+        {network_mac(0)[0],network_mac(0)[1],network_mac(0)[2],network_mac(0)[3],network_mac(0)[4],network_mac(0)[5]},network_card(0)->status == ONLINE && network_up(0),network_mac(0)[5],network_up(1),0,0,0,{0}
     };
     for (unsigned i=0;i<PROCESSES;i++) r.processes+=!!processes[i].pid;
     for (unsigned i=0;i<THREADS;i++) {
         r.threads+=threads[i].state!=UNUSED;
-        r.ready+=threads[i].state==READY;
+        if (threads[i].state==READY && threads+i!=idle_thread()) {
+            r.ready++;
+            r.queue[threads[i].level]++;
+        }
     }
     return store_user(current->owner, f->rdi, &r, sizeof(r)) ? 0 : BAD_ADDRESS;
 }

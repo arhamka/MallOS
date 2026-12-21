@@ -29,5 +29,6 @@ long input(struct frame *);
 extern struct device disk;
 void disk_init(void);
 extern u64 keys, pointers, dropped;
+extern unsigned input_peak;
 void service_stats(bool detail);
 extern u64 screen_width, screen_height, screen_bytes, updates;

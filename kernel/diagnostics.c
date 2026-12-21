@@ -75,7 +75,7 @@ void diagnostics(void) {
 }
 
 void service_stats(bool detail) {
-    u64 flags = irq_save(), fds = 0, surface = 0, apps = 0;
+    u64 flags = irq_save(), fds = 0, surface = 0, apps = 0, growth = 0;
     for (unsigned i = 0; i < PROCESSES; i++) {
         struct process *p = processes + i;
         if (!p->pid || p->status != -1)
@@ -89,6 +89,7 @@ void service_stats(bool detail) {
             field(" state=", state_of(p));
             serial_write("\n");
         }
+        growth += p->brk - 0x10000000;
         if (p->caps & CAP_VIDEO)
             surface += p->brk - 0x10000000 < screen_bytes ? p->brk - 0x10000000 : screen_bytes;
     }
@@ -138,6 +139,9 @@ void service_stats(bool detail) {
     field(" paints=", updates);
     field(" free=", free_pages);
     field(" heap=", heap_used);
+    field(" user_bytes=", growth);
+    field(" sockets=", socket_count());
+    field(" input_peak=", input_peak);
     serial_write("\n");
     irq_restore(flags);
 }

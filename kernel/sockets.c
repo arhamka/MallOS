@@ -16,6 +16,12 @@ struct endpoint {
 static struct endpoint sockets[COUNT];
 static u64 last_id;
 
+unsigned socket_count(void) {
+    unsigned n=0;
+    for (unsigned i=0;i<COUNT;i++) n+=sockets[i].owner!=NULL;
+    return n;
+}
+
 static struct endpoint *reserve(struct process *p) {
     for (unsigned i = 0; i < COUNT; i++)
         if (!sockets[i].owner && last_id < INT64_MAX) {

@@ -648,7 +648,7 @@ void center_draw(void) {
         status(1156,98,client.stale ? "Stale":mall.ready ? "Live":"Syncing",client.stale ? WARN:mall.ready ? OK:OFF);
     }
     if (client.stale || mall.notice)
-        label(672,102,client.stale ? "Cached data   /   Commands disabled":mall.notice,SMALL,WARN);
+        caption(twin ? 770:672,102,twin ? 460:380,client.stale ? "Cached data   /   Commands disabled":mall.notice,SMALL,WARN);
     if (!mall.ready)
         label(232,176,"Loading mall records...",BODY,MUTED);
     else if (screen==HOME && mall.extended) dashboard();
@@ -666,7 +666,7 @@ void center_draw(void) {
     else if (screen==LIGHTS || screen==AUDIO) controller_view();
     else if (enlarged) {
         image(299,144,32,0);
-        label(840,93,"SYNTHETIC",BOLD,CYAN);
+        label(1090,93,"SYNTHETIC",BOLD,CYAN);
         button(1090,150,140,"Return",EXPAND,false,false);
     } else
         listing();

@@ -6,6 +6,7 @@
 static struct event queue[RING];
 static unsigned head, count;
 u64 dropped;
+unsigned input_peak;
 static bool held[256], caps, ext, absolute;
 static unsigned skip;
 static struct device keyboard, mouse;
@@ -21,6 +22,7 @@ static void emit(struct event e) {
         dropped++;
     }
     queue[(head + count++) % RING] = e;
+    if (count>input_peak) input_peak=count;
 }
 static long pop(u64 unit, void *out, size_t n) {
     (void)unit;
@@ -225,7 +227,7 @@ void ps2_init(unsigned w, unsigned h) {
     for (unsigned i = 0; i < 4096; i++)
         scan(i & 1 ? 158 : 30);
     KASSERT(count == RING && dropped == 4096 + 6 - RING);
-    count = head = dropped = caps = 0;
+    input_peak = count = head = dropped = caps = 0;
     memset(held, 0, sizeof(held));
     keys = pointers = 0;
     if (!attach(&keyboard)) {

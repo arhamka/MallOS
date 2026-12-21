@@ -766,3 +766,7 @@ After 71fc661, verified the larger workspace under TCG and KVM, plus KVM pointer
 ### Audit and export confirmed synthetic camera stills on Core
 
 After 16acc1e the FR-07 export and subscription checks passed on KVM and TCG with reboot verification. M6 role grants are unchanged. Additional twin test coordinates remain under review. Next Verify expanded picking on both accelerators then display scheduler queues and track allocations.
+
+### Expose live scheduler queues and resource usage and exercise scoped 3D picking
+
+TCG and KVM passed both boot suites, expanded twin picks and mixed_test including replay. Six-guest RSS was 2275 to 2278 MiB and 2102 to 2102 MiB respectively. Recorded OS_CONCEPTS.md and reviewed the console. Continuous reliability and formal scheduler gates remain open. Next Finish motion and usability checks then run native scheduler comparisons.

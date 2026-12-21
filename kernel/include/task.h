@@ -71,6 +71,7 @@ long video_call(struct frame *);
 long socket_call(struct frame *);
 void release_sockets(struct process *);
 void sockets_start(void);
+unsigned socket_count(void);
 void socket_test(bool lan);
 extern u64 boot_epoch, jitter[16];
 long platform_call(struct frame *);

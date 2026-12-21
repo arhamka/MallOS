@@ -1578,3 +1578,17 @@ SHA-256 digest and all 384 pixels were checked independently. All three
 other roles were denied. Missing confirmation and targeting a door
 failed. GTK exercised cancel and confirmed export, then Core replayed
 the augmented chain and the incident resolution.
+
+### Diagnostics and expanded picks after f25a333
+
+The [console](evidence/m7/diagnostics.png) shows four ready counts
+beside process, thread, context switch, memory and network counters.
+Both accelerators passed make test, including the reserved file
+denials, and twin_test. The initial fixture mistook the atrium surface
+at 476,437 for the floor. Kept that point for zone 27 and targeted
+the exposed edge at 660,510 for floor 23. Door 42 and speaker 124
+were picked without issuing commands. Shop selection survived switching
+to all floors and separating them. After logout and tenant login, the
+same station had no camera pin or restricted layers. One allocation
+only, 7,262,208 brk bytes total at 720p and zero drops on the final
+TCG sample. See the [concept matrix](OS_CONCEPTS.md).

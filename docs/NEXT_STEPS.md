@@ -63,6 +63,7 @@ energy rollups and private export storage require their own design.
 
 
 
+
 ## Current task
 
-Verify expanded picking on both accelerators then display scheduler queues and track allocations. See the latest local checkpoint with `git log -1 --oneline`.
+Finish motion and usability checks then run native scheduler comparisons. See the latest local checkpoint with `git log -1 --oneline`.

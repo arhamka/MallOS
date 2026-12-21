@@ -208,3 +208,19 @@ for read and write there. SAVE is limited to one four-byte record
 at offset zero for this client. There is no general CAP_FILES grant
 or unlink access. The worker probe verifies denied creation. See
 [the stored format](DATABASE.md#m7-display-record).
+
+## M7 telemetry and display permissions
+
+RUNTIME_STATS remains restricted to Core. The four padding bytes after
+ready in the 72-byte x86-64 runtime_stats structure now hold queue
+counts for levels 0 through 3, excluding idle and the running thread.
+Their sum is ready. Service serial samples add summed positive brk
+growth in bytes, allocated TCP endpoint slots and peak input queue
+occupancy since the driver self-test. User bytes include the graphics
+backbuffer and omit executable segments and stacks.
+
+OPEN permits only the workstation shell with CAP_DISPLAY_PREFS to
+access /data/display, even when an app has CAP_FILES. Write operations
+there are size restricted. The four bytes store a marker, version,
+display bits and the complement. /data/frame.ppm is Core-only like
+/data/core and /data/energy. UNLINK denies all four paths.
