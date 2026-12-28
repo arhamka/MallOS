@@ -845,3 +845,12 @@ the monotonic host clock. Each had 61 fault and orbit cycles, 26
 confirmed outcomes and one planned WS-06 replacement. Independent
 replays preserved 888 and 879 records respectively. The summarizer
 rejected a short rehearsal. Two additional clean builds matched.
+
+## Local package construction
+
+Extracted a tracked-path source archive in a temporary directory.
+It rebuilt all images and matched both deployed role binaries, the
+ELF and the initrd. Checked that private directory paths, node keys,
+account files, build paths and unapproved suffixes are refused.
+Use scripts/release.py for a local package with a commit identifier
+and hashes. No provisioning data or test disks enter the archive.

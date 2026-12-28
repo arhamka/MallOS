@@ -102,3 +102,7 @@ Both full hours, independent replay and post-soak clean builds passed.
 The two JSONL traces and measurements are in docs/RELIABILITY.md.
 The next task is packaging, evidence capture, academic delivery and
 the final acceptance audit. There is no pending guest code change.
+
+After 826c6d0 the clean source archive rebuilt byte-identically.
+Repackage from the final committed tree once the evidence, report,
+deck and guides are verified. Keep local outputs ignored under build.
