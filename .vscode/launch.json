@@ -1,0 +1,71 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "MallOS · 4 VMs · Balanced",
+      "type": "debugpy",
+      "request": "launch",
+      "console": "integratedTerminal",
+      "preLaunchTask": "MallOS · Build images",
+      "program": "${workspaceFolder}/scripts/network.py",
+      "cwd": "${workspaceFolder}",
+      "args": [
+        "--mall",
+        "--workstations",
+        "3",
+        "--directory",
+        "private"
+      ],
+      "env": {
+        "PROFILE": "balanced",
+        "ACCEL": "auto"
+      },
+      "subProcess": false,
+      "justMyCode": true
+    },
+    {
+      "name": "MallOS · 6 VMs · Balanced",
+      "type": "debugpy",
+      "request": "launch",
+      "console": "integratedTerminal",
+      "preLaunchTask": "MallOS · Build images",
+      "program": "${workspaceFolder}/scripts/network.py",
+      "cwd": "${workspaceFolder}",
+      "args": [
+        "--mall",
+        "--workstations",
+        "5",
+        "--directory",
+        "private-five"
+      ],
+      "env": {
+        "PROFILE": "balanced",
+        "ACCEL": "auto"
+      },
+      "subProcess": false,
+      "justMyCode": true
+    },
+    {
+      "name": "MallOS · 6 VMs · Performance",
+      "type": "debugpy",
+      "request": "launch",
+      "console": "integratedTerminal",
+      "preLaunchTask": "MallOS · Build images",
+      "program": "${workspaceFolder}/scripts/network.py",
+      "cwd": "${workspaceFolder}",
+      "args": [
+        "--mall",
+        "--workstations",
+        "5",
+        "--directory",
+        "private-five"
+      ],
+      "env": {
+        "PROFILE": "performance",
+        "ACCEL": "auto"
+      },
+      "subProcess": false,
+      "justMyCode": true
+    }
+  ]
+}

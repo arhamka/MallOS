@@ -1,11 +1,20 @@
 # MallOS
 
-MallOS is a bootable x86-64 teaching OS. **M7** runs the fictional
+MallOS is a bootable x86-64 teaching OS. **M7.1** runs the fictional
 Tideway Arcade in QEMU. Core and MallShell are Ring 3 applications.
 A separate Python simulator supplies 24 synthetic cameras, 28 ordinary
 staff doors and eight groups of power, lighting and announcement devices
 over a restricted second VirtIO network.
 Only isolated simulation is supported.
+
+## Windows and interactive deployment
+
+See [Windows setup, controls and VS Code tasks](docs/WINDOWS.md) and
+[the six-guest performance report](docs/M71_PERFORMANCE.md). The default
+is Balanced. From WSL use `make mall-five PROFILE=balanced` with an issued
+profile. The native Windows controller uses verified prebuilt images.
+Build it with `bash scripts/windows.sh`. Keep the resulting MallOS.exe
+and MallOS.ini together. No global WSL changes are required on the lab host.
 
 [M7 handover and screenshots](docs/M7_REPORT.md) ·
 [Build and release](docs/RELEASE.md) ·
@@ -166,7 +175,7 @@ against their SHA-256 manifest.
 
 Interactive boots require a graphical session. Close the QEMU window to
 stop a VM. The launcher selects KVM with `-cpu host` when `/dev/kvm` is
-readable and writable, otherwise TCG. Use `make test ACCEL=tcg` to force
+usable for a KVM API probe and test VM creation, otherwise TCG. Use `make test ACCEL=tcg` to force
 software emulation or `make test ACCEL=kvm` to require KVM.
 
 ## Five simultaneous roles

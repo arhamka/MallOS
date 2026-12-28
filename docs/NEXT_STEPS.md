@@ -87,3 +87,17 @@ Next verify the profile, memory, rendering and LAN changes against this
 checkpoint. Run the independent station lifecycle and 30-minute issued
 profile exercise, Windows launcher acceptance, complete dual regression
 and fresh uninterrupted hours. Keep the old archive and original logs.
+
+### M7.1 live recovery record
+
+Guest and renderer checkpoints are 1ee721b and 8d205f0. The measurement
+and stress driver checkpoint is e721fe4. See build/m7-interactive30-kvm.log
+and build/m71/interactive30/data.jsonl. A valid result requires stress-end
+at or above 1800 host seconds, the final audit-prefix check and a zero
+exit. Do not count trial, earlier soak traces or a partial run. The
+Windows native build uses scripts/windows.sh. The test driver needs
+WSL interop and Windows TEMP for its executable only. Missing install
+and missing scenario checks passed. Complete scripts/windows_test.py run,
+the new delay guard, then both scripts/verify_m7.sh runs, fresh hours,
+academic generation, recording and scripts/portable.py. Keep the
+original M7 package. No external release actions.

@@ -1,0 +1,118 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "MallOS · Build images",
+      "type": "process",
+      "command": "make",
+      "args": [
+        "-j4",
+        "all"
+      ],
+      "problemMatcher": []
+    },
+    {
+      "label": "MallOS · Build MallOS",
+      "type": "process",
+      "command": "python3",
+      "args": [
+        "scripts/launcher.py",
+        "manifest"
+      ],
+      "problemMatcher": [],
+      "dependsOn": "MallOS · Build images",
+      "group": {
+        "kind": "build",
+        "isDefault": true
+      }
+    },
+    {
+      "label": "MallOS · Launch standard",
+      "type": "process",
+      "command": "make",
+      "args": [
+        "mall",
+        "PROFILE=balanced"
+      ],
+      "problemMatcher": []
+    },
+    {
+      "label": "MallOS · Launch complete",
+      "type": "process",
+      "command": "make",
+      "args": [
+        "mall-five",
+        "PROFILE=balanced"
+      ],
+      "problemMatcher": []
+    },
+    {
+      "label": "MallOS · Launch balanced",
+      "type": "process",
+      "command": "make",
+      "args": [
+        "mall-five",
+        "PROFILE=balanced"
+      ],
+      "problemMatcher": []
+    },
+    {
+      "label": "MallOS · Launch performance",
+      "type": "process",
+      "command": "make",
+      "args": [
+        "mall-five",
+        "PROFILE=performance"
+      ],
+      "problemMatcher": []
+    },
+    {
+      "label": "MallOS · Launch quality",
+      "type": "process",
+      "command": "make",
+      "args": [
+        "mall-five",
+        "PROFILE=quality"
+      ],
+      "problemMatcher": []
+    },
+    {
+      "label": "MallOS · Stop standard",
+      "type": "process",
+      "command": "make",
+      "args": [
+        "stop"
+      ],
+      "problemMatcher": []
+    },
+    {
+      "label": "MallOS · Stop complete",
+      "type": "process",
+      "command": "make",
+      "args": [
+        "stop-five"
+      ],
+      "problemMatcher": []
+    },
+    {
+      "label": "MallOS · Regression tests",
+      "type": "process",
+      "command": "make",
+      "args": [
+        "regression"
+      ],
+      "problemMatcher": []
+    },
+    {
+      "label": "MallOS · Diagnostics",
+      "type": "process",
+      "command": "python3",
+      "args": [
+        "scripts/launcher.py",
+        "diagnostics",
+        "5"
+      ],
+      "problemMatcher": []
+    }
+  ]
+}

@@ -1,6 +1,7 @@
 """Run isolated MallOS guests. The host relays Ethernet frames only."""
 import argparse
 import fcntl
+import json
 import os
 from pathlib import Path
 import signal
@@ -88,7 +89,7 @@ def station_socket(lan):
     return control
 
 
-def start_requested(control, lan, ids):
+def start_requested(control, lan, ids, ready):
     try:
         data,peer = control.recvfrom(16)
     except BlockingIOError:
@@ -96,7 +97,23 @@ def start_requested(control, lan, ids):
     if not peer:
         return
     number = int(data) if data.isdigit() and len(data)<=2 else 0
-    if number<2 or number not in ids:
+    if data==b"status":
+        argv=lan.nodes[0].vm.args
+        reply=json.dumps(dict(ready=ready,profile=os.getenv("PROFILE","balanced"),
+                              accelerator=argv[argv.index("-accel")+1],
+                              pids={n.id:n.vm.pid for n in lan.nodes if n.vm.poll() is None}))
+    elif data.startswith(b"close ") and data[6:].isdigit():
+        number=int(data[6:])
+        selected=next((n for n in lan.nodes if n.id==number and number in ids[1:]),None)
+        if not ready or not selected:
+            reply="Station unavailable"
+        else:
+            try:
+                selected.monitor("quit")
+                reply="Closing workstation"
+            except OSError:
+                reply="Station closing"
+    elif number<2 or number not in ids:
         reply = "Invalid workstation for this profile"
     elif any(n.id==number for n in lan.nodes):
         reply = f"Workstation {number} already running"
@@ -185,7 +202,7 @@ def run(args,fd):
                     lan.closed(n)
             lan.pump()
             if control:
-                start_requested(control,lan,ids)
+                start_requested(control,lan,ids,ready)
             if group:
                 group.tick(lan.nodes[0])
             if ready:
@@ -194,6 +211,8 @@ def run(args,fd):
                 log = n.serial.read_text(errors="replace")
                 if "PANIC" in log:
                     n.log()
+                if "Gateway storage failure" in log or "VirtIO block timeout" in log:
+                    raise RuntimeError(f"Storage failure on node {n.id}. Check disk latency and recover on a copy.")
                 if "MallDB rejected" in log or "MallShell exited" in log:
                     raise RuntimeError(f"Startup failure on node {n.id}")
                 marker = "Core listening" if n.id == 1 else (

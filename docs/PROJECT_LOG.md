@@ -937,3 +937,14 @@ restart after deliberate closure. A separate four-guest run passed.
 The six-guest disk-backed delay run had zero offline transitions.
 See M71_PERFORMANCE.md. Keep the uninterrupted 30-minute and dual-hour
 gates separate from these short runs.
+
+### Native host bridge and editor setup
+
+Compiled the 64-bit .NET Framework Windows Forms controller from WSL.
+The Windows shell showed a security warning for the UNC path. Canceled
+that attempt and used the intended local Windows pair of EXE and INI.
+The test harness now copies only the controller and driver to a private
+temporary directory on Windows. Mapped status, missing-installation and
+missing-simulator diagnostics passed. Active groups and cold startup are
+separate acceptance items. scripts/launcher_test.py validated the new
+VS Code task targets, profile rejection and fallback argument selection.

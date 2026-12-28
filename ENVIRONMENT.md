@@ -362,3 +362,12 @@ source and images. After the recording and academic builds, use
 The source tarball can rebuild the guest without a Git repository.
 Only packaging itself needs the Git commit. Use the relative links
 in the extracted docs directory when reading the handover.
+
+## M7.1 Windows bridge
+
+See [Windows setup, controls and VS Code tasks](docs/WINDOWS.md) and
+[the six-guest performance report](docs/M71_PERFORMANCE.md). The default
+is Balanced. From WSL use `make mall-five PROFILE=balanced` with an issued
+profile. The native Windows controller uses verified prebuilt images.
+Build it with `bash scripts/windows.sh`. Keep the resulting MallOS.exe
+and MallOS.ini together. No global WSL changes are required on the lab host.
