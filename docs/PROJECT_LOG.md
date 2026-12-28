@@ -782,3 +782,13 @@ After 12cb963 all 324 jobs passed on KVM and TCG. Captured raw trials, charts an
 ### Exercise guest graphics quota recovery and repeated authenticated scene lifecycles
 
 Both accelerators passed quota, boot, negative, recovery and resource stress after 97b5b55. The sanitizer checks passed. The isolated reliability driver is in rehearsal and remains unverified. Next Validate reliability instrumentation, review failure and security coverage and run full regression.
+
+## M7 recovery from 9552d6d
+
+Recovered the untracked acceptance and reliability runners. The original
+short run rejected WS-06's expected stale interval. The corrected oracle
+requires exactly one stale, offline and online sequence for that identity
+inside the restart window. Unrelated outages, auth and storage failures
+remain fatal. The independent mutation test rejected 31 bad traces.
+A KVM rehearsal took 159.66 monotonic seconds, recorded eight commands
+and replayed a 340-record prefix. This is preparatory evidence only.

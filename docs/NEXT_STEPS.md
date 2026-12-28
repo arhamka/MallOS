@@ -60,3 +60,10 @@ energy rollups and private export storage require their own design.
 ## Current task
 
 Validate reliability instrumentation, review failure and security coverage and run full regression. See the latest local checkpoint with `git log -1 --oneline`.
+
+The KVM restart rehearsal and negative trace cases now pass. Full
+regression and both uninterrupted runs are still pending. Run
+`bash scripts/verify_m7.sh` with ACCEL selected and private X11 tools
+on PATH. Keep separate build trees when running concurrently because
+stress changes the kernel. Run `python3 scripts/reliability.py` only
+after regression. Require both the duration and final audit PASS.
