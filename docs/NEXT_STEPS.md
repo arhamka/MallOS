@@ -71,3 +71,9 @@ after regression. Require both the duration and final audit PASS.
 After 87f00ec the scoped layer selector, hints, HD and shell checks
 passed on both accelerators. Next run the preserved M7 driver with
 the added restart oracle, identity checks and stress restoration guard.
+
+The post-login recording is verified at build/recording/MallOS.mp4.
+Both full regression runs started at 11:42 UTC on 28 December with
+guest b4be6f2. Follow build/m7-final-{kvm,tcg}.log and check exit status.
+The TCG driver uses a disposable source tree with snapshots and copies
+stage logs back at shutdown. Do not rebuild in place during the run.

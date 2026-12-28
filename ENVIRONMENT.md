@@ -281,3 +281,26 @@ For an additional real WSLg X11 check, run
 `GDK_BACKEND=x11 python3 scripts/gtk_display.py` from that desktop.
 It opens a temporary station and checks the mapped window and secure
 login. Input injection remains exclusive to private displays.
+
+## M7 recording tools
+
+The optional recording uses real framebuffer dumps after sign-in on a
+dedicated Xvfb display. The account, disks and credentials are temporary.
+Install an FFmpeg executable with libx264 or use the verified local
+Python wheel on Linux x86-64. The FFmpeg binary is a host tool only.
+
+```sh
+mkdir -p build/recording-tools
+python3 -m pip download --only-binary=:all: --no-deps -d build/recording-tools imageio-ffmpeg==0.6.0
+wheel=build/recording-tools/imageio_ffmpeg-0.6.0-py3-none-manylinux2014_x86_64.whl
+echo "c7e46fcec401dd990405049d2e2f475e2b397779df2519b544b8aab515195282  $wheel" | sha256sum -c - &&
+    python3 -m pip install --no-index --no-deps --target build/recording-tools "$wheel"
+export FFMPEG="$PWD/build/recording-tools/imageio_ffmpeg/binaries/ffmpeg-linux-x86_64-v7.0.2"
+make -j8 images
+ACCEL=kvm python3 scripts/record_demo.py
+```
+
+The driver checks the QEMU display size, selections, incident delivery,
+absence of commands and complete video decode. Inspect build/recording/
+for the MP4 and chapter times. The capture rate is 10 Hz. Run orbit_test.py
+separately to measure actual dynamic drawing speed.

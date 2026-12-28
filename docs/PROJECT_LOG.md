@@ -803,3 +803,12 @@ The KVM and TCG twin, 1080p and shell tests passed. A host termination
 at MallFS mount. Preserved the serial output and repeated HD and shell
 in host TCG. No guest panic was recorded. The negative menu test clicks
 the administrator incident coordinate after tenant reauthentication.
+
+## Guest demonstration footage
+
+Recorded the post-login KVM workstation at b4be6f2. The 50.28 s
+capture has 503 complete 1280 × 720 frames and 199 distinct RGB
+inputs. FFmpeg 7.0.2 decoded all frames. The recording starts after
+authentication, uses a throwaway identity and contains the actual
+camera outage and recovery. No device command was issued. The movie
+and chapter timings stay under ignored build/recording.
