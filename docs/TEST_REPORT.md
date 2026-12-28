@@ -1745,3 +1745,27 @@ The [two continuous runs](RELIABILITY.md) passed, including fresh Core
 replay. Rechecked the four input hashes, ran make -j8 images and reran
 make reproducible. The current kernel, initrd and two images matched
 both independent builds. The local log is build/m7-post-soak.log.
+
+## M7.1 connection recovery
+
+The M7 control and instrumented traces are under build/m71. The first
+corrected KVM WSLg run (recover) used all five issued roles on copies.
+Core finished with 5 online, 5 sessions, 0 stale, 3724 reports, 1175
+frames and 0 rejected. After an 8.8 s Core pause, all five marked data
+stale and returned without a login. Station 2 measured a delayed response
+of 4948 ticks followed by a fresh 4-tick probe before resynchronization.
+No session was discarded. M7 lost all five under the same pause.
+
+On a heavily loaded Windows disk a 3 s idle / 10 s absolute test had an
+early expiry while waiting for its eight one-second queries. Core logged
+a denied request journal write of 3468934 thousand cycles, just four
+guest ticks. Standalone 4096-byte fdatasync times in WSL were 102–758 ms.
+When the disk recovered the same check passed both on disposable tmpfs
+and on ext4, with no changes to the test or session policy. The separate
+carrier outage test passed on ext4. The tmpfs control also passed the
+three registry phases, gateway restart and audit checks, scoped commands,
+duplicate rejection and two export grants. These controls do not replace
+the final disk regression or interactive exercise.
+The original graphical login suite passed the delayed, offline editing,
+fresh sign-in, missed logout, mouse and keyboard logout, expiry and
+unknown workstation paths on KVM with disposable memory-backed media.

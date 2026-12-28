@@ -41,7 +41,7 @@ static void topbar(void) {
     rounded((box){230,16,36,38},11,TINT,TINT,0x24505b,256);
     icon(I_LAYERS,238,25,CYAN);
     caption(278,24,160,places[1].name,BOLD,TEXT);
-    status(458,25,client.stale ? "Stale":client.secure ? "TLS verified":"Disconnected",client.stale ? WARN:client.secure ? OK:OFF);
+    status(458,25,client.stale ? client.status:client.secure ? "TLS verified":"Disconnected",client.stale ? WARN:client.secure ? OK:OFF);
     icon(I_SIGNAL,586,25,client.stale ? WARN:CYAN);
     label(615,25,number(buf,"WS-0",client.node),SMALL,MUTED);
     stamp(687,25,mall.server_time);

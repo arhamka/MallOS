@@ -15,6 +15,7 @@ struct connection {
 extern struct connection client;
 void client_start(unsigned node);
 bool client_poll(void);
+void client_activity(void);
 void sign_in(const char *name, const char *password);
 void sign_out(void);
 

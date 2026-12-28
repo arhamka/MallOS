@@ -80,3 +80,10 @@ build/m71/manual. Investigate the simultaneous stale transition with
 make mall-five on stopped-profile copies, then correct reliability before
 launcher work. Repeat the interactive acceptance, both full regression
 suites and both continuous hours on the final guest.
+
+The WSLg baseline at 37859ad reproduced the outage with a controlled
+Core pause. The first recovery and expiry controls are in TEST_REPORT.
+Next verify the profile, memory, rendering and LAN changes against this
+checkpoint. Run the independent station lifecycle and 30-minute issued
+profile exercise, Windows launcher acceptance, complete dual regression
+and fresh uninterrupted hours. Keep the old archive and original logs.

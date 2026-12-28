@@ -324,6 +324,7 @@ static bool handle(struct client *c, struct message *m) {
         return reply(c,SYNC_RESP,event);
     }
     case COMMAND:
+        if (c->stale && b->op!=LOGOUT) return reject(c,UNAVAILABLE);
         s->active = now();
         if (b->op==EXPORT_FRAME) return export_frame(c,b);
         if (b->op>=CREATE_PRODUCT && b->op<=ARCHIVE_PRODUCT) {
@@ -422,6 +423,12 @@ static bool handle(struct client *c, struct message *m) {
         return reply(c,RESPONSE,(struct body){.op=GET_STATUS,.target=users[s->user].shop,
                      .value=users[s->user].role,.timestamp=utc(),.after=sequence});
     case HEARTBEAT:
+        // A bare keepalive never resets inactivity. authorize() and
+        // expired() have already checked this same session and its lease.
+        if (b->op==USER_ACTIVE) {
+            if (!s->user) return reject(c,NO_AUTH);
+            if (!c->stale) s->active=now();
+        }
         if (c->stale)
             print("Core recovered node=%u",c->node);
         c->stale = false;

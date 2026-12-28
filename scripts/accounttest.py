@@ -42,7 +42,14 @@ def snapshot(src, dest):
         for path in src.iterdir():
             if path.suffix in (".node",".raw") or path.name in ("accounts.bin","accounts.txt"):
                 assert path.is_file() and not path.is_symlink()
-                shutil.copy(path,dest/path.name)
+                if path.suffix==".raw":
+                    # A six-guest snapshot otherwise dirties ~770 MiB of
+                    # empty sectors immediately before measuring flush time.
+                    subprocess.run(["cp","--sparse=always","--reflink=never","--",path,dest/path.name],
+                                   check=True,timeout=60)
+                    assert fingerprint(path)==fingerprint(dest/path.name)
+                else:
+                    shutil.copy(path,dest/path.name)
 
 
 def submit(lan,win,name,password):

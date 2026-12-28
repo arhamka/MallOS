@@ -102,8 +102,30 @@ void state_apply(const struct record *r) {
         failed_commands+=s.outcome!=CONFIRMED;
     }
 }
+// Stage only distinct transitions within one synchronous sweep. Flush
+// before another read of the same device, before outcomes and before
+// yielding to a client. Never publish or log an uncommitted transition.
+static struct record batch[RECORD_LIMIT];
+static unsigned staged;
+static bool collecting;
+static bool flush_states(void) {
+    if (!staged) return !gateway_fault;
+    unsigned count=staged;
+    staged=0;
+    if (!commit_records(batch,count)) {
+        gateway_fault=true;
+        PRINT("Gateway storage failure");
+        return false;
+    }
+    for (unsigned i=0;i<count;i++) {
+        const struct state *s=&batch[i].data.state;
+        print("Gateway device=%u event=%u health=%u bits=%u incident=%u stage=%u outcome=%u seq=%u",
+              s->device,batch[i].action,s->health,s->bits,s->incident,s->stage,s->outcome,s->version);
+    }
+    return true;
+}
 static bool save_state(struct state *s,unsigned action,unsigned actor,unsigned station,unsigned op,unsigned edge) {
-    s->version=sequence+1;
+    s->version=sequence+staged+1;
     struct record row={.action=action,.actor=actor,.station=station,.target=s->device,
                 .operation=op,.result=action==OUTCOME && s->outcome!=CONFIRMED ? UNAVAILABLE:SUCCESS,
                 .data.alert.snapshot=*s};
@@ -113,14 +135,8 @@ static bool save_state(struct state *s,unsigned action,unsigned actor,unsigned s
         row.data.alert.limit=s->bits==2 ? places[s->device].unit:places[s->device].category;
     }
     if (edge) row.data.control.edge=edge;
-    if (!commit(&row)) {
-        gateway_fault=true;
-        PRINT("Gateway storage failure");
-        return false;
-    }
-    print("Gateway device=%u event=%u health=%u bits=%u incident=%u stage=%u outcome=%u seq=%u",
-          s->device,action,s->health,s->bits,s->incident,s->stage,s->outcome,s->version);
-    return true;
+    batch[staged++]=row;
+    return (collecting && staged<RECORD_LIMIT) || flush_states();
 }
 static bool persist(struct state *s,unsigned action,unsigned actor,unsigned station,unsigned op) {
     return save_state(s,action,actor,station,op,0);
@@ -143,7 +159,7 @@ static bool update_state(unsigned id,unsigned health,unsigned bits,bool failure)
     if (s.active && (!s.stage || s.stage==RESOLVED)) {
         action=INCIDENT_OPEN;
         s.stage=RAISED;
-        s.incident=sequence+1;
+        s.incident=sequence+staged+1;
         s.created=utc;
         s.operator_id=s.closer=s.cause=0;
     }
@@ -206,6 +222,8 @@ static bool ingest(const struct packet *p) {
     tag(p,expected);
     if (crypto_verify32(expected,p->tag))
         return false;
+    for (unsigned i=0;i<staged;i++)
+        if (batch[i].target==id && !flush_states()) return false;
     struct state *s=devices+id;
     if (p->request || p->result) {
         unsigned observed=places[id].kind==DOOR ? !!(p->bits&LOCKED_BIT):p->bits;
@@ -233,8 +251,12 @@ static bool ingest(const struct packet *p) {
         frames++;
         memcpy(channels[id].pixels,p->pixels,FRAME_BYTES);
     }
-    if (p->request)
+    if (p->request) {
+        if (!flush_states()) return false;
+        collecting=false;
         finish(id,p->result==1 ? CONFIRMED:REJECTED);
+        collecting=true;
+    }
     reports++;
     return true;
 }
@@ -316,15 +338,23 @@ bool field_listener_enabled(void) { return listener>0; }
 void field_start(void) {
     if (!sealed)
         return;
-    for (unsigned i=1;i<=place_count;i++) {
+    collecting=true;
+    for (unsigned i=1;i<=place_count && !gateway_fault;i++) {
         if (!registered(i) || devices[i].suspended)
             continue;
         devices[i].device=i;
-        if (devices[i].outcome==PENDING)
+        if (devices[i].outcome==PENDING) {
+            if (!flush_states()) return;
+            collecting=false;
             finish(i,UNCERTAIN);
+            if (gateway_fault) return;
+            collecting=true;
+        }
         if (devices[i].health==FRESH)
             transition(i,LATE,devices[i].bits);
     }
+    collecting=false;
+    if (!flush_states()) return;
     long n=call(DEVICE_KEY,(long)key,sizeof(key));
     if (n==MISSING)
         return;
@@ -364,6 +394,7 @@ void field_poll(void) {
     // Four bounded reads can drain a full 8-MSS receive window.
     // Preserve any partial tail across polls. Service queued heartbeats
     // before evaluating timeouts after a slow authentication.
+    collecting=true;
     for (unsigned i=0;stream && i<4 && !gateway_fault;i++) {
         long n=call3(SOCK_RECV,stream,(long)input+have,sizeof(input)-have);
         if (n==AGAIN)
@@ -381,6 +412,7 @@ void field_poll(void) {
         have%=sizeof(*input);
         if (count && have) memcpy(input,input+count,have);
     }
+    if (!flush_states()) return;
     if (stream && now()-last>2000)
         disconnect_field();
     for (unsigned i=1;i<=place_count && !gateway_fault;i++) {
@@ -388,13 +420,20 @@ void field_poll(void) {
             continue;
         struct state *s=devices+i;
         long age=sweep-(channels[i].tick ? channels[i].tick:started);
-        if (s->outcome==PENDING && now()>=channels[i].deadline)
+        if (s->outcome==PENDING && now()>=channels[i].deadline) {
+            if (!flush_states()) return;
+            collecting=false;
             finish(i,UNCERTAIN);
+            if (gateway_fault) return;
+            collecting=true;
+        }
         if (age>=3000 && s->health!=DISCONNECTED)
             transition(i,DISCONNECTED,s->bits);
         else if (age>=1000 && s->health==FRESH)
             transition(i,LATE,s->bits);
     }
+    collecting=false;
+    if (!flush_states()) return;
     poll_timers();
     unsigned elapsed=now()-sweep;
     if (elapsed>poll_max) poll_max=elapsed;

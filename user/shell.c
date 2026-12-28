@@ -302,6 +302,7 @@ void application(long arg) {
             my = e.y;
         }
         if (mall.enabled) {
+            if (e.type==KEY || (e.type==POINTER && (e.buttons || e.code))) client_activity();
             workspace_pointer(&e);
             if (center_event(e)) {
                 repaint();

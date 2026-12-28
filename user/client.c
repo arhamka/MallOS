@@ -8,9 +8,15 @@ static struct wire stream;
 static uint8_t token[32];
 static char previous[32];
 static uint64_t cursor, response;
-static long sent_at[8],prior_beat;
+// A delayed channel retains the current TLS connection. No token ever
+// crosses a connection boundary. Only a new, correlated probe can unfreeze it.
+static uint64_t outstanding;
+static long sent_at,prior_beat;
+static bool enabled,hello,changed,leaving,activity,checking,reconnecting,resync;
+void client_activity(void) {
+    if (client.live && client.role && !client.stale && !leaving) activity=true;
+}
 static long last, due, retry, backoff = 250;
-static bool enabled, hello, changed, leaving;
 
 static void send_request(unsigned type,struct body b);
 struct mall_cache mall;
@@ -71,7 +77,7 @@ void change_device(unsigned id,unsigned version,unsigned op,unsigned value) {
     send_change((struct body){.op=op,.target=id,.after=version,.value=value,.name="confirm"});
 }
 static void fetch(void) {
-    if (!mall.enabled || !client.live || client.stale || leaving || page_request)
+    if (!mall.enabled || !client.live || (client.stale && !resync) || leaving || page_request)
         return;
     long t=now();
     if (!page && registry_open && client.role==ADMIN) {
@@ -120,7 +126,14 @@ static void fetch(void) {
         .target=frame ? mall.tiles[slot].desired:stock ? client.shop:page ? index_at:bucket,
         .value=frame ? slot:stock ? index_at:0});
 }
+static void recovered(void) {
+    checking=reconnecting=resync=client.stale=false;
+    client.status="Core online";
+    changed=true;
+    PRINT("MallShell recovered");
+}
 static void finish_cycle(void) {
+    if (resync) recovered();
     if (!mall.ready) print("MallShell plan synced through=%u",place_count);
     if (client.role==TENANT && !mall.ready) print("Inventory synced unit=%u products=%u",client.shop,mall.products);
     changed |= !mall.ready;
@@ -332,6 +345,7 @@ static bool received_page(struct body *b) {
 }
 static void reset_session(void) {
     clear_mall();
+    activity=resync=false;
     crypto_wipe(token,sizeof(token));
     crypto_wipe(client.name,sizeof(client.name));
     crypto_wipe(client.feed,sizeof(client.feed));
@@ -344,7 +358,9 @@ static void offline(const char *reason) {
         PRINT("MallShell offline");
     drop(&stream);
     reset_session();
-    response = 0;
+    response = outstanding = 0;
+    prior_beat=0;
+    checking=reconnecting=false;
     hello = client.secure = client.stale = false;
     client.status = "Core offline";
     client.notice = reason;
@@ -435,14 +451,13 @@ static bool process(struct message *m) {
     if (m->h.correlation != ++response || response > stream.sequence)
         return false;
     last = now();
-    if (client.stale) {
-        client.stale = false;
-        client.status = "Core online";
-        changed = true;
-    }
+    bool probe=outstanding && response==outstanding;
+    if (probe) outstanding=0;
+    if (probe && type!=HEARTBEAT && type!=ERROR_MSG) return false;
     if (!client.secure) {
         if (type != ACK || b->target != client.node) {
-            offline(b->status == CONFLICT ? "Workstation already connected." :
+            offline(b->status == UNENROLLED ? "Workstation revoked or not enrolled." :
+                    b->status == CONFLICT ? "Workstation already connected." :
                                             "Check workstation enrollment.");
             return true;
         }
@@ -457,11 +472,28 @@ static bool process(struct message *m) {
     }
     if (type == HEARTBEAT) {
         client.beats = b->value;
-        long sent=sent_at[response%8];
+        if (!probe) return false;
+        long sent=sent_at;
         print("Link interval=%u rtt=%u queued=%u",(unsigned)(prior_beat ? sent-prior_beat:0),
               (unsigned)(now()-sent),stream.queued);
         prior_beat=sent;
-        changed |= client.role != 0;
+        changed |= client.role && !mall.enabled;
+        if (client.stale && !resync) {
+            // First delayed reply can be old. Require a round trip started
+            // after noticing the gap, with the current session, under 4 s.
+            if (!checking || now()-sent>=2000) due=now();
+            else if (!client.role || !mall.enabled) recovered();
+            else if (!leaving && !page_request) {
+                // Same TLS stream retains ordered event delivery. Re-read
+                // authorized pages and current preview slots before enabling commands.
+                page=!mall.ready ? GET_PLAN:mall.extended ? GET_SHOPS:GET_DEVICES;
+                if (!mall.ready) place_count=0;
+                index_at=history_index=0;
+                registry_due=preview=0;
+                activity_dirty=true;
+                resync=true;
+            }
+        }
         return true;
     }
     if (leaving && (type==DATA_PAGE || (type==RESULT && b->op!=LOGOUT) || type==ERROR_MSG))
@@ -571,7 +603,7 @@ static void advance(void) {
             return;
         }
     }
-    if (time-last > 3500) {
+    if (!client.secure && time-last > 3500) {
         offline("Core Server timeout. Retrying.");
         return;
     }
@@ -589,7 +621,7 @@ static void advance(void) {
             PRINT("MallShell enrollment not accepted");
         offline(client.secure ? "Connection lost. Retrying." :
                 t->verify.error ? "Server identity rejected." :
-                t->verify.peer ? "Check workstation enrollment." : "Secure connection failed.");
+                t->verify.peer ? "Workstation revoked or not enrolled." : "Secure connection failed.");
         return;
     }
     if (t->ready && !hello) {
@@ -610,14 +642,30 @@ static void advance(void) {
             return;
         }
     }
-    if (client.secure && !client.stale && time-last > 2000) {
+    time=now();
+    if (!client.secure) return;
+    long age=time-last;
+    if (age>6000) {
+        offline("Server unavailable. Reconnecting.");
+        return;
+    }
+    if (age>3500 && !reconnecting) {
+        reconnecting=changed=true;
+        client.status="Reconnecting";
+        PRINT("MallShell reconnecting");
+    }
+    if (age>2000 && (!client.stale || resync)) {
+        activity=checking=resync=false;
         client.stale = changed = true;
-        client.status = "Core stale";
+        client.status = reconnecting ? "Reconnecting":"Delayed";
         PRINT("MallShell stale");
     }
-    if (client.secure && !client.busy && time >= due) {
-        sent_at[(stream.sequence+1)%8]=time;
-        send_request(HEARTBEAT,(struct body){0});
+    if (!client.busy && !outstanding && time >= due) {
+        sent_at=time;
+        outstanding=stream.sequence+1;
+        checking=client.stale;
+        send_request(HEARTBEAT,(struct body){.op=activity ? USER_ACTIVE:0});
+        activity=false;
         due = time+1000;
     }
 }

@@ -60,6 +60,8 @@ extern uint64_t sequence;
 extern unsigned journal_errors,commit_max;
 extern unsigned interval, idle, lifetime, successes, failures;
 bool database(void);
+enum { RECORD_LIMIT=4096/sizeof(struct record) };
+bool commit_records(struct record *rows,unsigned count);
 bool commit(struct record *r);
 bool audit_lookup(uint64_t seq, struct entry *out);
 bool username(const char *s);

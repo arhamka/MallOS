@@ -32,11 +32,11 @@ bool username(const char *s) {
             return false;
     return true;
 }
-static bool valid(const struct record *r) {
-    if (r->version != 1 || r->magic != 0x42444c4d || r->seq != sequence+1 ||
+static bool valid(const struct record *r, uint64_t expected, const uint8_t *previous) {
+    if (r->version != 1 || r->magic != 0x42444c4d || r->seq != expected ||
         r->time < 1704067200 || !r->action || r->action >= LAST_ACTION ||
         r->station > STATIONS || r->actor >= USERS || r->result > UNAVAILABLE ||
-        crypto_verify32(tip, r->prev))
+        crypto_verify32(previous, r->prev))
         return false;
     if (r->action>=PRODUCT_ADD && r->action<=PRODUCT_ARCHIVE) return valid_stock(r);
     const struct account *a = &r->data.user;
@@ -150,32 +150,48 @@ static bool authentic(const struct record *r) {
     digest(r, offsetof(struct record, hash), hash);
     return !crypto_verify32(hash, r->hash);
 }
-bool commit(struct record *r) {
-    r->magic = 0x42444c4d;
-    r->version = 1;
-    r->seq = sequence+1;
-    r->time = call(WALL_TIME,0,0);
-    if (r->action>=PRODUCT_ADD && r->action<=PRODUCT_ARCHIVE) {
-        r->data.product.modified=r->time;
-        if (r->action==PRODUCT_ADD) r->data.product.created=r->time;
+// The MallFS2 atomic write limit is 4096 bytes. Each row keeps its
+// original wire format, hash link and sequence. Only disjoint, independent
+// device transitions may validate against the same committed snapshot.
+bool commit_records(struct record *rows,unsigned count) {
+    if (!count || count>RECORD_LIMIT || sequence>UINT64_MAX-count) return false;
+    for (unsigned i=0;i<count;i++) {
+        struct record *r=rows+i;
+        if (count>1) {
+            if (r->action!=STATE_CHANGE && r->action!=INCIDENT_OPEN) return false;
+            for (unsigned j=0;j<i;j++)
+                if (rows[j].target==r->target) return false;
+        }
+        r->magic=0x42444c4d;
+        r->version=1;
+        r->seq=sequence+i+1;
+        r->time=call(WALL_TIME,0,0);
+        if (r->action>=PRODUCT_ADD && r->action<=PRODUCT_ARCHIVE) {
+            r->data.product.modified=r->time;
+            if (r->action==PRODUCT_ADD) r->data.product.created=r->time;
+        }
+        const uint8_t *previous=i ? rows[i-1].hash:tip;
+        memcpy(r->prev,previous,32);
+        if (!valid(r,sequence+i+1,previous)) return false;
+        digest(r,offsetof(struct record,hash),r->hash);
     }
-    memcpy(r->prev, tip, 32);
-    if (!valid(r))
-        return false;
-    digest(r, offsetof(struct record,hash),r->hash);
+    unsigned bytes=count*sizeof(*rows);
     unsigned long started=__builtin_readcyclecounter();
     long start=now();
-    if (write_file(fd,r,sizeof(*r)) != sizeof(*r)) {
+    if (write_file(fd,rows,bytes) != bytes) {
         ++journal_errors;
         return false;
     }
     unsigned elapsed=now()-start;
     unsigned long cycles=__builtin_readcyclecounter()-started;
-    if (cycles>30000000 || r->action==SIGNED_IN)
-        print("Journal action=%u kcycles=%u ticks=%u",r->action,(unsigned)(cycles/1000),elapsed);
+    if (cycles>30000000 || rows->action==SIGNED_IN)
+        print("Journal action=%u kcycles=%u ticks=%u",rows->action,(unsigned)(cycles/1000),elapsed);
     if (elapsed>commit_max) commit_max=elapsed;
-    apply(r);
+    for (unsigned i=0;i<count;i++) apply(rows+i);
     return true;
+}
+bool commit(struct record *r) {
+    return commit_records(r,1);
 }
 bool audit_lookup(uint64_t seq, struct entry *out) {
     struct record r;
@@ -239,7 +255,7 @@ bool database(void) {
             return false;
         for (unsigned i=0; i<n/sizeof(struct record); ++i) {
             struct record *r = batch+i;
-            if (!authentic(r) || !valid(r))
+            if (!authentic(r) || !valid(r,sequence+1,tip))
                 return false;
             apply(r);
             initialized |= r->action == STARTED;

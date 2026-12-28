@@ -641,6 +641,10 @@ bool center_tick(long t) {
 void center_draw(void) {
     frame_time=now();
     next_paint=frame_time+16;
+    if (client.stale) {
+        confirm_op=held=0;
+        view.pressed=-1;
+    }
     if (!!confirm_op!=dialog_open) {
         dialog_open=!!confirm_op;
         dialog_start=frame_time;

@@ -309,11 +309,21 @@ and logout from the input loop using bounded nonblocking steps. Text
 input remains local until submission over a verified stream. Login and
 event state come from MallProto replies. Only the server grants rights.
 
-The client sends a heartbeat every two seconds. Four seconds without a
-reply marks cached information stale. Seven seconds without a reply,
-a socket failure or a TLS failure discards the session and clears the
-visible feed. Retries start after half a second and double up to eight
-seconds. Server-side presence uses four and twelve seconds. Heartbeats
+M7.1 allows one outstanding heartbeat per connection at a two-second
+cadence. The client consumes correlated TLS replies before checking age.
+At four seconds without a reply, it marks the screen delayed, clears
+previews, cancels confirmations and blocks commands. At seven seconds
+it shows Reconnecting. It requires a new correlated heartbeat sent
+after detecting the delay and answered in under four seconds, then a
+fresh authorized page cycle. The same channel retains its ordered event
+subscription and cursor. No mutation is retried. A 12-second silence,
+socket failure or TLS failure discards the session and clears the feed.
+Retries start after half a second and double up to eight seconds.
+A replacement stream requires mTLS, fresh login, replay and subscription.
+Core still uses four and twelve seconds for presence. An authenticated
+USER_ACTIVE flag reports actual shell key or button activity. Background
+refresh and plain probes cannot renew inactivity. Core checks expiry
+and account status first and never alters absolute lifetime. Heartbeats
 checkpoint last-seen to the log once per minute and update RAM on each
 reply. Fresh login by the same account after interruption requests the
 gap from the last applied cursor. Explicit logout forgets this cursor.
@@ -498,3 +508,14 @@ the [scheduler experiments](SCHEDULER.md). Kernel task switching saves
 and restores the floating-point state used by user/raster.c. Core's
 local diagnostics show live queue, memory and service counters. See
 [the concept matrix](OS_CONCEPTS.md) and [ABI changes](SYSCALLS.md).
+
+## M7.1 field journal
+
+Core may write up to 16 distinct device transitions together in one
+4096-byte MallFS2 transaction. Each retains its own MallDB sequence,
+previous digest, validation and event. Duplicate targets force a flush.
+Outcomes and policy changes remain ordered single writes. Core flushes
+before returning to client processing. A failed write disables the
+gateway. The batch is private to the single Core service, and only
+committed records enter history. Journal diagnostics use independent TSC
+deltas alongside PIT ticks because syscall IRQ exclusion can hide stalls.
