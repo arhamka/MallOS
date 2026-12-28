@@ -113,3 +113,7 @@ final local package, then verify its hashes, commit and clean status.
 
 The report and 20-slide presentation build and reopen from local sources.
 Complete guide validation and the final archive from a clean checkpoint.
+
+The live route, scenario choices and viva are ready. Finalize the
+recovery summary and compare both local packages to the committed
+source and verified guest hashes.

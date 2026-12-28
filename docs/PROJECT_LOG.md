@@ -873,3 +873,13 @@ including architecture shapes and charts from measured data. Parsed
 all XML, checked shape bounds and estimated line fit with Ubuntu fonts.
 Every embedded image matches an original guest PNG by SHA-256. Office
 rendering can vary with fonts. Final submission date is unspecified.
+
+## Demo and viva
+
+Checked 21 distinct documented demonstration commands using make
+dry runs and validated the scenario targets against the simulator
+parser. The acceptance runs provide the live equivalents on disposable
+profiles. The guide covers a short route and the extended operations,
+recording, restart and audit sequence. The viva discusses mechanisms,
+measured comparisons and limitations. The original handouts remain
+private.
