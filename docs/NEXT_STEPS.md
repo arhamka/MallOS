@@ -97,3 +97,8 @@ build/m7-hour-tcg.log. Do not disturb live guests or rebuild images.
 Each log's first line names its JSONL evidence. Require the final
 PASS and replay for each. Never concatenate partial runs. Afterward
 verify reproducibility again and finish the release and academic set.
+
+Both full hours, independent replay and post-soak clean builds passed.
+The two JSONL traces and measurements are in docs/RELIABILITY.md.
+The next task is packaging, evidence capture, academic delivery and
+the final acceptance audit. There is no pending guest code change.

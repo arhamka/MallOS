@@ -836,3 +836,12 @@ guest. Render and title timings, six-session resource samples and
 two clean builds per accelerator are recorded in TEST_REPORT.md.
 The acceptance runners now guard against disabled assertions and
 stress artifacts. Full reliability began only after these runs.
+
+## Both final continuous hours passed
+
+Both six-guest deployments ran after the complete 22-stage regressions
+at beb6c5b. KVM lasted 3614.560 seconds and TCG 3616.422 seconds by
+the monotonic host clock. Each had 61 fault and orbit cycles, 26
+confirmed outcomes and one planned WS-06 replacement. Independent
+replays preserved 888 and 879 records respectively. The summarizer
+rejected a short rehearsal. Two additional clean builds matched.

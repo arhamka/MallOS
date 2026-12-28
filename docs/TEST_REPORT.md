@@ -1731,3 +1731,10 @@ socket. Core had 23,609,344 bytes, two descriptors and four sockets.
 Each kernel used 49,152 heap bytes. The workstation and Core free-page
 pairs remained 57,775 and 53,617 on KVM, 57,771 and 53,613 on TCG.
 All channel, message and mapping counts returned to zero.
+
+### Final endurance and clean rebuild
+
+The [two continuous runs](RELIABILITY.md) passed, including fresh Core
+replay. Rechecked the four input hashes, ran make -j8 images and reran
+make reproducible. The current kernel, initrd and two images matched
+both independent builds. The local log is build/m7-post-soak.log.
