@@ -304,3 +304,37 @@ The driver checks the QEMU display size, selections, incident delivery,
 absence of commands and complete video decode. Inspect build/recording/
 for the MP4 and chapter times. The capture rate is 10 Hz. Run orbit_test.py
 separately to measure actual dynamic drawing speed.
+
+## M7 verification
+
+Use the same Ubuntu packages and permissions as M6. Install the Clang
+sanitizer runtime matching Clang for the host C probes. Prepare a
+private Xvfb, xauth, Openbox and xdotool environment as above. This
+checkout's WSL verification used `source build/xtest/env` for the
+locally extracted X11 packages. Omit that line with normal system
+packages. Leave both issued groups stopped. Use a writable directory
+on a Linux filesystem. Run from the source root.
+
+```sh
+export ACCEL=kvm
+bash scripts/verify_m7.sh
+python3 scripts/reliability.py
+```
+
+Repeat with ACCEL=tcg. The driver writes a stage log and appends each
+successful stage to build/m7-final-$ACCEL/progress.txt. It stops at
+the first failure. The issued-accounts stage runs when both local
+profiles exist. A checkout without them can test fresh groups but
+cannot reproduce the existing-profile evidence. Both account paths
+use temporary media. Rebuild normal images after any interrupted
+stress run. Never run two build drivers in the same tree.
+
+The optional WSLg smoke check is `DISPLAY=:0 GDK_BACKEND=x11
+python3 scripts/gtk_display.py` with the current ACCEL. It needs
+the active WSLg X server and injects no desktop input. The rest of
+the GUI suite uses isolated X servers. For a short instrumentation
+check use `python3 scripts/reliability.py --rehearsal`. Only the
+default mode performs the actual continuous hour. A fresh deployment
+and random keys are created per exercise. The operator does not need
+to start a profile or simulator. Save the entire JSONL file named at
+startup, including the audit row after shutdown and reboot.

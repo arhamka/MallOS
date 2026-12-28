@@ -90,3 +90,10 @@ scheduler trials match. Both real WSLg checks succeeded. Finish checking
 the GUI and reproducibility stages, then run the two independent hour
 exercises. The drafts in scripts/academic.py and scripts/release.py
 need final evidence and end-to-end verification.
+
+Both 22-stage suites passed. The real one-hour exercises were launched
+at 12:31 UTC on 28 December 2026. Check build/m7-hour-kvm.log and
+build/m7-hour-tcg.log. Do not disturb live guests or rebuild images.
+Each log's first line names its JSONL evidence. Require the final
+PASS and replay for each. Never concatenate partial runs. Afterward
+verify reproducibility again and finish the release and academic set.

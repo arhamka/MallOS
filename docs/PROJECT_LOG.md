@@ -828,3 +828,11 @@ KVM and TCG passed both M5 and M6 integration targets, including
 issued-profile and concurrent ten-guest shutdown checks. Both WSLg
 mapped-window tests passed. Each native scheduler rerun completed
 162 jobs. Both JSON files exactly matched the archived trials.
+
+## Final regression drivers passed
+
+The 22-stage runs on KVM and TCG exited zero on the unchanged b4be6f2
+guest. Render and title timings, six-session resource samples and
+two clean builds per accelerator are recorded in TEST_REPORT.md.
+The acceptance runners now guard against disabled assertions and
+stress artifacts. Full reliability began only after these runs.

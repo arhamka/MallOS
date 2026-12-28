@@ -1686,3 +1686,48 @@ On the active WSLg X display both KVM and TCG passed gtk_display.py.
 It verified the mapped window by process ID and title, the secure
 login marker and the guest framebuffer. Pointer injection, keyboard
 and fullscreen testing used private Xvfb sessions only.
+
+### Final renderer, GUI, resource and build results
+
+The [machine-readable timing and stage record](evidence/m7/performance.json)
+comes from scripts/m7_results.py. Both 22-stage drivers exited
+successfully. KVM finished at 12:28:43 UTC and TCG at 12:31:07 UTC.
+Two clean builds on each accelerator matched the working artifacts and
+the other accelerator. The [scheduler](SCHEDULER.md) rerun matched
+the published trials. Clang ASan and UBSan passed the shared projection,
+depth, culling, near clip, invalid input and 721-position sweep. Boot
+probes exercised Ring 3 rendering and the 2D path after exhausting
+the scene allocation quota.
+
+| Accelerator | View | Frames | Host seconds | FPS | ms/frame | Raster mean / peak guest ms |
+|---|---|---:|---:|---:|---:|---:|
+| KVM | Single | 244 | 7.918 | 30.82 | 32.4 | 6.97 / 16 |
+| KVM | Dual 02 | 244 | 7.898 | 30.90 | 32.4 | 7.27 / 18 |
+| KVM | Dual 03 | 246 | 7.942 | 30.97 | 32.3 | 7.09 / 18 |
+| KVM | Performance dual 02 | 244 | 7.932 | 30.76 | 32.5 | 5.01 / 12 |
+| KVM | Performance dual 03 | 245 | 7.925 | 30.91 | 32.3 | 4.79 / 12 |
+| TCG | Single | 175 | 9.058 | 19.32 | 51.8 | 34.21 / 50 |
+| TCG | Dual 02 | 160 | 9.105 | 17.57 | 56.9 | 37.11 / 52 |
+| TCG | Dual 03 | 161 | 9.079 | 17.73 | 56.4 | 36.87 / 52 |
+| TCG | Performance dual 02 | 203 | 9.367 | 21.67 | 46.1 | 26.29 / 36 |
+| TCG | Performance dual 03 | 204 | 9.338 | 21.85 | 45.8 | 26.13 / 36 |
+
+All runs used real, moving 3D views. The benchmark counted guest
+redraws between serial markers. Actual display refresh depends on the
+host. Both accelerators passed the saved preference reboot, dialog
+capture, quiet alert, keyboard and scoped layer tests, 1080p scaled
+picking and fullscreen toggle. The twelve input-to-visible title
+samples gave 37.7 ms median on KVM (28.3–48.1) and 59.1 ms on TCG
+(40.6–60.0), with zero dropped input. The M6 baselines were 38.8
+and 59.2 ms. Small differences are within the observed variation.
+Launch to secure measured 6.674 and 7.180 seconds respectively.
+
+Each resource run kept the same shell process across six authenticated
+sessions and eighteen map switches, camera subscriptions and picks.
+The audit contained six sign-ins and sign-outs and eighteen views.
+Exactly one allocation occurred. At all six sample points per run the
+workstation had 7,262,208 user break bytes, zero descriptors and one
+socket. Core had 23,609,344 bytes, two descriptors and four sockets.
+Each kernel used 49,152 heap bytes. The workstation and Core free-page
+pairs remained 57,775 and 53,617 on KVM, 57,771 and 53,613 on TCG.
+All channel, message and mapping counts returned to zero.
