@@ -237,3 +237,60 @@ camera subscription start records the viewer, device, station and UTC.
 Core reserves /data/frame.ppm. The kernel rejects reads, writes and
 unlink attempts by ordinary processes, even ones with CAP_FILES.
 Video recording and private report files remain unsupported.
+
+## M7 review of the final guest
+
+**Threat model.** A workstation can submit an unauthorized or stale
+request, including one that its own interface would hide. A field peer
+can disconnect or send bad messages. Guest programs can pass invalid
+handles, addresses and sizes. The operator, host kernel, QEMU, issuance
+directory and development CA remain trusted. The simple demonstration
+passwords are unsuitable for production. Use only fictional identities
+and data in this isolated teaching environment.
+
+### Where the checks happen
+
+| Boundary | Enforced rule and negative exercise |
+|---|---|
+| Station to Core | In user/core.c the HELLO target must equal the authenticated TLS peer, exist in the enabled station table and have no duplicate active connection. Revocation survives restart. Run tls, registry and presence. |
+| Account to session | scripts/provision.py draws a fresh 16-byte salt per account. scripts/accounttest.py verifies distinct salts across two issuances and independently recomputes the password hashes. auth, sessions and registry check lockout, disabled accounts, idle and absolute deadlines, changed accounts, cleanup, reconnect and old tokens. |
+| Action to role | The session selects the user record in Core. user/permissions.h governs reads, changes, reports and export. Run roles, events, operations-test, inventory_test.py and activity_test.py. Cross-unit mutations, private subscriptions, alternate role claims, denied report queries and revoked grants must fail. |
+| Camera to persistent storage | Subscription is audited. A separate export grant and current synthetic pixels are required. The kernel reserves the destination for Core. operations_test.py checks actors, denial, the committed digest and every decoded pixel. The export records authorization before replacement, so an interrupted write need not match the newest grant. |
+| Station LAN to field | scripts/isolation.py tests both wrong-interface directions and a valid heartbeat. Only Core has the two interfaces. scripts/gateway_test.py submits unregistered identities, malformed lengths, bad authentication and replayed telemetry. No workstation can address the simulator through MallProto as a general relay. |
+| Device to action | user/mall.c validates catalog entries. user/gateway.c checks registration, exact operable flags, kind, grant, freshness, value, version, pending state and applicable interlocks. Tests submit protected, repeated, stale and invalid operations. Neither a map pick nor an incident acknowledgement is a device command. |
+| Ring 3 to kernel | kernel/user.c and syscall.c validate ranges and capabilities. VFS, IPC and socket handles belong to their owning process. Boot probes exercise invalid pointers, missing capabilities, foreign handles, exhausted resources and controlled faults. The scheduler saves floating-point state across switches. |
+| Disk to runtime | MallFS checks storage bounds and journal integrity. MallDB checks the ordered record chain before replay. Run recovery, storage, database, audit and the migration cases. An attacker with host write access could replace the entire volume and its trust material. There is no remote witness or rollback protection. |
+
+### Graphics and input review
+
+The scene uses the server-filtered plan. user/client.c rejects unknown
+place kinds and unterminated names. user/twin.h checks rectangle bounds,
+parent order, floor count and solid capacity. It resets the scene on
+navigation and rebuilds it for a new session. The marker pass checks
+visibility before matching, colouring or subscribing. The layer shortcut
+and dropdown use the same allowlist. Only popup rows participate in
+input while the menu is open. The cross-role test selects an actual
+camera, signs out and tries its old coordinate as a tenant.
+
+The rasterizer accepts bounded integer points, validates the viewport
+and buffer capacity, clips before perspective division, rejects back
+faces and clamps pixel ranges. Edge products use 64-bit integers. Large
+interpolation products take a floating-point path. Depth and ID share
+a sample so the closest drawn fragment supplies the ID. Host ASan and
+UBSan cover the shared math. The real Ring 3 drawing probe covers bad
+geometry and allocation failure. The caller owns the surface and must
+provide the declared storage.
+
+The scene allocation is a fixed, page-rounded region. The two pointers
+are published only after the final contiguous page succeeds. A partial
+failure disables further attempts and retains the already acquired pages
+until process exit. The 2D surface remains usable. No per-frame scene
+free or reallocation occurs. Repeated session tests check the retained
+allocation, descriptors, sockets and resource counters. This design
+does not guarantee erasure of all prior pixels from guest RAM. The
+host can inspect credentials, memory and framebuffer contents. Capture
+only public demonstration views after authentication.
+
+The [test record](TEST_REPORT.md) lists executions. These checks cover
+the stated examples and service boundaries. They do not certify this
+system for production, real surveillance, physical actuation or safety use.

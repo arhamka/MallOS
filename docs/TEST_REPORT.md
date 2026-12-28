@@ -1623,3 +1623,29 @@ The free page pair was 57,771 and 53,613 on TCG and 57,775 and
 53,617 on KVM. No channel, message or shared map remained in use.
 No input drops or station restarts. The audit verifier matched all
 six sign-ins and sign-outs and 18 camera starts.
+
+## M7 final regression on b4be6f2
+
+Runs started on 28 December 2026 at 11:41:57 UTC (KVM) and 11:42:03
+UTC (TCG). They used separate build trees, private X servers and
+disposable volumes. The TCG tree took locked snapshots of the two
+stopped issued profiles. Stages and timestamps are in
+build/m7-final-{kvm,tcg}/progress.txt. SIGTERM from the owning Python
+driver during teardown is expected. A dead VM during a scenario is a
+failure. Accelerator comparisons under this load include host contention.
+
+### Failure injection and protection
+
+| Exercise | Result on KVM and TCG |
+|---|---|
+| Boot and protection | Both role images reached serial and framebuffer checks. The invalid role and corrupt archive took expected rejection paths. The guest boot checks covered privilege faults, pointer, resource ownership, capability and IPC cleanup. |
+| Storage and audit | Power cut after log commit, injected media read error, interrupted database home write, exhaustion and corrupted disposable records passed recovery or refusal assertions. Full storage blocked unaudited actions. |
+| Network | ARP, ICMP, UDP, TCP retransmission, socket ownership, EOF and timeout checks passed. A disconnected station aged out while its peer remained active. Reauthentication and private event replay passed. |
+| Identity | Negative TLS cases included issuer, expiry, name, pin and tamper. Invalid logins, throttling, disabled users, logout, idle and absolute expiry, old tokens, enrollment and revocation were exercised. Five roles completed 120 module checks. |
+| Password changes | Fresh profiles and separate snapshots of both issued profiles passed staged publication, private input, idempotence, distinct salts, old audit prefix and unchanged identities. Each profile produced five graphical denials followed by five successful logins with matching audit results. |
+| Input | Both accelerators passed the 12,000-tick stress boot, interactive login, 1280 × 720 window, 1600 × 900 fullscreen, edges, pointer restoration and relative PS/2 fallback. Both returned to the original binary hashes after stress. |
+| Field isolation | The dual-NIC test rejected both wrong-interface directions. Bad IDs, sizes, authentication and replay were rejected. The base catalog rejected illegal zone, floor and safety flags. |
+| Security operations | The live fault, restored image, incident, denied, repeated and uncertain commands all reached their expected outcomes. The exported synthetic PPM matched the authorized frame and audit digest. The four- and six-guest synchronization tests reached the three authorized caches. |
+
+The renderer checks and extended module runs are recorded separately.
+See [the enforcement review](SECURITY.md#m7-review-of-the-final-guest).

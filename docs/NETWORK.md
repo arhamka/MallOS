@@ -308,3 +308,21 @@ zero after five seconds. Only ordinary registered test endpoints
 receive commands. The Field v1 authenticated adapter is the sole
 transport. Modbus TCP has no provisioned peer or equivalent device
 authentication in this deployment. There is no external bridge.
+
+## M7 simulation and measurement
+
+The 2D map, 3D twin and detailed workspaces use the existing station
+connection. Neither projection adds a port. Menu choices change local
+filters and cannot expand Core's authorized plan or event stream.
+Use `make MALL_DIR=private-five camera-loss DEVICE=41` to affect the
+ground-floor demonstration camera and substitute `camera-restore` to
+restore it. The camera at ID 10 is the default in the CCTV list.
+The control socket belongs to the selected local deployment.
+
+The simulator implementation is scripts/simulator.py. scripts/scenario.py
+limits injected changes to matching fictional endpoint types.
+`make stop-simulators` and `make simulators` affect only the selected
+profile's generators. Wait for fresh reports before issuing another
+command. The one-hour driver uses separate temporary identities, a
+half-second simulator interval and extended test session lifetimes.
+Production defaults and the issued deployments remain unchanged.

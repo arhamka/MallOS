@@ -812,3 +812,12 @@ inputs. FFmpeg 7.0.2 decoded all frames. The recording starts after
 authentication, uses a throwaway identity and contains the actual
 camera outage and recovery. No device command was issued. The movie
 and chapter timings stay under ignored build/recording.
+
+## M7 security and fault review
+
+Reviewed Core dispatch, metadata, workstation decoding, menu capture,
+renderer bounds, partial allocation, service authority and offline
+trust boundaries. Both accelerators passed regression, stress,
+restored hash checks, ordinary and issued account tests, pointer,
+GTK launch, field isolation, gateway and scoped operation tests.
+The full suite is still in progress. See TEST_REPORT.md.

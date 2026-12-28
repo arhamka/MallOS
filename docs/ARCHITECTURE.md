@@ -474,3 +474,27 @@ The maximum successful journal write and gateway sweep durations use
 delivered 500 Hz ticks and include blocking and preemption. They are
 not host wall-clock latency percentiles. The local console receives
 no per-user payloads or credentials.
+
+## M7 display, service and measurement paths
+
+The boot path paints the actual initialization phase before starting
+user services. The shell owns a logical 1280 × 720 surface. Its native
+font, icon, control and motion code lives in [MallUI](MALLUI.md).
+Presentation and absolute input use the same scaled layout when the EFI
+framebuffer is larger. The login, workstation and Core panels execute
+in the guest. QEMU supplies the framebuffer and input devices.
+
+For the [digital twin](RENDERER.md), authenticated plan and state pages
+travel from Core to user/client.c. The shell builds an open-roof mesh,
+transforms it using the current camera, rasterizes colour, depth and
+location ID, then composites the controls. The 2D map reads the same
+places. Picking an ID changes a local selection. A later confirmed action
+uses the existing command path through Core. The simulator has no GUI
+authority. The host test harness issues inputs and inspects serial output
+and visible pixels.
+
+The production kernel uses MLFQ. Only explicit benchmark roles enter
+the [scheduler experiments](SCHEDULER.md). Kernel task switching saves
+and restores the floating-point state used by user/raster.c. Core's
+local diagnostics show live queue, memory and service counters. See
+[the concept matrix](OS_CONCEPTS.md) and [ABI changes](SYSCALLS.md).

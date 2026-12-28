@@ -77,3 +77,10 @@ Both full regression runs started at 11:42 UTC on 28 December with
 guest b4be6f2. Follow build/m7-final-{kvm,tcg}.log and check exit status.
 The TCG driver uses a disposable source tree with snapshots and copies
 stage logs back at shutdown. Do not rebuild in place during the run.
+
+The base regression through the M5 gateway and operation checks
+passed on KVM and TCG. Preserve build/m7-resume/boot-normal.png and
+the final logs. Continue M5 launcher and M6 integration, renderer,
+scheduler, graphical, resource and reproducibility checks before the
+two-hour-equivalent pair of independent one-hour runs. Never add short
+intervals together to meet the duration.
