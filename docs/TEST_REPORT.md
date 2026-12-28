@@ -1,3 +1,10 @@
+# MallOS verification record
+
+For M7 see the [final regression](#m7-final-regression-on-b4be6f2),
+[boot-selected scheduler trials](SCHEDULER.md),
+[continuous exercises](RELIABILITY.md) and [handover](M7_REPORT.md).
+Earlier entries retain their original milestone context.
+
 # MallOS M4 verification
 
 Verified 20 December 2026 on feature/network-authentication, based on the verified

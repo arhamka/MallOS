@@ -22,8 +22,22 @@
   Preserve the disk and retry with healthy storage after stopping the
   affected group. Never bypass a replay rejection or a profile lock.
 - The GTK tests use private Xvfb and Openbox. Other compositors and
-  display scaling may need separate checks. The project-wide soak,
-  scheduler comparison and final evaluation remain M7 work.
+  display scaling may need separate checks. Both WSLg checks covered
+  window visibility, secure login and the framebuffer. Automated
+  interaction was limited to private displays.
+- The logical UI is 1280 × 720 with scaled output at 1920 × 1080.
+  Text input is ASCII. The software-rendered scene is schematic.
+  Measured TCG rates ranged below 30 FPS. Performance mode reduces
+  detail. A failed scene reservation can retain partial pages until
+  process exit. Subsequent attempts are disabled and 2D remains usable.
+- The [two one-hour exercises](RELIABILITY.md) used separate test
+  identities and longer session timeouts. UTC advanced about 115 s
+  more than monotonic elapsed time in each run. Both passed by the
+  shorter duration. No physical hardware validation, external security
+  review or production reliability guarantee is implied.
+- The [scheduler trials](SCHEDULER.md) use fixed kernel work and timed
+  sleeps on one vCPU. Longer loads and multiple CPUs remain untested.
+  The historical milestone notes below describe their original scope.
 
 # Historical M5 operating limits
 

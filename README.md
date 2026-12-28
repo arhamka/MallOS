@@ -1,11 +1,35 @@
 # MallOS
 
-MallOS is a bootable x86-64 teaching OS. **M6** runs the fictional
+MallOS is a bootable x86-64 teaching OS. **M7** runs the fictional
 Tideway Arcade in QEMU. Core and MallShell are Ring 3 applications.
 A separate Python simulator supplies 24 synthetic cameras, 28 ordinary
 staff doors and eight groups of power, lighting and announcement devices
 over a restricted second VirtIO network.
 Only isolated simulation is supported.
+
+[M7 handover and screenshots](docs/M7_REPORT.md) ·
+[Build and release](docs/RELEASE.md) ·
+[Live demo](docs/DEMO.md) ·
+[Academic report](docs/ACADEMIC_REPORT.md) ·
+[Viva](docs/VIVA.md)
+
+![Tideway Arcade in the native interactive 3D viewer](docs/evidence/m7/twin/exploded.png)
+
+The 2D plan and native 3D view share the same authorized locations.
+In **Floor map**, select **3D digital twin**. Left-drag to orbit and
+tilt, right-drag to pan and scroll to zoom. Use **Explode** and
+**Orbit 360** to inspect all floors, then select **Ground** and click a
+shop or camera. The arrow beside the layer name opens a scoped menu.
+Escape closes the menu. Use **2D floor plan** to return at any time.
+
+Both KVM and TCG passed the [22-stage verification](docs/TEST_REPORT.md#m7-final-regression-on-b4be6f2),
+[native scheduler comparison](docs/SCHEDULER.md) and
+[continuous six-guest hour](docs/RELIABILITY.md). Run
+`python3 scripts/release.py` after the build to assemble local images
+and sources. Follow [the academic build](ENVIRONMENT.md#academic-outputs-and-packaging)
+to recreate the editable DOCX and PPTX in build/academic.
+
+### Earlier milestones
 
 [Command Center](docs/evidence/m5/overview.png) ·
 [Floor plan](docs/evidence/m5/floor-1.png) ·
@@ -21,7 +45,7 @@ Only isolated simulation is supported.
 [Stock](docs/evidence/m6/m6-low-stock.png) ·
 [Reports](docs/evidence/m6/m6-operations.png)
 
-## Start M6
+## Start M7
 
 Install the [build and test dependencies](ENVIRONMENT.md) and run
 `make -j8`. Reuse issued profiles. On a new checkout only, run
@@ -276,4 +300,5 @@ With the [additional X11 packages](ENVIRONMENT.md), run
 `ACCEL=tcg python3 scripts/launchtest.py --gtk` for actual GTK input.
 Repeat with ACCEL=kvm on a KVM host. `make reproducible` compares
 the local build with two independent clean builds. Run the longer
-scheduler stress separately. The project-wide one-hour soak is deferred.
+scheduler stress separately. For the full M7 driver and continuous exercise
+see [M7 verification](ENVIRONMENT.md#m7-verification).

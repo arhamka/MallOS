@@ -365,3 +365,13 @@ Keep the 2D plan functional alongside native 3D. Follow the M7
 acceptance order and recovery record in docs/NEXT_STEPS.md. Run
 the uninterrupted one-hour exercise after final code changes and
 regression. No merge, release tag or external publication is authorized.
+
+## 27. M7 handover boundary
+
+Preserve the final guest at b4be6f2, both 22-stage verification runs
+at beb6c5b and the independent hour-long KVM and TCG evidence at
+826c6d0. Use docs/M7_REPORT.md and docs/NEXT_STEPS.md to locate
+the local packages, graphical evidence and academic deliverables.
+Keep release output, development credentials, identities and writable
+media outside version control. Test on disposable media. No merge,
+release tag, publication or subsequent milestone is authorized.

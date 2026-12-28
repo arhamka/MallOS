@@ -883,3 +883,12 @@ profiles. The guide covers a short route and the extended operations,
 recording, restart and audit sequence. The viva discusses mechanisms,
 measured comparisons and limitations. The original handouts remain
 private.
+
+## M7 handover boundary
+
+Final evidence is indexed in M7_REPORT.md. The source, two boot images,
+academic outputs, recording and guides are staged by scripts/release.py.
+The artifact REVISION identifies the complete checkpoint without a
+self-referential source hash. Regenerate the two packages and verify
+the manifests after the last documentation commit. No guest sources
+changed after b4be6f2. All private data stays outside Git.
