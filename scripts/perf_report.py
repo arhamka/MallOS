@@ -65,6 +65,8 @@ def metrics(folder):
         count=sum(r['frames'] for r in paints)
         result['Camera loss to authorized event s']=by['fault']['seconds']
         result['Two views mean FPS per guest second']=mean(fps)
+        clock=[r['frames']/r['seconds'] for r in entries if r['event']=='orbit']
+        if clock:result['Two views mean FPS per host second']=mean(clock)
         for key in ('draw','copy'):
             result[key+' guest ms per paint']=2*sum(r[key] for r in paints)/count
         result['Mean paint guest ms']=result['draw guest ms per paint']+result['copy guest ms per paint']

@@ -130,13 +130,13 @@ class Bench(Deployment):
         host=counters()
         delta={k:v-self.base[k] for k,v in host.items()}
         usage=[round(100*(v[0]-self.prev[i][0])/dt,2) for i,v in now.items()]
-        core=self.log(1)
+        core=self.log(1).rsplit('\n',1)[0]
         self.record(phase,seconds=round(dt,2),cpu=usage,rss=[v[1] for v in now.values()],
                     host_cpu=round(100*(1-delta['idle']/delta['cpu']),2),
                     used_mib=host['used_mib'],swap_mib=host['swap_mib'],
                     pressure={k:delta[k] for k in ('swap_in','swap_out','memory','io')},
                     metrics=sample(core,'Metrics proc='),field=sample(core,'Field reports='),
-                    stats=sample(core,'Core stats secure='),services=[sample(self.log(i),'SERVICES devices=') for i in self.pids])
+                    stats=sample(core,'Core stats secure='),services=[sample(self.log(i).rsplit('\n',1)[0],'SERVICES devices=') for i in self.pids])
 
     @contextlib.contextmanager
     def deployment(self):
@@ -189,6 +189,8 @@ os.execv(exe,[exe,*args])
                 for i in self.nodes:self.signin([i])
             else:self.signin(self.nodes)
             self.marker(1,f'online={self.n} sessions={self.n} stale=0')
+            self.window_start=time.monotonic()
+            self.offsets={i:len(self.log(i)) for i in self.pids}
             self.stats('auth')
             self.begin()
             time.sleep(10)
@@ -223,6 +225,119 @@ os.execv(exe,[exe,*args])
             self.stats('active')
             if self.args.delay:
                 self.delay()
+            if self.args.stress or self.args.trial:
+                self.stress(1800 if self.args.stress else 65)
+
+    def nav(self,i,page):
+        routes={2:[0,1,2,3,4,5,6,7,8,10,11],3:[0,1,2,3,4,5,6,7,8,10],
+                4:[0,1,2,3,4,5,8,10],5:[0,1,3,4,5,6,7,8,10],6:[0,1,5,9,10]}
+        slot=routes[i].index(page)
+        start=len(self.log(i))
+        self.click(i,90,150+55*slot if slot<=6 else 480+44*(slot-6))
+        self.marker(i,f'Center page={page} ',start)
+
+    def command(self,i,device,x,y):
+        before=len(self.log(1))
+        self.click(i,x,y)
+        self.click(i,768,400)
+        def confirmed():
+            return re.search(rf'Gateway device={device} event=25 .*?outcome=2 seq=(\d+)',self.log(1)[before:])
+        self.wait(confirmed,12)
+        seq=confirmed()[1]
+        self.marker(i,f'event={seq} source={device} action=25')
+        self.record('command',node=i,device=device,sequence=int(seq))
+
+    def exercise_roles(self,cycle):
+        self.nav(4,3)
+        self.command(4,11,1100,628)
+        self.nav(4,2)
+        self.nav(5,7)
+        self.click(5,912 if cycle%2==0 else 1052,365)
+        self.command(5,117,1100,327)
+        self.nav(5,6)
+        self.nav(6,9)
+        start=len(self.log(6))
+        self.click(6,1153,412)
+        self.click(6,393,457)
+        self.key(6,'1')
+        time.sleep(.15)
+        self.click(6,977,605)
+        self.click(6,763,400)
+        self.wait(lambda:re.search(r'source=\d+ action=35\b',self.log(6)[start:]),10)
+        self.nav(6,10)
+        self.click(6,347,167)
+        if not cycle:
+            for i in (4,5,6):self.shot(i,'role'+str(i))
+        self.record('stock',cycle=cycle)
+
+    def stable(self):
+        logs={i:self.log(i)[self.offsets[i]:] for i in self.pids}
+        assert not re.search(r'Core (offline|stale|recovered|online) node|journal_errors=[1-9]|sessions=[0-4] ',logs[1])
+        for i,log in logs.items():
+            assert not re.search(r'dropped=[1-9]|MallShell (expired|offline|revoked|stale|exited|authenticated|logged out)',log),i
+            if 2<=i<=5:assert not re.search(r'source=\d+ action=35\b',log)
+            if i>=5:assert 'source=10 action=' not in log
+        core=self.log(1).rsplit('\n',1)[0]
+        assert sample(core,'Metrics proc=')['online']==76
+        field=sample(core,'Field reports=')
+        assert not field['rejected'] and field['frames']>self.last_frames
+        self.last_frames=field['frames']
+
+    def stress(self,duration):
+        self.last_frames=0
+        deadline=self.window_start+duration
+        cycle=0
+        self.begin()
+        while time.monotonic()<deadline-22:
+            t=time.monotonic()
+            starts={i:len(self.log(i)) for i in self.pids}
+            for i in (2,3):
+                self.click(i,673,106)
+                self.marker(i,'Orbit begin',starts[i])
+            self.exercise_roles(cycle)
+            for i in (2,3):self.marker(i,'Orbit end',starts[i])
+            start=time.monotonic()
+            send(self.media,'loss',10)
+            self.wait(lambda:re.search('device=10 event=(20|21) health=1 bits=1',self.log(1)[starts[1]:]),10)
+            event=re.search(r'device=10 event=(20|21) health=1 bits=1 .*?seq=(\d+)',self.log(1)[starts[1]:])
+            for i in (2,3,4):
+                self.marker(i,f'state device=10 version={event[2]} health=1 bits=1',starts[i])
+            self.record('delivery',seconds=round(time.monotonic()-start,3))
+            send(self.media,'restore',10)
+            self.marker(1,'device=10 event=20 health=1 bits=0',starts[1])
+            self.stable()
+            self.stats('sample')
+            self.begin()
+            cycle+=1
+            time.sleep(max(0,min(t+55,deadline)-time.monotonic()))
+        time.sleep(max(0,deadline-time.monotonic()))
+        self.stable()
+        elapsed=time.monotonic()-self.window_start
+        assert cycle and elapsed>=duration and elapsed<duration+25
+        self.stats('last')
+        self.record('stress-end',seconds=elapsed,cycles=cycle)
+        self.shot(1,'end')
+        if self.args.trial:self.restart_one()
+
+    def restart_one(self):
+        node=6
+        before=len(self.log(1))
+        pid=self.pids[node]
+        identity=(self.media/'6.node').read_bytes()
+        self.q(node,'quit')
+        self.pipes.pop(node).close()
+        self.wait(lambda:not Path('/proc',pid).exists())
+        self.marker(1,'Core offline node=6',before)
+        for i in range(1,node):assert self.q(i,'query-status')['running']
+        subprocess.run([*self.make,'restart-workstation-five','WS=6'],check=True,timeout=15)
+        self.wait(lambda:(self.root/'6.pid').read_text()!=pid and (self.root/'6.qmp').is_socket())
+        self.attach(6)
+        self.marker(6,'MallShell secure')
+        assert 'MallShell authenticated' not in self.log(6)
+        self.signin([6])
+        self.marker(1,'online=5 sessions=5 stale=0',before+ self.log(1)[before:].index('Core offline node=6'))
+        assert identity==(self.media/'6.node').read_bytes()
+        self.record('restart',node=6)
 
     def delay(self):
         offsets={i:len(self.log(i)) for i in self.nodes}
@@ -240,7 +355,9 @@ os.execv(exe,[exe,*args])
         if self.args.baseline:assert drops
         else:
             assert not drops
-            assert all('MallShell recovered' in s for s in states)
+            assert all('MallShell recovered' in s and 'MallShell reconnecting' in s and
+                       'MallShell authenticated' not in s for s in states)
+            assert 'sessions=5 stale=0' in self.log(1)[-4500:] if self.n==5 else 'sessions=3 stale=0' in self.log(1)[-4500:]
 
 
 if __name__=='__main__':
@@ -249,8 +366,10 @@ if __name__=='__main__':
     p.add_argument('--display',choices=['wslg','xvfb','none'],default='wslg')
     p.add_argument('--profile',choices=['quality','balanced','performance'],default='balanced')
     p.add_argument('--stations',type=int,choices=(3,5),default=5)
-    for opt in ('sequential','delay','baseline'):p.add_argument('--'+opt,action='store_true')
+    for opt in ('sequential','delay','baseline','trial','stress'):p.add_argument('--'+opt,action='store_true')
     args=p.parse_args()
+    if args.stress or args.trial:
+        assert args.stations==5 and not args.delay and args.display!='none'
     assert __debug__ and re.fullmatch('[a-zA-Z0-9-]+',args.label)
     with tempfile.TemporaryDirectory() as tmp:
         root=Path(tmp)

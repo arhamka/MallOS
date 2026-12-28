@@ -927,3 +927,13 @@ finished both concurrent orbits per profile. The per-guest measured rates
 were 30.67, 30.59 and 31.11 guest FPS. Balanced keeps full detail until
 measured rendering requires adaptation. Keep it as the default. See the
 M7.1 measurements for the conditions of this comparison.
+
+### M7.1 graphical acceptance driver
+
+KVM and WSLg on disposable issued media passed sequential sign-in,
+the first 65-second role rehearsal, scoped camera loss, authorized
+door and lighting outcomes, private stock movement, reports and WS-06
+restart after deliberate closure. A separate four-guest run passed.
+The six-guest disk-backed delay run had zero offline transitions.
+See M71_PERFORMANCE.md. Keep the uninterrupted 30-minute and dual-hour
+gates separate from these short runs.
