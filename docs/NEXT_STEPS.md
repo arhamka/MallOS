@@ -71,3 +71,12 @@ The next step is owner review. Preserve main, tags, issued profiles
 and keys. Do not merge, tag, publish or start another milestone without
 explicit authorization. Re-run the affected tests and the uninterrupted
 exercise after any material guest change.
+
+## M7.1 recovery
+
+The user authorized M7.1 from 58dba33. Preserve build/MallOS-M7-58dba33.zip.
+The original manual serial and CPU logs are copied under ignored
+build/m71/manual. Investigate the simultaneous stale transition with
+make mall-five on stopped-profile copies, then correct reliability before
+launcher work. Repeat the interactive acceptance, both full regression
+suites and both continuous hours on the final guest.

@@ -892,3 +892,11 @@ The artifact REVISION identifies the complete checkpoint without a
 self-referential source hash. Regenerate the two packages and verify
 the manifests after the last documentation commit. No guest sources
 changed after b4be6f2. All private data stays outside Git.
+
+## M7.1 entry
+
+Verified a clean 58dba33 on feature/final-release. The operator's
+build/auto logs end at 19:03 PKT on 28 December. Core reported five
+sessions then zero, with field transitions and missed replies preceding
+station drops. Preserved logs in build/m71/manual outside Git before
+any new launch. Original M7 results are historical only.

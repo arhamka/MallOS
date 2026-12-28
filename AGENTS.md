@@ -375,3 +375,12 @@ the local packages, graphical evidence and academic deliverables.
 Keep release output, development credentials, identities and writable
 media outside version control. Test on disposable media. No merge,
 release tag, publication or subsequent milestone is authorized.
+
+## 28. M7.1 authorization
+
+The user authorized the reliability, optimization and Windows launcher
+follow-up on feature/final-release from 58dba33. Preserve the M7 ZIP,
+profiles and all previous boundaries. Use snapshots for real WSLg
+acceptance. No global Windows or WSL configuration changes. Require
+full regression and new continuous hours after the final guest changes.
+No merge, tag or publication.
