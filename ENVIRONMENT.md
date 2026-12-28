@@ -338,3 +338,27 @@ default mode performs the actual continuous hour. A fresh deployment
 and random keys are created per exercise. The operator does not need
 to start a profile or simulator. Save the entire JSONL file named at
 startup, including the audit row after shutdown and reboot.
+
+## Academic outputs and packaging
+
+Use Pandoc 3.1.3 and Python 3.12 with the following host-only packages.
+Run from the source root after the evidence is available. The report
+source is docs/ACADEMIC_REPORT.md. The editable deck is composed from
+the slide text in scripts/academic.py and the measured evidence under
+docs/evidence/m7. The script checks both finished Office archives and
+the positions of slide shapes. Local formatting can vary with font
+substitution in the reader's office software.
+
+```sh
+python3 -m pip install --only-binary=:all: --target build/academic-tools \
+    python-pptx==1.0.2 python-docx==1.1.2 pillow==11.3.0 lxml==6.0.2 \
+    XlsxWriter==3.2.9 typing_extensions==4.15.0
+PYTHONPATH=build/academic-tools python3 scripts/academic.py
+```
+
+Use `python3 scripts/release.py` from a committed checkout for the
+source and images. After the recording and academic builds, use
+`python3 scripts/release.py --submission` for the complete local set.
+The source tarball can rebuild the guest without a Git repository.
+Only packaging itself needs the Git commit. Use the relative links
+in the extracted docs directory when reading the handover.

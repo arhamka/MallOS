@@ -861,3 +861,15 @@ The initial local release at 0921fc9 rebuilt and validated the manifest.
 Collected 39 final KVM framebuffer dumps from the normal boot, WSLg,
 GTK, lifecycle and endurance checks. The before views remain from the
 M6 baseline. M7_REPORT.md indexes each requested evidence category.
+
+## Academic report and presentation
+
+Built the Markdown report into an editable DOCX with eight figures,
+six tables and seventeen major headings after the title page. The
+initial style lookup missed Pandoc's heading aliases. Resolved styles
+by their actual names, fixed table widths and checked section breaks
+after reopening the file. The presentation has 20 editable slides,
+including architecture shapes and charts from measured data. Parsed
+all XML, checked shape bounds and estimated line fit with Ubuntu fonts.
+Every embedded image matches an original guest PNG by SHA-256. Office
+rendering can vary with fonts. Final submission date is unspecified.

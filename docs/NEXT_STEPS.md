@@ -110,3 +110,6 @@ deck and guides are verified. Keep local outputs ignored under build.
 Local archive verification passed. Runtime gallery and evidence index
 are assembled. Finish editable academic artifacts, guides and the
 final local package, then verify its hashes, commit and clean status.
+
+The report and 20-slide presentation build and reopen from local sources.
+Complete guide validation and the final archive from a clean checkpoint.
