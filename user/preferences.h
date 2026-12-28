@@ -1,4 +1,5 @@
 // This is a workstation preference, never an account or authorization record.
+static unsigned profile;
 static bool quiet,performance,prefer3,prefer_ortho;
 static const char *saved;
 static void load_preferences(void) {

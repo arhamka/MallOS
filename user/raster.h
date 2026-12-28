@@ -16,6 +16,7 @@ struct viewport {
     unsigned triangles;
 };
 bool begin3(struct viewport *,struct surface,box,struct sample3 *,size_t,struct camera3);
+void half_scale3(struct viewport *);
 void triangle3(struct viewport *,struct point3,struct point3,struct point3,color,unsigned);
 void block3(struct viewport *,struct point3,struct point3,color,unsigned);
 void marker3(struct viewport *,struct point3,int,color,color,unsigned);

@@ -85,7 +85,7 @@ static void drawer_view(void) {
             toggle(x+358,y+9,values[i],hot);
         }
         button(x+26,489,382,"Save workstation preferences",SAVE_PREFS,true,false);
-        label(x+26,542,saved ? saved:"MallOS M7    /    x86-64    /    UEFI",BODY,CYAN);
+        label(x+26,542,saved ? saved:profile==2 ? "MallOS   /   Performance":profile ? "MallOS   /   Balanced":"MallOS   /   Quality",BODY,CYAN);
         bool hot=clickable((box){x+22,567,392,42},QUIET,false);
         label(x+26,578,"Quiet notification badge",BODY,hot ? CYAN:TEXT);
         toggle(x+358,574,quiet,hot);

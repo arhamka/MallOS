@@ -151,6 +151,8 @@ static color area3(unsigned id) {
     return watts>=p->unit ? RED:watts>=p->category ? WARN:0x39b6af;
 }
 static unsigned frame_count;
+static int divisor=1;
+static bool slow3;
 static long frame_begin;
 // Only material, selection or transform changes invalidate the scene.
 // Text panels and video still update on every incoming client refresh.
@@ -184,13 +186,22 @@ static bool changed3(void) {
     return dirty;
 }
 static void render3(void) {
+    // Motion uses the same allocated color/depth/id buffers. Restore
+    // native detail on release, including the final frame of an orbit.
+    int d=(orbiting || animating || (drag_button && dragged)) &&
+          (performance || (profile==1 && slow3)) ? 2:1;
+    if (d!=divisor) cache_valid=false;
+    divisor=d;
     if (!changed3()) return;
+    int w=VW/d,h=VH/d;
     struct camera3 camera={pose.yaw,pose.tilt,pose.scale,pose.x,pose.y,ortho};
-    if (!begin3(&viewport,(struct surface){scene,VW,VH},(box){0,0,VW,VH},samples,PIXELS3,camera)) return;
-    for (int j=0;j<VH;j++) {
-        color c=blend(0x172b43,0x0c1525,256*j/VH);
-        for (int i=0;i<VW;i++)
-            scene[j*VW+i]=j%23==0 && i%23==0 ? 0x2a455f:c;
+    if (!begin3(&viewport,(struct surface){scene,w,h},(box){0,0,w,h},samples,PIXELS3,camera)) return;
+    if (d==2) half_scale3(&viewport);
+    for (int j=0;j<h;j++) {
+        color c=blend(0x172b43,0x0c1525,256*j/h);
+        color *row=scene+j*w;
+        for (int i=0;i<w;i++) row[i]=c;
+        if (!(j%23)) for (int i=0;i<w;i+=23) row[i]=0x2a455f;
     }
     color zones[MAX_PLACES+1]={0};
     for (unsigned i=1;i<=place_count;i++)
@@ -217,13 +228,46 @@ static void render3(void) {
         color c=client.stale || s->health!=FRESH ? OFF:alarm ? critical(s) ? RED:WARN:
                 filter==4 || filter==5 ? area3(i):inks[p->kind-CAMERA];
         struct point3 at={p->x-350,p->y-200,altitude(p->floor)+17};
-        marker3(&viewport,at,i==selected ? 12:alarm ? 10:level ? 8:6,c,i==selected ? TEXT:INK,i);
-        marker3(&viewport,at,3,INK,INK,i);
+        marker3(&viewport,at,(i==selected ? 12:alarm ? 10:level ? 8:6)/d,c,i==selected ? TEXT:INK,i);
+        marker3(&viewport,at,(3+d-1)/d,INK,INK,i);
     }
     if (!frame_count) frame_begin=now();
     frame_count++;
     if (frame_count%30==0)
         print("Twin frames=%u elapsed=%u triangles=%u",frame_count,(unsigned)(now()-frame_begin),viewport.triangles);
+}
+static void blit3(void) {
+    long start=now();
+    unsigned before=frame_count;
+    render3();
+    if (orbiting && frame_count!=before) {
+        unsigned cost=now()-start;
+        rotations++;
+        render_ticks+=cost;
+        if (cost>max_ticks) max_ticks=cost;
+    }
+    for (int y=0;y<VH;y++) {
+        color *dst=canvas.pixels+(VY+y)*canvas.w+VX;
+        if (divisor==1) memcpy(dst,scene+y*VW,VW*sizeof(color));
+        else {
+            color *src=scene+(y/2)*(VW/2);
+            for (int x=0;x<VW;x+=2) dst[x]=dst[x+1]=src[x/2];
+        }
+    }
+    border((box){VX,VY,VW,VH},EDGE);
+}
+// Only the camera moved. All data, input, menu and view changes still
+// invalidate the full composition. The HD scaler needs a full source.
+bool center_orbit(long t,box *damage) {
+    if (canvas.w!=1280 || canvas.h!=720 || !twin || !orbiting || moving ||
+        drawer || menu3 || confirm_op || t-orbit_start>=4000) return false;
+    frame_time=t;
+    next_paint=t+16;
+    advance3();
+    blit3();
+    *damage=(box){VX,VY,VW,VH};
+    if (rotations>=8 && render_ticks>rotations*11) slow3=true;
+    return true;
 }
 static void details3(void) {
     int x=986;
@@ -315,18 +359,7 @@ static void twin_draw(void) {
     find_box(782,150,224);
     button(1016,150,180,layers3[filter],LAYER3,filter,false);
     glyph_button(1204,150,menu3 ? I_UP:I_DOWN,MENU3);
-    long start=now();
-    unsigned before=frame_count;
-    render3();
-    if (orbiting && frame_count!=before) {
-        unsigned cost=now()-start;
-        rotations++;
-        render_ticks+=cost;
-        if (cost>max_ticks) max_ticks=cost;
-    }
-    for (int y=0;y<VH;y++)
-        memcpy(canvas.pixels+(VY+y)*canvas.w+VX,scene+y*VW,VW*sizeof(color));
-    border((box){VX,VY,VW,VH},EDGE);
+    blit3();
     details3();
     button(226,618,104,"Reset",RESET3,false,false);
     button(338,618,124,ortho ? "Ortho":"Perspective",PROJ3,ortho,false);
@@ -372,6 +405,7 @@ static void action3(unsigned a) {
         target=pose;
         initial_yaw=pose.yaw%360;
         rotations=render_ticks=max_ticks=0;
+        slow3=false;
         orbit_start=now();
         PRINT("Orbit begin");
         return;
@@ -470,7 +504,7 @@ static bool gesture3(struct event e) {
     if (!(e.buttons&drag_button)) {
         if (dragged) print("Twin drag=%u yaw=%u tilt=%u x=%u y=%u",drag_button,
                            (pose.yaw+360)%360,pose.tilt,pose.x+800,pose.y+600);
-        else if (drag_button==1 && inside) select3(pick3(&viewport,x-VX,y-VY));
+        else if (drag_button==1 && inside) select3(pick3(&viewport,(x-VX)/divisor,(y-VY)/divisor));
         drag_button=0;
     }
     return true;

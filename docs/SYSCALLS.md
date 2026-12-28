@@ -224,3 +224,10 @@ access /data/display, even when an app has CAP_FILES. Write operations
 there are size restricted. The four bytes store a marker, version,
 display bits and the complement. /data/frame.ppm is Core-only like
 /data/core and /data/energy. UNLINK denies all four paths.
+
+## M7.1 display preference
+
+DISPLAY_PROFILE is appended to the ABI, with CAP_VIDEO. No caller
+pointer is accepted. A dedicated one-byte fw_cfg file selects Quality
+(0), Balanced (1) or Performance (2). Missing and malformed values
+select Balanced. It cannot select a credential file or change authority.

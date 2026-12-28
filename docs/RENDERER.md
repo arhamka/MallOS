@@ -86,3 +86,18 @@ pan hints. The list and cycle action share the same grant check.
 The tenant menu offers All layers and Shops. The server filters the
 underlying data independently. See scripts/twin_test.py for the
 administrator to tenant handover and restricted row test.
+
+## M7.1 motion cost
+
+A timed orbit with no other changes presents just the 726 × 410
+viewport at 1280 × 720. Input, server updates, popovers, transitions
+and HD layout use the full composition. Quality uses native resolution.
+Balanced uses half width and height for motion after eight or more
+samples averaging over 11 raster ticks. Performance also removes small
+decorative solids, enables reduced motion initially and uses 363 × 205
+while moving. A final native frame restores stationary resolution.
+Picking maps to the visible ID buffer at the same scale as color.
+All modes reuse the same scene allocation. A hidden camera unsubscribes,
+and the visible four-slot grid and single preview refresh at 92 ticks
+per slot in rotation and 300 ticks per single read. The client blanks
+stale images immediately and still enforces the two-second frame limit.

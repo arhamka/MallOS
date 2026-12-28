@@ -60,6 +60,12 @@ static bool seed(u8 *bytes) {
 }
 long platform_call(struct frame *f) {
     static u8 buffer[32768];
+    if (f->rax == DISPLAY_PROFILE) {
+        u8 mode;
+        if (firmware("opt/mallos/display",&mode,1)==1 && mode>='0' && mode<='2')
+            return mode-'0';
+        return 1;
+    }
     if (f->rax == WALL_TIME)
         return boot_epoch >= 1704067200 && boot_epoch < 4102444800ULL ?
             (long)(boot_epoch + ticks/HZ) : IO_ERROR;

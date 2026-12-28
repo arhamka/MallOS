@@ -57,5 +57,7 @@ void change_device(unsigned id,unsigned version,unsigned operation,unsigned valu
 void watch_camera(unsigned slot,unsigned id);
 void center_reset(void);
 void center_draw(void);
+bool center_orbit(long t,struct area *damage);
+unsigned client_wait(void);
 bool center_event(struct event e);
 bool center_tick(long t);

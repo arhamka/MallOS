@@ -164,7 +164,13 @@ static void route(unsigned page,unsigned id) {
 }
 void center_reset(void) {
     static bool loaded;
-    if (!loaded) { load_preferences(); loaded=true; }
+    if (!loaded) {
+        load_preferences();
+        profile=call(DISPLAY_PROFILE,0,0);
+        if (profile==2) performance=reduced_motion=true;
+        print("Display profile=%u",profile);
+        loaded=true;
+    }
     crypto_wipe(controls,sizeof(controls));
     confirm_op=held=view.count=view.buttons=prior_alerts=0;
     dialog_open=false;

@@ -273,7 +273,7 @@ static bool received_page(struct body *b) {
             return false;
         struct preview_tile *tile=mall.tiles+slot;
         tile->subscribed=b->target;
-        preview=now()+(mall.tiles[1].desired ? 65:200);
+        preview=now()+(mall.tiles[1].desired ? 92:300);
         if (tile->subscribed==tile->desired) {
             unsigned frame_id=b->value ? tile->subscribed:0;
             changed |= tile->frame_id!=frame_id || (frame_id && (tile->stamp!=b->timestamp ||
@@ -668,6 +668,10 @@ static void advance(void) {
         activity=false;
         due = time+1000;
     }
+}
+unsigned client_wait(void) {
+    if (client.busy || page_request || outstanding || stream.queued || !client.secure) return 2;
+    return 4;
 }
 bool client_poll(void) {
     advance();

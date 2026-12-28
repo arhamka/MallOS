@@ -233,12 +233,16 @@ static void workspace(void) {
         label(left+456,top,u->text,BODY,TEXT);
     }
 }
-static void repaint(void) {
+static void repaint(bool animation) {
     static unsigned frames,draw,copy,peak;
     static long report;
     long start=now();
-    if (mall.enabled)
-        center_draw();
+    box damage={0,0,canvas.w,canvas.h};
+    if (animation) pointer(false);
+    bool partial=animation && center_orbit(start,&damage);
+    if (mall.enabled) {
+        if (!partial) center_draw();
+    }
     else if (client.role)
         workspace();
     else {
@@ -247,7 +251,7 @@ static void repaint(void) {
     }
     if (mall.enabled) fit_workspace();
     long painted=now();
-    present((box){0,0,canvas.w,canvas.h});
+    present(damage);
     pointer(true);
     long end=now();
     draw+=painted-start;
@@ -269,11 +273,12 @@ void application(long arg) {
         identity[3] += arg/10;
         identity[4] += arg%10;
     }
-    repaint();
+    repaint(false);
     PRINT("MallShell ready");
     for (;;) {
         unsigned role = client.role;
-        if (client_poll() || (mall.enabled && center_tick(now()))) {
+        bool update=client_poll();
+        if (update || (mall.enabled && center_tick(now()))) {
             if (role != client.role) {
                 center_reset();
                 clear(controls);
@@ -282,12 +287,12 @@ void application(long arg) {
                 login.pressed = session.pressed = login.hover = session.hover = -1;
                 login.buttons = session.buttons = 0;
             }
-            repaint();
+            repaint(!update);
         }
         struct event e;
         long n = next_event(&e);
         if (n == AGAIN) {
-            delay(2);
+            delay(mall.enabled && center_tick(now()+4) ? 1:client_wait());
             continue;
         }
         CHECK(n == sizeof(e));
@@ -305,7 +310,7 @@ void application(long arg) {
             if (e.type==KEY || (e.type==POINTER && (e.buttons || e.code))) client_activity();
             workspace_pointer(&e);
             if (center_event(e)) {
-                repaint();
+                repaint(false);
                 continue;
             }
         } else if (client.role) {

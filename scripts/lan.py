@@ -156,9 +156,13 @@ class LAN:
                 packet = bytes(n.buf[:length+4])
                 del n.buf[:length+4]
                 if self.filter(n, packet[4:]):
+                    # Switch Core unicast by the fixed guest MAC. Keep
+                    # broadcasts and never bridge two workstation ports.
+                    target=packet[9] if length>=6 and packet[4:9]==b"\x52\x54\x00\x4d\x34" else 0
                     for peer in self.nodes:
                         if (peer != n and (peer.id == 1 or n.id == 1)
-                                and len(peer.send) < 1048576):
+                                and (not target or peer.id==target)
+                                and len(peer.send)+len(packet)<=1048576):
                             peer.send.extend(packet)
         for n in tuple(self.nodes):
             if n.send:

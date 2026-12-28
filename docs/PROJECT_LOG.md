@@ -916,3 +916,14 @@ Two moving views produced 214 and 210 draws in 4003 ticks each. A separate
 resets. The 3500-tick client cutoff precedes input processing and is shorter
 than the 6000-tick server presence lease. The operator's original outage
 does not have a simultaneous host trace. Do not infer its host trigger.
+
+### M7.1 profile comparison
+
+The first adaptive build exposed missing float helpers in the integer-only
+center object. Moved camera scaling to raster.c, which already uses SSE2.
+Both the sanitized host raster suite and the new half-scale pick assertions
+passed. WSLg with six KVM guests reported display codes 0, 1 and 2 and
+finished both concurrent orbits per profile. The per-guest measured rates
+were 30.67, 30.59 and 31.11 guest FPS. Balanced keeps full detail until
+measured rendering requires adaptation. Keep it as the default. See the
+M7.1 measurements for the conditions of this comparison.

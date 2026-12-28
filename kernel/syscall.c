@@ -146,6 +146,7 @@ static const struct {
              [SOCK_SHUTDOWN] = {socket_call, CAP_NET},
              [SOCK_CLOSE] = {socket_call, CAP_NET},
              [SOCK_TIMEOUT] = {socket_call, CAP_NET},
+             [DISPLAY_PROFILE] = {platform_call, CAP_VIDEO},
              [SCREEN] = {video_call, CAP_VIDEO},
              [PRESENT] = {video_call, CAP_VIDEO},
              [INPUT] = {input, CAP_INPUT},

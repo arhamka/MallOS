@@ -55,7 +55,7 @@ Short, shared demonstration passwords are suitable only for isolated
 simulation. Never reuse them elsewhere. The
 server-only accounts.bin holds hashes computed using Argon2id with
 19 MiB (19,456 KiB), two passes, one lane and a 32-byte output. This
-fits a 256 MiB VM and follows the [OWASP parameter guidance](https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html).
+fits the 192 MiB Core VM and follows the [OWASP parameter guidance](https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html).
 The initial names are admin, manager, security, facilities, tenant and
 disabled. See [the database format](DATABASE.md).
 
@@ -68,8 +68,10 @@ in one append. The memory-hard operation is serialized on the server
 and can delay other clients. A connection has at most one user session.
 The server generates a new 256-bit token for each successful login and
 checks it against that connection's in-memory session. Normal idle and
-absolute limits are 300 and 1800 seconds. Heartbeats do not renew user
-activity. No session is restored on reboot.
+absolute limits are 300 and 1800 seconds. Plain heartbeats do not renew user
+activity. The shell reports recent user input with USER_ACTIVE on an
+authenticated probe. Core checks expiry before processing the flag.
+A peer cannot extend the absolute limit. No session is restored on reboot.
 
 ## Server authority
 

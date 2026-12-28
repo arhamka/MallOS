@@ -50,7 +50,8 @@ enum call {
     TEST_INPUT,
     RUNTIME_STATS,
     MALL_CONFIG,
-    DEVICE_KEY
+    DEVICE_KEY,
+    DISPLAY_PROFILE
 };
 struct runtime_stats {
     unsigned long rx, tx, errors, free_pages, heap, switches, uptime;

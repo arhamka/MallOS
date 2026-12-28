@@ -2,6 +2,8 @@
 
 from interaction import interact
 import argparse
+import fcntl
+import sys
 import os
 from pathlib import Path
 import re
@@ -25,15 +27,45 @@ def pointer_mode():
     return mode == "absolute"
 
 
-def command(image, variables, absolute=False):
-    accel = os.getenv("ACCEL", "auto")
-    if accel == "auto":
-        accel = "kvm" if os.access("/dev/kvm", os.R_OK | os.W_OK) else "tcg"
-    if accel not in ("kvm", "tcg"):
+PROFILES = ("quality","balanced","performance")
+
+
+def kvm_available():
+    # KVM_GET_API_VERSION and KVM_CREATE_VM. A device node alone does
+    # not establish permission to create a nested VM under WSL.
+    try:
+        with open("/dev/kvm","rb+",buffering=0) as kvm:
+            if fcntl.ioctl(kvm,0xae00)!=12:
+                return False
+            os.close(fcntl.ioctl(kvm,0xae01,0))
+            return True
+    except OSError:
+        return False
+
+
+def accelerator():
+    mode=os.getenv("ACCEL","auto")
+    if mode=="auto":
+        return "kvm" if kvm_available() else "tcg"
+    if mode not in ("tcg","kvm"):
         raise ValueError("ACCEL must be auto, kvm or tcg")
-    print(f"Booting {image} with {accel}", flush=True)
+    if mode=="kvm" and not kvm_available():
+        raise RuntimeError("Cannot create a KVM guest. Check /dev/kvm or use ACCEL=tcg.")
+    return mode
+
+
+def command(image, variables, absolute=False):
+    accel=accelerator()
+    if accel=="tcg":
+        print("Warning: TCG software emulation. Six graphical guests may be slow.",file=sys.stderr,flush=True)
+    profile=os.getenv("PROFILE","balanced")
+    if profile not in PROFILES:
+        raise ValueError("PROFILE must be quality, balanced or performance")
+    ram={"server":192,"workstation":128}.get(image.stem,256)
+    print(f"Booting {image} with {accel} {ram} MiB {profile}", flush=True)
     return [
-        "qemu-system-x86_64", "-machine", "q35,vmport="+("on" if absolute else "off"), "-m", "256M",
+        "qemu-system-x86_64", "-machine", "q35,vmport="+("on" if absolute else "off"), "-m", f"{ram}M",
+        "-fw_cfg", f"name=opt/mallos/display,string={PROFILES.index(profile)}",
         "-accel", accel, *(["-cpu", "host"] if accel == "kvm" else []),
         "-no-reboot", "-nic", "none",
         "-drive", f"if=pflash,format=raw,readonly=on,file={OVMF}/OVMF_CODE_4M.fd",

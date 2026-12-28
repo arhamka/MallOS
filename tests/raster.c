@@ -45,6 +45,13 @@ bool raster_checks(void) {
         t.z=1210; // Behind the near plane, with the clipped base still covering centre.
         triangle3(&v,p,q,t,1,11);
         VERIFY(v.triangles>before && pick3(&v,33,33)==11);
+        struct camera3 half=c;
+        half.pan_x=8;
+        half.pan_y=-6;
+        VERIFY(begin3(&v,s,(box){1,1,32,32},buffer,1024,half));
+        half_scale3(&v);
+        marker3(&v,(struct point3){0,0,0},3,1,2,12);
+        VERIFY(pick3(&v,21,14)==12 && !pick3(&v,25,11));
     }
     for (int i=0;i<66;i++)
         VERIFY(!pixels[i] && !pixels[65*66+i] && !pixels[i*66] && !pixels[i*66+65]);

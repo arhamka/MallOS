@@ -44,6 +44,13 @@ bool begin3(view *v,struct surface s,box b,struct sample3 *buf,size_t capacity,s
     memset(buf,0,(size_t)b.w*b.h*sizeof(*buf));
     return true;
 }
+// After beginning a half-size viewport, scale the full-size camera
+// around its new center. Keep subpixel pan and the original near plane.
+void half_scale3(view *v) {
+    v->cx=(v->cx+v->bounds.w*.5f)*.5f;
+    v->cy=(v->cy+v->bounds.h*.5f)*.5f;
+    v->focus*=.5f;
+}
 unsigned pick3(const view *v,int x,int y) {
     box b=v->bounds;
     if (x<b.x || y<b.y || x>=b.x+b.w || y>=b.y+b.h) return 0;
