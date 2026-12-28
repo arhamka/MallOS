@@ -106,3 +106,7 @@ the final acceptance audit. There is no pending guest code change.
 After 826c6d0 the clean source archive rebuilt byte-identically.
 Repackage from the final committed tree once the evidence, report,
 deck and guides are verified. Keep local outputs ignored under build.
+
+Local archive verification passed. Runtime gallery and evidence index
+are assembled. Finish editable academic artifacts, guides and the
+final local package, then verify its hashes, commit and clean status.

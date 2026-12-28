@@ -854,3 +854,10 @@ ELF and the initrd. Checked that private directory paths, node keys,
 account files, build paths and unapproved suffixes are refused.
 Use scripts/release.py for a local package with a commit identifier
 and hashes. No provisioning data or test disks enter the archive.
+
+## Release and runtime gallery
+
+The initial local release at 0921fc9 rebuilt and validated the manifest.
+Collected 39 final KVM framebuffer dumps from the normal boot, WSLg,
+GTK, lifecycle and endurance checks. The before views remain from the
+M6 baseline. M7_REPORT.md indexes each requested evidence category.
