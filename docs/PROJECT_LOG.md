@@ -821,3 +821,10 @@ trust boundaries. Both accelerators passed regression, stress,
 restored hash checks, ordinary and issued account tests, pointer,
 GTK launch, field isolation, gateway and scoped operation tests.
 The full suite is still in progress. See TEST_REPORT.md.
+
+## Final operations and scheduling regression
+
+KVM and TCG passed both M5 and M6 integration targets, including
+issued-profile and concurrent ten-guest shutdown checks. Both WSLg
+mapped-window tests passed. Each native scheduler rerun completed
+162 jobs. Both JSON files exactly matched the archived trials.

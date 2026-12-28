@@ -1649,3 +1649,40 @@ failure. Accelerator comparisons under this load include host contention.
 
 The renderer checks and extended module runs are recorded separately.
 See [the enforcement review](SECURITY.md#m7-review-of-the-final-guest).
+
+### M5 and M6 integration on b4be6f2
+
+Both aggregate targets passed on both accelerators. The base
+simulator reboot retained a 594-record prefix in the six-guest case.
+Both profiles exercised closure, sole survivor, zero stations,
+temporary link outage, fresh login, GTK Core close and replay.
+Stopping one group during ten-VM execution left the other group's
+simulator active and its door fault durable.
+
+| Extended workload | KVM | TCG |
+|---|---:|---:|
+| Four guests, publish to three caches | 94 ms | 96 ms |
+| Six guests, publish to three caches | 24 ms | 40 ms |
+| Six guests, injection through cache update | 941 ms | 441 ms |
+| Mixed duration | 47.69 s | 52.06 s |
+| Mixed QEMU CPU in cores | 0.75 | 1.01 |
+| Mixed summed QEMU RSS, MiB | 2103 → 2104 | 2272 → 2001 |
+| Four-guest profile reports / frames | 9780 / 3033 | 9551 / 2960 |
+| Six-guest profile reports / frames | 10083 / 3128 | 9855 / 3056 |
+
+All four issued profile runs observed zero dropped input. The 250 ms
+simulator profile interval differs from the long exercise. Mixed replay
+verified schedules, alerts, energy, inventory and the prior audit bytes.
+The energy tests included stale readings, reset and reordered samples.
+Control tests verified eleven audited commands, UTC events, manual
+override, PA progress, duplicate, protected, failed, offline and timeout
+cases. Service tests covered 30 contacts, the two-tenant stock race,
+archive capacity, redaction and role-scoped report pages. GTK exercised
+the 42% slider, two UTC edges, inventory alerts and all five dashboards.
+The two schema paths covered refusal of downgrade on a previously
+sealed six-VM copy, plus interrupted and resumed migrations.
+
+On the active WSLg X display both KVM and TCG passed gtk_display.py.
+It verified the mapped window by process ID and title, the secure
+login marker and the guest framebuffer. Pointer injection, keyboard
+and fullscreen testing used private Xvfb sessions only.

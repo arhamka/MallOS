@@ -86,3 +86,13 @@ mean turnaround for the equal CPU batch. Periodic jobs slept before
 using a full RR slice. Their FCFS and RR measurements coincided and
 both finished the batch five ticks sooner than MLFQ. The production
 choice favors interactive response under mixed demand.
+
+## Final regression
+
+The b4be6f2 guest reran all three policies on both accelerators.
+Each accelerator completed nine boots, 27 scheduled batches and
+162 jobs. Both new trials.json files matched both archived trial files
+byte for byte. Their SHA-256 is
+`4246a63aafa968ab0da5410fec4ab12b8457fc8433f9ce36841481fe65de53b5`.
+This comparison applies to the fixed workloads and nominal tick
+budgets in the table.

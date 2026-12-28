@@ -84,3 +84,9 @@ the final logs. Continue M5 launcher and M6 integration, renderer,
 scheduler, graphical, resource and reproducibility checks before the
 two-hour-equivalent pair of independent one-hour runs. Never add short
 intervals together to meet the duration.
+
+KVM and TCG have passed through M6, raster and scheduler. The archived
+scheduler trials match. Both real WSLg checks succeeded. Finish checking
+the GUI and reproducibility stages, then run the two independent hour
+exercises. The drafts in scripts/academic.py and scripts/release.py
+need final evidence and end-to-end verification.
