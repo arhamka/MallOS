@@ -234,6 +234,9 @@ static void workspace(void) {
     }
 }
 static void repaint(void) {
+    static unsigned frames,draw,copy,peak;
+    static long report;
+    long start=now();
     if (mall.enabled)
         center_draw();
     else if (client.role)
@@ -243,8 +246,19 @@ static void repaint(void) {
         form();
     }
     if (mall.enabled) fit_workspace();
+    long painted=now();
     present((box){0,0,canvas.w,canvas.h});
     pointer(true);
+    long end=now();
+    draw+=painted-start;
+    copy+=end-painted;
+    frames++;
+    if (end-start>peak) peak=end-start;
+    if (end>=report) {
+        print("Paint frames=%u draw=%u copy=%u peak=%u",frames,draw,copy,peak);
+        report=end+1500;
+        frames=draw=copy=peak=0;
+    }
 }
 void application(long arg) {
     CHECK(config("/boot/assets/station", station, sizeof(station)) > 0);

@@ -900,3 +900,19 @@ build/auto logs end at 19:03 PKT on 28 December. Core reported five
 sessions then zero, with field transitions and missed replies preceding
 station drops. Preserved logs in build/m71/manual outside Git before
 any new launch. Original M7 results are historical only.
+
+### M7.1 baseline investigation
+
+On WSLg and KVM, scripts/interactive.py drives make mall-five via per-VM
+QMP and verifies the window PIDs. The first two attempts on stopped-profile
+copies coincided with strong host I/O pressure. Core logged a type 4 FLUSH
+timeout on the first. The second hit the 90 s LAN deadline while Core
+was writing individual device transitions. WSL I/O full avg10 reached
+30.76%, with 4.9 GiB available and no corresponding memory stall increase.
+On a subsequent successful unmodified M7 run (build/m71/m7w), readiness
+took 14.985 s. The last of five concurrent logins synced at 2.928 s.
+Two moving views produced 214 and 210 draws in 4003 ticks each. A separate
+8.8 s QMP pause of Core produced five stale transitions and five offline
+resets. The 3500-tick client cutoff precedes input processing and is shorter
+than the 6000-tick server presence lease. The operator's original outage
+does not have a simultaneous host trace. Do not infer its host trigger.

@@ -163,12 +163,16 @@ bool commit(struct record *r) {
     if (!valid(r))
         return false;
     digest(r, offsetof(struct record,hash),r->hash);
+    unsigned long started=__builtin_readcyclecounter();
     long start=now();
     if (write_file(fd,r,sizeof(*r)) != sizeof(*r)) {
         ++journal_errors;
         return false;
     }
     unsigned elapsed=now()-start;
+    unsigned long cycles=__builtin_readcyclecounter()-started;
+    if (cycles>30000000 || r->action==SIGNED_IN)
+        print("Journal action=%u kcycles=%u ticks=%u",r->action,(unsigned)(cycles/1000),elapsed);
     if (elapsed>commit_max) commit_max=elapsed;
     apply(r);
     return true;

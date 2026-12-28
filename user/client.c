@@ -8,6 +8,7 @@ static struct wire stream;
 static uint8_t token[32];
 static char previous[32];
 static uint64_t cursor, response;
+static long sent_at[8],prior_beat;
 static long last, due, retry, backoff = 250;
 static bool enabled, hello, changed, leaving;
 
@@ -456,6 +457,10 @@ static bool process(struct message *m) {
     }
     if (type == HEARTBEAT) {
         client.beats = b->value;
+        long sent=sent_at[response%8];
+        print("Link interval=%u rtt=%u queued=%u",(unsigned)(prior_beat ? sent-prior_beat:0),
+              (unsigned)(now()-sent),stream.queued);
+        prior_beat=sent;
         changed |= client.role != 0;
         return true;
     }
@@ -611,6 +616,7 @@ static void advance(void) {
         PRINT("MallShell stale");
     }
     if (client.secure && !client.busy && time >= due) {
+        sent_at[(stream.sequence+1)%8]=time;
         send_request(HEARTBEAT,(struct body){0});
         due = time+1000;
     }

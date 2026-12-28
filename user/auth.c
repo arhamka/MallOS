@@ -18,9 +18,11 @@ bool auth_init(void) {
 }
 static bool verify(const struct account *a, const char *password) {
     uint8_t hash[32];
+    long started=now();
     crypto_argon2(hash,32,work,(crypto_argon2_config){CRYPTO_ARGON2_ID,MEMORY_KIB,2,1},
                   (crypto_argon2_inputs){(const uint8_t *)password,a ? a->salt : dummy,
                                         (unsigned)strlen(password),16},crypto_argon2_no_extras);
+    print("Argon2 KiB=%u ticks=%u",MEMORY_KIB,(unsigned)(now()-started));
     bool match = a && !crypto_verify32(hash,a->hash);
     crypto_wipe(hash,sizeof(hash));
     return match;
