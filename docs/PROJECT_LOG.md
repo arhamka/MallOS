@@ -792,3 +792,14 @@ inside the restart window. Unrelated outages, auth and storage failures
 remain fatal. The independent mutation test rejected 31 bad traces.
 A KVM rehearsal took 159.66 monotonic seconds, recorded eight commands
 and replayed a 340-record prefix. This is preparatory evidence only.
+
+## M7 layer selection
+
+Added a permission-filtered dropdown and keyboard navigation while
+preserving the layer shortcut. Resolved the signed coordinate warning
+by keeping the popup bound unsigned. Clang raster sanitizers passed.
+The KVM and TCG twin, 1080p and shell tests passed. A host termination
+(signal 15) during the first sandbox TCG HD boot interrupted the runner
+at MallFS mount. Preserved the serial output and repeated HD and shell
+in host TCG. No guest panic was recorded. The negative menu test clicks
+the administrator incident coordinate after tenant reauthentication.

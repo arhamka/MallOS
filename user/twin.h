@@ -2,11 +2,11 @@
 #include "scene_buffer.h"
 enum {
     MODE3=1600, ALL3, RESET3, PROJ3, OUT3, IN3, SPREAD3, LESS3, MORE3, LAYER3,
-    YAW3, TILT3, LEFT3, RIGHT3, UP3, DOWN3, NEXT3, CASE3, ORBIT3,
+    YAW3, TILT3, LEFT3, RIGHT3, UP3, DOWN3, NEXT3, CASE3, ORBIT3, MENU3, CHOOSE3,
     VX=226,VY=199
 };
 static const char *const layers3[]={"All layers","Shops","Cameras","Doors","Energy","Lighting","PA","Open incidents"};
-static bool twin,dragged;
+static bool twin,dragged,menu3;
 static int anchor_x,anchor_y,drag_button;
 static struct pose { int yaw,tilt,scale,x,y,gap; } pose,target,origin,grab;
 static bool ortho,animating,orbiting;
@@ -287,6 +287,15 @@ static void details3(void) {
     if (p->kind>=SHOP) button(x,558,236,"Open details",DETAILS,true,false);
     else button(x,558,236,"Isolate floor",FLOOR_ID+(p->kind==FLOOR ? selected:p->floor),true,false);
 }
+static bool layer_allowed(unsigned layer) {
+    static const unsigned pages[]={MAP,MAP,CAMERAS,ACCESS,POWER,LIGHTS,AUDIO,CASES};
+    return layer<8 && (layer<2 || permitted(pages[layer]));
+}
+static void layer_menu(bool open) {
+    menu3=open;
+    view.focus=view.pressed=view.hover=-1;
+    view.count=held=drag_button=0;
+}
 static void twin_draw(void) {
     if (!built) build3();
     if (!valid_scene || !allocate3()) {
@@ -304,7 +313,8 @@ static void twin_draw(void) {
             x+=116;
         }
     find_box(782,150,224);
-    button(1016,150,226,layers3[filter],LAYER3,filter,false);
+    button(1016,150,180,layers3[filter],LAYER3,filter,false);
+    glyph_button(1204,150,menu3 ? I_UP:I_DOWN,MENU3);
     long start=now();
     unsigned before=frame_count;
     render3();
@@ -330,7 +340,23 @@ static void twin_draw(void) {
     const char *legend=filter==4 ? "Demand   /   Mint  normal      Amber  warning      Red  abnormal      Grey  unavailable     /     Common areas only":
         filter==5 ? "Lighting   /   Dark  off      Gold  confirmed brightness      Grey  unavailable":
         "Blue  CCTV     Lilac  door     Mint  meter     Gold  light     Pink  PA       /       Amber  warning     Red  critical     Grey  unavailable";
+    const char *const hints[]={"Zoom out","Zoom in","Rotate 30 degrees","Tilt camera",
+                              "Pan left","Pan right","Pan up","Pan down"};
+    int hot=view.hover>=0 ? view.hover:view.focus;
+    if (!menu3 && hot>=0 && hot<view.count) {
+        for (int i=0;i<8;i++) if (actions[hot]==acts[i]) legend=hints[i];
+        if (actions[hot]==MENU3) legend="Choose a map layer";
+    }
     caption(230,673,1010,legend,SMALL,MUTED);
+    if (menu3) {
+        // Only the popup participates in hit testing and keyboard traversal.
+        view.count=0;
+        int rows=0;
+        for (unsigned i=0;i<8;i++) rows+=layer_allowed(i);
+        rounded((box){1004,195,250,rows*44+14},SHEET_RADIUS,INK,NAVY,TEAL,256);
+        for (unsigned i=0;i<8;i++)
+            if (layer_allowed(i)) button(1016,205+44*view.count,226,layers3[i],CHOOSE3+i,i==filter,false);
+    }
 }
 static void select3(unsigned id) {
     if (id>place_count) return;
@@ -371,11 +397,14 @@ static void action3(unsigned a) {
         return;
     }
     if (a==CASE3 && selected && permitted(CASES)) { route(CASES,selected); return; }
-    if (a==LAYER3) {
-        do filter=(filter+1)%8;
-        while ((filter==2 && !permitted(CAMERAS)) || (filter==3 && !permitted(ACCESS)) ||
-               (filter==4 && !permitted(POWER)) || (filter==5 && !permitted(LIGHTS)) ||
-               (filter==6 && !permitted(AUDIO)) || (filter==7 && !permitted(CASES)));
+    if (a==MENU3) { layer_menu(!menu3); return; }
+    if (a==LAYER3 || (menu3 && a>=CHOOSE3 && layer_allowed(a-CHOOSE3))) {
+        if (a==LAYER3) {
+            do filter=(filter+1)%8; while (!layer_allowed(filter));
+        } else {
+            filter=a-CHOOSE3;
+            layer_menu(false);
+        }
         select3(0);
         print("Twin layer=%u",filter);
         return;

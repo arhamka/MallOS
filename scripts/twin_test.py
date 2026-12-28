@@ -2,7 +2,7 @@
 from pathlib import Path
 import tempfile
 from desktop import desktop, mouse
-from gui import LAN, pause, region
+from gui import LAN, keys, pause, region
 from m6_gui import Screen
 from mall import facilities
 from mall_sync import login
@@ -113,6 +113,18 @@ def run(root):
             iso=capture("ortho")
             assert "ortho=1" in node.log() and iso!=ground
             print("PASS live building, orbit, tilt, pan, wheel, explosion, floor and projection")
+            ui.click(1222,167)
+            ui.capture("twin-layers")
+            menu=len(node.log())
+            ui.click(1110,527)
+            assert "Twin layer=7" in node.log()[menu:]
+            ui.click(1222,167)
+            keys(lan,node,"tab","down","ret")
+            pause(lan,.5)
+            assert "Twin layer=1" in node.log()[menu:]
+            ui.click(1222,167)
+            keys(lan,node,"esc")
+            pause(lan,.3)
             ui.click(520,108)
             assert "Twin mode=0" in node.log()
             capture("return")
@@ -129,7 +141,12 @@ def run(root):
             ui.click(368,436)
             ui.click(1100,170)
             ui.click(1100,170)
+            ui.click(1222,167)
+            ui.capture("twin-tenant-menu")
+            ui.click(1110,527)
             public_log=node.log()[start:]
+            assert public_log.count("Twin layer=")==2
+            print("PASS scoped dropdown, pointer, keyboard, escape and outside dismissal")
             assert "Twin layer=1" in public_log and "Twin layer=0" in public_log
             assert "Twin pick=41" not in public_log and "state device=" not in public_log
             assert node.log().count("Twin allocated bytes=")==1

@@ -67,3 +67,7 @@ regression and both uninterrupted runs are still pending. Run
 on PATH. Keep separate build trees when running concurrently because
 stress changes the kernel. Run `python3 scripts/reliability.py` only
 after regression. Require both the duration and final audit PASS.
+
+After 87f00ec the scoped layer selector, hints, HD and shell checks
+passed on both accelerators. Next run the preserved M7 driver with
+the added restart oracle, identity checks and stress restoration guard.

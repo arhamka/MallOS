@@ -630,7 +630,7 @@ static void listing(void) {
 #include "twin.h"
 static void default_map(void) { action3(MODE3); }
 static void close3(void) {
-    built=twin=animating=orbiting=false;
+    menu3=built=twin=animating=orbiting=false;
     drag_button=0;
 }
 bool center_tick(long t) {
@@ -887,7 +887,14 @@ static void activate(unsigned a) {
     }
 }
 bool center_event(struct event e) {
-    if (twin && !drawer && !confirm_op && gesture3(e)) return true;
+    if (menu3) {
+        if ((e.type==KEY && e.ch==27) || (e.type==POINTER && (e.buttons&1) &&
+            !(view.buttons&1) && (e.x<1004 || e.x>=1254 || e.y<195 || e.y>=209u+44u*view.count))) {
+            layer_menu(false);
+            view.buttons=e.type==POINTER ? e.buttons:0;
+            return true;
+        }
+    } else if (twin && !drawer && !confirm_op && gesture3(e)) return true;
     if (drawer && e.type==KEY && e.ch==27) { activate(CLOSE_DRAWER); return true; }
     if (e.type==KEY && e.ch==27) {
         if (confirm_op)

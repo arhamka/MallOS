@@ -77,3 +77,12 @@ Select Orbit 360 for a time-based full turn. Stop orbit or drag to
 take control. Enable Performance mode in Settings to reduce decorative
 geometry on slower guests. Use Save workstation preferences to persist
 display flags. See [measured active rates](TEST_REPORT.md#interactive-orbit-after-34f01b7).
+
+The arrow beside the layer name opens a scoped dropdown. Use Tab,
+Up or Down and Enter, or click a row. Escape and outside clicks close
+the menu without acting on the scene. The name still cycles layers.
+Hover or focus the camera buttons for the zoom, tilt, rotation and
+pan hints. The list and cycle action share the same grant check.
+The tenant menu offers All layers and Shops. The server filters the
+underlying data independently. See scripts/twin_test.py for the
+administrator to tenant handover and restricted row test.
