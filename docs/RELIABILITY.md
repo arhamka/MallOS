@@ -1,5 +1,57 @@
 # MallOS continuous reliability exercises
 
+## M7.2 results on 29 December 2026
+
+Both uninterrupted runs used the guest at a75998f and the same
+192 MiB Core, 128 MiB KVM or 160 MiB TCG workstation configuration
+as M7.1. Each run began after that accelerator's regression and
+image checks. The two hours overlap. Both ran on private X displays
+with five authenticated test operators and 76 simulated endpoints.
+The endurance fixture has a one-hour idle limit and four-hour absolute
+limit. Normal expiry, connection recovery and revocation are tested
+separately. See the [desktop comparison](M72_REPORT.md).
+
+Each run replaced WS-06 once. No other outage, dropped input, failed
+command or journal error was detected. A second Core process replayed
+the database and retained the entire pre-restart audit prefix.
+Wall-clock readings ran ahead of the monotonic timer. Both the timer
+and the last workload observation must reach 3,600 seconds.
+
+Rebuild this table from the original [KVM](evidence/m72/soak-kvm.jsonl)
+and [TCG](evidence/m72/soak-tcg.jsonl) traces.
+
+```sh
+python3 scripts/soak_report.py docs/evidence/m72/soak-{kvm,tcg}.jsonl
+```
+
+| Measurement | KVM | TCG |
+|---|---|---|
+| UTC start | 2026-12-29T15:52:58.693+00:00 | 2026-12-29T16:21:36.238+00:00 |
+| UTC end | 2026-12-29T16:56:20.859+00:00 | 2026-12-29T17:25:02.000+00:00 |
+| Monotonic seconds | 3614.848 | 3614.979 |
+| Orbits and camera loss/restore cycles | 61 | 61 |
+| New field reports | 545934 | 546086 |
+| New synthetic frames | 172330 | 172379 |
+| Core RX / TX counter increases | 314134 / 283415 | 308869 / 278398 |
+| State events / new cases | 233 / 2 | 233 / 2 |
+| Commands / outcomes | 26 / 26 | 26 / 26 |
+| Schedule edits / stock additions / removals | 1 / 7 / 1 | 1 / 7 / 1 |
+| WS-06 stale samples in restart window | 8 | 8 |
+| Observed delivery ms, min / median / max | 22.47 / 31.12 / 205.85 | 30.96 / 41.72 / 209.18 |
+| Orbit FPS, min / median / max | 29.47 / 30.94 / 31.25 | 29.33 / 29.70 / 30.14 |
+| Effective ms per frame, min / median / max | 32.00 / 32.32 / 33.94 | 33.18 / 33.68 / 34.09 |
+| Aggregate QEMU RSS, MiB | 1397–1398 | 1730–1732 |
+| Core outbound queue counter | 0 | 0 |
+| Input high water | 2 | 2 |
+| Free MallFS blocks, start / last | 32749 / 32688 | 32749 / 32689 |
+| MallDB records, start / replay | 280 / 888 | 280 / 880 |
+| Guest free physical pages | 38480 / 26253–27128 / 27128 / 27128 / 27128 / 27128 | 38476 / 34441–35316 / 35316 / 35316 / 35316 / 35316 |
+| Kernel heap bytes | 49152 / 49152 / 49152 / 49152 / 49152 / 49152 | 49152 / 49152 / 49152 / 49152 / 49152 / 49152 |
+| User break allocation bytes | 23609344 / 3686400–7262208 / 3686400 / 3686400 / 3686400 / 3686400 | 23609344 / 3686400–7262208 / 3686400 / 3686400 / 3686400 / 3686400 |
+| File descriptors | 2 / 0 / 0 / 0 / 0 / 0 | 2 / 0 / 0 / 0 / 0 / 0 |
+| Sockets | 8 / 1 / 1 / 1 / 1 / 1 | 8 / 1 / 1 / 1 / 1 / 1 |
+| Dropped input events | 0 / 0 / 0 / 0 / 0 / 0 | 0 / 0 / 0 / 0 / 0 / 0 |
+
 ## M7.1 results on 29 December 2026
 
 Both final six-guest runs passed after the complete 22-stage regression

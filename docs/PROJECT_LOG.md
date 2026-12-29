@@ -1095,3 +1095,13 @@ runs each completed nine independent boots with matching trial files.
 The M7.2 orbit and title measurements and all four normal build
 digests are in TEST_REPORT.md and M72_REPORT.md. Rechecked the
 original M7 and M7.1 ZIP sidecars. Neither original archive changed.
+
+## M7.2 continuous reliability
+
+The [two six-guest runs](RELIABILITY.md) reached 3614.848 monotonic
+seconds under KVM and 3614.979 under TCG. Each completed 61 cycles of
+camera loss, recovery and orbit with 26 matched commands and outcomes.
+The planned [WS-06 replacement](evidence/m72/operations/soak-recovered.png)
+required a fresh login. Both independent Core boots validated the audit
+prefix. See the [Core counters](evidence/m72/soak-core.png). Endurance
+accounts used longer session limits than the default operator policy.

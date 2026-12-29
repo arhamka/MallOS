@@ -114,3 +114,13 @@ endpoints, role boundaries, saturation, native input, 1280 × 720
 and 1920 × 1080 displays, fullscreen toggles and two reboots for
 the theme switch. See [the verification record](TEST_REPORT.md)
 for the stopped attempts and the retest boundaries.
+
+## M7.2 continuous reliability
+
+The [two six-guest runs](RELIABILITY.md) reached 3614.848 monotonic
+seconds under KVM and 3614.979 under TCG. Each completed 61 cycles of
+camera loss, recovery and orbit with 26 matched commands and outcomes.
+The planned [WS-06 replacement](evidence/m72/operations/soak-recovered.png)
+required a fresh login. Both independent Core boots validated the audit
+prefix. See the [Core counters](evidence/m72/soak-core.png). Endurance
+accounts used longer session limits than the default operator policy.
