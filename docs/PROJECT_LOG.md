@@ -1036,3 +1036,15 @@ assertion is unchanged. Retesting passed the five-role matrix with
 lighting, projection, drag, zoom and tenant scope. An earlier capture
 during high host I/O correctly blocked stale preview pixels. The UI
 now labels the device state as last known during that condition.
+
+### Windows controller
+
+Windows .NET Framework x64 compiled the Graphite controller with
+warnings as errors. Windows ShellExecute opened the executable from a
+temporary local folder. Missing installation and missing scenario script
+checks produced setup errors. The real Windows smoke driver exercised
+Standard Quality and Complete Performance, both Diagnostics dialogs,
+duplicate prevention, reopen, restart and clean stops. Only station 2
+changed PID on restart. Both private test copies kept their audit
+prefixes. The adjacent ini now uses the selected distro's home directory.
+Build metadata and personal Linux paths stay out of the screenshots.

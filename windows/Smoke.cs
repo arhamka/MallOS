@@ -102,7 +102,7 @@ internal class Smoke {
         }
     }
     static int Main(string[] args) {
-        if(!folder.Contains("m71-test-"))return 2;
+        if(!folder.Contains("m72-test-"))return 2;
         try {
             Open();
             if(args[0]=="missing") {

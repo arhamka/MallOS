@@ -19,13 +19,13 @@ def win(path):
 
 def run(mode):
     root=Path.cwd()
-    evidence=root/'build/m71/windows'
+    evidence=root/'build/m72/windows'
     evidence.mkdir(parents=True,exist_ok=True)
     temp=subprocess.check_output(['/mnt/c/Windows/System32/WindowsPowerShell/v1.0/powershell.exe',
         '-NoProfile','-NonInteractive','-Command','[IO.Path]::GetTempPath()'],text=True,timeout=20).strip()
     host=subprocess.check_output(['wslpath','-u',temp],text=True).strip()
-    with tempfile.TemporaryDirectory(prefix='m71-test-',dir=root/'build') as tmp, \
-            tempfile.TemporaryDirectory(prefix='m71-test-',dir=host) as native:
+    with tempfile.TemporaryDirectory(prefix='m72-test-',dir=root/'build') as tmp, \
+            tempfile.TemporaryDirectory(prefix='m72-test-',dir=host) as native:
         base=Path(tmp)
         work=base/'build'
         work.mkdir()
@@ -38,7 +38,8 @@ def run(mode):
         def config(path):
             distro=subprocess.check_output(['wslpath','-w',str(base)],text=True).split('\\')[3]
             (gui/'MallOS.ini').write_text(f'Distro={distro}\nProject={path}\n')
-        config(base/'absent' if mode=='missing' else base)
+        target=base/'absent' if mode=='missing' else base
+        config('~/'+str(target.relative_to(Path.home())) if mode in ('run','idle') else target)
         if mode=='dependency':(base/'scripts/scenario.py').rename(base/'scripts/scenario.absent')
         profiles=[base/'private',base/'private-five']
         if mode=='run':

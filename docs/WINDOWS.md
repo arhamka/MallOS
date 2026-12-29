@@ -1,4 +1,4 @@
-# MallOS M7.1 on Windows
+# MallOS M7.2 on Windows
 
 ## Everyday use
 
@@ -43,17 +43,18 @@ the launcher uses /usr/bin/python3, QEMU x86 with GTK, OVMF and Linux
 Unix-domain sockets. The simulator runs locally. The x86-64 kernel, UI,
 3D renderer, TLS endpoints and application code run inside QEMU.
 
-Edit the two lines in MallOS.ini for the installed distro name and absolute
-Linux project directory. Keep the path under /home using letters, digits,
+Edit the two lines in MallOS.ini for the installed distro and Linux project directory.
+The launcher expands a leading ~/ with the selected distribution's home
+directory using WSL and /bin/pwd. Absolute /home paths also work. Keep the path under /home using letters, digits,
 hyphens, underscores, dots and slashes. Do not point the file at an untrusted
 directory. The controller invokes the configured installation with the
 current account's rights. The ini contains no account passwords.
 
-For the original installation the settings are
+The M7.2 template ships with these settings
 
 ```ini
 Distro=Ubuntu-24.04
-Project=/home/username/Projects/MallOS
+Project=~/Projects/MallOS-M72
 ```
 
 For another Windows machine, install the WSL and Ubuntu prerequisites
@@ -74,11 +75,12 @@ if a project already exists or an integrity check fails.
   set -eu
   umask 077
   sha256sum --check SHA256SUMS
-  mkdir "$HOME/MallOS"
-  tar xzf MallOS-source.tar.gz --strip-components=1 -C "$HOME/MallOS"
-  mkdir "$HOME/MallOS/build"
-  cp server.img workstation.img "$HOME/MallOS/build/"
-  cd "$HOME/MallOS"
+  mkdir -p "$HOME/Projects"
+  mkdir "$HOME/Projects/MallOS-M72"
+  tar xzf MallOS-source.tar.gz --strip-components=1 -C "$HOME/Projects/MallOS-M72"
+  mkdir "$HOME/Projects/MallOS-M72/build"
+  cp server.img workstation.img "$HOME/Projects/MallOS-M72/build/"
+  cd "$HOME/Projects/MallOS-M72"
   python3 scripts/launcher.py manifest
   make provision
   make provision-five
@@ -147,17 +149,17 @@ output is in build/windows. Preserve your local ini when updating.
 The local executable was opened through the Windows shell on 29 December
 2026 with Ubuntu already running. The driver used a local Windows TEMP
 copy and an ini for a private snapshot directory in WSL. The status
-area therefore shows a test path. The delivered ini points to the
-existing installation. Compare the [idle window](evidence/m71/idle.png),
-[Standard group](evidence/m71/standard.png), [Complete group](evidence/m71/complete.png)
-and [reopened controller](evidence/m71/reopened.png).
+area shows a test path with the user directory abbreviated. The delivered ini points to the
+existing installation. Compare the [idle window](evidence/m72/idle.png),
+[Standard group](evidence/m72/standard.png), [Complete group](evidence/m72/complete.png)
+and [reopened controller](evidence/m72/reopened.png).
 
 The test selected Quality and Performance, read both live Diagnostics
 dialogs, rejected duplicate launches and confirmed that only the WS-02
 PID changed after restart. It checked that both audit prefixes survived
 and that processes, locks and controller sockets were released. The
-[missing project](evidence/m71/missing.png) and [absent deployment
-script](evidence/m71/dependency.png) produced visible setup errors.
+[missing project](evidence/m72/missing.png) and [absent deployment
+script](evidence/m72/dependency.png) produced visible setup errors.
 A failed automatic status read gets one retry. The controller never
 retries a launch, restart or stop on its own. Physical Explorer input,
 separate Explorer folder windows and starting a stopped WSL distro
