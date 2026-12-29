@@ -371,3 +371,41 @@ is Balanced. From WSL use `make mall-five PROFILE=balanced` with an issued
 profile. The native Windows controller uses verified prebuilt images.
 Build it with `bash scripts/windows.sh`. Keep the resulting MallOS.exe
 and MallOS.ini together. No global WSL changes are required on the lab host.
+
+For the interactive checks use WSLg, the X11 helpers and a stopped
+issued profile. The driver makes sparse, locked copies. Each label
+gets its own build/m71 directory. Run the following separately from
+other builds. Retain the last audit check and zero process exit.
+
+```sh
+export DISPLAY=:0 GDK_BACKEND=x11
+ACCEL=kvm python3 scripts/interactive.py guard-nav-final --guard --delay
+ACCEL=kvm python3 scripts/interactive.py role-final --trial --sequential
+ACCEL=tcg python3 scripts/interactive.py tcg30 --stress
+python3 scripts/interactive_report.py --accel tcg build/m71/tcg30/data.jsonl
+```
+
+For the native Windows checks, use a WSL terminal with interop and
+Windows TEMP access. The tests open actual windows and use only the
+test application's window handles. Both deployment groups must be
+stopped before testing copies. Keep the tested exe unchanged.
+
+```sh
+set -e
+make -sj4 all
+python3 scripts/launcher.py manifest
+bash scripts/windows.sh
+python3 scripts/launcher_test.py
+python3 scripts/windows_test.py missing
+python3 scripts/windows_test.py dependency
+python3 scripts/windows_test.py run
+sha256sum windows/MallOS.cs windows/MallOS.ini build/windows/MallOS.exe build/windows/MallOS.ini >build/windows/tested.sha256
+```
+
+The M7.1 academic generator takes current timing and endurance rows
+from docs/evidence/m71 alongside the original M7 scene captures.
+After the two full regression runs, scripts/m7_results.py collects
+the stage times, orbit samples, title latency and scheduler trials.
+Run scripts/soak_report.py with both new JSONL paths before updating
+the academic materials. Use `python3 scripts/portable.py` from a
+clean checkout to package and independently rebuild the M7.1 ZIP.

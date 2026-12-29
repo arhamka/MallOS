@@ -141,3 +141,24 @@ Use one launch command at a time and a second terminal for stop or restart.
 Set ACCEL=tcg explicitly to test the fallback. To rebuild the Windows program
 from WSL with the installed compiler, use `bash scripts/windows.sh`. The
 output is in build/windows. Preserve your local ini when updating.
+
+## Windows acceptance evidence
+
+The local executable was opened through the Windows shell on 29 December
+2026 with Ubuntu already running. The driver used a local Windows TEMP
+copy and an ini for a private snapshot directory in WSL. The status
+area therefore shows a test path. The delivered ini points to the
+existing installation. Compare the [idle window](evidence/m71/idle.png),
+[Standard group](evidence/m71/standard.png), [Complete group](evidence/m71/complete.png)
+and [reopened controller](evidence/m71/reopened.png).
+
+The test selected Quality and Performance, read both live Diagnostics
+dialogs, rejected duplicate launches and confirmed that only the WS-02
+PID changed after restart. It checked that both audit prefixes survived
+and that processes, locks and controller sockets were released. The
+[missing project](evidence/m71/missing.png) and [absent deployment
+script](evidence/m71/dependency.png) produced visible setup errors.
+A failed automatic status read gets one retry. The controller never
+retries a launch, restart or stop on its own. Physical Explorer input,
+separate Explorer folder windows and starting a stopped WSL distro
+remain manual checks. This workspace was running inside that distro.

@@ -1839,3 +1839,16 @@ python3 scripts/interactive_report.py --accel tcg docs/evidence/m71/interactive-
 The independent reader rejected a shortened duration, lost session,
 extra login, stalled frames, duplicate result, dropped input, missing end
 and mismatched accelerator in eight separate negative controls.
+
+### M7.1 Windows controller
+
+A first test encountered a WSL status read error while the group was
+running. The precise cause was not established. The launcher now shows
+the exit code and reads stdout diagnostics if stderr is empty. It
+retries a failed automatic status read once. The driver also needed
+an explicit Complete click after testing Standard. It correctly rejected
+a four-member result in the six-member case. The final build passed
+the missing-installation, missing-script and full Windows group tests
+including the live log text. See WINDOWS.md for screenshots and limits.
+The SHA-256 of the tested 64-bit PE is
+`0a1873226a229ae91ce3714e3506a6d3f4470c670c69666ffdc4af08514b584e`.

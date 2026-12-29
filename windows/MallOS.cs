@@ -179,10 +179,12 @@ internal sealed class Hub : Form {
             string text=output.Result.Trim();
             if(p.ExitCode!=0 && !text.StartsWith("{")) {
                 string detail=errors.Result.Replace("\0","").Trim();
+                if(detail.Length==0)detail=text.Replace("\0","").Trim();
+                if(detail.Length>320)detail=detail.Substring(0,320);
                 if(detail.Contains("chdir(") || detail.Contains("can't open file"))
                     throw new IOException("Installation unavailable. Check Project in MallOS.ini and restore scripts/launcher.py in Ubuntu.");
-                throw new IOException(list ? "WSL failed to list distributions. Check wsl.exe -l -v." :
-                    "Check the Ubuntu installation, Project in MallOS.ini and python3. "+detail);
+                throw new IOException("WSL exited with code "+p.ExitCode+". "+
+                    (list ? "Check wsl.exe -l -v. " : "Check Ubuntu, Project and Python. ")+detail);
             }
             return text;
         }
@@ -217,7 +219,21 @@ internal sealed class Hub : Form {
         try {
             Config();
             location.Text=distro+"    /    "+root;
-            var data=await Task.Run(()=>Request(poll ? "status":action,n,quality,node,check));
+            Dictionary<string,object> data;
+            try {
+                data=await Task.Run(()=>Request(poll ? "status":action,n,quality,node,check));
+            } catch(IOException) {
+                // Retry only a failed background read. A command may already
+                // have started even when its WSL response is unavailable.
+                if(!poll || IsDisposed)throw;
+                data=null;
+            }
+            if(data==null) {
+                state.Text="Rechecking…";
+                await Task.Delay(1000);
+                if(IsDisposed)return;
+                data=await Task.Run(()=>Request("status",n,quality,node,true));
+            }
             if(IsDisposed)return;
             string status=data["state"].ToString();
             bool active=status!="Stopped";
@@ -236,6 +252,7 @@ internal sealed class Hub : Form {
             if(failed)notice.ForeColor=Hex(0xf9c876);
             notice.Text=(active || failed) && message.Length>0 ? message.Split('\n').Last():
                 "Closing this launcher leaves running guests open. Use Stop group to shut them down.";
+            notice.Text=notice.Text.Replace("Press Ctrl+C to stop this group.","Use Stop group to shut down.");
             if(action=="diagnostics")MessageBox.Show(this,stats.Text+"\n"+engine.Text+
                 "\nImage checksums verified\n"+data["log"]+"\n\n"+message,"MallOS diagnostics");
             known=true;
