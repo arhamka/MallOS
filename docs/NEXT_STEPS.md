@@ -173,3 +173,11 @@ build/evidence/kvm/soak-1798528656551094961.jsonl and
 build/evidence/tcg/soak-1798528659648640129.jsonl for this attempt.
 Require exit 0 for each, full activity, duration and replay. Check
 scripts/soak_report.py and retain successful copies under docs/evidence/m71.
+
+Both 29 December continuous hours passed and the independent summarizer
+accepted both traces. See RELIABILITY.md. An extra KVM interactive
+stress test uses the unmodified issued policy with one cycle per 15 s.
+Check build/m7-kvm-busy-kvm.log and build/m71/kvm-busy/data.jsonl.
+Keep the earlier normal-expiry KVM result and successful TCG half hour
+separate. Remaining work is final academic generation, artifact and
+archive verification and local handover.

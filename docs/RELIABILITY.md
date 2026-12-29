@@ -1,4 +1,56 @@
-# M7 continuous reliability exercise
+# MallOS continuous reliability exercises
+
+## M7.1 results on 29 December 2026
+
+Both final six-guest runs passed after the complete 22-stage regression
+on each accelerator. The [KVM](evidence/m71/soak-kvm.jsonl) and
+[TCG](evidence/m71/soak-tcg.jsonl) traces are independent of the M7
+runs below. Guest build 206ddd9 used a 192 MiB server and 128 MiB
+KVM or 160 MiB TCG workstations. Each private X server had five
+authenticated operators and 76 endpoints when timing began. These
+purpose-issued test accounts have an idle limit of 3,600 seconds
+and an absolute limit of 14,400 seconds. The [interactive desktop
+run](M71_PERFORMANCE.md) exercises normal issued-account policy.
+
+| Measurement | KVM | TCG |
+|---|---|---|
+| UTC start | 2026-12-29T07:18:10.878+00:00 | 2026-12-29T07:18:19.194+00:00 |
+| UTC end | 2026-12-29T08:20:50.855+00:00 | 2026-12-29T08:20:59.319+00:00 |
+| Monotonic seconds | 3614.855 | 3615.003 |
+| Orbits and camera loss/restore cycles | 61 | 61 |
+| New field reports | 546162 | 546162 |
+| New synthetic frames | 172403 | 172403 |
+| Core RX / TX counter increases | 314477 / 283869 | 307823 / 277949 |
+| State events / new cases | 233 / 2 | 233 / 2 |
+| Commands / outcomes | 26 / 26 | 26 / 26 |
+| Schedule edits / stock additions / removals | 1 / 7 / 1 | 1 / 7 / 1 |
+| WS-06 stale samples in restart window | 8 | 8 |
+| Observed delivery ms, min / median / max | 18.65 / 28.91 / 204.60 | 50.44 / 99.24 / 396.47 |
+| Orbit FPS, min / median / max | 30.53 / 30.94 / 31.15 | 28.99 / 29.53 / 29.83 |
+| Effective ms per frame, min / median / max | 32.10 / 32.32 / 32.76 | 33.52 / 33.86 / 34.49 |
+| Aggregate QEMU RSS, MiB | 1399–1400 | 1730–1732 |
+| Core outbound queue counter | 0 | 0 |
+| Input high water | 2 | 2 |
+| Free MallFS blocks, start / last | 32749 / 32688 | 32749 / 32688 |
+| MallDB records, start / replay | 280 / 888 | 280 / 881 |
+| Guest free physical pages | 37225 / 25000–25875 / 25875 / 25875 / 25875 / 25875 | 37221 / 33187–34062 / 34062 / 34062 / 34062 / 34062 |
+| Kernel heap bytes | 49152 / 49152 / 49152 / 49152 / 49152 / 49152 | 49152 / 49152 / 49152 / 49152 / 49152 / 49152 |
+| User break allocation bytes | 23609344 / 3686400–7262208 / 3686400 / 3686400 / 3686400 / 3686400 | 23609344 / 3686400–7262208 / 3686400 / 3686400 / 3686400 / 3686400 |
+| File descriptors | 2 / 0 / 0 / 0 / 0 / 0 | 2 / 0 / 0 / 0 / 0 / 0 |
+| Sockets | 8 / 1 / 1 / 1 / 1 / 1 | 8 / 1 / 1 / 1 / 1 / 1 |
+| Dropped input events | 0 / 0 / 0 / 0 / 0 / 0 | 0 / 0 / 0 / 0 / 0 / 0 |
+
+The UTC intervals exceeded the host monotonic measurements by about
+145 s. Both monotonic windows exceed 3,600 seconds without interruption.
+Only WS-06 was replaced. No unexpected outages, dropped input,
+rejected telemetry, failed commands or journal errors were observed.
+Each final Core boot checked the entire audit prefix and energy replay.
+The [KVM console](evidence/m71/soak-core.png) shows cumulative counts
+including startup. The table uses deltas for reports and frames.
+
+Recompute with `python3 scripts/soak_report.py docs/evidence/m71/soak-{kvm,tcg}.jsonl`.
+
+## Historical M7 runs
 
 **Both full runs passed on 28 December 2026.** Guest revision b4be6f2
 was unchanged through regression, exercise and final rebuild. The

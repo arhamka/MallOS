@@ -1907,3 +1907,10 @@ median was higher than the earlier M7 59.1 ms even with faster moving
 orbits. The runs shared host capacity and do not isolate the cause.
 Use Performance for slower machines and verify input responsiveness
 locally. The lag and frame-rate measurements describe different paths.
+
+### M7.1 endurance
+
+Both tests began after the complete regression and the repeat Windows
+group check. KVM ran 3,614.855 monotonic seconds and TCG 3,615.003.
+Each process exited zero after independent audit replay. The separate
+trace validator also passed. See [fresh counters and traces](RELIABILITY.md).
