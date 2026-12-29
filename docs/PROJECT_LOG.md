@@ -978,3 +978,13 @@ stale or forced reauthentication event occurred. Correct expiry is
 not counted as a successful half-hour trace. Retain the failed exit.
 TCG with the same policy exposed a networked Limine allocation failure.
 Measured 128, 160 and 192 MiB and changed only TCG workstation RAM.
+
+### 29 December • final regression
+
+The boot-memory correction is 97c6b49, the 30-minute trace eeb35b8
+and Windows verification 6e18a44. The heartbeat test correction at
+206ddd9 passed both full 22-stage runs. Kernel, initrd, server and
+workstation digests matched across the two trees. The same Windows
+executable passed a second complete four- and six-guest run on these
+images, including shutdown, audit prefix, duplicate rejection and restart.
+The two independent uninterrupted exercises started after these gates.

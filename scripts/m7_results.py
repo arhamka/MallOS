@@ -31,4 +31,10 @@ def collect(accel):
 
 if __name__=="__main__":
     data={a:collect(a) for a in ("kvm","tcg")}
-    Path("docs/evidence/m7/performance.json").write_text(json.dumps(data,indent=2)+"\n")
+    output=Path("docs/evidence/m71")
+    for accel in data:
+        trials=Path("build")/accel/"scheduler/trials.json"
+        if not all(len(rows)==3 for rows in json.loads(trials.read_text()).values()):
+            raise ValueError("Missing scheduler trials")
+        (output/f"scheduler-{accel}.json").write_bytes(trials.read_bytes())
+    (output/"performance.json").write_text(json.dumps(data,indent=2)+"\n")

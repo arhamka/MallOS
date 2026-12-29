@@ -1880,3 +1880,30 @@ duplicate, malformed-input, denial and exact audit expectations are
 unchanged. Both accelerators passed the targeted test with 11 audited
 commands and reboot replay. Only the check guest changed. It shares
 the initrd with the applications, so both full suites were rebuilt.
+
+### M7.1 full regression at 206ddd9
+
+All 22 required stages passed separately on KVM (07:16:19 UTC)
+and TCG (07:07:16 UTC) on 29 December 2026. The independently
+built trees agreed before the suites, after stress restoration and
+after each pair of clean rebuilds. See the [stage and frame measurements](evidence/m71/performance.json)
+and [KVM](evidence/m71/scheduler-kvm.json) and
+[TCG](evidence/m71/scheduler-tcg.json) scheduler job data. The
+1,280 × 720 Balanced motion results use the actual orbit markers
+on private X servers. The titles use twelve input probes per mode.
+
+| Measurement | KVM | TCG |
+|---|---:|---:|
+| Single orbit FPS | 31.88 | 30.07 |
+| Two active orbits FPS | 31.72–31.78 | 29.99–30.07 |
+| Performance orbits FPS | 31.63–31.87 | 30.22–30.31 |
+| Input to visible title, median ms | 37.0 | 98.5 |
+| Input range, ms | 22.8–41.8 | 76.2–127.8 |
+| Repeated sessions / 3D cycles | 6 / 18 | 6 / 18 |
+
+Both runs passed quota recovery, 1080p picking and display transitions,
+and showed no drift in the lifecycle resource test. The TCG input
+median was higher than the earlier M7 59.1 ms even with faster moving
+orbits. The runs shared host capacity and do not isolate the cause.
+Use Performance for slower machines and verify input responsiveness
+locally. The lag and frame-rate measurements describe different paths.

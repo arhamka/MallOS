@@ -159,3 +159,17 @@ then check both progress.txt files and all four unchanged hashes.
 The updated initrd is c042c6c1acc42a0a356681ec0fef8e2f9013ffb8db75777da1ed78169c9fd039.
 Complete fresh hours after regression, recheck Windows on those images,
 update evidence and academic outputs and run portable.py.
+
+Both 22-stage runs at 206ddd9 passed on 29 December. The corresponding
+public stage, orbit and scheduler data are in docs/evidence/m71.
+Re-run the actual PE with the final two images. Start the fresh one-hour
+tests using ACCEL=kvm and ACCEL=tcg with the isolated X environment.
+Keep the 28 December results for historical comparison only. See
+build/m7-hour71-*.log and build/evidence/{kvm,tcg} for new attempts.
+
+The PE group test passed again on the final rebuilt images. The fresh
+hour runs started 29 December at 12:17 PKT. Only consider
+build/evidence/kvm/soak-1798528656551094961.jsonl and
+build/evidence/tcg/soak-1798528659648640129.jsonl for this attempt.
+Require exit 0 for each, full activity, duration and replay. Check
+scripts/soak_report.py and retain successful copies under docs/evidence/m71.

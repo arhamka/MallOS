@@ -96,3 +96,13 @@ byte for byte. Their SHA-256 is
 `4246a63aafa968ab0da5410fec4ab12b8457fc8433f9ce36841481fe65de53b5`.
 This comparison applies to the fixed workloads and nominal tick
 budgets in the table.
+
+## M7.1 rerun
+
+The [KVM](evidence/m71/scheduler-kvm.json) and
+[TCG](evidence/m71/scheduler-tcg.json) trials use the same boot-selected
+policies and six-worker batches. All 324 jobs finished. The mixed mean
+first service times remained 375.7 ms for FCFS, 17.7 ms for RR and
+10.3 ms for MLFQ. Mixed RR mean waiting was 164.8 ms on KVM and
+164.3 ms on TCG. Turnaround was 324.4 versus 324.0 ms and Jain's
+index was 0.928 versus 0.927. The original tables above describe M7.
