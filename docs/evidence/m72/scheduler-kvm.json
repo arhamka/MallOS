@@ -1,0 +1,1565 @@
+{
+  "fcfs": [
+    [
+      {
+        "mode": 1,
+        "workload": 0,
+        "ticks": 360,
+        "idle": 0,
+        "switches": 7,
+        "jobs": [
+          {
+            "id": 0,
+            "response": 0,
+            "finish": 60,
+            "service": 60,
+            "wait": 0,
+            "maxgap": 0
+          },
+          {
+            "id": 1,
+            "response": 60,
+            "finish": 120,
+            "service": 60,
+            "wait": 60,
+            "maxgap": 60
+          },
+          {
+            "id": 2,
+            "response": 120,
+            "finish": 180,
+            "service": 60,
+            "wait": 120,
+            "maxgap": 120
+          },
+          {
+            "id": 3,
+            "response": 180,
+            "finish": 240,
+            "service": 60,
+            "wait": 180,
+            "maxgap": 180
+          },
+          {
+            "id": 4,
+            "response": 240,
+            "finish": 300,
+            "service": 60,
+            "wait": 240,
+            "maxgap": 240
+          },
+          {
+            "id": 5,
+            "response": 300,
+            "finish": 360,
+            "service": 60,
+            "wait": 300,
+            "maxgap": 300
+          }
+        ]
+      },
+      {
+        "mode": 1,
+        "workload": 1,
+        "ticks": 329,
+        "idle": 49,
+        "switches": 48,
+        "jobs": [
+          {
+            "id": 0,
+            "response": 0,
+            "finish": 144,
+            "service": 144,
+            "wait": 0,
+            "maxgap": 0
+          },
+          {
+            "id": 1,
+            "response": 144,
+            "finish": 240,
+            "service": 96,
+            "wait": 144,
+            "maxgap": 144
+          },
+          {
+            "id": 2,
+            "response": 240,
+            "finish": 246,
+            "service": 6,
+            "wait": 240,
+            "maxgap": 240
+          },
+          {
+            "id": 3,
+            "response": 246,
+            "finish": 325,
+            "service": 16,
+            "wait": 246,
+            "maxgap": 246
+          },
+          {
+            "id": 4,
+            "response": 248,
+            "finish": 329,
+            "service": 12,
+            "wait": 251,
+            "maxgap": 248
+          },
+          {
+            "id": 5,
+            "response": 249,
+            "finish": 327,
+            "service": 6,
+            "wait": 251,
+            "maxgap": 249
+          }
+        ]
+      },
+      {
+        "mode": 1,
+        "workload": 2,
+        "ticks": 184,
+        "idle": 117,
+        "switches": 63,
+        "jobs": [
+          {
+            "id": 0,
+            "response": 0,
+            "finish": 184,
+            "service": 20,
+            "wait": 2,
+            "maxgap": 1
+          },
+          {
+            "id": 1,
+            "response": 2,
+            "finish": 125,
+            "service": 9,
+            "wait": 4,
+            "maxgap": 2
+          },
+          {
+            "id": 2,
+            "response": 3,
+            "finish": 96,
+            "service": 14,
+            "wait": 10,
+            "maxgap": 3
+          },
+          {
+            "id": 3,
+            "response": 5,
+            "finish": 54,
+            "service": 10,
+            "wait": 8,
+            "maxgap": 5
+          },
+          {
+            "id": 4,
+            "response": 7,
+            "finish": 131,
+            "service": 8,
+            "wait": 11,
+            "maxgap": 7
+          },
+          {
+            "id": 5,
+            "response": 8,
+            "finish": 82,
+            "service": 6,
+            "wait": 21,
+            "maxgap": 8
+          }
+        ]
+      }
+    ],
+    [
+      {
+        "mode": 1,
+        "workload": 0,
+        "ticks": 360,
+        "idle": 0,
+        "switches": 7,
+        "jobs": [
+          {
+            "id": 0,
+            "response": 0,
+            "finish": 60,
+            "service": 60,
+            "wait": 0,
+            "maxgap": 0
+          },
+          {
+            "id": 1,
+            "response": 60,
+            "finish": 120,
+            "service": 60,
+            "wait": 60,
+            "maxgap": 60
+          },
+          {
+            "id": 2,
+            "response": 120,
+            "finish": 180,
+            "service": 60,
+            "wait": 120,
+            "maxgap": 120
+          },
+          {
+            "id": 3,
+            "response": 180,
+            "finish": 240,
+            "service": 60,
+            "wait": 180,
+            "maxgap": 180
+          },
+          {
+            "id": 4,
+            "response": 240,
+            "finish": 300,
+            "service": 60,
+            "wait": 240,
+            "maxgap": 240
+          },
+          {
+            "id": 5,
+            "response": 300,
+            "finish": 360,
+            "service": 60,
+            "wait": 300,
+            "maxgap": 300
+          }
+        ]
+      },
+      {
+        "mode": 1,
+        "workload": 1,
+        "ticks": 329,
+        "idle": 49,
+        "switches": 48,
+        "jobs": [
+          {
+            "id": 0,
+            "response": 0,
+            "finish": 144,
+            "service": 144,
+            "wait": 0,
+            "maxgap": 0
+          },
+          {
+            "id": 1,
+            "response": 144,
+            "finish": 240,
+            "service": 96,
+            "wait": 144,
+            "maxgap": 144
+          },
+          {
+            "id": 2,
+            "response": 240,
+            "finish": 246,
+            "service": 6,
+            "wait": 240,
+            "maxgap": 240
+          },
+          {
+            "id": 3,
+            "response": 246,
+            "finish": 325,
+            "service": 16,
+            "wait": 246,
+            "maxgap": 246
+          },
+          {
+            "id": 4,
+            "response": 248,
+            "finish": 329,
+            "service": 12,
+            "wait": 251,
+            "maxgap": 248
+          },
+          {
+            "id": 5,
+            "response": 249,
+            "finish": 327,
+            "service": 6,
+            "wait": 251,
+            "maxgap": 249
+          }
+        ]
+      },
+      {
+        "mode": 1,
+        "workload": 2,
+        "ticks": 184,
+        "idle": 117,
+        "switches": 63,
+        "jobs": [
+          {
+            "id": 0,
+            "response": 0,
+            "finish": 184,
+            "service": 20,
+            "wait": 2,
+            "maxgap": 1
+          },
+          {
+            "id": 1,
+            "response": 2,
+            "finish": 125,
+            "service": 9,
+            "wait": 4,
+            "maxgap": 2
+          },
+          {
+            "id": 2,
+            "response": 3,
+            "finish": 96,
+            "service": 14,
+            "wait": 10,
+            "maxgap": 3
+          },
+          {
+            "id": 3,
+            "response": 5,
+            "finish": 54,
+            "service": 10,
+            "wait": 8,
+            "maxgap": 5
+          },
+          {
+            "id": 4,
+            "response": 7,
+            "finish": 131,
+            "service": 8,
+            "wait": 11,
+            "maxgap": 7
+          },
+          {
+            "id": 5,
+            "response": 8,
+            "finish": 82,
+            "service": 6,
+            "wait": 21,
+            "maxgap": 8
+          }
+        ]
+      }
+    ],
+    [
+      {
+        "mode": 1,
+        "workload": 0,
+        "ticks": 360,
+        "idle": 0,
+        "switches": 7,
+        "jobs": [
+          {
+            "id": 0,
+            "response": 0,
+            "finish": 60,
+            "service": 60,
+            "wait": 0,
+            "maxgap": 0
+          },
+          {
+            "id": 1,
+            "response": 60,
+            "finish": 120,
+            "service": 60,
+            "wait": 60,
+            "maxgap": 60
+          },
+          {
+            "id": 2,
+            "response": 120,
+            "finish": 180,
+            "service": 60,
+            "wait": 120,
+            "maxgap": 120
+          },
+          {
+            "id": 3,
+            "response": 180,
+            "finish": 240,
+            "service": 60,
+            "wait": 180,
+            "maxgap": 180
+          },
+          {
+            "id": 4,
+            "response": 240,
+            "finish": 300,
+            "service": 60,
+            "wait": 240,
+            "maxgap": 240
+          },
+          {
+            "id": 5,
+            "response": 300,
+            "finish": 360,
+            "service": 60,
+            "wait": 300,
+            "maxgap": 300
+          }
+        ]
+      },
+      {
+        "mode": 1,
+        "workload": 1,
+        "ticks": 329,
+        "idle": 49,
+        "switches": 48,
+        "jobs": [
+          {
+            "id": 0,
+            "response": 0,
+            "finish": 144,
+            "service": 144,
+            "wait": 0,
+            "maxgap": 0
+          },
+          {
+            "id": 1,
+            "response": 144,
+            "finish": 240,
+            "service": 96,
+            "wait": 144,
+            "maxgap": 144
+          },
+          {
+            "id": 2,
+            "response": 240,
+            "finish": 246,
+            "service": 6,
+            "wait": 240,
+            "maxgap": 240
+          },
+          {
+            "id": 3,
+            "response": 246,
+            "finish": 325,
+            "service": 16,
+            "wait": 246,
+            "maxgap": 246
+          },
+          {
+            "id": 4,
+            "response": 248,
+            "finish": 329,
+            "service": 12,
+            "wait": 251,
+            "maxgap": 248
+          },
+          {
+            "id": 5,
+            "response": 249,
+            "finish": 327,
+            "service": 6,
+            "wait": 251,
+            "maxgap": 249
+          }
+        ]
+      },
+      {
+        "mode": 1,
+        "workload": 2,
+        "ticks": 184,
+        "idle": 117,
+        "switches": 63,
+        "jobs": [
+          {
+            "id": 0,
+            "response": 0,
+            "finish": 184,
+            "service": 20,
+            "wait": 2,
+            "maxgap": 1
+          },
+          {
+            "id": 1,
+            "response": 2,
+            "finish": 125,
+            "service": 9,
+            "wait": 4,
+            "maxgap": 2
+          },
+          {
+            "id": 2,
+            "response": 3,
+            "finish": 96,
+            "service": 14,
+            "wait": 10,
+            "maxgap": 3
+          },
+          {
+            "id": 3,
+            "response": 5,
+            "finish": 54,
+            "service": 10,
+            "wait": 8,
+            "maxgap": 5
+          },
+          {
+            "id": 4,
+            "response": 7,
+            "finish": 131,
+            "service": 8,
+            "wait": 11,
+            "maxgap": 7
+          },
+          {
+            "id": 5,
+            "response": 8,
+            "finish": 82,
+            "service": 6,
+            "wait": 21,
+            "maxgap": 8
+          }
+        ]
+      }
+    ]
+  ],
+  "rr": [
+    [
+      {
+        "mode": 2,
+        "workload": 0,
+        "ticks": 360,
+        "idle": 0,
+        "switches": 97,
+        "jobs": [
+          {
+            "id": 0,
+            "response": 0,
+            "finish": 360,
+            "service": 60,
+            "wait": 300,
+            "maxgap": 20
+          },
+          {
+            "id": 1,
+            "response": 4,
+            "finish": 360,
+            "service": 60,
+            "wait": 300,
+            "maxgap": 20
+          },
+          {
+            "id": 2,
+            "response": 8,
+            "finish": 360,
+            "service": 60,
+            "wait": 300,
+            "maxgap": 20
+          },
+          {
+            "id": 3,
+            "response": 12,
+            "finish": 360,
+            "service": 60,
+            "wait": 300,
+            "maxgap": 20
+          },
+          {
+            "id": 4,
+            "response": 16,
+            "finish": 360,
+            "service": 60,
+            "wait": 300,
+            "maxgap": 20
+          },
+          {
+            "id": 5,
+            "response": 20,
+            "finish": 360,
+            "service": 60,
+            "wait": 300,
+            "maxgap": 20
+          }
+        ]
+      },
+      {
+        "mode": 2,
+        "workload": 1,
+        "ticks": 280,
+        "idle": 0,
+        "switches": 80,
+        "jobs": [
+          {
+            "id": 0,
+            "response": 0,
+            "finish": 280,
+            "service": 144,
+            "wait": 136,
+            "maxgap": 12
+          },
+          {
+            "id": 1,
+            "response": 4,
+            "finish": 236,
+            "service": 96,
+            "wait": 140,
+            "maxgap": 12
+          },
+          {
+            "id": 2,
+            "response": 8,
+            "finish": 26,
+            "service": 6,
+            "wait": 20,
+            "maxgap": 12
+          },
+          {
+            "id": 3,
+            "response": 12,
+            "finish": 132,
+            "service": 16,
+            "wait": 53,
+            "maxgap": 12
+          },
+          {
+            "id": 4,
+            "response": 14,
+            "finish": 176,
+            "service": 12,
+            "wait": 98,
+            "maxgap": 14
+          },
+          {
+            "id": 5,
+            "response": 15,
+            "finish": 122,
+            "service": 6,
+            "wait": 46,
+            "maxgap": 15
+          }
+        ]
+      },
+      {
+        "mode": 2,
+        "workload": 2,
+        "ticks": 184,
+        "idle": 117,
+        "switches": 63,
+        "jobs": [
+          {
+            "id": 0,
+            "response": 0,
+            "finish": 184,
+            "service": 20,
+            "wait": 2,
+            "maxgap": 1
+          },
+          {
+            "id": 1,
+            "response": 2,
+            "finish": 125,
+            "service": 9,
+            "wait": 4,
+            "maxgap": 2
+          },
+          {
+            "id": 2,
+            "response": 3,
+            "finish": 96,
+            "service": 14,
+            "wait": 10,
+            "maxgap": 3
+          },
+          {
+            "id": 3,
+            "response": 5,
+            "finish": 54,
+            "service": 10,
+            "wait": 8,
+            "maxgap": 5
+          },
+          {
+            "id": 4,
+            "response": 7,
+            "finish": 131,
+            "service": 8,
+            "wait": 11,
+            "maxgap": 7
+          },
+          {
+            "id": 5,
+            "response": 8,
+            "finish": 82,
+            "service": 6,
+            "wait": 21,
+            "maxgap": 8
+          }
+        ]
+      }
+    ],
+    [
+      {
+        "mode": 2,
+        "workload": 0,
+        "ticks": 360,
+        "idle": 0,
+        "switches": 97,
+        "jobs": [
+          {
+            "id": 0,
+            "response": 0,
+            "finish": 360,
+            "service": 60,
+            "wait": 300,
+            "maxgap": 20
+          },
+          {
+            "id": 1,
+            "response": 4,
+            "finish": 360,
+            "service": 60,
+            "wait": 300,
+            "maxgap": 20
+          },
+          {
+            "id": 2,
+            "response": 8,
+            "finish": 360,
+            "service": 60,
+            "wait": 300,
+            "maxgap": 20
+          },
+          {
+            "id": 3,
+            "response": 12,
+            "finish": 360,
+            "service": 60,
+            "wait": 300,
+            "maxgap": 20
+          },
+          {
+            "id": 4,
+            "response": 16,
+            "finish": 360,
+            "service": 60,
+            "wait": 300,
+            "maxgap": 20
+          },
+          {
+            "id": 5,
+            "response": 20,
+            "finish": 360,
+            "service": 60,
+            "wait": 300,
+            "maxgap": 20
+          }
+        ]
+      },
+      {
+        "mode": 2,
+        "workload": 1,
+        "ticks": 280,
+        "idle": 0,
+        "switches": 80,
+        "jobs": [
+          {
+            "id": 0,
+            "response": 0,
+            "finish": 280,
+            "service": 144,
+            "wait": 136,
+            "maxgap": 12
+          },
+          {
+            "id": 1,
+            "response": 4,
+            "finish": 236,
+            "service": 96,
+            "wait": 140,
+            "maxgap": 12
+          },
+          {
+            "id": 2,
+            "response": 8,
+            "finish": 26,
+            "service": 6,
+            "wait": 20,
+            "maxgap": 12
+          },
+          {
+            "id": 3,
+            "response": 12,
+            "finish": 132,
+            "service": 16,
+            "wait": 53,
+            "maxgap": 12
+          },
+          {
+            "id": 4,
+            "response": 14,
+            "finish": 176,
+            "service": 12,
+            "wait": 98,
+            "maxgap": 14
+          },
+          {
+            "id": 5,
+            "response": 15,
+            "finish": 122,
+            "service": 6,
+            "wait": 46,
+            "maxgap": 15
+          }
+        ]
+      },
+      {
+        "mode": 2,
+        "workload": 2,
+        "ticks": 184,
+        "idle": 117,
+        "switches": 63,
+        "jobs": [
+          {
+            "id": 0,
+            "response": 0,
+            "finish": 184,
+            "service": 20,
+            "wait": 2,
+            "maxgap": 1
+          },
+          {
+            "id": 1,
+            "response": 2,
+            "finish": 125,
+            "service": 9,
+            "wait": 4,
+            "maxgap": 2
+          },
+          {
+            "id": 2,
+            "response": 3,
+            "finish": 96,
+            "service": 14,
+            "wait": 10,
+            "maxgap": 3
+          },
+          {
+            "id": 3,
+            "response": 5,
+            "finish": 54,
+            "service": 10,
+            "wait": 8,
+            "maxgap": 5
+          },
+          {
+            "id": 4,
+            "response": 7,
+            "finish": 131,
+            "service": 8,
+            "wait": 11,
+            "maxgap": 7
+          },
+          {
+            "id": 5,
+            "response": 8,
+            "finish": 82,
+            "service": 6,
+            "wait": 21,
+            "maxgap": 8
+          }
+        ]
+      }
+    ],
+    [
+      {
+        "mode": 2,
+        "workload": 0,
+        "ticks": 360,
+        "idle": 0,
+        "switches": 97,
+        "jobs": [
+          {
+            "id": 0,
+            "response": 0,
+            "finish": 360,
+            "service": 60,
+            "wait": 300,
+            "maxgap": 20
+          },
+          {
+            "id": 1,
+            "response": 4,
+            "finish": 360,
+            "service": 60,
+            "wait": 300,
+            "maxgap": 20
+          },
+          {
+            "id": 2,
+            "response": 8,
+            "finish": 360,
+            "service": 60,
+            "wait": 300,
+            "maxgap": 20
+          },
+          {
+            "id": 3,
+            "response": 12,
+            "finish": 360,
+            "service": 60,
+            "wait": 300,
+            "maxgap": 20
+          },
+          {
+            "id": 4,
+            "response": 16,
+            "finish": 360,
+            "service": 60,
+            "wait": 300,
+            "maxgap": 20
+          },
+          {
+            "id": 5,
+            "response": 20,
+            "finish": 360,
+            "service": 60,
+            "wait": 300,
+            "maxgap": 20
+          }
+        ]
+      },
+      {
+        "mode": 2,
+        "workload": 1,
+        "ticks": 280,
+        "idle": 0,
+        "switches": 80,
+        "jobs": [
+          {
+            "id": 0,
+            "response": 0,
+            "finish": 280,
+            "service": 144,
+            "wait": 136,
+            "maxgap": 12
+          },
+          {
+            "id": 1,
+            "response": 4,
+            "finish": 236,
+            "service": 96,
+            "wait": 140,
+            "maxgap": 12
+          },
+          {
+            "id": 2,
+            "response": 8,
+            "finish": 26,
+            "service": 6,
+            "wait": 20,
+            "maxgap": 12
+          },
+          {
+            "id": 3,
+            "response": 12,
+            "finish": 132,
+            "service": 16,
+            "wait": 53,
+            "maxgap": 12
+          },
+          {
+            "id": 4,
+            "response": 14,
+            "finish": 176,
+            "service": 12,
+            "wait": 98,
+            "maxgap": 14
+          },
+          {
+            "id": 5,
+            "response": 15,
+            "finish": 122,
+            "service": 6,
+            "wait": 46,
+            "maxgap": 15
+          }
+        ]
+      },
+      {
+        "mode": 2,
+        "workload": 2,
+        "ticks": 184,
+        "idle": 117,
+        "switches": 63,
+        "jobs": [
+          {
+            "id": 0,
+            "response": 0,
+            "finish": 184,
+            "service": 20,
+            "wait": 2,
+            "maxgap": 1
+          },
+          {
+            "id": 1,
+            "response": 2,
+            "finish": 125,
+            "service": 9,
+            "wait": 4,
+            "maxgap": 2
+          },
+          {
+            "id": 2,
+            "response": 3,
+            "finish": 96,
+            "service": 14,
+            "wait": 10,
+            "maxgap": 3
+          },
+          {
+            "id": 3,
+            "response": 5,
+            "finish": 54,
+            "service": 10,
+            "wait": 8,
+            "maxgap": 5
+          },
+          {
+            "id": 4,
+            "response": 7,
+            "finish": 131,
+            "service": 8,
+            "wait": 11,
+            "maxgap": 7
+          },
+          {
+            "id": 5,
+            "response": 8,
+            "finish": 82,
+            "service": 6,
+            "wait": 21,
+            "maxgap": 8
+          }
+        ]
+      }
+    ]
+  ],
+  "mlfq": [
+    [
+      {
+        "mode": 3,
+        "workload": 0,
+        "ticks": 360,
+        "idle": 0,
+        "switches": 115,
+        "jobs": [
+          {
+            "id": 0,
+            "response": 0,
+            "finish": 341,
+            "service": 60,
+            "wait": 281,
+            "maxgap": 33
+          },
+          {
+            "id": 1,
+            "response": 4,
+            "finish": 344,
+            "service": 60,
+            "wait": 284,
+            "maxgap": 30
+          },
+          {
+            "id": 2,
+            "response": 8,
+            "finish": 355,
+            "service": 60,
+            "wait": 295,
+            "maxgap": 30
+          },
+          {
+            "id": 3,
+            "response": 12,
+            "finish": 351,
+            "service": 60,
+            "wait": 291,
+            "maxgap": 32
+          },
+          {
+            "id": 4,
+            "response": 16,
+            "finish": 354,
+            "service": 60,
+            "wait": 294,
+            "maxgap": 36
+          },
+          {
+            "id": 5,
+            "response": 20,
+            "finish": 360,
+            "service": 60,
+            "wait": 300,
+            "maxgap": 40
+          }
+        ]
+      },
+      {
+        "mode": 3,
+        "workload": 1,
+        "ticks": 280,
+        "idle": 0,
+        "switches": 95,
+        "jobs": [
+          {
+            "id": 0,
+            "response": 13,
+            "finish": 280,
+            "service": 144,
+            "wait": 136,
+            "maxgap": 13
+          },
+          {
+            "id": 1,
+            "response": 2,
+            "finish": 226,
+            "service": 96,
+            "wait": 130,
+            "maxgap": 11
+          },
+          {
+            "id": 2,
+            "response": 6,
+            "finish": 24,
+            "service": 6,
+            "wait": 18,
+            "maxgap": 9
+          },
+          {
+            "id": 3,
+            "response": 9,
+            "finish": 132,
+            "service": 16,
+            "wait": 53,
+            "maxgap": 12
+          },
+          {
+            "id": 4,
+            "response": 1,
+            "finish": 107,
+            "service": 12,
+            "wait": 29,
+            "maxgap": 14
+          },
+          {
+            "id": 5,
+            "response": 0,
+            "finish": 77,
+            "service": 6,
+            "wait": 1,
+            "maxgap": 1
+          }
+        ]
+      },
+      {
+        "mode": 3,
+        "workload": 2,
+        "ticks": 189,
+        "idle": 122,
+        "switches": 85,
+        "jobs": [
+          {
+            "id": 0,
+            "response": 2,
+            "finish": 189,
+            "service": 20,
+            "wait": 7,
+            "maxgap": 2
+          },
+          {
+            "id": 1,
+            "response": 4,
+            "finish": 131,
+            "service": 9,
+            "wait": 10,
+            "maxgap": 4
+          },
+          {
+            "id": 2,
+            "response": 5,
+            "finish": 101,
+            "service": 14,
+            "wait": 15,
+            "maxgap": 5
+          },
+          {
+            "id": 3,
+            "response": 7,
+            "finish": 66,
+            "service": 10,
+            "wait": 20,
+            "maxgap": 7
+          },
+          {
+            "id": 4,
+            "response": 1,
+            "finish": 126,
+            "service": 8,
+            "wait": 6,
+            "maxgap": 5
+          },
+          {
+            "id": 5,
+            "response": 0,
+            "finish": 63,
+            "service": 6,
+            "wait": 2,
+            "maxgap": 1
+          }
+        ]
+      }
+    ],
+    [
+      {
+        "mode": 3,
+        "workload": 0,
+        "ticks": 360,
+        "idle": 0,
+        "switches": 115,
+        "jobs": [
+          {
+            "id": 0,
+            "response": 0,
+            "finish": 341,
+            "service": 60,
+            "wait": 281,
+            "maxgap": 33
+          },
+          {
+            "id": 1,
+            "response": 4,
+            "finish": 344,
+            "service": 60,
+            "wait": 284,
+            "maxgap": 30
+          },
+          {
+            "id": 2,
+            "response": 8,
+            "finish": 355,
+            "service": 60,
+            "wait": 295,
+            "maxgap": 30
+          },
+          {
+            "id": 3,
+            "response": 12,
+            "finish": 351,
+            "service": 60,
+            "wait": 291,
+            "maxgap": 32
+          },
+          {
+            "id": 4,
+            "response": 16,
+            "finish": 354,
+            "service": 60,
+            "wait": 294,
+            "maxgap": 36
+          },
+          {
+            "id": 5,
+            "response": 20,
+            "finish": 360,
+            "service": 60,
+            "wait": 300,
+            "maxgap": 40
+          }
+        ]
+      },
+      {
+        "mode": 3,
+        "workload": 1,
+        "ticks": 280,
+        "idle": 0,
+        "switches": 95,
+        "jobs": [
+          {
+            "id": 0,
+            "response": 13,
+            "finish": 280,
+            "service": 144,
+            "wait": 136,
+            "maxgap": 13
+          },
+          {
+            "id": 1,
+            "response": 2,
+            "finish": 226,
+            "service": 96,
+            "wait": 130,
+            "maxgap": 11
+          },
+          {
+            "id": 2,
+            "response": 6,
+            "finish": 24,
+            "service": 6,
+            "wait": 18,
+            "maxgap": 9
+          },
+          {
+            "id": 3,
+            "response": 9,
+            "finish": 132,
+            "service": 16,
+            "wait": 53,
+            "maxgap": 12
+          },
+          {
+            "id": 4,
+            "response": 1,
+            "finish": 107,
+            "service": 12,
+            "wait": 29,
+            "maxgap": 14
+          },
+          {
+            "id": 5,
+            "response": 0,
+            "finish": 77,
+            "service": 6,
+            "wait": 1,
+            "maxgap": 1
+          }
+        ]
+      },
+      {
+        "mode": 3,
+        "workload": 2,
+        "ticks": 189,
+        "idle": 122,
+        "switches": 85,
+        "jobs": [
+          {
+            "id": 0,
+            "response": 2,
+            "finish": 189,
+            "service": 20,
+            "wait": 7,
+            "maxgap": 2
+          },
+          {
+            "id": 1,
+            "response": 4,
+            "finish": 131,
+            "service": 9,
+            "wait": 10,
+            "maxgap": 4
+          },
+          {
+            "id": 2,
+            "response": 5,
+            "finish": 101,
+            "service": 14,
+            "wait": 15,
+            "maxgap": 5
+          },
+          {
+            "id": 3,
+            "response": 7,
+            "finish": 66,
+            "service": 10,
+            "wait": 20,
+            "maxgap": 7
+          },
+          {
+            "id": 4,
+            "response": 1,
+            "finish": 126,
+            "service": 8,
+            "wait": 6,
+            "maxgap": 5
+          },
+          {
+            "id": 5,
+            "response": 0,
+            "finish": 63,
+            "service": 6,
+            "wait": 2,
+            "maxgap": 1
+          }
+        ]
+      }
+    ],
+    [
+      {
+        "mode": 3,
+        "workload": 0,
+        "ticks": 360,
+        "idle": 0,
+        "switches": 115,
+        "jobs": [
+          {
+            "id": 0,
+            "response": 0,
+            "finish": 341,
+            "service": 60,
+            "wait": 281,
+            "maxgap": 33
+          },
+          {
+            "id": 1,
+            "response": 4,
+            "finish": 344,
+            "service": 60,
+            "wait": 284,
+            "maxgap": 30
+          },
+          {
+            "id": 2,
+            "response": 8,
+            "finish": 355,
+            "service": 60,
+            "wait": 295,
+            "maxgap": 30
+          },
+          {
+            "id": 3,
+            "response": 12,
+            "finish": 351,
+            "service": 60,
+            "wait": 291,
+            "maxgap": 32
+          },
+          {
+            "id": 4,
+            "response": 16,
+            "finish": 354,
+            "service": 60,
+            "wait": 294,
+            "maxgap": 36
+          },
+          {
+            "id": 5,
+            "response": 20,
+            "finish": 360,
+            "service": 60,
+            "wait": 300,
+            "maxgap": 40
+          }
+        ]
+      },
+      {
+        "mode": 3,
+        "workload": 1,
+        "ticks": 280,
+        "idle": 0,
+        "switches": 95,
+        "jobs": [
+          {
+            "id": 0,
+            "response": 13,
+            "finish": 280,
+            "service": 144,
+            "wait": 136,
+            "maxgap": 13
+          },
+          {
+            "id": 1,
+            "response": 2,
+            "finish": 226,
+            "service": 96,
+            "wait": 130,
+            "maxgap": 11
+          },
+          {
+            "id": 2,
+            "response": 6,
+            "finish": 24,
+            "service": 6,
+            "wait": 18,
+            "maxgap": 9
+          },
+          {
+            "id": 3,
+            "response": 9,
+            "finish": 132,
+            "service": 16,
+            "wait": 53,
+            "maxgap": 12
+          },
+          {
+            "id": 4,
+            "response": 1,
+            "finish": 107,
+            "service": 12,
+            "wait": 29,
+            "maxgap": 14
+          },
+          {
+            "id": 5,
+            "response": 0,
+            "finish": 77,
+            "service": 6,
+            "wait": 1,
+            "maxgap": 1
+          }
+        ]
+      },
+      {
+        "mode": 3,
+        "workload": 2,
+        "ticks": 189,
+        "idle": 122,
+        "switches": 85,
+        "jobs": [
+          {
+            "id": 0,
+            "response": 2,
+            "finish": 189,
+            "service": 20,
+            "wait": 7,
+            "maxgap": 2
+          },
+          {
+            "id": 1,
+            "response": 4,
+            "finish": 131,
+            "service": 9,
+            "wait": 10,
+            "maxgap": 4
+          },
+          {
+            "id": 2,
+            "response": 5,
+            "finish": 101,
+            "service": 14,
+            "wait": 15,
+            "maxgap": 5
+          },
+          {
+            "id": 3,
+            "response": 7,
+            "finish": 66,
+            "service": 10,
+            "wait": 20,
+            "maxgap": 7
+          },
+          {
+            "id": 4,
+            "response": 1,
+            "finish": 126,
+            "service": 8,
+            "wait": 6,
+            "maxgap": 5
+          },
+          {
+            "id": 5,
+            "response": 0,
+            "finish": 63,
+            "service": 6,
+            "wait": 2,
+            "maxgap": 1
+          }
+        ]
+      }
+    ]
+  ]
+}

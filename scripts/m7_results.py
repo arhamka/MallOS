@@ -5,7 +5,7 @@ import re
 
 EXPECTED=("oracle build regression stress images restored account-test issued-accounts "
           "pointer-test gtk m5-integration m6-integration raster scheduler shell_test "
-          "twin_test orbit_test hd_test resource_test display_latency reproducible unchanged").split()
+          "twin_test orbit_test hd_test resource_test display_latency reproducible unchanged theme_test").split()
 
 
 def collect(accel):
@@ -31,7 +31,7 @@ def collect(accel):
 
 if __name__=="__main__":
     data={a:collect(a) for a in ("kvm","tcg")}
-    output=Path("docs/evidence/m71")
+    output=Path("docs/evidence/m72")
     for accel in data:
         trials=Path("build")/accel/"scheduler/trials.json"
         if not all(len(rows)==3 for rows in json.loads(trials.read_text()).values()):

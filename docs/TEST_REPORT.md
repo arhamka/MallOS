@@ -1,5 +1,44 @@
 # MallOS verification record
 
+## M7.2 regression at a75998f
+
+[Recorded completions, samples and latencies](evidence/m72/performance.json)
+cover 23 stages for each accelerator. KVM and TCG ran in separate source
+copies with matching inputs. The release guest was unchanged throughout.
+Both suites ran the fault oracle, build, base regression, stress, normal
+image restoration, hash check, fresh and issued-profile account tests,
+pointer and GTK tests, M5 and M6 integration, raster sanitizers, scheduler
+lab, shell, twin, orbit, 1080p, resource lifecycle, title latency, clean
+rebuilds, final hash check and theme round trip.
+
+- The first concurrent KVM role attempt reached the stale guard under
+  host pressure. Repeated the 120 checks and full regression at the
+  same deadlines. A separate runner interrupted by SIGTERM is excluded.
+- In TCG integration one pointer move reached the prior GTK window.
+  Both guests remained connected with zero dropped input. The driver now
+  activates the intended window and verifies focus, tip and arrow pixels
+  before clicking. All original assertions remain. Repeated profile-test
+  on KVM and TCG, including the ten-VM isolation check. Repeated the
+  complete TCG M6 integration stage and ran every subsequent stage.
+  The time gap in the trace is between stages. No soak was resumed.
+- Both guest builds passed five-role and cross-shop denials, pinning,
+  revocation, expiry, stale recovery and event replay. The 2D plan and
+  native 3D tests covered scoped picks, projection, pan, orbit, tilt,
+  explosion and live faults. The two-reboot test compared the restored
+  scene pixels against the original. Each resource test covered six
+  authenticated sessions and 18 scene cycles without observed drift.
+- The [gallery and performance table](M72_REPORT.md) separate the new
+  captures from the M7.1 references. See [scheduler results](SCHEDULER.md)
+  for the current 324 jobs. On both accelerators the normal build before
+  stress and after restoration matched two clean builds.
+
+| Normal build artifact | SHA-256 |
+|---|---|
+| mallos.elf | `8803b2b1516b38477068418226c1a75840ac4e9cf3d0ad5df5fefa1b9acc71dd` |
+| initrd.tar | `a964fcc86f5b7850ff30b9ec251f53dc50ccc0080a103b14618b0a070365481f` |
+| server.img | `d3b2792a007f685987b6b2b03d673122cccc6cdd6a5bc9b0bb9245adf2e1fb1e` |
+| workstation.img | `cac61b0532b8f869f6374c699da7c1459747f6f465ffe792a8c0c6b532bfe0e2` |
+
 For M7 see the [final regression](#m7-final-regression-on-b4be6f2),
 [boot-selected scheduler trials](SCHEDULER.md),
 [continuous exercises](RELIABILITY.md) and [handover](M7_REPORT.md).

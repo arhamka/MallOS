@@ -89,3 +89,28 @@ Windows ShellExecute opened the rebuilt executable with Ubuntu running.
 See [Windows verification and manual checks](WINDOWS.md#windows-acceptance-evidence)
 for both groups, profile selection, restart, error handling and the
 remaining desktop checks. Keep MallOS.ini beside the executable.
+
+## Graphics and regression results
+
+Each build ran on its own X server. The orbit rate counts frames
+between guest motion markers divided by elapsed host seconds. Each
+dual cell lists the two workstations. The input check times twelve
+injections to the expected title in the captured frame. These figures
+describe individual runs. They do not isolate the cost of one colour
+change or predict performance on another host.
+
+| Measurement | M7.1 KVM | M7.2 KVM | M7.1 TCG | M7.2 TCG |
+|---|---:|---:|---:|---:|
+| Balanced, one view in FPS | 31.88 | 31.63 | 30.07 | 30.22 |
+| Balanced, two views in FPS | 31.78 / 31.72 | 31.92 / 31.71 | 30.07 / 29.99 | 30.21 / 29.94 |
+| Performance, two views in FPS | 31.87 / 31.63 | 31.76 / 31.68 | 30.31 / 30.22 | 30.35 / 30.46 |
+| Median title update in ms | 37.0 | 36.0 | 98.5 | 59.4 |
+| Launch to secure in seconds | 6.282 | 6.141 | 7.757 | 7.435 |
+
+Compare the [baseline](evidence/m71/performance.json) and
+[new measurements](evidence/m72/performance.json). Both new runs
+passed all 23 stages, including the four- and six-VM groups, 76
+endpoints, role boundaries, saturation, native input, 1280 × 720
+and 1920 × 1080 displays, fullscreen toggles and two reboots for
+the theme switch. See [the verification record](TEST_REPORT.md)
+for the stopped attempts and the retest boundaries.

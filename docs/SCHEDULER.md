@@ -106,3 +106,17 @@ first service times remained 375.7 ms for FCFS, 17.7 ms for RR and
 10.3 ms for MLFQ. Mixed RR mean waiting was 164.8 ms on KVM and
 164.3 ms on TCG. Turnaround was 324.4 versus 324.0 ms and Jain's
 index was 0.928 versus 0.927. The original tables above describe M7.
+
+## M7.2 regression
+
+The [KVM](evidence/m72/scheduler-kvm.json) and
+[TCG](evidence/m72/scheduler-tcg.json) trials at a75998f each cover
+nine independent boots, 27 batches and 162 jobs. Both produced
+the same SHA-256 as the original final regression above. For Mixed,
+FCFS, RR and MLFQ had mean ready waits of 377.3, 164.3 and 122.3 ms
+and first service at 375.7, 17.7 and 10.3 ms respectively. RR had
+the highest normalized Jain index at 0.927. MLFQ had the lowest
+mean turnaround at 282.0 ms and used 95 switches. Its response
+advantage depends on the workload. The lab workers remain preemptible.
+The first-dispatch change in the boot starvation probe affects only a
+separate one-store measurement.

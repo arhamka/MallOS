@@ -1086,3 +1086,12 @@ resolution and theme changes, independent rebuilds and 18 3D cycles.
 Two Balanced orbits ran at 31.92 and 31.71 FPS. The 12 title updates
 had a 36.0 ms median. The graphical review includes five dashboards,
 energy, inventory, reports, confirmations, settings and a 1080p pick.
+
+### Both accelerator suites
+
+TCG repeated all of M6 integration and passed every subsequent stage.
+Both stage ledgers contain 23 completions. The KVM and TCG scheduler
+runs each completed nine independent boots with matching trial files.
+The M7.2 orbit and title measurements and all four normal build
+digests are in TEST_REPORT.md and M72_REPORT.md. Rechecked the
+original M7 and M7.1 ZIP sidecars. Neither original archive changed.
