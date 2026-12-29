@@ -1821,3 +1821,21 @@ MallShell. The live TCG workstation allocation is now 160 MiB. KVM
 workstations keep 128 MiB. Both use one vCPU. The launcher argument
 test passed and all five actual TCG workstations subsequently booted
 and authenticated in WSLg. See build/m71/node*.txt for register dumps.
+
+### M7.1 interactive desktop
+
+The first TCG process was terminated by signal 15 before the second cycle.
+No surviving QEMU guest or cgroup OOM kill was observed. Discard that
+interval. The [new full TCG run](evidence/m71/interactive-tcg.jsonl)
+passed the 1,800 s minimum after all five sign-ins on WSLg with
+disk-backed issued-profile copies, 76 devices and normal policy.
+The process exited zero including the prefix and process cleanup checks.
+See M71_PERFORMANCE.md for timing and counts. Recheck the trace with
+
+```sh
+python3 scripts/interactive_report.py --accel tcg docs/evidence/m71/interactive-tcg.jsonl
+```
+
+The independent reader rejected a shortened duration, lost session,
+extra login, stalled frames, duplicate result, dropped input, missing end
+and mismatched accelerator in eight separate negative controls.

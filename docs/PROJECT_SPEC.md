@@ -1650,3 +1650,14 @@ retention design. The workstation therefore shows the sampled span
 and marks gaps. CSV files would require an account-private storage
 boundary on shared workstations. Keep reports on screen. Modbus and
 sound playback remain outside this isolated simulation.
+
+## M7.1 follow-up
+
+Reproduce the five-user timeout on WSLg with issued-profile snapshots.
+Preserve expiry, revocation, scoped events, the 2D plan and 3D controls.
+Compare equivalent six-guest workloads and three graphics modes. Require
+a separate 30-minute interactive run under normal policy, controlled
+delay tests and fresh KVM and TCG regression and continuous hours.
+Provide a Windows controller and WSL editor tasks for existing deployments,
+plus an independently checked local archive without operator material.
+See WINDOWS.md for the host boundary and M71_PERFORMANCE.md for the data.

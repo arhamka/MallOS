@@ -127,3 +127,11 @@ The TCG firmware allocation correction is in scripts/qemu.py. Check
 build/m7-balanced-tcg-tcg.log and build/m71/balanced-tcg for a fresh
 six-guest run using the unchanged issued policy and --accel tcg in
 scripts/interactive_report.py. No Windows test deployment is active.
+
+The complete TCG desktop run is build/m71/tcg30 (exit 0, 1,800.064 s,
+all 32 cycles). See docs/evidence/m71/interactive-tcg.jsonl and the
+independent reader. The KVM default-policy run ended at normal expiry.
+The Windows driver must explicitly click Complete after Standard and
+check the real diagnostics dialog in each run. The remaining gates are
+the Windows checks, graphical regressions and recording, both full
+22-stage drivers, both fresh hours, final academic outputs and ZIP.

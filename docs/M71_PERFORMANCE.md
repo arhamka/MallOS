@@ -137,8 +137,33 @@ Balanced reaches approximately 30 FPS on the measured host and keeps
 native detail unless raster work exceeds budget. Performance gives
 lower moving-view CPU demand for slower hosts. Quality keeps full
 motion resolution. One vCPU per guest matches the kernel. Core uses
-192 MiB and each workstation uses 128 MiB. Budget for QEMU, WSLg and
+192 MiB and each KVM workstation uses 128 MiB. Networked TCG workstations use 160 MiB for firmware headroom. Budget for QEMU, WSLg and
 the host in addition to guest RAM. The 4-VM and 6-VM results above
 describe this machine. Minimum hardware has not been established. The first paired Balanced
 median sign-in was slower than the M7 median. A single run per mode
 does not establish a general change in authentication speed.
+
+## Thirty-minute desktop acceptance
+
+The [TCG trace](evidence/m71/interactive-tcg.jsonl) covers **1,800.064
+monotonic seconds after all five logins** on WSLg, Balanced, one Core
+and five workstations. The issued accounts, identities, audit prefix
+and normal expiry policy came from a stopped deployment copy on ext4.
+Each of 32 cycles opened two moving views, exercised an ordinary door
+and a light, entered a private stock change, opened reports and injected
+a camera failure and restore. The driver required a matching version
+on the three authorized observers and rejected cross-role disclosures.
+All 64 commands completed. Core appended 467 records and received 136,028
+new reports including 42,903 synthetic frames. Median time from signal
+loss to three synchronized states was 0.765 s. The maximum was 1.097 s.
+Summed QEMU RSS ranged from 1,704 to 1,709 MiB. WSL used 2,920–2,970
+MiB. No session dropped, reauthenticated, went stale or expired. No
+input drop was logged. The prefix and group cleanup checks passed.
+
+On KVM with the same issued policy, 32 cycles and 64 commands also
+completed with no transport failure. All five accounts hit absolute
+expiry near the end, before the final host-clock assertion. The
+[partial trace](evidence/m71/kvm-before-expiry.jsonl) documents that
+result separately. The guest PIT and WSL monotonic clock can disagree.
+Never promise uninterrupted use beyond the configured session limit.
+The hour-long tests use their own purpose-issued test accounts.
