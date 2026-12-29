@@ -1011,3 +1011,28 @@ No credentials, private keys, handouts or writable media entered the
 release. The handover checkpoint changes only recovery documentation.
 Use its REVISION, adjacent sidecar, internal SHA256SUMS and local
 build/m71/final.log to identify and recheck the delivered files.
+
+## M7.2 development in the sanitized copy
+
+The original checkout remains at 7973773. Its sanitized counterpart
+is c5022fe. Both archived guest images matched the independent M7.1
+baseline rebuild. The new workstation uses the seventh checked display
+bit for Midnight. Zero and the pre-existing six-bit values use Graphite.
+Core and the kernel start in Graphite independently. Theme changes
+invalidate solid materials and cached viewport pixels. No camera,
+geometry, authorization, lease, or frame scheduling code was changed.
+
+A 7,362,560-byte boot archive triggered a captured Limine high memory
+allocator panic at 128 MiB before the kernel entry point. Keep complete
+DWARF on the host and strip debugging sections from the archive copies.
+The resulting 2,191,360-byte USTAR boots without increasing guest RAM.
+A concurrent roles run found a 74-tick admission sample. A pending
+PIT interrupt could preempt the one-store probe immediately after
+its first IRET. Its initial frame masks interrupts through that store
+and exit. The pressure worker still runs preemptibly. The 64–66 tick
+assertion is unchanged. Retesting passed the five-role matrix with
+120 checks. Real GTK tests also passed theme switching and two reboots,
+3D picking, authenticated camera preview and signal loss, energy,
+lighting, projection, drag, zoom and tenant scope. An earlier capture
+during high host I/O correctly blocked stale preview pixels. The UI
+now labels the device state as last known during that condition.

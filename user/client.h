@@ -55,6 +55,7 @@ void read_audit(unsigned seq);
 void need_activity(bool enabled);
 void change_device(unsigned id,unsigned version,unsigned operation,unsigned value);
 void watch_camera(unsigned slot,unsigned id);
+void center_preferences(void);
 void center_reset(void);
 void center_draw(void);
 bool center_orbit(long t,struct area *damage);

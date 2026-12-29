@@ -72,7 +72,7 @@ static void review_form(const char *summary) {
 }
 static void schedule_form(void) {
     panel((box){232,156,1004,513},PANEL,EDGE);
-    label(264,182,places[selected].name,BOLD,CYAN);
+    label(264,182,places[selected].name,BOLD,HIGHLIGHT);
     label(466,182,"Weekly schedule   /   UTC",BOLD,TEXT);
     input_field(0,264,244,262,"Start   HHMMSS");
     input_field(1,546,244,262,"End   HHMMSS");
@@ -105,7 +105,7 @@ static void controller_view(void) {
         offline+=mall.devices[i].health!=FRESH;
     }
     label(652,155,number(buf,"Zones   ",total),BODY,TEXT);
-    label(800,155,number(buf,light ? "On   ":"Playing   ",active),BODY,CYAN);
+    label(800,155,number(buf,light ? "On   ":"Playing   ",active),BODY,HIGHLIGHT);
     label(984,155,number(buf,"Unavailable   ",offline),BODY,offline ? WARN:MUTED);
     panel((box){232,204,421,470},PANEL,EDGE);
     label(248,222,"ZONE",SMALL,MUTED);
@@ -118,13 +118,13 @@ static void controller_view(void) {
         int y=254+51*n++;
         box b={240,y,405,47};
         bool hot=clickable(b,SELECT_ID+i,false);
-        panel(b,i==selected ? ACTIVE:PANEL,hot ? TEXT:i==selected ? TEAL:PANEL);
+        panel(b,i==selected ? ACTIVE:PANEL,hot ? TEXT:i==selected ? ACCENT:PANEL);
         label(249,y+4,places[i].name,SMALL,TEXT);
         label(249,y+24,places[places[i].floor].name,SMALL,MUTED);
         char *end=decimal(buf,s->bits);
         memcpy(end," %",3);
         label(415,y+12,s->outcome==PENDING ? "Pending":s->health!=FRESH ? "--":
-              light && s->bits ? buf:condition(s),SMALL,s->active ? RED:CYAN);
+              light && s->bits ? buf:condition(s),SMALL,s->active ? RED:HIGHLIGHT);
         label(556,y+12,health[s->health],SMALL,tone(s));
     }
     if (!selected) {
@@ -142,9 +142,9 @@ static void controller_view(void) {
     bool disabled=blocked || s->health!=FRESH || s->suspended;
     panel((box){668,204,568,470},PANEL,EDGE);
     label(688,219,p->name,BOLD,TEXT);
-    label(853,222,places[p->zone].name,SMALL,CYAN);
+    label(853,222,places[p->zone].name,SMALL,HIGHLIGHT);
     stamp(1070,222,s->reported);
-    label(688,260,results[s->outcome],BODY,s->outcome>=REJECTED ? RED:CYAN);
+    label(688,260,results[s->outcome],BODY,s->outcome>=REJECTED ? RED:HIGHLIGHT);
     label(865,261,!edit ? "View only":s->suspended ? "Suspended":health[s->health],SMALL,MUTED);
     button(1020,250,194,"Show on map",LOCATE,false,false);
     line(689,301,1214,301,EDGE);
@@ -156,14 +156,14 @@ static void controller_view(void) {
         char *end=decimal(buf,level_draft);
         memcpy(end," %",3);
         label(688,315,"Brightness",BODY,TEXT);
-        label(845,315,buf,BODY,CYAN);
+        label(845,315,buf,BODY,HIGHLIGHT);
         button(1020,310,194,"Apply level",SUBMIT,true,disabled);
         bool hot=clickable((box){692,352,520,30},SLIDER,disabled);
-        slider((box){702,352,500,30},level_draft,disabled ? OFF:hot ? CYAN:TEAL);
+        slider((box){702,352,500,30},level_draft,disabled ? OFF:hot ? HIGHLIGHT:ACCENT);
         const char *const presets[]={"Off","25 %","50 %","75 %","On"};
         for (unsigned i=0;i<5;i++)
             button(688+i*107,391,98,presets[i],PRESET_ID+i,level_draft==i*25,disabled);
-        label(688,450,t->manual ? "Manual override":t->enabled ? "Weekly schedule":"Rule disabled",BODY,CYAN);
+        label(688,450,t->manual ? "Manual override":t->enabled ? "Weekly schedule":"Rule disabled",BODY,HIGHLIGHT);
         label(920,451,t->actor ? results[t->result]:"No schedule",SMALL,MUTED);
         label(688,487,"Next UTC event",SMALL,MUTED);
         if (t->next && !t->manual) stamp(842,487,t->next);
@@ -173,11 +173,11 @@ static void controller_view(void) {
     } else {
         label(688,318,"Simulated announcement   /   no audio",BODY,TEXT);
         button(688,356,82,"Prev",TEMPLATE_PREV,false,false);
-        label(791,365,announcement(template_id),SMALL,CYAN);
+        label(791,365,announcement(template_id),SMALL,HIGHLIGHT);
         button(1132,356,82,"Next",TEMPLATE_NEXT,false,false);
         button(688,408,260,"Review announcement",SUBMIT,true,disabled || s->bits);
         label(968,418,s->health!=FRESH ? "Unavailable":s->bits>=8 ? "Playing":
-            s->bits ? "Starting":s->outcome==CONFIRMED ? "Completed":"Idle",BODY,CYAN);
+            s->bits ? "Starting":s->outcome==CONFIRMED ? "Completed":"Idle",BODY,HIGHLIGHT);
         label(688,470,"Last request",SMALL,MUTED);
         label(830,470,s->request ? announcement(s->command):"None",SMALL,TEXT);
     }
@@ -190,7 +190,7 @@ static void controller_view(void) {
         int y=572+count++*28;
         stamp(688,y,a->time);
         label(833,y,number(buf,a->automatic ? "Auto #":"User #",a->actor),SMALL,TEXT);
-        label(947,y,number(buf,light ? "Level ":"Msg ",a->command),SMALL,CYAN);
+        label(947,y,number(buf,light ? "Level ":"Msg ",a->command),SMALL,HIGHLIGHT);
         label(1055,y,results[a->outcome],SMALL,a->outcome==CONFIRMED ? OK:WARN);
     }
     if (!count) label(688,578,mall.loading_activity ? "Loading history":"No recent commands",SMALL,MUTED);

@@ -51,7 +51,7 @@ def exercise(root):
             sim.change("loss",10)
             lan.until("health=1 bits=1 incident=",[node])
             pause(lan,.6)
-            assert bytes.fromhex("fbbf24") in region(ui.capture("quiet-alert"),833,13,16,16)
+            assert bytes.fromhex("ffb340") in region(ui.capture("quiet-alert"),833,13,16,16)
             ui.click(831,34)
             ui.capture("notifications")
             ui.click(965,184)

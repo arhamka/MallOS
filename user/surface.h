@@ -59,11 +59,12 @@ void rounded(box b,int r,color top,color bottom,color edge,unsigned alpha) {
 void floating(box b,color bg) {
     for (int s=SHADOW;s>=2;s-=2)
         rounded((box){b.x-s,b.y+2,b.w+s*2,b.h+s*2},SHEET_RADIUS+s,0,0,0,54);
-    rounded(b,SHEET_RADIUS,blend(bg,GLASS,60),bg,0x354761,256);
+    rounded(b,SHEET_RADIUS,blend(bg,GLASS,60),bg,theme(0x55555b,0x354761),256);
 }
 void toggle(int x,int y,bool on,bool focus) {
-    color c=on ? TEAL:EDGE;
+    color c=on ? theme(0x0a84ff,ACCENT):EDGE;
     rounded((box){x,y,44,24},12,c,c,focus ? TEXT:c,256);
+    rounded((box){x+(on ? 23:3),y+4,18,18},9,INK,INK,INK,80);
     rounded((box){x+(on ? 23:3),y+3,18,18},9,TEXT,TEXT,TEXT,256);
 }
 void slider(box b,unsigned value,color ink) {

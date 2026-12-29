@@ -2,8 +2,9 @@ static void tile(int x,int y,const char *title,const char *value,const char *not
     box b={x,y,238,107};
     bool hot=clickable(b,destination,false);
     color ink=destination==CASES && value[0]!='0' ? WARN:
-              destination==MAP || destination==POWER ? CYAN:0x98bfff;
-    rounded(b,16,blend(CARD,ink,hot ? 44:14),PANEL,hot ? ink:EDGE,256);
+              destination==MAP || destination==POWER ? HIGHLIGHT:theme(0xc5b8ed,0x98bfff);
+    rounded((box){x,y+3,238,107},18,INK,INK,INK,256);
+    rounded(b,18,blend(CARD,ink,hot ? 38:12),PANEL,hot ? ink:EDGE,256);
     rounded((box){x+187,y+13,36,36},13,blend(PANEL,ink,36),blend(PANEL,ink,24),blend(PANEL,ink,36),256);
     icon(destination,x+195,y+21,ink);
     caption(x+16,y+12,166,title,SMALL,MUTED);
@@ -13,20 +14,20 @@ static void tile(int x,int y,const char *title,const char *value,const char *not
 }
 
 static void distribution(unsigned low,unsigned empty) {
-    rounded((box){899,400,324,280},16,0x142338,PANEL,EDGE,256);
+    rounded((box){899,400,324,280},16,theme(0x29292d,0x142338),PANEL,EDGE,256);
     bool tenant=client.role==TENANT;
     label(919,417,tenant ? "Stock levels":"Device availability",BOLD,TEXT);
-    icon(I_PULSE,1179,416,CYAN);
+    icon(I_PULSE,1179,416,HIGHLIGHT);
     static const char *const kinds[]={"Cameras","Doors","Meters","Lighting","PA"};
     static const char *const states[]={"In stock","Low","Empty"};
     int y=459;
     for (unsigned k=0;k<(tenant ? 3:5);k++) {
         unsigned total=0,n=0;
-        color ink=CYAN;
+        color ink=OK;
         if (tenant) {
             total=mall.products;
             n=k==0 ? total-low-empty:k==1 ? low:empty;
-            ink=k==0 ? CYAN:k==1 ? WARN:RED;
+            ink=k==0 ? OK:k==1 ? WARN:RED;
         } else {
             for (unsigned j=1;j<=place_count;j++)
                 if (places[j].kind==CAMERA+k) {
@@ -128,7 +129,7 @@ static void dashboard(void) {
         if (!u->number) break;
         int y=470+i*40;
         line(250,y-10,861,y-10,EDGE);
-        label(250,y,number(a,"#",u->number),SMALL,CYAN);
+        label(250,y,number(a,"#",u->number),SMALL,HIGHLIGHT);
         stamp(334,y,u->timestamp);
         caption(466,y,395,u->text,BODY,TEXT);
     }

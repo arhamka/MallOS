@@ -7,7 +7,7 @@ static void admin_view(void) {
     char buf[48];
     if (editing) {
         panel((box){232,160,1000,495},PANEL,EDGE);
-        label(264,187,editing==SET_ACCOUNT ? "Change account":"Change enrollment",BOLD,CYAN);
+        label(264,187,editing==SET_ACCOUNT ? "Change account":"Change enrollment",BOLD,HIGHLIGHT);
         label(692,189,fields[1].text,BODY,TEXT);
         button(264,255,220,enable ? "Enabled":"Disabled",TEAM_TOGGLE,enable,false);
         if (editing==SET_ACCOUNT) {
@@ -30,14 +30,14 @@ static void admin_view(void) {
         label(265,246,"Verified audit record",BOLD,TEXT);
         label(844,249,number(buf,"Latest known   #",mall.watermark),SMALL,MUTED);
         if (a->after) {
-            label(265,304,number(buf,"#",a->after),BOLD,CYAN);
+            label(265,304,number(buf,"#",a->after),BOLD,HIGHLIGHT);
             stamp(495,308,a->timestamp);
             label(265,363,a->detail,BODY,TEXT);
             if (a->op) {
                 label(265,421,number(buf,"Actor    ",a->value),SMALL,MUTED);
                 label(495,421,number(buf,"Source    ",a->target),SMALL,MUTED);
                 label(731,421,"Target / operation",SMALL,MUTED);
-                label(918,421,a->name,SMALL,CYAN);
+                label(918,421,a->name,SMALL,HIGHLIGHT);
                 label(265,463,number(buf,"Result code    ",a->status),SMALL,MUTED);
             }
         }
@@ -68,9 +68,9 @@ static void admin_view(void) {
         int y=274+46*(j-offset);
         box b={242,y,582,43};
         bool hot=clickable(b,MEMBER_ID+i,false);
-        panel(b,member==i+1 ? ACTIVE:PANEL,hot ? TEXT:member==i+1 ? TEAL:PANEL);
+        panel(b,member==i+1 ? ACTIVE:PANEL,hot ? TEXT:member==i+1 ? ACCENT:PANEL);
         limited_label(254,y+10,196,m->name,TEXT);
-        label(467,y+10,admin_tab ? (m->status ? health[m->status]:"Offline"):roles[m->role],SMALL,CYAN);
+        label(467,y+10,admin_tab ? (m->status ? health[m->status]:"Offline"):roles[m->role],SMALL,HIGHLIGHT);
         label(709,y+10,m->enabled ? "Enabled":"Disabled",SMALL,m->enabled ? OK:WARN);
     }
     button(511,610,146,"Previous",PREV,false,!offset);
@@ -78,7 +78,7 @@ static void admin_view(void) {
     if (!member) return;
     const struct member *m=mall.members+member-1;
     panel((box){850,218,381,449},PANEL,EDGE);
-    label(869,244,number(buf,admin_tab ? "Station   #":"Account   #",m->id),BOLD,CYAN);
+    label(869,244,number(buf,admin_tab ? "Station   #":"Account   #",m->id),BOLD,HIGHLIGHT);
     label(869,302,m->name,BODY,TEXT);
     label(869,356,admin_tab ? "Last heartbeat":"Last sign-in",SMALL,MUTED);
     if (m->last) stamp(1051,356,m->last);

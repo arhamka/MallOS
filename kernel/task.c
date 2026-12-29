@@ -279,6 +279,11 @@ static void starvation_test(void) {
     KASSERT(high && low);
     high->level = 0;
     low->level = 3;
+    // Sample the first dispatch, before a queued PIT interrupt can preempt
+    // the probe between IRET and its first instruction. The probe only
+    // stores ticks and returns to the exit trampoline. Keep the pressure
+    // thread interruptible and the admission deadline unchanged.
+    low->frame->flags &= ~(1ULL << 9);
     KASSERT(configure((unsigned[]){64,4,4,8}));
     sleep_ticks(BOOST+12);
     reap();

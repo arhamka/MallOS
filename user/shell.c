@@ -30,8 +30,8 @@ static bool reveal;
 static void brand(int a, int b) {
     for (int i=0;i<36;i++) {
         int d=i<18 ? i:35-i;
-        fill((box){a+i,b+d*2/3,1,8},i<18 ? CYAN:TEAL);
-        if (d<8) fill((box){a+i,b+8+d*2/3,1,20-d},i<18 ? 0x3184ac:0x3672a4);
+        fill((box){a+i,b+d*2/3,1,8},i<18 ? TEXT:theme(0xc2bfd8,ACCENT));
+        if (d<8) fill((box){a+i,b+8+d*2/3,1,20-d},i<18 ? theme(0x898997,0x3184ac):theme(0x666378,0x3672a4));
     }
     label(a+48,b-4,"MallOS",TITLE,TEXT);
 }
@@ -43,10 +43,10 @@ static int curve(int t,int a,int b,int c,int d) {
 }
 static void backdrop(void) {
     for (int j=0;j<canvas.h;j++)
-        fill((box){0,j,canvas.w,1},blend(0x10243d,INK,256*j/canvas.h));
+        fill((box){0,j,canvas.w,1},blend(theme(0x262529,0x10243d),INK,256*j/canvas.h));
     int l=x-580;
     for (int i=0;i<96;i+=2) {
-        color ink=blend(0x61f4dc,0x666bfe,i*256/96);
+        color ink=blend(theme(0xe9d9c5,0x61f4dc),theme(0xa8a0d8,0x666bfe),i*256/96);
         for (int j=0;j<800;j++) {
             int h=curve(j,252+i,500-6*i,-210+7*i,156+i);
             int fade=j<135 ? j*240/135:j>520 ? (800-j)*240/280:240;
@@ -62,7 +62,7 @@ static void backdrop(void) {
         }
     }
     label(l+54,y+332,"Command Center",TITLE,TEXT);
-    label(l+55,y+386,station,BODY,0xb7cee0);
+    label(l+55,y+386,station,BODY,HIGHLIGHT);
 }
 static void layout(void) {
     wide = canvas.w >= 1080 && canvas.h >= 640;
@@ -84,13 +84,13 @@ static void layout(void) {
 }
 static void frame(void) {
     if (wide) backdrop();
-    else fill((box){0,0,canvas.w,canvas.h},NAVY);
+    else fill((box){0,0,canvas.w,canvas.h},CANVAS);
     if (canvas.h >= 620) {
         brand(44,26);
         status(canvas.w-390,30,client.secure ? "TLS verified":"System ready",OK);
         status(canvas.w-230,30,client.status,client.stale ? WARN:client.secure ? OK:OFF);
-        icon(I_SHIELD,canvas.w-424,30,client.secure ? CYAN:MUTED);
-        label(44,canvas.h-49,"MallOS    /    M7 preview",SMALL,MUTED);
+        icon(I_SHIELD,canvas.w-424,30,client.secure ? HIGHLIGHT:MUTED);
+        label(44,canvas.h-49,"MallOS    /    M7.2",SMALL,MUTED);
         const char *s=client.node ? identity:"Workstation";
         label(canvas.w-44-measure(s,SMALL),canvas.h-49,s,SMALL,MUTED);
     }
@@ -98,8 +98,8 @@ static void frame(void) {
     label(x,y+24,canvas.h>=620 ? "Sign in":"MallOS   /   Workstation",TITLE,TEXT);
     if (canvas.h>=620) {
         label(x,y+64,"Use your Core Server account",BODY,MUTED);
-        rounded((box){x+354,y+32,44,44},22,TINT,TINT,0x295666,256);
-        icon(I_LOCK,x+366,y+44,CYAN);
+        rounded((box){x+354,y+32,44,44},22,TINT,TINT,EDGE,256);
+        icon(I_LOCK,x+366,y+44,HIGHLIGHT);
     }
     label(x,y+98,"Username",MEDIUM,TEXT);
     label(x,y+190,"Password",MEDIUM,TEXT);
@@ -113,12 +113,12 @@ static void form(void) {
     controls[1].kind=SECRET;
     box eye={x+356,y+220,44,48};
     fill(eye,PANEL);
-    panel(eye,reveal ? TINT:CARD,reveal ? CYAN:EDGE);
-    icon(I_EYE,eye.x+12,eye.y+14,reveal ? CYAN:MUTED);
-    if (!client.busy) icon(I_RIGHT,x+358,y+322,NAVY);
+    panel(eye,reveal ? TINT:CARD,reveal ? HIGHLIGHT:EDGE);
+    icon(I_EYE,eye.x+12,eye.y+14,reveal ? HIGHLIGHT:MUTED);
+    if (!client.busy) icon(I_RIGHT,x+358,y+322,CANVAS);
     fill((box){x, y + 360, width, 72}, PANEL);
     if (notice && canvas.h >= 620) {
-        color ink = client.busy ? CYAN : WARN;
+        color ink = client.busy ? HIGHLIGHT : WARN;
         fill((box){x,y+372,7,7},ink);
         caption(x+16,y+365,width-16,notice,BODY,ink);
     }
@@ -157,7 +157,7 @@ static void workspace(void) {
     static const char *const modules[] = {"Overview","CCTV","Door access","Energy","Lighting",
         "Announcements","Shops","Inventory","Incidents","Reports","Administration","Diagnostics"};
     int right = canvas.w-40, left = 324;
-    fill((box){0,0,canvas.w,canvas.h},NAVY);
+    fill((box){0,0,canvas.w,canvas.h},CANVAS);
     fill((box){0,0,282,canvas.h},PANEL);
     brand(32,22);
     label(left,30,"WORKSTATION",SMALL,MUTED);
@@ -171,9 +171,9 @@ static void workspace(void) {
     draw_controls(&session);
     line(0,78,canvas.w-1,78,EDGE);
     label(32,106,"WORKSPACE",SMALL,MUTED);
-    fill((box){16,140,250,46},0x123840);
-    fill((box){16,140,4,46},TEAL);
-    label(32,152,"Session overview",BOLD,CYAN);
+    fill((box){16,140,250,46},TINT);
+    fill((box){16,140,4,46},ACCENT);
+    label(32,152,"Session overview",BOLD,HIGHLIGHT);
     label(32,214,"PLANNED MODULES",SMALL,MUTED);
     int y = 253;
     for (int i=1; i<MODULES; i++) {
@@ -196,7 +196,7 @@ static void workspace(void) {
     if (client.beats)
         label(right-measure(beats,SMALL),161,beats,SMALL,MUTED);
     label(left,161,client.shop ? shop : client.role == 1 ? "ALL WORKSTATIONS" :
-                                                      "LOCAL WORKSTATION",SMALL,CYAN);
+                                                      "LOCAL WORKSTATION",SMALL,HIGHLIGHT);
     int gap = 16, w = (right-left-2*gap)/3;
     for (int i=0; i<3; i++) {
         int x = left+i*(w+gap);
@@ -204,7 +204,7 @@ static void workspace(void) {
         label(x+22,219,i == 0 ? "SIGNED IN AS" : i == 1 ? "SESSION" : "CORE SERVER",SMALL,MUTED);
         label(x+22,252,i == 0 ? client.name : i == 2 ? "10.77.0.1" :
               client.stale ? "Stale" : client.busy ? "Signing out..." : "Authenticated",
-              BOLD, i == 1 ? (client.stale ? WARN : CYAN) : TEXT);
+              BOLD, i == 1 ? (client.stale ? WARN : HIGHLIGHT) : TEXT);
     }
     panel((box){left,320,right-left,353},PANEL,EDGE);
     label(left+24,341,"Server events",BOLD,TEXT);
@@ -227,7 +227,7 @@ static void workspace(void) {
         source[4] += u->station%10;
         if (i)
             line(left+24,top-14,right-24,top-14,EDGE);
-        label(left+24,top,num,BODY,CYAN);
+        label(left+24,top,num,BODY,HIGHLIGHT);
         label(left+166,top,stamp,BODY,MUTED);
         label(left+320,top,u->station ? source : "Core",BODY,MUTED);
         label(left+456,top,u->text,BODY,TEXT);
@@ -267,6 +267,7 @@ static void repaint(bool animation) {
 void application(long arg) {
     CHECK(config("/boot/assets/station", station, sizeof(station)) > 0);
     graphics();
+    center_preferences();
     layout();
     client_start(arg);
     if (arg) {

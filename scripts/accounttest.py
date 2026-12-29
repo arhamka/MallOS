@@ -89,12 +89,12 @@ def graphical(media,stations,previous):
             submit(lan,win,name,bad)
             count(lan,node,"Login rejected",attempt)
             denied = shot(lan,node,prefix+name+"-denied")
-            assert bytes.fromhex("fbbf24") in region(denied,675,492,390,29)
+            assert bytes.fromhex("ffb340") in region(denied,675,492,390,29)
             assert node.log().count("MallShell authenticated")==attempt-1
             submit(lan,win,name,entries[name])
             count(lan,node,"MallShell synchronized",attempt)
             assert f"MallShell authenticated role={i+1}" in node.log()
-            color(shot(lan,node,prefix+name+"-ok"),18,152,"14b8a6")
+            color(shot(lan,node,prefix+name+"-ok"),18,152,"60afff")
             if i+stations<5:
                 mouse("key","Escape")
                 count(lan,node,"MallShell logged out",attempt)

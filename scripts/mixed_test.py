@@ -79,7 +79,7 @@ def cycle(root):
             stock.click(763,400)
             lan.until("source=1 action=36",[tenant])
             pause(lan,1.3)
-            assert bytes.fromhex("fbbf24") in region(stock.capture("mixed-low"),1090,335,130,42)
+            assert bytes.fromhex("ffb340") in region(stock.capture("mixed-low"),1090,335,130,42)
             assert not any("source=1 action=36" in n.log() for n in nodes[:-1])
             sim.change("peak",116)
             lan.until("device=116 event=21",[core])
@@ -136,7 +136,7 @@ def cycle(root):
             assert re.search(r"device=116 .*incident=[1-9]",admin.log())
             ui=Screen(lan,tenant)
             ui.nav(9)
-            assert bytes.fromhex("fbbf24") in region(ui.capture("mixed-replay"),1090,335,130,42)
+            assert bytes.fromhex("ffb340") in region(ui.capture("mixed-replay"),1090,335,130,42)
     assert inspect(root/"1.raw").startswith(data)
     print("PASS mixed recovery, signed-in state, alerts, schedules, energy, stock and audit prefix")
 

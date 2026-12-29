@@ -60,15 +60,15 @@ def run(lan):
     lan.until("MallShell secure",nodes)
     admin,manager,security,facilities,tenant = nodes
     login = shot(lan,admin,"login")
-    color(login,1050,37,"22c55e")
+    color(login,1050,37,"30d158")
     keys(lan,admin,*accounts[0][0],"tab","w","r","o","n","g")
     masked = shot(lan,admin,"masked")
     for i in range(5):
-        color(masked,695+13*i,373,"e6edf7")
+        color(masked,695+13*i,373,"f5f5f7")
     keys(lan,admin,"ret")
     lan.until("Login rejected",[admin])
     bad = shot(lan,admin,"denied")
-    assert bytes.fromhex("fbbf24") in region(bad,675,492,390,29)
+    assert bytes.fromhex("ffb340") in region(bad,675,492,390,29)
     print("PASS secure login form, password masks and denial",flush=True)
     def enter(i):
         user,password = accounts[i]
@@ -81,7 +81,7 @@ def run(lan):
         if n == tenant:
             lan.until("source=6 action=8",[admin])
             pixels = shot(lan,admin,"activity")
-            assert bytes.fromhex("5eead4") in region(pixels,348,433+4*49,100,28)
+            assert bytes.fromhex("d6d6df") in region(pixels,348,433+4*49,100,28)
             elapsed = time.monotonic()-start
             print(f"Tenant submit to remote activity capture {elapsed:.2f}s",flush=True)
             assert elapsed < 2
@@ -91,14 +91,14 @@ def run(lan):
         enter(i)
         data = shot(lan,node,accounts[i][0])
         nav.add(region(data,28,250,225,350))
-        color(data,18,152,"14b8a6")
-        color(data,1080,349,"22c55e")
-        assert bytes.fromhex("5eead4") in region(data,348,433,100,28)
+        color(data,18,152,"60afff")
+        color(data,1080,349,"30d158")
+        assert bytes.fromhex("d6d6df") in region(data,348,433,100,28)
     assert len(nav)==5 and "Core concurrent=5" in server.log()
     assert "source=6 action=8" in admin.log()
     lan.until("secure=5 enrolled=5 online=5 sessions=5 stale=0 success=5 failures=1",[server])
     stats = shot(lan,server,"server")
-    color(stats,855,51,"22c55e")
+    color(stats,855,51,"30d158")
     sample = re.search(r"sessions=5 .*records=(\d+) rx=(\d+) tx=(\d+) free=(\d+)",server.log())
     assert sample and min(map(int,sample.groups())) > 0
     print("PASS five native roles, distinct access lists and remote events",flush=True)
@@ -106,13 +106,13 @@ def run(lan):
     lan.filter = lambda n,p: n != admin and p[:6] != bytes.fromhex("5254004d3402")
     lan.until("MallShell stale",[admin])
     stale = shot(lan,admin,"stale")
-    color(stale,1080,349,"fbbf24")
+    color(stale,1080,349,"ffb340")
     admin.monitor("set_link nic off")
     keys(lan,tenant,"esc")
     lan.until("MallShell logged out",[tenant])
     lan.until("MallShell offline",[admin])
     offline = shot(lan,admin,"offline")
-    color(offline,1050,37,"64748b")
+    color(offline,1050,37,"9999a3")
     keys(lan,admin,"esc","a","b")
     typing = shot(lan,admin,"offline-edit")
     assert region(typing,689,270,160,26)!=region(offline,689,270,160,26)
@@ -133,9 +133,9 @@ def run(lan):
         admin.monitor(cmd)
         pause(lan,.12)
     lan.until("MallShell logged out",[admin])
-    color(shot(lan,admin,"logout"),675,270,"14b8a6")
+    color(shot(lan,admin,"logout"),675,270,"60afff")
     lan.until("MallShell expired",[facilities])
-    color(shot(lan,facilities,"expired"),675,270,"14b8a6")
+    color(shot(lan,facilities,"expired"),675,270,"60afff")
     for n in lan.nodes:
         assert not any(pwd in n.log() for _,pwd in accounts)
         assert "MallShell exited" not in n.log()
@@ -149,7 +149,7 @@ def unknown(lan):
     node = lan.add("workstation.img")
     lan.until("MallShell enrollment not accepted",[node])
     data = shot(lan,node,"unenrolled")
-    color(data,1050,37,"64748b")
+    color(data,1050,37,"9999a3")
     assert "MallShell secure" not in node.log() and "Core online" not in server.log()
     print("PASS unknown workstation refused")
 

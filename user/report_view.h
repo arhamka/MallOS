@@ -108,7 +108,7 @@ static void report_view(void) {
         struct trend t={0};
         aggregate(&t,report_device);
         metric(232,213,300,t.gaps ? "PARTIAL ENERGY":"ENERGY",t.points || t.integral ?
-               fixed3(buf,t.integral/3600000," kWh"):"No readings",CYAN);
+               fixed3(buf,t.integral/3600000," kWh"):"No readings",HIGHLIGHT);
         metric(550,213,300,"SAMPLED PEAK",t.points ? fixed3(buf,t.peak," kW"):"No readings",TEXT);
         metric(868,213,367,"INCOMPLETE INTERVALS",number(buf,"",t.gaps),t.gaps ? WARN:TEXT);
         panel((box){232,313,1003,342},PANEL,EDGE);
@@ -183,11 +183,11 @@ static void report_view(void) {
     label(390,266,retail ? "PRODUCT":snapshot ? "FLOOR":"SUBJECT",SMALL,MUTED);
     label(586,266,retail ? "QUANTITY":snapshot ? "LINK":"ACTIVITY",SMALL,MUTED);
     label(782,266,retail ? "STATE":snapshot ? "STATUS":"DETAIL",SMALL,MUTED);
-    label(939,270,"SUMMARY",BODY,CYAN);
+    label(939,270,"SUMMARY",BODY,HIGHLIGHT);
     for (unsigned i=0;i<4;i++) {
         unsigned scale=count;
         if ((retail && snapshot && i==3) || (report_kind==STATION_LOG && i==2)) scale=v[i];
-        report_bar(330+74*i,labels[i],v[i],scale,i==3 ? WARN:TEAL);
+        report_bar(330+74*i,labels[i],v[i],scale,i==3 ? WARN:ACCENT);
     }
     if (!count) label(249,337,"No data for this selection",BODY,MUTED);
     for (unsigned i=offset;i<count && i<offset+ROWS;i++) {
@@ -200,7 +200,7 @@ static void report_view(void) {
             if (index>=mall.products) continue;
             const struct product *p=mall.items+index;
             if (m) stamp(249,y,m->time);
-            else limited_label(249,y,130,p->sku,CYAN);
+            else limited_label(249,y,130,p->sku,HIGHLIGHT);
             limited_label(390,y,185,p->name,TEXT);
             if (m) {
                 char *end=decimal(buf,m->before);
@@ -220,7 +220,7 @@ static void report_view(void) {
             const struct activity *a=mall.activity+j;
             stamp(249,y,a->time);
             label(390,y,a->device ? places[a->device].name:number(buf,"WS-",a->node),SMALL,TEXT);
-            status(586,y,summary_action(a,other),a->active ? WARN:CYAN);
+            status(586,y,summary_action(a,other),a->active ? WARN:HIGHLIGHT);
             const char *extra=a->incident ? number(buf,"#",a->incident):"";
             if (a->action==REQUESTED || a->action==OUTCOME)
                 extra=places[a->device].kind==DOOR ? (a->command ? "Lock":"Unlock"):

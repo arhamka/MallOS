@@ -1,12 +1,14 @@
 #include "ui.h"
 #include "surface.h"
+bool midnight;
 box row(struct stack *s, int height) {
     box r = {s->x, s->y, s->width, height};
     s->y += height + s->gap;
     return r;
 }
 void panel(box b, color bg, color edge) {
-    rounded(b,b.h>70 ? 15:RADIUS,bg,bg,edge,256);
+    bool raised=b.h>70 && bg!=CANVAS;
+    rounded(b,raised ? 17:RADIUS,raised ? blend(bg,TEXT,6):bg,bg,edge,256);
 }
 void status(int x, int y, const char *s, color c) {
     rounded((box){x-1, y + 5, 10, 10},5,c,c,c,256);
@@ -146,18 +148,18 @@ int dispatch(struct view *v, struct event e) {
 }
 static void draw_field(struct control *c, bool focus, bool hot) {
     box b = c->bounds;
-    panel(b, NAVY, focus ? TEAL : hot ? MUTED : 0x384b69);
+    panel(b, CANVAS, focus ? ACCENT : hot ? MUTED : theme(0x505054,0x384b69));
     int x = b.x + 16, y = b.y + (b.h - 20) / 2;
     int offset[65];
     offsets(c, offset);
     if (!c->length)
-        label(x + 3, y, c->caption, BODY, 0x8196b3);
+        label(x + 3, y, c->caption, BODY, theme(0xa1a1a6,0x8196b3));
     for (unsigned i = c->first; i <= c->length; i++) {
         int advance = i == c->length ? 0 : offset[i + 1] - offset[i];
         if (focus && (i < c->caret) != (i < c->anchor) && x + advance <= b.x + b.w - 10)
-            fill((box){x, y, advance, 22}, 0x23546a);
+            fill((box){x, y, advance, 22}, theme(0x355c87,0x23546a));
         if (i == c->caret && focus)
-            fill((box){x, y, 2, 22}, CYAN);
+            fill((box){x, y, 2, 22}, HIGHLIGHT);
         if (i == c->length || x + advance > b.x + b.w - 10)
             break;
         if (c->kind == SECRET) {
@@ -183,16 +185,16 @@ void draw_controls(struct view *v) {
         box b = c->bounds;
         bool nav = c->kind == NAV;
         color bg = c->disabled       ? EDGE
-                   : v->pressed == i ? 0x0d9488
-                   : hot             ? CYAN
+                   : v->pressed == i ? theme(0x4794e0,0x0d9488)
+                   : hot             ? HIGHLIGHT
                    : nav             ? PANEL
-                                     : TEAL;
-        panel(b, bg, focus ? TEXT : bg);
+                                     : ACCENT;
+        rounded(b,13,v->pressed==i ? bg:blend(bg,TEXT,nav ? 4:16),bg,focus ? TEXT:bg,256);
         int x = b.x + (b.w - measure(c->caption, BOLD)) / 2;
         label(x, b.y + (b.h - 21) / 2, c->caption, BOLD,
               c->disabled   ? OFF
               : nav && !hot ? TEXT
-                            : NAVY);
+                            : CANVAS);
     }
 }
 #include "icons.h"

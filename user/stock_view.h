@@ -42,7 +42,7 @@ static void stock_metrics(void) {
         empty+=p->status==EMPTY;
     }
     metric(232,147,239,"ACTIVE PRODUCTS",number(buf,"",count),TEXT);
-    metric(482,147,245,"UNITS IN STOCK",number(buf,"",quantity),CYAN);
+    metric(482,147,245,"UNITS IN STOCK",number(buf,"",quantity),HIGHLIGHT);
     metric(738,147,239,"LOW STOCK",number(buf,"",low),low ? WARN:TEXT);
     metric(988,147,248,"OUT OF STOCK",number(buf,"",empty),empty ? RED:TEXT);
 }
@@ -61,7 +61,7 @@ static void movement_list(const struct product *p) {
         char *end=decimal(buf,m->before);
         memcpy(end," > ",3);
         decimal(end+3,m->after);
-        label(1046,y,buf,SMALL,m->before>m->after ? WARN:CYAN);
+        label(1046,y,buf,SMALL,m->before>m->after ? WARN:HIGHLIGHT);
     }
     button(922,589,137,"Newer",NEWER,false,!move_offset);
     button(1068,589,149,"Older",OLDER,false,move_offset+3>=n);
@@ -69,7 +69,7 @@ static void movement_list(const struct product *p) {
 static void inventory_view(void) {
     char buf[48];
     for (unsigned i=1;i<=place_count;i++) if (places[i].kind==SHOP && places[i].unit==client.shop) {
-        label(432,100,places[i].name,BODY,CYAN);
+        label(432,100,places[i].name,BODY,HIGHLIGHT);
         label(598,102,number(buf,"Unit ",client.shop),SMALL,TEXT);
     }
     stock_metrics();
@@ -99,8 +99,8 @@ static void inventory_view(void) {
         int y=342+40*(j-offset);
         box b={240,y,641,37};
         bool hot=clickable(b,ITEM_ID+k,false);
-        panel(b,k==item_focus ? ACTIVE:PANEL,hot ? TEXT:k==item_focus ? TEAL:PANEL);
-        limited_label(x[0],y+8,96,p->sku,CYAN);
+        panel(b,k==item_focus ? ACTIVE:PANEL,hot ? TEXT:k==item_focus ? ACCENT:PANEL);
+        limited_label(x[0],y+8,96,p->sku,HIGHLIGHT);
         limited_label(x[1],y+8,180,p->name,TEXT);
         label(x[2],y+8,money(buf,p->price),SMALL,TEXT);
         label(x[3],y+8,number(buf,"",p->stock),SMALL,TEXT);
@@ -116,7 +116,7 @@ static void inventory_view(void) {
     const struct product *p=mall.items+item_focus-1;
     panel((box){905,298,331,381},PANEL,EDGE);
     limited_label(923,312,293,p->name,TEXT);
-    label(923,342,p->sku,SMALL,CYAN);
+    label(923,342,p->sku,SMALL,HIGHLIGHT);
     status(1093,342,stock_labels[p->status],stock_color(p->status));
     label(923,371,categories[p->category],SMALL,MUTED);
     label(1101,371,number(buf,"ID ",p->id),SMALL,MUTED);
@@ -132,7 +132,7 @@ static void retail_form(void) {
     const char *title=listing ? "Directory listing":adjust ? "Record stock movement":
         editing==CREATE_PRODUCT ? "Add product":"Edit product";
     panel((box){232,160,1004,504},PANEL,EDGE);
-    label(263,183,title,BOLD,CYAN);
+    label(263,183,title,BOLD,HIGHLIGHT);
     if (listing) {
         label(652,185,places[selected].name,BODY,TEXT);
         input_field(0,263,246,830,"Public contact   /   1 to 39 characters");

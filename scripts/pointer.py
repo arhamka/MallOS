@@ -43,7 +43,7 @@ def check(lan, node, win, fullscreen):
     for i,(x,y) in enumerate(points):
         move(x,y)
         data = capture(str(i))
-        color(data,x,y,"7affed")
+        color(data,x,y,"f5f5f7")
         color(data,x + (2 if x <= 1271 else -2),y + (8 if y <= 702 else -8),"ffffff")
         if i == 0:
             first = data
@@ -52,7 +52,7 @@ def check(lan, node, win, fullscreen):
 
     user,password = (lan.root/"accounts.txt").read_text().splitlines()[0].split()
     mouse("click",1)
-    color(capture("focus"),675,365,"14b8a6")
+    color(capture("focus"),675,365,"60afff")
     move(700,280)
     mouse("click",1)
     keys(lan,node,*"wrong")
@@ -60,7 +60,7 @@ def check(lan, node, win, fullscreen):
     mouse("mousedown",1)
     move(790,280)
     selected = capture("select")
-    assert bytes.fromhex("23546a") in region(selected,694,273,40,16)
+    assert bytes.fromhex("355c87") in region(selected,694,273,40,16)
     mouse("mouseup",1)
     keys(lan,node,*user)
     move(700,375)
@@ -68,13 +68,13 @@ def check(lan, node, win, fullscreen):
     keys(lan,node,*password)
     masked = capture("mask")
     for i in range(len(password)):
-        color(masked,695+13*i,373,"e6edf7")
+        color(masked,695+13*i,373,"f5f5f7")
     move(810,450)
     mouse("mousedown",1)
-    color(capture("press"),719,441,"0d9488")
+    color(capture("press"),719,441,"4794e0")
     move(1075,450)
     mouse("mouseup",1)
-    color(capture("cancel"),719,441,"14b8a6")
+    color(capture("cancel"),719,441,"68b2fe")
     prior = int(fullscreen)
     assert node.log().count("MallShell authenticated") == prior
     move(1074,450)
@@ -84,14 +84,14 @@ def check(lan, node, win, fullscreen):
     for x,y in [(65,262),(1121,38),(1240,38)]:
         move(x,y)
         mouse("click",1)
-    color(capture("outside"),18,152,"14b8a6")
+    color(capture("outside"),18,152,"60afff")
     assert node.log().count("MallShell logged out") == prior
     move(1122,38)
     mouse("mousedown",1)
-    color(capture("logout"),1130,26,"0d9488")
+    color(capture("logout"),1130,26,"4794e0")
     mouse("mouseup",1)
     count(lan,node,"MallShell logged out",prior+1)
-    color(capture("return"),675,270,"14b8a6")
+    color(capture("return"),675,270,"60afff")
     print(f"PASS {mode} field focus, drag, replacement, mask, button boundaries, login and navigation",flush=True)
 
 
@@ -123,13 +123,13 @@ def run(lan):
     win = window(fallback)
     mouse("windowactivate","--sync",win)
     mouse("mousemove","--window",win,880,370)
-    color(shot(lan,fallback,"pointer-relative"),640,360,"7affed")
+    color(shot(lan,fallback,"pointer-relative"),640,360,"f5f5f7")
     assert host_pointer()[2]
     mouse("click",1)
     pause(lan,.15)
     assert not host_pointer()[2]
     mouse("mousemove","--window",win,920,380)
-    color(shot(lan,fallback,"pointer-grab"),680,370,"7affed")
+    color(shot(lan,fallback,"pointer-grab"),680,370,"f5f5f7")
     assert not host_pointer()[2]
     print("PASS PS/2 capture, hidden host and relative motion (+40,+10)",flush=True)
 

@@ -5,7 +5,7 @@
 #include "permissions.h"
 #include <string.h>
 
-enum { RAIL=1200, OPTIONS, ALERTS, CLOSE_DRAWER, MOTION, QUALITY, START3, ORTHO_PREF, QUIET, SAVE_PREFS, CASE_LINK=1300 };
+enum { RAIL=1200, OPTIONS, ALERTS, CLOSE_DRAWER, MOTION, QUALITY, START3, ORTHO_PREF, QUIET, SAVE_PREFS, APPEARANCE, CASE_LINK=1300 };
 static bool compact,moving;
 static long hover_start=-500,chart_start=-500,dialog_start=-500,alert_start=-500;
 static bool dialog_open,stale_view;
@@ -23,7 +23,9 @@ enum action_id { SIGNOUT=20, PREV, NEXT, LEVEL, REGION, FILTER, SEVERITY, MAGNIF
     INPUT_ID=70, DAY_ID=80, PRESET_ID=90, FLOOR_ID=100, SELECT_ID=300, HISTORY_ID=500,
     TEAM_USERS=900, TEAM_NODES, TEAM_AUDIT, TEAM_BACK, TEAM_NEXT, TEAM_LAST,
     TEAM_EDIT, TEAM_TOGGLE, TEAM_ROLE, TEAM_COMMIT, SAVE_FRAME, MEMBER_ID=1000 };
-enum { ROWS=7, RED=0xff797c, ACTIVE=0x123840 };
+enum { ROWS=7 };
+#define RED DANGER
+#define ACTIVE TINT
 static const char *const titles[]={"Overview","Floor map","CCTV","Doors","Incidents","Shops","Energy","Lighting","PA zones","Inventory","Reports","Administration"};
 static const char *const roles[]={"","Administrator","Mall Manager","Security Operator","Facilities","Tenant"};
 static const char *const health[]={"Unknown","Online","Stale","Offline"};
@@ -91,9 +93,10 @@ static void button(int x,int y,int w,const char *text,unsigned action,bool activ
     bool hot=clickable(b,action,disabled);
     bool pressed=hot && view.pressed==view.count-1;
     unsigned heat=hot ? ease(hover_start,frame_time,FAST_TICKS):0;
-    color base=pressed ? TEAL:active ? ACTIVE:blend(CARD,GLASS,heat);
-    rounded(b,RADIUS,blend(base,TEXT,hot ? 16:6),base,hot ? CYAN:active ? TEAL:EDGE,256);
-    label(x+(w-measure(text,SMALL))/2,y+9,text,SMALL,disabled ? OFF:pressed ? NAVY:active ? CYAN:TEXT);
+    color base=pressed ? ACCENT:active ? ACTIVE:blend(CARD,GLASS,heat);
+    color outline=hot ? TEXT:active ? theme(0x537299,ACCENT):EDGE;
+    rounded(b,RADIUS,blend(base,TEXT,hot ? 16:6),base,outline,256);
+    label(x+(w-measure(text,SMALL))/2,y+9,text,SMALL,disabled ? OFF:pressed ? CANVAS:active ? theme(0xd6ebff,HIGHLIGHT):TEXT);
 }
 static int lower(int c) { return c>='A' && c<='Z' ? c+32:c; }
 static bool contains(const char *s) {
@@ -162,15 +165,13 @@ static void route(unsigned page,unsigned id) {
     if (page==MAP && prefer3 && !id) default_map();
     print("Center page=%u selection=%u floor=%u",page,id,level);
 }
+void center_preferences(void) {
+    load_preferences();
+    profile=call(DISPLAY_PROFILE,0,0);
+    if (profile==2) performance=reduced_motion=true;
+    print("Display profile=%u",profile);
+}
 void center_reset(void) {
-    static bool loaded;
-    if (!loaded) {
-        load_preferences();
-        profile=call(DISPLAY_PROFILE,0,0);
-        if (profile==2) performance=reduced_motion=true;
-        print("Display profile=%u",profile);
-        loaded=true;
-    }
     crypto_wipe(controls,sizeof(controls));
     confirm_op=held=view.count=view.buttons=prior_alerts=0;
     dialog_open=stale_view=false;
@@ -181,10 +182,10 @@ static void summary(int x,int y,const char *key,unsigned v,const char *suffix,un
     char buf[32];
     box b={x,y,238,116};
     bool hot=clickable(b,page,false);
-    panel(b,CARD,hot ? CYAN:EDGE);
+    panel(b,CARD,hot ? HIGHLIGHT:EDGE);
     label(x+18,y+14,key,SMALL,MUTED);
     number(buf,"",v);
-    label(x+18,y+44,buf,TITLE,CYAN);
+    label(x+18,y+44,buf,TITLE,HIGHLIGHT);
     label(x+18,y+85,suffix,SMALL,TEXT);
 }
 static void overview(void) {
@@ -239,7 +240,7 @@ static void overview(void) {
             break;
         int y=437+i*46;
         line(254,y-10,1210,y-10,EDGE);
-        label(254,y,number(buf,"#",u->number),SMALL,CYAN);
+        label(254,y,number(buf,"#",u->number),SMALL,HIGHLIGHT);
         stamp(383,y,u->timestamp);
         label(600,y,u->text,BODY,TEXT);
     }
@@ -264,7 +265,7 @@ static void map_details(void) {
     char buf[32];
     struct place *p=places+selected;
     panel((box){950,210,298,400},PANEL,EDGE);
-    label(x,228,"SELECTION",SMALL,CYAN);
+    label(x,228,"SELECTION",SMALL,HIGHLIGHT);
     if (!selected) {
         label(x,270,"Select a marker, shop",BODY,TEXT);
         label(x,300,"or zone on the plan.",BODY,TEXT);
@@ -287,7 +288,7 @@ static void map_details(void) {
     }
     label(x,358,places[p->zone].name,BODY,TEXT);
     if (p->kind==SHOP) {
-        label(x,397,categories[p->category],BODY,CYAN);
+        label(x,397,categories[p->category],BODY,HIGHLIGHT);
         label(x,434,number(buf,"Unit ",p->unit),BODY,TEXT);
         if (mall.extended) label(x,473,mall.shops[selected].open ? "Open":"Closed",BODY,MUTED);
     } else {
@@ -296,10 +297,10 @@ static void map_details(void) {
         label(x,440,health[s->health],BODY,TEXT);
         if (p->kind==METER) {
             unsigned i=(selected-BASE_PLACES-1)/3;
-            label(x+102,440,mall.power.mask&(1u<<i) ? fixed3(buf,mall.power.power[i].watts," kW"):"--",SMALL,CYAN);
+            label(x+102,440,mall.power.mask&(1u<<i) ? fixed3(buf,mall.power.power[i].watts," kW"):"--",SMALL,HIGHLIGHT);
         }
         if (p->kind==LIGHT && s->health==FRESH)
-            label(x+103,440,number(buf,"Level %   ",s->bits),SMALL,CYAN);
+            label(x+103,440,number(buf,"Level %   ",s->bits),SMALL,HIGHLIGHT);
         stamp(x,467,s->reported);
         if (client.role==1)
             button(x,500,244,s->suspended ? "Resume device":"Suspend device",REGISTRY,false,
@@ -342,7 +343,7 @@ static void floor_map(void) {
     find_box(756,150,236);
     const char *const layers[]={"All layers","Shops","Cameras","Doors","Energy","Lighting","PA","Open incidents"};
     button(1004,150,180,layers[filter],FILTER,filter,false);
-    fill((box){232,210,700,400},0x102036);
+    fill((box){232,210,700,400},theme(0x202023,0x102036));
     // Register foreground targets first. Paint in the opposite order.
     for (int pass=0;pass<2;pass++)
         for (unsigned k=1;k<=place_count;k++) {
@@ -361,7 +362,7 @@ static void floor_map(void) {
             for (int i=0;i<view.count;i++)
                 if (actions[i]==SELECT_ID+id && (i==view.hover || i==view.focus))
                     hot=true;
-            color edge=id==selected ? CYAN:hot ? TEXT:0x33516c;
+            color edge=id==selected ? HIGHLIGHT:hot ? TEXT:theme(0x68686e,0x33516c);
             if (p->kind>=CAMERA) {
                 struct state *s=mall.devices+id;
                 const char *mark=p->kind==CAMERA ? "C":p->kind==DOOR ? "D":
@@ -369,14 +370,14 @@ static void floor_map(void) {
                 const char *flag=s->active ? "!":s->health==FRESH ?
                     p->kind==LIGHT ? s->bits ? "+":"0":p->kind==SPEAKER && s->bits ? ">":"+":
                                  s->health==LATE ? "~":s->health==DISCONNECTED ? "-":"?";
-                panel(b,id==selected ? ACTIVE:NAVY,hot || id==selected ? edge:tone(s));
+                panel(b,id==selected ? ACTIVE:CANVAS,hot || id==selected ? edge:tone(s));
                 if (b.w>=31 && b.h>=25) {
                     label(b.x+4,b.y+4,mark,SMALL,TEXT);
                     label(b.x+18,b.y+4,flag,SMALL,tone(s));
                 }
             } else {
                 bool shop=p->kind==SHOP;
-                panel(b,id==selected ? ACTIVE:shop ? 0x203855:0x14283e,edge);
+                panel(b,id==selected ? ACTIVE:shop ? theme(0x39393e,0x203855):theme(0x2d2d31,0x14283e),edge);
                 if (p->h==42 && zoom==1 && b.w==700 && !mall.extended) {
                     char short_name[10]={0};
                     for (unsigned j=0;j<9 && p->name[j] && p->name[j]!=' ';j++)
@@ -385,10 +386,10 @@ static void floor_map(void) {
                         label(b.x+80,b.y+11,short_name,SMALL,MUTED);
                 }
                 if (b.w>measure(p->name,SMALL)+10 && b.h>=24 && (shop || p->h>=60))
-                    label(b.x+7,b.y+(shop ? b.h/2-10:4),p->name,SMALL,shop ? TEXT:CYAN);
+                    label(b.x+7,b.y+(shop ? b.h/2-10:4),p->name,SMALL,shop ? TEXT:HIGHLIGHT);
             }
             if (id==selected && b.w>5 && b.h>5)
-                border((box){b.x+2,b.y+2,b.w-4,b.h-4},CYAN);
+                border((box){b.x+2,b.y+2,b.w-4,b.h-4},HIGHLIGHT);
         }
     map_details();
     label(232,641,mall.extended ? "C Camera   D Door   E Energy   L Light   P PA   ! Fault   ~ Stale   - Offline":
@@ -438,20 +439,20 @@ static void details(unsigned key) {
     struct place *p=places+selected;
     const struct state *s=row_state(key);
     int x=848;
-    rounded((box){826,218,418,452},16,0x16293e,PANEL,EDGE,256);
+    rounded((box){826,218,418,452},16,theme(0x303034,0x16293e),PANEL,EDGE,256);
     if (!selected) {
         label(x,258,"Select an item",BODY,MUTED);
         return;
     }
     label(x,236,p->name,BOLD,TEXT);
-    label(1140,240,number(buf,"#",selected),SMALL,CYAN);
+    label(1140,240,number(buf,"#",selected),SMALL,HIGHLIGHT);
     label(x,274,places[p->floor].name,SMALL,MUTED);
     label(x+160,274,places[p->zone].name,SMALL,MUTED);
     button(x,611,160,"Show on map",LOCATE,false,false);
     if (screen==DIRECTORY) {
         if (mall.extended) {
             const struct listing *l=mall.shops+selected;
-            label(x,316,categories[p->category],BODY,CYAN);
+            label(x,316,categories[p->category],BODY,HIGHLIGHT);
             label(x+202,316,number(buf,"Unit   ",p->unit),BODY,TEXT);
             status(x,360,l->open ? "Open":"Closed",l->open ? OK:OFF);
             char times[]="00:00 - 00:00";
@@ -466,25 +467,25 @@ static void details(unsigned key) {
             label(x+202,360,times,SMALL,TEXT);
             label(x,401,"PUBLIC CONTACT",SMALL,MUTED);
             label(x,432,l->contact,SMALL,TEXT);
-            if (l->tenant) label(x,477,number(buf,"Assigned account   #",l->tenant),SMALL,CYAN);
+            if (l->tenant) label(x,477,number(buf,"Assigned account   #",l->tenant),SMALL,HIGHLIGHT);
             if (client.role==ADMIN || client.role==MANAGER || client.shop==p->unit)
                 button(x,534,285,client.role==TENANT ? "Edit my contact":"Manage listing",
                        EDIT_CONTACT,false,client.stale || mall.pending);
             if (client.shop==p->unit) button(x+175,611,177,"Inventory",STOCK,true,false);
             return;
         }
-        label(x,336,categories[p->category],BOLD,CYAN);
+        label(x,336,categories[p->category],BOLD,HIGHLIGHT);
         label(x,393,number(buf,"Unit   ",p->unit),BODY,TEXT);
         status(x,439,p->flags ? "Open":"Closed",p->flags ? OK:OFF);
         if (client.shop==p->unit)
-            label(x,495,"Assigned to your account",BODY,CYAN);
+            label(x,495,"Assigned to your account",BODY,HIGHLIGHT);
         return;
     }
     if (screen==CASES) {
         label(x,320,number(buf,"Incident   #",s->incident),BOLD,TEXT);
         status(x+242,322,critical(s) ? "Critical":"Warning",critical(s) ? RED:WARN);
         label(x,363,fault_name(s->cause),BODY,TEXT);
-        label(x+194,363,stages[s->stage],SMALL,CYAN);
+        label(x+194,363,stages[s->stage],SMALL,HIGHLIGHT);
         label(x,404,"Opened",SMALL,MUTED);
         stamp(x+190,404,s->created);
         label(x,436,"Last change",SMALL,MUTED);
@@ -505,7 +506,7 @@ static void details(unsigned key) {
     label(x+180,311,condition(s),SMALL,TEXT);
     if (screen==CAMERAS) {
         image(x,349,13,0);
-        label(x,574,"SYNTHETIC",SMALL,CYAN);
+        label(x,574,"SYNTHETIC",SMALL,HIGHLIGHT);
         stamp(x+175,574,mall.tiles[0].frame_id==selected ? mall.tiles[0].stamp:s->reported);
         button(x+170,611,96,"Enlarge",EXPAND,false,false);
         if (rights(client.role,CCTV)&EXPORT)
@@ -523,12 +524,12 @@ static void details(unsigned key) {
         label(x,406,"Last report",SMALL,MUTED);
         stamp(x+184,406,s->reported);
         label(x,448,number(buf,"Request  #",s->request),SMALL,MUTED);
-        label(x+184,448,results[s->outcome],SMALL,CYAN);
+        label(x+184,448,results[s->outcome],SMALL,HIGHLIGHT);
         if (s->incident) {
             label(x,490,number(buf,"Incident  #",s->incident),SMALL,TEXT);
             label(x+184,490,stages[s->stage],SMALL,TEXT);
         }
-        label(x,552,"SIMULATED STAFF ACCESS",SMALL,CYAN);
+        label(x,552,"SIMULATED STAFF ACCESS",SMALL,HIGHLIGHT);
         if (s->incident)
             button(x+228,540,145,"Case history",RELATED,false,false);
         button(x+176,611,190,s->bits&LOCKED_BIT ? "Unlock":"Lock",APPLY,true,
@@ -568,13 +569,13 @@ static void listing(void) {
             int x=232+(i%2)*508,y=201+(i/2)*216;
             box b={x,y,494,207};
             bool hot=clickable(b,SELECT_ID+id,!id);
-            panel(b,PANEL,hot ? TEAL:EDGE);
+            panel(b,PANEL,hot ? ACCENT:EDGE);
             if (id) {
                 image(x+10,y+15,11,i);
                 label(x+290,y+24,places[id].name,BOLD,TEXT);
                 label(x+290,y+63,places[places[id].floor].name,SMALL,MUTED);
                 status(x+290,y+101,condition(mall.devices+id),tone(mall.devices+id));
-                label(x+290,y+138,"SYNTHETIC",SMALL,CYAN);
+                label(x+290,y+138,"SYNTHETIC",SMALL,HIGHLIGHT);
                 stamp(x+290,y+163,mall.tiles[i].frame_id ? mall.tiles[i].stamp:0);
             }
         }
@@ -606,11 +607,11 @@ static void listing(void) {
         int y=268+(j-offset)*46;
         box b={242,y,557,43};
         bool hot=clickable(b,k>=HISTORY_ID ? k:SELECT_ID+k,false);
-        panel(b,k==key ? ACTIVE:hot ? CARD:PANEL,hot ? TEXT:k==key ? TEAL:PANEL);
+        panel(b,k==key ? ACTIVE:hot ? CARD:PANEL,hot ? TEXT:k==key ? ACCENT:PANEL);
         label(252,y+11,p->name,SMALL,TEXT);
         label(476,y+11,places[p->floor].name,SMALL,MUTED);
         if (screen==DIRECTORY)
-            label(642,y+11,categories[p->category],SMALL,CYAN);
+            label(642,y+11,categories[p->category],SMALL,HIGHLIGHT);
         else if (screen==CASES)
             status(620,y+11,stages[s->stage],s->stage==RESOLVED ? OK:critical(s) ? RED:WARN);
         else
@@ -667,7 +668,7 @@ void center_draw(void) {
            ease(page_start,frame_time,FAST_TICKS)<256 ||
            ease(rail_start,frame_time,SLIDE_TICKS)<256 || ease(drawer_start,frame_time,FAST_TICKS)<256;
     view.count=0;
-    fill((box){0,0,1280,720},NAVY);
+    fill((box){0,0,1280,720},CANVAS);
     rail();
     topbar();
     label(232,88,titles[screen],TITLE,TEXT);
@@ -682,7 +683,7 @@ void center_draw(void) {
         label(232,176,"Loading mall records...",BODY,MUTED);
         rounded((box){232,218,200,4},2,EDGE,EDGE,EDGE,256);
         int x=reduced_motion ? 0:frame_time%160;
-        rounded((box){232+x,218,40,4},2,CYAN,CYAN,CYAN,256);
+        rounded((box){232+x,218,40,4},2,HIGHLIGHT,HIGHLIGHT,HIGHLIGHT,256);
         moving|=!reduced_motion;
     }
     else if (screen==HOME && mall.extended) dashboard();
@@ -700,7 +701,7 @@ void center_draw(void) {
     else if (screen==LIGHTS || screen==AUDIO) controller_view();
     else if (enlarged) {
         image(299,144,32,0);
-        label(1090,93,"SYNTHETIC",BOLD,CYAN);
+        label(1090,93,"SYNTHETIC",BOLD,HIGHLIGHT);
         button(1090,150,140,"Return",EXPAND,false,false);
     } else
         listing();
@@ -712,7 +713,7 @@ void center_draw(void) {
         bool retail=confirm_op>=CREATE_PRODUCT && confirm_op<=ARCHIVE_PRODUCT;
         if (progress<256) {
             int d=6+(256-progress)/16;
-            rounded((box){390-d,244-d,540+2*d,200+2*d},24,INK,INK,TEAL,(256-progress)/2);
+            rounded((box){390-d,244-d,540+2*d,200+2*d},24,INK,INK,ACCENT,(256-progress)/2);
         }
         dialog((box){390,244,540,200},retail ? "Confirm inventory change":"Confirm simulated operation",
             retail ? fields[1].text:places[confirm_id].name);
@@ -733,6 +734,7 @@ static void activate(unsigned a) {
     }
     if (a>=RAIL) {
         saved=NULL;
+        if (a==APPEARANCE) { midnight=!midnight; built=cache_valid=false; }
         if (a==QUALITY) { performance=!performance; cache_valid=false; }
         if (a==START3) prefer3=!prefer3;
         if (a==ORTHO_PREF) prefer_ortho=!prefer_ortho;

@@ -188,15 +188,15 @@ def check_screen(path, role):
         actual = glyph(32, 40, 4, "ef4444")  # M in red panic banner
         expected = ["#...#", "##.##", "#.#.#", "#.#.#", "#...#", "#...#", "#...#"]
     else:
-        actual = glyph(604, 331, 2, "e6edf7")  # S or W in node role
+        actual = glyph(604, 331, 2, "f5f5f7")  # S or W in node role
         expected = {
             "server": [".###.", "#...#", "#....", ".###.", "....#", "#...#", ".###."],
             "workstation": ["#...#", "#...#", "#...#", "#...#", "#.#.#", "#.#.#", ".#.#."],
         }[role]
-        if glyph(372, 535, 2, "8fa3bf") != ["#####"] + ["..#.."] * 6:
+        if glyph(372, 535, 2, "b4b4bb") != ["#####"] + ["..#.."] * 6:
             raise RuntimeError("Missing kernel tick display")
         status = ["#####", "#....", "#....", "####.", "#....", "#....", "#...."]
-        if glyph(402, 469, 2, "14b8a6") != status:
+        if glyph(402, 469, 2, "d6d6df") != status:
             raise RuntimeError("Missing first boot status on framebuffer")
     if actual != expected:
         raise RuntimeError(f"Unexpected {role} framebuffer glyph {actual}")

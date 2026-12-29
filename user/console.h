@@ -30,9 +30,9 @@ static void show_console(unsigned secure, unsigned online, unsigned sessions, un
         mac[3*i+1] = hex[stats.mac[i]&15];
     }
     decimal(ip+8,stats.ip);
-    fill((box){0,0,canvas.w,canvas.h},NAVY);
-    icon(I_PULSE,46,43,CYAN);
-    label(80,32,"MallOS",TITLE,CYAN);
+    fill((box){0,0,canvas.w,canvas.h},CANVAS);
+    icon(I_PULSE,46,43,HIGHLIGHT);
+    label(80,32,"MallOS",TITLE,HIGHLIGHT);
     label(215,32,"Core Server",TITLE,TEXT);
     status(855,44,stats.online ? "eth0 online" : "Link down",stats.online ? OK : WARN);
     status(1020,44,"Listening on TCP 8443",OK);
@@ -53,7 +53,7 @@ static void show_console(unsigned secure, unsigned online, unsigned sessions, un
     for (int i=0; i<3; i++) {
         int x = 44+i*407;
         panel((box){x,225,378,sealed ? 460:400},PANEL,EDGE);
-        label(x+24,247,sections[i],BOLD,CYAN);
+        label(x+24,247,sections[i],BOLD,HIGHLIGHT);
         line(x+24,292,x+350,292,EDGE);
     }
     metric(44,316,"Secure connections",secure);

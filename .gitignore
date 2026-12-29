@@ -13,3 +13,17 @@ __pycache__/
 *.pcap
 accounts.bin
 accounts.txt
+*.raw
+*.img
+*.pcapng
+*.p12
+*.pfx
+*.crt
+*.log
+*.zip
+.env
+.env.*
+*.docx
+*.pptx
+*.mp4
+*.db

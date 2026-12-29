@@ -147,7 +147,7 @@ def run(root):
             capture("directory")
             click(937,170)
             filtered=capture("filtered")
-            assert bytes.fromhex("5eead4") not in region(filtered,640,272,130,30)
+            assert bytes.fromhex("d6d6df") not in region(filtered,640,272,130,30)
             shot(lan,core,"m5-core")
             assert "state device=" not in tenant.log()
             for node in (sec,manager,tenant):

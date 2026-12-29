@@ -3,8 +3,8 @@ from pathlib import Path
 import re
 import time
 
-TEAL = "14b8a6"
-TEXT = "e6edf7"
+ACCENT = "60afff"
+TEXT = "f5f5f7"
 
 
 def interact(vm, serial, deadline):
@@ -49,15 +49,15 @@ def interact(vm, serial, deadline):
             raise RuntimeError("Workstation verification failed for "+name)
 
     initial=shot("login")
-    pixel(initial,675,270,TEAL)
-    pixel(initial,720,441,TEAL)
-    pixel(initial,900,615,"09111e")
-    pixel(initial,44,30,"5eead4")
-    pixel(initial,890,37,"22c55e")
-    pixel(initial,1050,37,"64748b")
+    pixel(initial,675,270,ACCENT)
+    pixel(initial,720,441,"68b2fe")
+    pixel(initial,900,615,"131315")
+    pixel(initial,44,30,"f5f5f7")
+    pixel(initial,890,37,"30d158")
+    pixel(initial,1050,37,"9999a3")
     keys("shift-tab","ret")
     empty=shot("empty")
-    verify(bytes.fromhex("fbbf24") in region(empty,675,492,390,29),"missing fields warning")
+    verify(bytes.fromhex("ffb340") in region(empty,675,492,390,29),"missing fields warning")
     keys("a","c","left","b","right","backspace")
     edit=shot("edited")
     keys("esc","a","b")
@@ -65,7 +65,7 @@ def interact(vm, serial, deadline):
     verify(region(initial,688,270,170,26)!=region(edit,688,270,170,26),"username pixels")
     keys("tab","b","x","y")
     masked=shot("masked")
-    pixel(masked,675,365,TEAL)
+    pixel(masked,675,365,ACCENT)
     for i in range(3):
         pixel(masked,695+13*i,373,TEXT)
     keys("backspace","z")
@@ -79,15 +79,15 @@ def interact(vm, serial, deadline):
     verify(region(shot("hidden"),693,362,45,24)==region(masked,693,362,45,24),"eye release")
     command("mouse_move -190 90")
     command("mouse_button 1")
-    pixel(shot("pressed"),719,441,"0d9488")
+    pixel(shot("pressed"),719,441,"4794e0")
     command("mouse_button 0")
     denied=shot("unavailable")
-    verify(bytes.fromhex("fbbf24") in region(denied,675,492,390,29),"M4 response")
+    verify(bytes.fromhex("ffb340") in region(denied,675,492,390,29),"M4 response")
     verify(region(denied,695,372,36,5)!=region(masked,695,372,36,5),"secret cleared")
     command("mouse_move 0 -180")
     command("mouse_button 1")
     command("mouse_button 0")
-    pixel(shot("refocus"),675,270,TEAL)
+    pixel(shot("refocus"),675,270,ACCENT)
     for _ in range(6):
         keys("esc","a","tab","c","tab","ret")
     keys("esc")

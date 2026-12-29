@@ -40,7 +40,7 @@ static void chart(const struct trend *t,int x,int y,int width,int h) {
         line(x,yy,x+width,yy,EDGE);
         label(x-48,yy-9,number(buf,"",scale*(2-i)/2000),SMALL,MUTED);
     }
-    label(x-48,y-29,"kW",SMALL,CYAN);
+    label(x-48,y-29,"kW",SMALL,HIGHLIGHT);
     if (!t->points) {
         label(x+55,y+h/2-30,t->gaps ? "Incomplete meter coverage":"No stored readings yet",BODY,MUTED);
         return;
@@ -54,10 +54,10 @@ static void chart(const struct trend *t,int x,int y,int width,int h) {
         int py=y+h-(uint64_t)t->values[i]*h/scale;
         if (px>x+width*(int)ease(chart_start,frame_time,SLIDE_TICKS)/256) continue;
         int size=t->points<30 ? 8:2;
-        if (bars) rounded((box){px-size/2,py,size,y+h-py+1},4,CYAN,TEAL,TEAL,256);
+        if (bars) rounded((box){px-size/2,py,size,y+h-py+1},4,HIGHLIGHT,ACCENT,ACCENT,256);
         else {
-            if (i && at-t->times[i-1]<=15) line(previous_x,previous_y,px,py,TEAL);
-            rounded((box){px-3,py-3,7,7},3,CYAN,CYAN,CYAN,256);
+            if (i && at-t->times[i-1]<=15) line(previous_x,previous_y,px,py,ACCENT);
+            rounded((box){px-3,py-3,7,7},3,HIGHLIGHT,HIGHLIGHT,HIGHLIGHT,256);
         }
         previous_x=px;
         previous_y=py;
@@ -73,7 +73,7 @@ static void power_view(void) {
     button(810,147,146,bars ? "Bar chart":"Line chart",STYLE,false,false);
     button(966,147,269,"Incidents",RELATED,false,!selected);
     aggregate(&t,0);
-    metric(232,200,242,"NOW  /  ONLINE ONLY",t.online ? fixed3(buf,t.live," kW"):"No signal",CYAN);
+    metric(232,200,242,"NOW  /  ONLINE ONLY",t.online ? fixed3(buf,t.live," kW"):"No signal",HIGHLIGHT);
     metric(484,200,249,t.gaps ? "ENERGY  /  PARTIAL":"STORED ENERGY",t.points || t.integral ?
         fixed3(buf,t.integral/3600000," kWh"):"No samples",t.gaps ? WARN:TEXT);
     metric(743,200,241,"SAMPLED PEAK",t.points ? fixed3(buf,t.peak," kW"):"No samples",TEXT);
@@ -94,21 +94,21 @@ static void power_view(void) {
         int y=342+41*n++;
         box b={240,y,397,38};
         bool hot=clickable(b,SELECT_ID+id,false);
-        panel(b,id==selected ? ACTIVE:PANEL,hot ? TEXT:id==selected ? TEAL:PANEL);
+        panel(b,id==selected ? ACTIVE:PANEL,hot ? TEXT:id==selected ? ACCENT:PANEL);
         label(248,y+8,places[id].name,SMALL,TEXT);
-        label(376,y+8,mall.power.mask&(1u<<i) ? fixed3(buf,mall.power.power[i].watts," kW"):"--",SMALL,CYAN);
+        label(376,y+8,mall.power.mask&(1u<<i) ? fixed3(buf,mall.power.power[i].watts," kW"):"--",SMALL,HIGHLIGHT);
         status(494,y+8,condition(s),tone(s));
     }
     if (!n) label(250,362,"No meters in this zone",BODY,MUTED);
     panel((box){659,296,576,384},PANEL,EDGE);
     label(680,311,"Demand  /  selected area",BODY,TEXT);
-    label(1000,314,number(buf,"Stored points   ",t.points),SMALL,TEAL);
+    label(1000,314,number(buf,"Stored points   ",t.points),SMALL,ACCENT);
     chart(&t,733,370,474,110);
     if (!selected) return;
     unsigned i=(selected-BASE_PLACES-1)/3;
     const struct place *p=places+selected;
     line(680,528,1216,528,EDGE);
-    label(680,540,p->name,BODY,CYAN);
+    label(680,540,p->name,BODY,HIGHLIGHT);
     label(820,543,places[p->floor].name,SMALL,TEXT);
     label(981,543,places[p->zone].name,SMALL,TEXT);
     label(680,578,"Meter total",SMALL,MUTED);

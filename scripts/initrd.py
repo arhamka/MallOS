@@ -2,6 +2,7 @@
 from io import BytesIO
 from pathlib import Path
 import tarfile
+import subprocess
 
 
 def build(output):
@@ -12,7 +13,10 @@ def build(output):
             directory.mode = 0o555
             archive.addfile(directory)
             for path in sorted(Path(root).glob(pattern)):
-                content = path.read_bytes()
+                # Keep host ELFs intact for GDB. DWARF in the boot archive can
+                # exhaust contiguous firmware memory before Limine enters MallOS.
+                content = (subprocess.check_output(["llvm-objcopy", "--strip-debug", path, "-"])
+                           if prefix == "bin" else path.read_bytes())
                 check = 2166136261
                 for byte in content:
                     check = ((check ^ byte) * 16777619) & 0xffffffff

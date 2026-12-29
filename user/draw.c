@@ -11,17 +11,17 @@ void application(long arg) {
         CHECK(measure("00",i)==measure("0",i)*2);
         CHECK(measure("\xff",i)==measure("?",i));
     }
-    fill((box){100,20,120,50},NAVY);
+    fill((box){100,20,120,50},CANVAS);
     CHECK(paragraph((box){100,20,measure("hello",BODY),48},"hello hello",BODY,TEXT)==2);
     caption(160,20,32,"A label that needs truncation",MEDIUM,TEXT);
-    for (int y=20;y<68;y++) CHECK(canvas.pixels[y*canvas.w+192]==NAVY);
+    for (int y=20;y<68;y++) CHECK(canvas.pixels[y*canvas.w+192]==CANVAS);
     for (int id=0; id<SYMBOL_COUNT; id++) {
-        fill((box){101,20,22,22},NAVY);
-        icon(id,102,21,CYAN);
+        fill((box){101,20,22,22},CANVAS);
+        icon(id,102,21,HIGHLIGHT);
         unsigned ink=0;
         for (int j=0;j<22;j++)
             for (int i=0;i<22;i++)
-                if (canvas.pixels[(20+j)*canvas.w+101+i]!=NAVY) {
+                if (canvas.pixels[(20+j)*canvas.w+101+i]!=CANVAS) {
                     CHECK(i && i<21 && j && j<21);
                     ink++;
                 }
@@ -34,17 +34,17 @@ void application(long arg) {
         CHECK(measure("00",i)==measure("0",i)*2);
         CHECK(measure("\xff",i)==measure("?",i));
     }
-    fill((box){100,20,120,50},NAVY);
+    fill((box){100,20,120,50},CANVAS);
     CHECK(paragraph((box){100,20,measure("hello",BODY),48},"hello hello",BODY,TEXT)==2);
     caption(160,20,32,"A label that needs truncation",MEDIUM,TEXT);
-    for (int y=20;y<68;y++) CHECK(canvas.pixels[y*canvas.w+192]==NAVY);
+    for (int y=20;y<68;y++) CHECK(canvas.pixels[y*canvas.w+192]==CANVAS);
     for (int id=0; id<SYMBOL_COUNT; id++) {
-        fill((box){101,20,22,22},NAVY);
-        icon(id,102,21,CYAN);
+        fill((box){101,20,22,22},CANVAS);
+        icon(id,102,21,HIGHLIGHT);
         unsigned ink=0;
         for (int j=0;j<22;j++)
             for (int i=0;i<22;i++)
-                if (canvas.pixels[(20+j)*canvas.w+101+i]!=NAVY) {
+                if (canvas.pixels[(20+j)*canvas.w+101+i]!=CANVAS) {
                     CHECK(i && i<21 && j && j<21);
                     ink++;
                 }
@@ -93,10 +93,10 @@ void application(long arg) {
     e.buttons = 0;
     CHECK(dispatch(&v, e) == 2);
     draw_controls(&v);
-    CHECK(canvas.pixels[102 * canvas.w + 139] == 0xe6edf7);
+    CHECK(canvas.pixels[102 * canvas.w + 139] == 0xf5f5f7);
     dialog((box){120, 260, 320, 90}, "Panel", "Dialog");
-    CHECK(canvas.pixels[260 * canvas.w + 200] == 0x354761);
-    CHECK(canvas.pixels[260 * canvas.w + 120] != 0x354761);
+    CHECK(canvas.pixels[260 * canvas.w + 200] == 0x55555b);
+    CHECK(canvas.pixels[260 * canvas.w + 120] != 0x55555b);
     CHECK(blend(0,0xffffff,128)==0x7f7f7f);
     CHECK(ease(10,10,8)==0 && ease(10,14,8)==224 && ease(10,18,8)==256);
     reduced_motion=true;
@@ -104,7 +104,7 @@ void application(long arg) {
     reduced_motion=false;
     toggle(100,400,true,false);
     CHECK(canvas.pixels[412*canvas.w+132]==TEXT);
-    slider((box){150,400,200,24},150,TEAL);
+    slider((box){150,400,200,24},150,ACCENT);
     CHECK(canvas.pixels[412*canvas.w+350]==TEXT);
     // Leave exactly one page and force a partial allocation failure
     // through the real Ring 3 quota. No partially built buffer may escape.
@@ -112,9 +112,9 @@ void application(long arg) {
         CHECK(call(GROW,4096,0)==addr);
     CHECK(!allocate3() && unavailable && !samples && !scene);
     CHECK(!allocate3() && call(GROW,4096,0)==NO_MEMORY);
-    fill((box){310,390,16,8},CYAN);
+    fill((box){310,390,16,8},HIGHLIGHT);
     present((box){310,390,16,8});
-    CHECK(canvas.pixels[390*canvas.w+310]==CYAN);
+    CHECK(canvas.pixels[390*canvas.w+310]==HIGHLIGHT);
     PRINT("3D quota refusal and 2D recovery verified");
     PRINT("MallUI verified");
     PRINT("graphics verified");

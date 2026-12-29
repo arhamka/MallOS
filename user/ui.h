@@ -1,19 +1,25 @@
 #pragma once
 #include "graphics.h"
-enum palette {
-    NAVY = 0x0b1220,
-    PANEL = 0x111a2b,
-    CARD = 0x162238,
-    EDGE = 0x22324d,
-    TEAL = 0x14b8a6,
-    CYAN = 0x5eead4,
-    BLUE = 0x3b82f6,
-    TEXT = 0xe6edf7,
-    MUTED = 0xa0b2cb,
-    OK = 0x22c55e,
-    WARN = 0xfbbf24,
-    OFF = 0x64748b
-};
+// Each process starts in Graphite. Only the shell reads the workstation preference.
+extern bool midnight;
+static inline color theme(color graphite,color legacy) {
+    return midnight ? legacy:graphite;
+}
+#define CANVAS     theme(0x141416,0x0b1220)
+#define PANEL      theme(0x1e1e20,0x111a2b)
+#define CARD       theme(0x28282b,0x162238)
+#define GLASS      theme(0x343437,0x23344e)
+#define EDGE       theme(0x454548,0x22324d)
+#define INK        theme(0x101012,0x080e19)
+#define TINT       theme(0x303e54,0x123840)
+#define ACCENT     theme(0x60afff,0x14b8a6)
+#define HIGHLIGHT  theme(0xd6d6df,0x5eead4)
+#define TEXT       theme(0xf5f5f7,0xe6edf7)
+#define MUTED      theme(0xb4b4bb,0xa0b2cb)
+#define OK         theme(0x30d158,0x22c55e)
+#define WARN       theme(0xffb340,0xfbbf24)
+#define DANGER     theme(0xff756c,0xff797c)
+#define OFF        theme(0x9999a3,0x64748b)
 enum { GAP = 8, CONTROL = 48 };
 enum widget { FIELD, SECRET, BUTTON, NAV };
 struct control {
@@ -49,8 +55,7 @@ enum symbol {
 };
 enum { ICON_SIZE=20 };
 void icon(enum symbol, int, int, color);
-enum { RADIUS=11, SHEET_RADIUS=20, INSET=16, SHADOW=6, FAST_TICKS=55, SLIDE_TICKS=100,
-       DANGER=0xff797c, INK=0x080e19, TINT=0x123840, GLASS=0x23344e };
+enum { RADIUS=11, SHEET_RADIUS=20, INSET=16, SHADOW=6, FAST_TICKS=55, SLIDE_TICKS=100 };
 color blend(color,color,unsigned);
 void rounded(box,int,color,color,color,unsigned);
 void floating(box,color);

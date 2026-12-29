@@ -6,8 +6,8 @@ u64 screen_width,screen_height,screen_bytes,updates;
 #include "console.h"
 
 enum {
-    NAVY = 0x0b1220, BORDER = 0x22324d, TEXT = 0xe6edf7,
-    MUTED = 0x8fa3bf, TEAL = 0x14b8a6, RED = 0xef4444
+    NAVY = 0x141416, BORDER = 0x454548, TEXT = 0xf5f5f7,
+    MUTED = 0xb4b4bb, SILVER = 0xd6d6df, RED = 0xef4444
 };
 
 // Five columns per glyph, with bit zero at the top. Lowercase maps to caps.
@@ -92,12 +92,12 @@ void display_stage(const char *message, u64 tick) {
     u64 x=(screen->width-536)/2, y=(screen->height-246)/2+232;
     if (message) {
         rect(x,y,536,16,NAVY);
-        text(x+30,y,message,2,TEAL);
+        text(x+30,y,message,2,SILVER);
     }
     // An indeterminate scanner. Position follows actual scheduler time.
     rect(x,y-24,536,3,BORDER);
     u64 p=(tick*2)%920;
-    rect(x+(p>460 ? 920-p:p),y-24,76,3,0x64efda);
+    rect(x+(p>460 ? 920-p:p),y-24,76,3,0x60afff);
 }
 
 void display_boot(const char *role, uint64_t usable_mib) {
@@ -105,17 +105,17 @@ void display_boot(const char *role, uint64_t usable_mib) {
     rect(0,0,screen->width,screen->height,NAVY);
     for (u64 i=0;i<y;i++) {
         unsigned k=(y-i)*256/y;
-        rect(0,i,screen->width,1,NAVY+(k*12/256<<16)+(k*24/256<<8)+k*48/256);
+        rect(0,i,screen->width,1,NAVY+(k*12/256<<16)+(k*12/256<<8)+k*14/256);
     }
     for (unsigned i=0;i<72;i++) {
         unsigned fold=i<36 ? i:71-i;
-        rect(x+110+i,y+fold*2/3,1,15,i<36 ? 0x68efda:TEAL);
+        rect(x+110+i,y+fold*2/3,1,15,i<36 ? 0xc2bfd8:SILVER);
         if (fold<15)
-            rect(x+110+i,y+15+fold*2/3,1,41-fold,i<36 ? 0x3184ac:0x3672a4);
+            rect(x+110+i,y+15+fold*2/3,1,41-fold,i<36 ? 0x898997:0x666378);
     }
     u64 pen=x+202;
     for (unsigned g=0;g<6;g++) {
-        unsigned fg=g<4 ? TEXT:0x68efda;
+        unsigned fg=g<4 ? TEXT:0xc2bfd8;
         for (unsigned j=0;j<40;j++)
             for (unsigned i=0;i<40;i++) {
                 unsigned a=wordmark[g][1+40*j+i],c=0;

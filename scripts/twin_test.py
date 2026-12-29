@@ -88,7 +88,7 @@ def run(root):
             lan.until("source=41 action=21",[node])
             pause(lan,1.3)
             alarm=ui.capture("twin-incident")
-            assert bytes.fromhex("ff797c") in region(alarm,356,424,24,24)
+            assert bytes.fromhex("ff756c") in region(alarm,356,424,24,24)
             assert region(alarm,986,382,192,128)!=region(live,986,382,192,128)
             sim.change("normal",41)
             for layer in range(1,5):
@@ -101,13 +101,13 @@ def run(root):
             lan.until("source=122 action=21",[node])
             pause(lan,1.5)
             heat=capture("peak")
-            assert heat!=normal and heat.count(bytes.fromhex("ff797c"))>400
+            assert heat!=normal and heat.count(bytes.fromhex("ff756c"))>400
             sim.change("normal",122)
             ui.click(1100,170)
             ui.click(570,367)
             assert "Twin pick=123 kind=8" in node.log()
             light=capture("lighting")
-            assert light!=heat and light.count(bytes.fromhex("203045"))>400
+            assert light!=heat and light.count(bytes.fromhex("343237"))>400
             print("PASS visible shop and device picks, camera preview, live fault, energy and lighting")
             ui.click(396,637)
             iso=capture("ortho")

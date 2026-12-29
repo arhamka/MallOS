@@ -154,12 +154,12 @@ box cursor_bounds(int x, int y) {
 void cursor(int x, int y) {
     box b = cursor_bounds(x, y);
     int sx = b.x < x ? -1 : 1, sy = b.y < y ? -1 : 1;
-    pixel(x, y, 0x7affed);
+    pixel(x, y, 0xf5f5f7);
     for (int j = 1; j < CURSOR_H; j++)
         for (int i = 0; i <= j * 2 / 3; i++)
             if (j < 13 || i < 5)
                 pixel(x + sx * i, y + sy * j,
-                      i && i < j * 2 / 3 && j != 12 && j < 17 ? 0xffffff : 0x07101f);
+                      i && i < j * 2 / 3 && j != 12 && j < 17 ? 0xffffff : 0x101012);
 }
 
 // The operational grid uses a fixed design size. Expand backwards in
@@ -187,8 +187,8 @@ void fit_workspace(void) {
         color *src=canvas.pixels+y*720/b.h*canvas.w;
         for (int x=b.w-1;x>=0;x--) dst[x]=src[index[x]];
     }
-    fill((box){0,0,b.x,canvas.h},0x080e19);
-    fill((box){b.x+b.w,0,canvas.w-b.w-b.x,canvas.h},0x080e19);
-    fill((box){0,0,canvas.w,b.y},0x080e19);
-    fill((box){0,b.y+b.h,canvas.w,canvas.h-b.y-b.h},0x080e19);
+    fill((box){0,0,b.x,canvas.h},0x101012);
+    fill((box){b.x+b.w,0,canvas.w-b.w-b.x,canvas.h},0x101012);
+    fill((box){0,0,canvas.w,b.y},0x101012);
+    fill((box){0,b.y+b.h,canvas.w,canvas.h-b.y-b.h},0x101012);
 }

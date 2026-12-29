@@ -393,3 +393,14 @@ hours (b226978). See docs/NEXT_STEPS.md for the desktop policy boundary
 and remaining Windows checks. Use docs/WINDOWS.md for the unsigned local
 controller and docs/RELEASE.md for independent package verification.
 No external publication, merge, tag or further milestone is authorized.
+
+## 30. M7.2 authorization and repository boundary
+
+Work only in the separate privacy-filtered history. Preserve the original
+M7.1 checkout, branches, tags, local profiles and hand-ins. The owner
+authorized publishing this separate history to private arhamka/MallOS
+after audit. Limit publication to main, feature/final-release, the six
+mapped milestone tags and a checked prerelease. Do not merge, publish
+publicly, create v1.0.0, or push private data. Keep external test
+volumes disposable. Use docs/NEXT_STEPS.md for the active verification
+record. Historical checkpoint references refer to original local IDs.

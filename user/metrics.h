@@ -40,7 +40,7 @@ static void site_console(const struct runtime_stats *r,const struct capacity *s,
     for (int i=0;i<4;i++) {
         int x=35+i*308;
         panel((box){x,116,294,540},PANEL,EDGE);
-        icon((enum symbol[]){I_SHIELD,I_SIGNAL,I_LIGHT,I_PULSE}[i],x+12,129,CYAN);
+        icon((enum symbol[]){I_SHIELD,I_SIGNAL,I_LIGHT,I_PULSE}[i],x+12,129,HIGHLIGHT);
         label(x+43,128,groups[i],BOLD,TEXT);
         line(x+9,159,x+281,159,EDGE);
     }
@@ -105,7 +105,7 @@ static void site_console(const struct runtime_stats *r,const struct capacity *s,
         at=decimal(at,r->queue[i]);
     }
     label(970,491,"MLFQ ready  0 / 1 / 2 / 3",SMALL,MUTED);
-    label(1238-measure(levels,SMALL),491,levels,SMALL,CYAN);
+    label(1238-measure(levels,SMALL),491,levels,SMALL,HIGHLIGHT);
     label(970,519,"eth0     10.77.0.1   /   TLS 1.2",SMALL,TEXT);
     label(970,551,r->devices ? "eth1     10.78.0.1":"eth1     offline",SMALL,TEXT);
     status(970,590,gateway_fault ? "Gateway fault":connected ? "Simulation live":"Gateway idle",

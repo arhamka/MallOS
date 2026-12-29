@@ -82,35 +82,35 @@ static void build3(void) {
         if (x+w>PLAN_WIDTH || y+h>PLAN_HEIGHT || !w || !h) { valid_scene=false; break; }
         if (p->kind==FLOOR) {
             floors[id]=++floor_count;
-            add3(id,-5,-5,-12,w+10,h+10,12,0x577794);
-            add3(id,-5,-5,-7,w+10,h+10,3,0x71ede6);
-            add3(id,0,0,0,w,4,14,0x96aec2);
-            add3(id,0,h-4,0,w,4,14,0x96aec2);
-            add3(id,0,0,0,4,h,14,0x96aec2);
-            add3(id,w-4,0,0,4,h/3,14,0x96aec2);
-            add3(id,w-4,2*h/3,0,4,h/3,14,0x96aec2);
+            add3(id,-5,-5,-12,w+10,h+10,12,theme(0x73747b,0x577794));
+            add3(id,-5,-5,-7,w+10,h+10,3,theme(0xd5d3ce,0x71ede6));
+            add3(id,0,0,0,w,4,14,theme(0xbfc0c6,0x96aec2));
+            add3(id,0,h-4,0,w,4,14,theme(0xbfc0c6,0x96aec2));
+            add3(id,0,0,0,4,h,14,theme(0xbfc0c6,0x96aec2));
+            add3(id,w-4,0,0,4,h/3,14,theme(0xbfc0c6,0x96aec2));
+            add3(id,w-4,2*h/3,0,4,h/3,14,theme(0xbfc0c6,0x96aec2));
             continue;
         }
         if (p->floor>=id || !floors[p->floor]) { valid_scene=false; break; }
         if (p->kind==ZONE) {
-            add3(id,x,y,0,w,h,2,h==42 ? 0x668ba5:0x3c5974);
+            add3(id,x,y,0,w,h,2,h==42 ? theme(0xaaa9a6,0x668ba5):theme(0x606067,0x3c5974));
             if (h==42) {
-                add3(id,x,y,2,w,2,1,0x8fcadc);
-                add3(id,x,y+h-2,2,w,2,1,0x8fcadc);
+                add3(id,x,y,2,w,2,1,theme(0xd6d4cd,0x8fcadc));
+                add3(id,x,y+h-2,2,w,2,1,theme(0xd6d4cd,0x8fcadc));
             } else if (h==114 && floors[p->floor]==1) {
                 for (int j=10;j+24<w;j+=30)
-                    add3(id,x+j,y+14,2,2,h-28,1,0x7692a3);
+                    add3(id,x+j,y+14,2,2,h-28,1,theme(0x86868e,0x7692a3));
             } else if (w==156) {
-                add3(id,x,y,2,w,5,21,0x7e9cad);
-                add3(id,x,y+h-5,2,w,5,21,0x7e9cad);
-                add3(id,x+20,y+15,2,28,h-30,8,0x589995);
+                add3(id,x,y,2,w,5,21,theme(0xb5b4bb,0x7e9cad));
+                add3(id,x,y+h-5,2,w,5,21,theme(0xb5b4bb,0x7e9cad));
+                add3(id,x+20,y+15,2,28,h-30,8,theme(0x839e8f,0x589995));
             } else if (w==340) {
-                add3(id,x+20,y+6,2,w-40,h-12,2,0x274860);
-                for (int j=0;j<8;j++) add3(id,x+32+8*j,y+18,4,8,32,3+3*j,0xb4ceda);
-                for (int j=0;j<4;j++) add3(id,x+140+42*j,y+25,4,18,18,10,0x5cbba4);
+                add3(id,x+20,y+6,2,w-40,h-12,2,theme(0x505056,0x274860));
+                for (int j=0;j<8;j++) add3(id,x+32+8*j,y+18,4,8,32,3+3*j,theme(0xe9e6df,0xb4ceda));
+                for (int j=0;j<4;j++) add3(id,x+140+42*j,y+25,4,18,18,10,theme(0x84aa90,0x5cbba4));
             }
         } else if (p->kind==SHOP) {
-            const color palette[]={0x85a5ca,0x8798dc,0x54beba,0xd9ab7e,0x69abd9,0xe29299};
+            const color palette[]={theme(0xa19ab6,0x85a5ca),theme(0xa6afbd,0x8798dc),theme(0x8eafa6,0x54beba),theme(0xd3b699,0xd9ab7e),theme(0x9caeba,0x69abd9),theme(0xc89991,0xe29299)};
             color tint=palette[p->category<=5 ? p->category:0];
             int back=y<200 ? y:y+h-5;
             add3(id,x,y,2,w,h,4,blend(tint,TEXT,55));
@@ -118,10 +118,10 @@ static void build3(void) {
             add3(id,x,y,6,5,h,25,tint);
             add3(id,x+w-5,y,6,5,h,25,tint);
             add3(id,x+16,y+20,6,w/2,12,9,blend(tint,TEXT,96));
-            add3(id,x+12,back,35,w-24,5,2,0xc7e4fc);
+            add3(id,x+12,back,35,w-24,5,2,theme(0xeae7e1,0xc7e4fc));
             int front=y<200 ? y+h-4:y;
-            add3(id,x,front,6,w/3,4,13,0x83cadd);
-            add3(id,x+w*2/3,front,6,w/3,4,13,0x83cadd);
+            add3(id,x,front,6,w/3,4,13,theme(0xb1c4cc,0x83cadd));
+            add3(id,x+w*2/3,front,6,w/3,4,13,theme(0xb1c4cc,0x83cadd));
         }
     }
     valid_scene&=floor_count==4;
@@ -143,12 +143,12 @@ static color area3(unsigned id) {
     const struct place *p=places+id;
     const struct state *s=mall.devices+id;
     if (client.stale || s->health!=FRESH) return OFF;
-    if (p->kind==LIGHT) return blend(0x203045,0xffdc8b,clamp3(s->bits,0,100)*256/100);
+    if (p->kind==LIGHT) return blend(theme(0x343237,0x203045),theme(0xffd98e,0xffdc8b),clamp3(s->bits,0,100)*256/100);
     if (id<=BASE_PLACES || id>EXTENDED_PLACES || p->kind!=METER) return OFF;
     unsigned k=(id-BASE_PLACES-1)/3;
     if (!(mall.power.mask&(1u<<k))) return OFF;
     unsigned watts=mall.power.power[k].watts;
-    return watts>=p->unit ? RED:watts>=p->category ? WARN:0x39b6af;
+    return watts>=p->unit ? RED:watts>=p->category ? WARN:theme(0x6fc6a6,0x39b6af);
 }
 static unsigned frame_count;
 static int divisor=1;
@@ -198,10 +198,10 @@ static void render3(void) {
     if (!begin3(&viewport,(struct surface){scene,w,h},(box){0,0,w,h},samples,PIXELS3,camera)) return;
     if (d==2) half_scale3(&viewport);
     for (int j=0;j<h;j++) {
-        color c=blend(0x172b43,0x0c1525,256*j/h);
+        color c=blend(theme(0x29292d,0x172b43),theme(0x17171a,0x0c1525),256*j/h);
         color *row=scene+j*w;
         for (int i=0;i<w;i++) row[i]=c;
-        if (!(j%23)) for (int i=0;i<w;i+=23) row[i]=0x2a455f;
+        if (!(j%23)) for (int i=0;i<w;i+=23) row[i]=theme(0x404046,0x2a455f);
     }
     color zones[MAX_PLACES+1]={0};
     for (unsigned i=1;i<=place_count;i++)
@@ -216,10 +216,10 @@ static void render3(void) {
         p.z+=altitude(s->floor);
         color ink=zones[s->id] ? zones[s->id]:s->ink;
         if (search.length && places[s->id].kind==SHOP && match(s->id)) ink=WARN;
-        if (s->id==selected) ink=CYAN;
+        if (s->id==selected) ink=theme(0x60afff,HIGHLIGHT);
         block3(&viewport,p,s->size,ink,s->id);
     }
-    static const color inks[]={0x7eb6ff,0xd4c5ff,0x4be1bb,0xf5d680,0xfe97c9};
+    const color inks[]={0x7eb6ff,0xd4c5ff,0x4be1bb,0xf5d680,0xfe97c9};
     for (unsigned i=1;i<=place_count;i++) {
         if (!visible3(i)) continue;
         const struct place *p=places+i;
@@ -275,7 +275,7 @@ static void details3(void) {
     panel((box){965,VY,280,VH},PANEL,EDGE);
     if (!selected) {
         label(x,219,"Digital twin",METRIC,TEXT);
-        label(x,267,"Drag to orbit and tilt",BODY,CYAN);
+        label(x,267,"Drag to orbit and tilt",BODY,HIGHLIGHT);
         label(x,294,"Right drag to pan",BODY,MUTED);
         label(x,321,"Scroll to zoom",BODY,MUTED);
         label(x,348,"Select a surface or pin",BODY,MUTED);
@@ -294,7 +294,7 @@ static void details3(void) {
         label(x,433,number(buf,"Open cases    ",alerts),MEDIUM,alerts ? WARN:TEXT);
         if (meters) {
             label(x,478,"Reporting meters",SMALL,MUTED);
-            label(x,505,fixed3(buf,total," kW"),METRIC,CYAN);
+            label(x,505,fixed3(buf,total," kW"),METRIC,HIGHLIGHT);
         }
         label(x,563,client.stale ? "Cached data":"Simulated site",SMALL,MUTED);
         return;
@@ -302,31 +302,31 @@ static void details3(void) {
     const struct place *p=places+selected;
     const struct state *s=mall.devices+selected;
     caption(x,217,234,p->name,METRIC,TEXT);
-    label(x,258,number(buf,"Plan ID   #",selected),SMALL,CYAN);
+    label(x,258,number(buf,"Plan ID   #",selected),SMALL,HIGHLIGHT);
     if (p->floor) caption(x,289,236,places[p->floor].name,BODY,MUTED);
     if (p->zone) caption(x,317,236,places[p->zone].name,BODY,MUTED);
     if (p->kind>=CAMERA) {
         status(x,348,client.stale ? "Stale":condition(s),client.stale ? WARN:tone(s));
-        label(x+150,348,health[s->health],SMALL,MUTED);
+        label(x+150,348,client.stale ? "Last known":health[s->health],SMALL,MUTED);
         if (p->kind==CAMERA && permitted(CAMERAS))
             image(x,382,8,0);
         if (p->kind==METER && selected>BASE_PLACES && selected<=EXTENDED_PLACES) {
             unsigned k=(selected-BASE_PLACES-1)/3;
             struct reading *r=mall.power.power+k;
             if (!client.stale && s->health==FRESH && (mall.power.mask&(1u<<k))) {
-                label(x,393,fixed3(buf,r->watts," kW"),METRIC,CYAN);
+                label(x,393,fixed3(buf,r->watts," kW"),METRIC,HIGHLIGHT);
                 label(x,443,fixed3(buf,r->total/3600000," kWh"),BODY,TEXT);
             } else label(x,403,"Reading unavailable",BODY,MUTED);
         }
         if (p->kind==LIGHT && s->health==FRESH && !client.stale)
-            label(x,410,number(buf,"Level %    ",s->bits),METRIC,CYAN);
+            label(x,410,number(buf,"Level %    ",s->bits),METRIC,HIGHLIGHT);
         if (incident3(selected) && permitted(CASES))
             button(x,511,236,critical(s) ? "Critical incident":"View incident",CASE3,false,false);
     }
     if (p->kind==SHOP) {
         label(x,371,number(buf,"Unit   ",p->unit),BODY,TEXT);
-        label(x,410,categories[p->category],BODY,CYAN);
-        if (mall.extended) status(x,450,mall.shops[selected].open ? "Open":"Closed",OK);
+        label(x,410,categories[p->category],BODY,HIGHLIGHT);
+        if (mall.extended) status(x,450,mall.shops[selected].open ? "Open":"Closed",mall.shops[selected].open ? OK:OFF);
     }
     if (p->kind>=SHOP) button(x,558,236,"Open details",DETAILS,true,false);
     else button(x,558,236,"Isolate floor",FLOOR_ID+(p->kind==FLOOR ? selected:p->floor),true,false);
@@ -386,7 +386,7 @@ static void twin_draw(void) {
         view.count=0;
         int rows=0;
         for (unsigned i=0;i<8;i++) rows+=layer_allowed(i);
-        rounded((box){1004,195,250,rows*44+14},SHEET_RADIUS,INK,NAVY,TEAL,256);
+        rounded((box){1004,195,250,rows*44+14},SHEET_RADIUS,INK,CANVAS,ACCENT,256);
         for (unsigned i=0;i<8;i++)
             if (layer_allowed(i)) button(1016,205+44*view.count,226,layers3[i],CHOOSE3+i,i==filter,false);
     }
