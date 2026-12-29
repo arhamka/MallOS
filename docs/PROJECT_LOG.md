@@ -948,3 +948,15 @@ temporary directory on Windows. Mapped status, missing-installation and
 missing-simulator diagnostics passed. Active groups and cold startup are
 separate acceptance items. scripts/launcher_test.py validated the new
 VS Code task targets, profile rejection and fallback argument selection.
+
+### 29 December 2026 • second storage correction
+
+The first real half-hour attempt exposed slow synchronous writes during
+a command. Two stations protected their cached screens and recovered.
+The automated route failed when a navigation click was blocked. See
+TEST_REPORT.md. Changed Core to transmit queued replies before the
+next storage sweep and atomically record a positive controller result
+with its matching observation. Kept the pending write separate, preserved
+both event IDs, and verified reboot replay on temporary volumes. The
+guarded delay test passed on WSLg. Keep the 1,253 s failed run apart
+from the fresh sustained exercise.

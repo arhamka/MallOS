@@ -340,10 +340,19 @@ os.execv(exe,[exe,*args])
         self.record('restart',node=6)
 
     def delay(self):
-        offsets={i:len(self.log(i)) for i in self.nodes}
+        offsets={i:len(self.log(i)) for i in self.pids}
+        if self.args.guard:
+            self.nav(4,3)
+            self.click(4,1100,628)
+            self.marker(4,'Center confirmation device=11 ',offsets[4])
         self.q(1,'stop')
         try:
-            time.sleep(8.8)
+            until=time.monotonic()+8.8
+            if self.args.guard:
+                time.sleep(6)
+                assert 'MallShell stale' in self.log(4)[offsets[4]:]
+                self.click(4,768,400)
+            time.sleep(max(0,until-time.monotonic()))
             self.shot(2,'delayed')
         finally:
             self.q(1,'cont')
@@ -357,7 +366,25 @@ os.execv(exe,[exe,*args])
             assert not drops
             assert all('MallShell recovered' in s and 'MallShell reconnecting' in s and
                        'MallShell authenticated' not in s for s in states)
-            assert 'sessions=5 stale=0' in self.log(1)[-4500:] if self.n==5 else 'sessions=3 stale=0' in self.log(1)[-4500:]
+            assert f'sessions={self.n} stale=0' in self.log(1)[-4500:]
+            if self.args.guard:
+                assert 'device=11 event=24' not in self.log(1)[offsets[1]:]
+                assert not any('Center page=0' in log for log in states)
+                start={i:len(self.log(i)) for i in self.pids}
+                send(self.media,'loss',10)
+                def fault():
+                    # The first loss already opened a case since the boot snapshot.
+                    change=re.search(r'device=10 event=20 health=1 bits=1 .*?seq=(\d+)',
+                                     self.log(1)[start[1]:])
+                    return f'event={change[1]} source=10 action=20' if change else None
+                self.wait(fault)
+                for i in (2,3,4):
+                    self.marker(i,fault(),start[i])
+                for i in (5,6):
+                    assert fault() not in self.log(i)[start[i]:]
+                send(self.media,'restore',10)
+                assert 'device=11 event=24' not in self.log(1)[offsets[1]:]
+                self.record('guard',stale_replay=False,subscriptions=3)
 
 
 if __name__=='__main__':
@@ -366,8 +393,9 @@ if __name__=='__main__':
     p.add_argument('--display',choices=['wslg','xvfb','none'],default='wslg')
     p.add_argument('--profile',choices=['quality','balanced','performance'],default='balanced')
     p.add_argument('--stations',type=int,choices=(3,5),default=5)
-    for opt in ('sequential','delay','baseline','trial','stress'):p.add_argument('--'+opt,action='store_true')
+    for opt in ('sequential','delay','baseline','trial','stress','guard'):p.add_argument('--'+opt,action='store_true')
     args=p.parse_args()
+    if args.guard:assert args.delay and not args.baseline
     if args.stress or args.trial:
         assert args.stations==5 and not args.delay and args.display!='none'
     assert __debug__ and re.fullmatch('[a-zA-Z0-9-]+',args.label)

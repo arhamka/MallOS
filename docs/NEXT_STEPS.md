@@ -101,3 +101,17 @@ and missing scenario checks passed. Complete scripts/windows_test.py run,
 the new delay guard, then both scripts/verify_m7.sh runs, fresh hours,
 academic generation, recording and scripts/portable.py. Keep the
 original M7 package. No external release actions.
+
+### 29 December 2026 • recovery after WSL restart
+
+The old interactive30 attempt FAILED on a real I/O stall. See
+TEST_REPORT.md. The corrective guest build passed the targeted
+replay, expiry and guarded-delay checks. The new timed attempt uses
+build/m71/sustained71 and build/m7-sustained71-kvm.log. Check the
+exit and run scripts/interactive_report.py against data.jsonl.
+Windows Smoke.cs now checks the diagnostics dialog and must be run
+against both groups. The launcher image manifest was regenerated.
+The earlier M7 logs, recording and academic outputs have copies under
+build/m71/orig-*. Keep the M7 ZIP and original evidence. Both full
+suites and hours, current report, slides, video and portable archive
+are still pending. See ENVIRONMENT.md for tools. Do not release.

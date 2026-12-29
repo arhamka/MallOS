@@ -102,9 +102,8 @@ void state_apply(const struct record *r) {
         failed_commands+=s.outcome!=CONFIRMED;
     }
 }
-// Stage only distinct transitions within one synchronous sweep. Flush
-// before another read of the same device, before outcomes and before
-// yielding to a client. Never publish or log an uncommitted transition.
+// Stage disjoint transitions, or a single observation and its matching
+// confirmation. Flush before re-reading a device or yielding to a client.
 static struct record batch[RECORD_LIMIT];
 static unsigned staged;
 static bool collecting;
@@ -231,6 +230,7 @@ static bool ingest(const struct packet *p) {
             now()>=channels[id].deadline ||
             (p->result==1 && observed!=s->command))
             return false;
+        if (!flush_states()) return false;
     }
     unsigned bits=p->bits;
     if (power) {
@@ -252,10 +252,20 @@ static bool ingest(const struct packet *p) {
         memcpy(channels[id].pixels,p->pixels,FRAME_BYTES);
     }
     if (p->request) {
-        if (!flush_states()) return false;
-        collecting=false;
-        finish(id,p->result==1 ? CONFIRMED:REJECTED);
-        collecting=true;
+        // The authenticated observation and confirmation came in one
+        // packet. Preserve both ordered records in one durable write.
+        if (p->result==1 && staged==1 && batch[0].action==STATE_CHANGE) {
+            struct state result=batch[0].data.state;
+            result.outcome=CONFIRMED;
+            if (!persist(&result,OUTCOME,result.requester,result.station,result.request) ||
+                !flush_states()) return false;
+            print("Gateway atomic confirmation device=%u seq=%u",id,result.version);
+        } else {
+            if (!flush_states()) return false;
+            collecting=false;
+            finish(id,p->result==1 ? CONFIRMED:REJECTED);
+            collecting=true;
+        }
     }
     reports++;
     return true;

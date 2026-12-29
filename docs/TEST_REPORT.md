@@ -1769,3 +1769,33 @@ the final disk regression or interactive exercise.
 The original graphical login suite passed the delayed, offline editing,
 fresh sign-in, missed logout, mouse and keyboard logout, expiry and
 unknown workstation paths on KVM with disposable memory-backed media.
+
+### Sustained WSLg load and the second storage correction
+
+The first 30-minute attempt stopped at about 1,253 s including startup.
+On disk-backed issued-profile copies, one door command triggered three
+consecutive writes of 5,412,684, 2,803,705 and 2,853,238 thousand TSC
+cycles. The corresponding PIT deltas were 2, 1 and 5 ticks. Facilities
+and Tenant marked data stale and recovered. Core retained five sessions.
+A click during the stale interval could not open Lighting. The test
+failed. Retain build/m71/interactive30 for diagnosis only.
+
+The revised guest sent completed replies earlier and combined the
+matching observation and confirmation. KVM operations-test exercised
+a positive result, separate rejection and timeout, then booted a new
+Core and verified the saved prefix. Both export checks and gateway-test
+also passed. In a subsequent short three-client expiry run under sustained
+I/O pressure, check.elf exited 16 at the exchange type/correlation check.
+The temporary filesystem control passed. After WSL reopened the unchanged
+ext4 run passed idle expiry, absolute expiry, five reconnects and refusal
+of the old token. See build/m7-paired-kvm.log, build/m71/pressure-session,
+build/m7-paired-tmp-kvm.log and build/m7-paired-ext4-kvm.log.
+
+On the same disk-backed build, the [guarded delay run](evidence/m71/guard71.jsonl)
+opened a real confirmation for staff door 11 on WS-04, paused Core
+for 8.8 seconds, then attempted to confirm during the delay. All five
+stations went stale, displayed reconnecting, recovered and remained
+authenticated. No new request for the door appeared. A fresh camera 10
+event reached exactly the three subscribed observers checked by the
+driver. Neither Facilities nor Tenant received that event during the
+check. Shutdown and audit-prefix checks passed.

@@ -513,9 +513,19 @@ local diagnostics show live queue, memory and service counters. See
 
 Core may write up to 16 distinct device transitions together in one
 4096-byte MallFS2 transaction. Each retains its own MallDB sequence,
-previous digest, validation and event. Duplicate targets force a flush.
-Outcomes and policy changes remain ordered single writes. Core flushes
+previous digest, validation and event. Duplicate targets force a flush
+with one exception. A confirmed controller response can describe both
+a changed device state and confirmation of the same pending request.
+The two rows occupy one transaction only if the second snapshot differs
+solely in version and outcome and the requester, station and request
+match. The original request always commits before dispatch. Refusals,
+timeouts and policy changes remain single writes. Core flushes
 before returning to client processing. A failed write disables the
 gateway. The batch is private to the single Core service, and only
 committed records enter history. Journal diagnostics use independent TSC
 deltas alongside PIT ticks because syscall IRQ exclusion can hide stalls.
+
+After processing at most four inbound messages for a peer, Core gives
+its queued replies a nonblocking TLS send opportunity before work for
+another peer or another field sweep. This reduces the time a finished
+heartbeat response can spend behind durable storage operations.

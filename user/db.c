@@ -151,13 +151,25 @@ static bool authentic(const struct record *r) {
     return !crypto_verify32(hash, r->hash);
 }
 // The MallFS2 atomic write limit is 4096 bytes. Each row keeps its
-// original wire format, hash link and sequence. Only disjoint, independent
-// device transitions may validate against the same committed snapshot.
+// original wire format, hash link and sequence. The only allowed dependent
+// pair is a pending device observation followed by its exact confirmation.
+static bool confirmation_pair(const struct record *observation,const struct record *result) {
+    struct state expected=observation->data.state;
+    if (observation->action!=STATE_CHANGE || expected.outcome!=PENDING ||
+        result->target!=observation->target || result->actor!=expected.requester ||
+        result->station!=expected.station || result->operation!=expected.request ||
+        result->result!=SUCCESS) return false;
+    expected.version++;
+    expected.outcome=CONFIRMED;
+    return !memcmp(&expected,&result->data.state,sizeof(expected));
+}
 bool commit_records(struct record *rows,unsigned count) {
     if (!count || count>RECORD_LIMIT || sequence>UINT64_MAX-count) return false;
     for (unsigned i=0;i<count;i++) {
         struct record *r=rows+i;
-        if (count>1) {
+        if (count==2 && i==1 && r->action==OUTCOME) {
+            if (!confirmation_pair(rows,r)) return false;
+        } else if (count>1) {
             if (r->action!=STATE_CHANGE && r->action!=INCIDENT_OPEN) return false;
             for (unsigned j=0;j<i;j++)
                 if (rows[j].target==r->target) return false;

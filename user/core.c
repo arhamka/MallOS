@@ -482,15 +482,17 @@ static bool step(struct client *c) {
     }
     for (unsigned i = 0; i < 4; i++) {
         int n = receive(&c->wire);
-        if (n <= 0)
-            return n == 0;
+        if (n < 0) return false;
+        if (!n) break;
         struct message *m = &c->wire.decoder.m;
         bool ok = handle(c, m);
         crypto_wipe(m, sizeof(*m));
         if (!ok)
             return false;
     }
-    return true;
+    // Give completed responses a nonblocking transmit opportunity before
+    // the next peer or field sweep can enter another synchronous journal write.
+    return !c->wire.queued || pump(&c->wire);
 }
 void application(long id) {
     CHECK(id == 1 && load_identity(id));

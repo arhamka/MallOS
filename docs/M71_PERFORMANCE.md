@@ -39,7 +39,9 @@ previously fresh devices can each go late and then fresh. Delayed
 processing can itself cause more late transitions. Each transaction
 has four flush barriers. Core now batches up to 16 disjoint changes,
 keeps each record and its order, and waits for durability before
-publication. Distinct commands and outcomes retain their own writes.
+publication. A command commits before dispatch. A changed device observation and
+the corresponding positive result may share a second durable write.
+Refusals and uncertain results still commit separately.
 The relay sends known unicast frames only to their assigned station.
 The bounded output queue and single page request remain in force.
 Core still serializes Argon2id at 19 MiB, two passes. A sustained

@@ -36,9 +36,20 @@ with tempfile.TemporaryDirectory() as tmp:
             assert "Registry policy verified" in nodes[4].log()
             assert "Command safety" in nodes[0].log()
             assert [v[0] for v in sim.commands]==[11,15,17]
+            assert server.log().count("Gateway atomic confirmation device=11 ")==1
+            assert server.log().count("Gateway atomic confirmation ")==1
     records=inspect(root/"1.raw")
     actions=records[24::256]
     assert actions.count(24)==actions.count(25)==3 and actions.count(27)==2
+    results=[i for i in range(0,len(records),256) if records[i+24]==25 and records[i+36]==11]
+    assert len(results)==1
+    pos=results[0]
+    assert records[pos-256+24]==20 and records[pos-256+36]==11
+    with LAN(root,80,"operations-replay-") as replay:
+        replay.add("server.img")
+        replay.until("Core listening")
+    assert inspect(root/"1.raw").startswith(records)
+    print("PASS atomic observation and confirmation, separate refusal and timeout, reboot replay")
     accessed=[records[i:i+256] for i in range(0,len(records),256) if records[i+24]==26]
     assert sum(r[44]==23 for r in accessed)==4
     grants=[r for r in accessed if r[44]==46]
