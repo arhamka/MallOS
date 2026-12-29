@@ -14,7 +14,7 @@ jobs:
       - name: Prepare the hosted runner
         run: |
           sudo apt-get update
-          sudo apt-get install -y --no-install-recommends clang-18 lld-18 nasm mtools ovmf qemu-system-x86
+          sudo apt-get install -y --no-install-recommends clang-18 lld-18 llvm nasm mtools ovmf qemu-system-x86
       - name: Build and test both roles and the panic path
         run: make -j2 test CC=clang-18 LD=ld.lld-18 ACCEL=tcg
       - name: Verify persistent media and fault handling

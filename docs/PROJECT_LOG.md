@@ -1048,3 +1048,19 @@ duplicate prevention, reopen, restart and clean stops. Only station 2
 changed PID on restart. Both private test copies kept their audit
 prefixes. The adjacent ini now uses the selected distro's home directory.
 Build metadata and personal Linux paths stay out of the screenshots.
+
+### Private history and release media
+
+The filtered development history retains all 143 earlier commits, six
+annotated tags and all branch tips. Compared every parent, timestamp,
+message and attribution after the contact-address substitution. Scanned
+the history with Gitleaks 8.24.3 and checked 1,609 unique blobs,
+including nested vendor content. The initial visual inventory held 180
+unique PNGs. The approved report and slides are generated from reviewed
+inputs. scripts/media_test.py exercised property and thumbnail removal,
+fixed ZIP timestamps and rejection of external links. On the guest at
+a75998f, the KVM post-login recording yielded 505 frames at 10 Hz, with
+185 distinct input frames. Reviewed the decoded sequence, compared every
+frame hash before and after metadata removal and reproduced the reviewed
+file byte for byte. Original hand-ins and credentials remain local.
+The final refs and finished package require their own pre-upload check.

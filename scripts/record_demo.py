@@ -104,6 +104,24 @@ def show(lan, ui, sim, chapters):
         raise RuntimeError("Unexpected device command")
 
 
+def clean_video(raw, destination, frames):
+    """Drop container metadata and H.264 encoder details without re-encoding."""
+    base = [FFMPEG, "-hide_banner", "-loglevel", "error", "-xerror", "-i"]
+    subprocess.run([*base, str(raw), "-map", "0:v:0", "-c", "copy",
+                    "-map_metadata", "-1", "-fflags", "+bitexact", "-metadata:s:v", "encoder=",
+                    "-bsf:v", "filter_units=remove_types=6", "-movflags", "+faststart",
+                    str(destination)], check=True, timeout=90)
+
+    def decoded(path):
+        rows = subprocess.check_output([*base, str(path), "-f", "framemd5", "-"],
+                                       timeout=90).splitlines()
+        return [row for row in rows if not row.startswith(b"#")]
+
+    before = decoded(raw)
+    if len(before) != frames or decoded(destination) != before:
+        raise ValueError("Media cleanup changed decoded frames")
+
+
 def run(root, output):
     from concurrent.futures import ThreadPoolExecutor
     issue(root,3,idle=600)
@@ -148,7 +166,9 @@ def run(root, output):
     if not decoded or decoded[-1]!=frames:
         raise RuntimeError("Decoded frame count differs from captured frames")
     output.mkdir(exist_ok=True,parents=True)
-    (output/"MallOS.mp4").write_bytes(temp.read_bytes())
+    cleaned = root/"reviewed.mp4"
+    clean_video(temp, cleaned, frames)
+    (output/"MallOS.mp4").write_bytes(cleaned.read_bytes())
     (output/"recording.json").write_text(json.dumps(report,indent=2)+"\n")
     print("PASS recorded and decoded",frames,"frames,",report["distinct"],"distinct inputs")
 
