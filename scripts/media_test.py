@@ -10,9 +10,11 @@ from office_privacy import scrub, verify
 def fixture(path, target=None):
     rels = ET.Element("Relationships")
     ET.SubElement(rels, "Relationship", Target="docProps/core.xml")
+    ET.SubElement(rels, "Relationship", Target="printerSettings/printerSettings1.bin")
     if target:
         ET.SubElement(rels, "Relationship", TargetMode="External", Target=target)
     with ZipFile(path, "w") as z:
+        z.writestr("ppt/printerSettings/printerSettings1.bin", b"test-printer")
         z.writestr("docProps/core.xml", b"test-author")
         z.writestr("docProps/thumbnail.jpeg", b"test-preview")
         z.writestr("_rels/.rels", ET.tostring(rels))
@@ -33,7 +35,7 @@ def run(folder):
     verify(path)
     with ZipFile(path) as z:
         assert z.read("word/document.xml") == b"<document/>"
-        assert all(b"docProps" not in z.read(n) for n in z.namelist())
+        assert all(b"printerSettings" not in z.read(n) and b"docProps" not in z.read(n) for n in z.namelist())
         assert all(i.date_time == (1980, 1, 1, 0, 0, 0) for i in z.infolist())
     for target in ("file:///private", "../unreviewed", "https://example.invalid/remote"):
         fixture(path, target)

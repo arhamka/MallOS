@@ -1125,3 +1125,20 @@ number was excluded. Checked every split of one-, three- and four-digit
 records with LF and CRLF and rejected damaged fields. Repeated both
 memory-backed workloads and the live five-role restart exercise using
 the complete-line parser. No guest or permission code changed.
+
+### Candidate assembly
+
+The refreshed documents use M7.2 measurements, approved images
+and labelled historical comparisons. Reopened the final report in
+Word with 18 pages, eight figures and six tables. The revised 24-slide
+deck passed native PowerPoint shape checks with no text overflow.
+The optional PDF preview timed out. Word pagination was checked
+directly. No PDF is distributed. The Office generator omits properties,
+thumbnails, template creation IDs and printer settings. All 22 embedded
+image instances matched reviewed PNGs. The post-login MP4 remains
+separate from raw capture material.
+
+Use the short ID from REVISION for the new M7.2-RC directory. The
+assembled ZIP must pass exact payload, source and notice checks, clean
+rebuilds and both fresh group boots. Require audit and private remote
+verification before handover. No merge or official tag.

@@ -3,9 +3,16 @@ title: MallOS
 subtitle: Unified Smart Shopping Mall Operating System
 ---
 
-# MallOS engineering report
+**Engineering report • M7.2 release candidate**
 
-![Tideway Arcade rendered by the guest workstation](evidence/m7/twin/exploded.png)
+| Review scope | Configuration |
+|---|---|
+| Guest source | a75998f |
+| Default appearance | Graphite |
+| Simulation | 4 floors, 30 shops, 76 endpoints |
+| Accelerators | KVM and TCG |
+
+![Tideway Arcade rendered by the guest workstation](evidence/m72/twin/exploded.png)
 
 # Abstract
 
@@ -25,9 +32,9 @@ which state a workstation receives and which actions it can request.
 The evaluation combined controlled failures, 18 kernel scheduler boots,
 repeated user sessions, graphical interaction and separate continuous
 exercises under hardware virtualization and software emulation.
-A single Balanced orbit averaged 31.88 frames per second under KVM
-and 30.07 under TCG. The six-guest deployments ran for 3,614.855 and
-3,615.003 monotonic seconds. Each completed 26 confirmed commands
+A single Balanced orbit averaged 31.63 frames per second under KVM
+and 30.22 under TCG. The six-guest deployments ran for 3,614.848 and
+3,614.979 monotonic seconds. Each completed 26 confirmed commands
 and independently replayed its previous audit history. These results
 apply to the tested virtual machines and synthetic site.
 
@@ -124,7 +131,7 @@ chooses the application after platform initialization and the common
 checks. Unknown roles fail closed. The boot panel reports actual state,
 including the controlled faults exercised during isolation checks.
 
-![A workstation reaches the foundation checks](evidence/m7/boot.png)
+![A workstation reaches the foundation checks](evidence/m72/boot.png)
 
 The monolithic Ring 0 kernel initializes the processor tables, interrupt
 entry points, allocator and drivers. The early display and serial log
@@ -230,7 +237,7 @@ mutual TLS. Core checks the authenticated leaf against enrollment and
 the node in HELLO. A second active connection claiming the same
 member is refused. Revoking an existing member invalidates its access.
 
-![A verified workstation connection before user authentication](evidence/m7/login.png)
+![A verified workstation connection before user authentication](evidence/m72/login.png)
 
 The station identity and user account serve different purposes. Core
 checks the submitted password using Argon2id with a 16-byte per-account
@@ -300,7 +307,14 @@ is a single replaceable demonstration file.
 
 # 8  A native graphical framework
 
-![Administrator overview drawn by MallShell](evidence/m7/m6-dashboard-admin.png)
+Graphite pairs a neutral canvas with a brighter rail, graded cards and a
+blue selection mark. Status is expressed in words and colour. MallUI
+reuses the glyph and corner masks. A checked workstation flag selects
+the legacy Midnight appearance. The shell reloads it before drawing
+the sign-in screen. The setting carries no user identity or privilege.
+Core diagnostics and early boot have their own Graphite defaults.
+
+![Administrator overview drawn by MallShell](evidence/m72/m6-dashboard-admin.png)
 
 MallUI uses a shared palette and consistent hit bounds across all five
 roles. The offline font generator produces proportional coverage masks
@@ -324,7 +338,7 @@ coordinates again.
 
 # 9  Rendering and selecting a location
 
-![A shop selected on the isolated ground floor](evidence/m7/twin/shop.png)
+![A shop selected on the isolated ground floor](evidence/m72/twin/shop.png)
 
 Each authorized floor, zone, unit or device retains its plan ID. The
 complete view builds 434 solids. Width, depth and position come from
@@ -355,7 +369,7 @@ region during an ordinary orbit. Quality favors full resolution.
 
 # 10  Operational workflows
 
-![A camera fault on the interactive model](evidence/m7/twin/incident.png)
+![A camera fault on the interactive model](evidence/m72/twin/incident.png)
 
 Security can select a synthetic feed, open the corresponding case,
 inspect the map and request an ordinary staff-door operation. A second
@@ -380,50 +394,33 @@ and volume and requires a fresh sign-in. Closing Core stops its group.
 
 # 11  Implementation and evaluation method
 
-The team preserved the M6 baseline and its launch and recovery behavior
-before changing the guest. The M7 work proceeded through display assets,
-native controls, scene math, integration, management features and
-instrumentation. Each subsystem had an observable criterion. A camera
-pick, for example, had to produce the expected ID, live tile and scoped
-fault without sending an actuator command.
+Each milestone retained the earlier regression tests. For example,
+a camera pick had to return the visible ID, display a live tile and
+receive a scoped fault without sending any command.
 
 ## Controls and evidence
 
-The final evaluation used separate build trees and independent X
-displays for KVM and TCG. Build flags kept warnings fatal. Host C tests
-used address and undefined-behavior sanitizers on shared code. Guest
-tests verified actual execution, including negative and exhausted
-resource cases. QEMU framebuffer captures and serial markers checked
-visible behavior and the underlying event. The active WSLg check
-identified each mapped GTK window by PID and title. Automated pointer
-and keyboard tests used isolated Xvfb displays. The separate interactive
-study launched all six real GTK guests on WSLg and directed input to
-their QEMU monitor sockets. This exercised the guest input paths while
-leaving the user's Windows pointer alone.
+KVM and TCG used separate builds and X displays. Warnings were
+fatal. Host tests ran shared C code under address and undefined
+behavior sanitizers. The guest tests checked serial events against
+framebuffer captures. Xvfb isolated keyboard and pointer input.
+The six-guest WSLg study used private QEMU monitor sockets.
 
-Each accelerator completed 22 stages. These included the M1–M6
-regressions, scheduler stress, profile copies, typed login denials,
-network isolation, fault recovery, graphical control checks, measured
-orbits and repeated sessions. After stress the runner compared the
-normal artifacts against the pre-stress hashes. Two additional clean
-builds and an archive rebuild matched after the endurance run.
+Each accelerator completed 23 stages including M1–M6 regression,
+stress, authorization, isolation, recovery, graphical interaction,
+orbits and two theme reboots. After stress the normal artifacts
+matched the pre-stress hashes and two clean builds.
 
-## Live desktop acceptance
+## Desktop policy baseline from M7.1
 
-A separate TCG desktop trial kept five issued roles signed in for
-1,800.064 host seconds on stopped-profile copies. All 32 cycles and
-64 commands completed without a stale login or dropped input.
-A KVM trial reached normal absolute expiry just before the final
-host-clock check. All five TLS links remained online. The policy
-uses guest ticks. A second KVM workload completed 236 commands in
-118 cycles before the same expiry. In a separate control, fresh KVM
-test identities with a one-hour absolute limit and five-minute idle
-limit stayed signed in for 1,800.049 host seconds. The full desktop
-result with the issued policy is from TCG.
+Five issued sessions completed 1,800.064 host seconds on TCG. On
+KVM, the absolute guest lifetime elapsed just before the host deadline.
+All five TLS links stayed online. A separate KVM control with a longer
+lifetime completed 1,800.049 seconds. These are M7.1 observations.
 
 ## I/O and connection latency
 
-The manual failure left a gap of roughly 39.5 billion cycles in the
+The M7 incident left a gap of roughly 39.5 billion cycles in the
 Core serial trace, followed by 15 records of lag. The original host
 trigger remains unknown. In a separate trial a single audit write
 consumed 1.72 billion cycles while only one timer tick was counted.
@@ -434,14 +431,19 @@ waits for durable storage. Prolonged storage faults can still stop service.
 
 ## Corrections during evaluation
 
-A prior migration fixture assumed that an existing six-VM profile
-was still on the old schema. The corrected test verifies downgrade
-refusal on that copy and exercises migration on separate media. A
-short endurance rehearsal also treated the deliberate disconnect as
-unexpected. Its replacement requires exactly the stale, offline and
-online sequence for WS-06 and rejects unrelated failures. A separate
-mutation test rejected 31 invalid traces. Neither rehearsal was used
-as a duration result.
+M7.2 initially failed to load at 128 MiB. Removing debug sections
+from copies of the user programs reduced the initial archive from
+7,362,560 to 2,191,360 bytes and kept full symbols on the host.
+The scheduler test now samples its first dispatch before a timer
+interrupt can preempt the one-store probe. During the six-guest
+graphical test, keyboard focus alone proved insufficient to route a
+pointer movement. The test now verifies the cursor in the destination
+framebuffer before clicking.
+
+Migration tests use fresh legacy media and check downgrade refusal
+on migrated copies. The endurance validator requires exactly one
+planned WS-06 outage. It rejected 31 deliberately invalid traces.
+
 
 # 12  Scheduler comparison
 
@@ -457,13 +459,13 @@ not measure a disk transfer.
 
 | Metric | FCFS | RR | MLFQ |
 |---|---:|---:|---:|
-| Ready wait, ms | 377.3 | 164.8 | 122.3 |
-| Turnaround, ms | 537.0 | 324.4 | 282.0 |
+| Ready wait, ms | 377.3 | 164.3 | 122.3 |
+| Turnaround, ms | 537.0 | 324.0 | 282.0 |
 | First response, ms | 375.7 | 17.7 | 10.3 |
 | Jobs per second | 9.1 | 10.7 | 10.7 |
 | Busy CPU, percent | 85.1 | 100 | 100 |
 | Context switches | 48 | 80 | 95 |
-| Normalized Jain index | 0.572 | 0.928 | 0.863 |
+| Normalized Jain index | 0.572 | 0.927 | 0.863 |
 | Maximum ready gap, ms | 498 | 30 | 28 |
 
 FCFS finishes ready work in arrival order until it blocks. In this
@@ -483,43 +485,37 @@ files are in SCHEDULER.md [4].
 
 # 13  Graphical performance and resources
 
-![Demand overlay during an injected peak](evidence/m7/twin/peak.png)
+![Demand overlay during an injected peak](evidence/m72/twin/peak.png)
 
 ## Measured orbit rates
 
 | Workload | KVM FPS | TCG FPS |
 |---|---:|---:|
-| One workstation | 31.88 | 30.07 |
-| Two, Balanced | 31.72–31.78 | 29.99–30.07 |
-| Two, Performance | 31.63–31.87 | 30.22–30.31 |
+| One workstation | 31.63 | 30.22 |
+| Two, Balanced | 31.71–31.92 | 29.94–30.21 |
+| Two, Performance | 31.68–31.76 | 30.35–30.46 |
 
-The single-station costs were 31.4 and 33.3 host ms per frame.
-Serial markers delimit dynamic redraws. Balanced met the approximate
-30 FPS target on KVM. TCG also approached that rate with adaptive
-motion resolution. These rates measure redraw throughput. The demonstration
-capture samples at 10 Hz independently.
-
-The median interval from input injection to a matching page title was
-37.0 ms on KVM and 98.5 ms on TCG. M7 measured 37.7 and 59.1 ms.
-The TCG title test took longer despite higher orbit throughput. The
-cause remains uncertain under concurrent host workloads. Six sessions and eighteen
-3D cycles per accelerator reused the same allocation, with no drift
-in the sampled heap, free pages, sockets or descriptors.
+Serial markers delimit moving redraws. The 10 Hz video is sampled
+separately. Median input-to-title delay was 36.0 ms on KVM and 59.4
+on TCG. Six sessions and eighteen 3D cycles per accelerator showed
+no drift in sampled heap, pages, sockets or descriptors.
 
 ## Simultaneous WSLg views
 
-A paired experiment on a 20-thread host with 7,749 MiB available to WSL
-used the same five roles, device history and memory-backed copies.
-Two moving views averaged 28.32 FPS each on instrumented M7 and 29.88
-on Balanced. Mean guest paint time fell from 24.16 to 19.12 ms.
-Active WSL CPU fell from 17.02% to 15.17% and summed QEMU resident
-memory from 2,081 to 1,379 MiB. The median heartbeat round trip stayed
-at 12 ms. Median login rose from 2.065 to 2.399 seconds in this pair.
-The results describe these runs. Different host loads can change them.
+Six KVM guests ran on disk-backed copies. M7.1 and M7.2 averaged
+30.14 and 29.49 FPS per moving view. During high I/O pressure the
+Graphite run took 4.46 seconds for median login. In reverse order
+the builds reached 30.57 and 30.43 FPS with 1.53 and 1.50 second
+median logins. Host conditions limit attribution to rendering alone.
+
+In memory, M7.1 and M7.2 reached 30.57 and 30.50 FPS. Mean guest
+paint time rose from 12.54 to 13.94 ms. All six 8.8-second Core
+pauses preserved the sessions and blocked command replay. A separate
+65-second run replaced WS-06 and required a new login.
 
 # 14  Continuous reliability and security
 
-![Core counters after the KVM exercise](evidence/m71/soak-core.png)
+![Core counters after the KVM exercise](evidence/m72/soak-core.png)
 
 Each deployment began its timer with five signed-in workstations and
 76 live devices. Operations included inventory changes, reports, scheduled
@@ -530,16 +526,16 @@ experiment. Normal expiration was tested separately.
 
 | Measurement | KVM | TCG |
 |---|---:|---:|
-| Continuous host seconds | 3614.855 | 3615.003 |
-| New field reports | 546162 | 546162 |
+| Continuous host seconds | 3614.848 | 3614.979 |
+| New field reports | 545934 | 546086 |
 | Camera loss and orbit cycles | 61 | 61 |
 | Confirmed commands | 26 | 26 |
-| Median delivery, ms | 28.91 | 99.24 |
-| Replay prefix, records | 888 | 881 |
+| Median delivery, ms | 31.12 | 41.72 |
+| Replay prefix, records | 888 | 880 |
 
 The live counters include startup. The table reports field deltas.
-The host UTC interval exceeded the monotonic interval by about 145
-seconds. The shorter monotonic measurement governs the result.
+The host UTC interval exceeded elapsed monotonic time in both runs.
+The shorter monotonic interval governs the result.
 Neither run recorded a failed command, dropped input, unexpected
 outage or service crash. A new Core boot validated both audit prefixes.
 
@@ -589,7 +585,7 @@ of the demonstration.
 # References and replication
 
 1. MallOS project proposal. See docs/PROJECT_SPEC.md.
-2. MallOS guest source, revision b4be6f2. See kernel/boot.c,
+2. MallOS guest source, revision a75998f. See kernel/boot.c,
    kernel/task.c, kernel/virtual.c, kernel/mallfs2.c, kernel/syscall.c,
    kernel/ipc.c and kernel/sync.c. The implementation matrix is
    docs/OS_CONCEPTS.md.
@@ -597,7 +593,7 @@ of the demonstration.
    user/gateway.c, user/client.c, user/center.c, user/twin.h,
    user/raster.c, docs/MALLPROTO.md and docs/RENDERER.md.
 4. MallOS scheduler experiments. See scripts/scheduler_lab.py,
-   docs/SCHEDULER.md and the JSON and SVG files under docs/evidence/m7.
+   docs/SCHEDULER.md and the trial files under docs/evidence/m72.
 5. MallOS verification, 29 December 2026. See docs/TEST_REPORT.md,
    docs/SECURITY.md, docs/RELIABILITY.md, the two JSONL traces and
    performance.json. All figures are captured QEMU guest output.

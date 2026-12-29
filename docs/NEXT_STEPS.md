@@ -1,13 +1,27 @@
-# M7.2 verification in the separate checkout
+# M7.2 private candidate
 
-The review branch is feature/final-release. The filtered counterpart
-of 7973773 is c5022fe. Use the M7.2 checkout only. KVM and TCG each
-passed all 23 stages. The corrected graphical profile test passed on KVM and TCG.
-Both continuous hours and independent replays passed. Finish the paired
-WSLg comparison, regenerate
-the media and build the RC. Verify the private upload after audit.
-See PROJECT_LOG.md and AGENTS.md §30. Earlier M7 and M7.1 references
-below are historical.
+Use the separate M7.2 checkout on `feature/final-release`. The
+filtered M7.1 baseline is c5022fe. All older checkpoint IDs in logs
+refer to the preserved local history. Leave the original installations,
+hand-ins, branch tips and archives intact. The candidate revision is
+the full ID in REVISION and the target of the private prerelease tag.
+
+- [Guest and gallery](M72_REPORT.md) at a75998f, [Windows controller](WINDOWS.md) at a3dcb25.
+- Both [23-stage suites](TEST_REPORT.md) recorded at da1b607 and both
+  [uninterrupted hours](RELIABILITY.md) at 471f150. The comparison
+  includes the slow disk run, reverse order and temporary RAM storage.
+- Reproduce the [package checks](RELEASE.md) with the exact candidate
+  sources. Verify the candidate sidecar, all SHA256SUMS entries and
+  the [private upload](PUBLICATION.md) before relying on a copy.
+- During personal review, use the launcher and ini together in the new
+  Windows folder. Select Complete and Balanced, open Diagnostics, launch
+  and inspect [the demo route](DEMO.md). Verify Explorer input and
+  folder buttons manually. Try cold WSL startup only after other work
+  in that distribution has ended. Do not shut down an active workspace.
+- Keep access private. The owner must approve a merge, official release
+  or public visibility separately. No v1.0.0 tag is authorized.
+
+Earlier notes below are historical.
 
 # MallOS M7.1 handover • 29 December 2026
 

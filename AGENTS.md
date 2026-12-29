@@ -404,3 +404,14 @@ mapped milestone tags and a checked prerelease. Do not merge, publish
 publicly, create v1.0.0, or push private data. Keep external test
 volumes disposable. Use docs/NEXT_STEPS.md for the active verification
 record. Historical checkpoint references refer to original local IDs.
+
+## 31. M7.2 review boundary
+
+Use the separate candidate on feature/final-release only. Preserve
+the untouched original checkout and its issued groups. Verified
+regressions are at da1b607, endurance evidence at 471f150 and the
+WSLg comparison at f25fa40. The owner approved the sanitized report,
+presentation and post-login recording for the private prerelease.
+Retain the audit and visibility boundaries in docs/PUBLICATION.md.
+Never include the original private materials. No merge, public access
+or official release until owner acceptance.

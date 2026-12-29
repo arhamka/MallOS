@@ -1,4 +1,4 @@
-# MallOS M7.1 local release
+# MallOS M7.2 private release candidate
 
 This is an isolated QEMU teaching deployment. Run it from a Linux
 filesystem with private Unix permissions. Never connect a device LAN,
@@ -12,8 +12,8 @@ WSL installation, fresh setup and Windows acceptance steps. The verified
 images, simulator sources, editable academic files, video and native
 Windows controller are bundled by `python3 scripts/portable.py` after
 the executable has passed the Windows checks. The output directory and
-ZIP include M7.1 and the short Git revision in their names. The earlier
-M7 ZIP remains separate. The SHA-256 sidecar checks the ZIP. SHA256SUMS
+ZIP include M7.2-RC and the short Git revision. Earlier M7 and M7.1
+archives stay separate. The SHA-256 sidecar checks the ZIP. SHA256SUMS
 covers its payload. PE compiler timestamps, Office documents, footage
 and measurements are run-dependent. Reproducibility covers the guest
 kernel, initrd and both boot images.
@@ -36,7 +36,8 @@ cmp build/workstation.img ../workstation.img
 Use the Ubuntu 24.04 toolchain and QEMU dependencies in ENVIRONMENT.md.
 The build verifies the bundled sources. Firmware comes from OVMF.
 A normal checkout starts at the make command. Run `make reproducible`
-for two further clean builds. The local release command from a clean
+for two further clean builds. Keep llvm-objcopy available for the
+initial archive. The local release command from a clean
 Git checkout is `python3 scripts/release.py`. It packages approved
 tracked paths from HEAD, extracts the archive, performs an independent
 build and compares the ELF, initrd and both images. Inspect build/release.
@@ -46,7 +47,8 @@ guides also reside in the source archive under docs, with relative
 links to the rest of the project. The binary build is deterministic
 for the documented toolchain. The video and live measurements depend
 on the run. The manifest checks consistency with local files. It is
-unsigned. No distribution service or release tag is involved.
+unsigned. The private GitHub prerelease carries the reviewed assets. See
+[the publication record](PUBLICATION.md) inside the source archive.
 
 ## Issue or reuse
 
@@ -109,7 +111,7 @@ in that tree. The stress target temporarily changes the kernel.
 ## Checking the Windows ZIP on the build host
 
 Use `python3 scripts/portable.py --boot` for a new local package or
-`python3 scripts/portable.py --check build/MallOS-M7.1-REV.zip --boot`
+`python3 scripts/portable.py --check build/MallOS-M7.2-RC-REV.zip --boot`
 to verify an existing ZIP for the checked-out revision. Replace REV with
 the seven-character revision printed at packaging. The optional boot
 test needs WSLg and the Windows guide's Linux prerequisites. It creates
@@ -120,3 +122,14 @@ the ZIP. The verifier also compares the extracted source with Git,
 checks the exact payload and rebuilds the images in a second clean tree.
 The ZIP sidecar is a consistency check. Keep a trusted copy of the
 expected digest on the local handover record.
+
+## Private review assets
+
+Use the complete M7.2-RC ZIP with its matching SHA-256 sidecar.
+The separate report, slides and post-login MP4 are identical to
+the copies inside the ZIP. The manifest covers all payload files,
+including the third-party notices. A fresh checkout or the automatic
+GitHub source download alone requires a build and private provisioning.
+For the supplied installation, keep the ini pointing to MallOS-M72.
+Do not provision it again. Prior installations and the M7 and M7.1
+archives remain separate.

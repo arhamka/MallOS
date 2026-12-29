@@ -10,11 +10,12 @@ import tempfile
 import time
 from zipfile import ZipFile, ZIP_DEFLATED
 
-from release import digest,git,public,release,source
+from office_privacy import verify as verify_office
+from release import digest,git,notices,public,release,source
 
 PAYLOAD=set("""MallOS-source.tar.gz REVISION server.img workstation.img MallOS.exe MallOS.ini
 MallOS-report.docx MallOS-presentation.pptx MallOS.mp4 recording.json
-RELEASE.md WINDOWS.md M7_REPORT.md M71_PERFORMANCE.md DEMO.md VIVA.md
+RELEASE.md WINDOWS.md M7_REPORT.md M71_PERFORMANCE.md M72_REPORT.md THIRD-PARTY-NOTICES.txt DEMO.md VIVA.md
 Launcher-idle.png Launcher-standard.png Launcher-complete.png""".split())
 
 
@@ -65,6 +66,8 @@ def verify(archive,boot=False):
         names=z.namelist()
         if len(set(names))!=len(names) or set(names)!=PAYLOAD|{'SHA256SUMS'}:
             raise ValueError('Unexpected ZIP member')
+        if archive.stat().st_size>=2**31:
+            raise ValueError('Release asset must be smaller than 2 GiB')
         if z.testzip():raise ValueError('ZIP CRC failed')
         z.extractall(tmp)
         folder=Path(tmp)
@@ -82,6 +85,9 @@ def verify(archive,boot=False):
         # source against the local Git revision before running an extracted Makefile.
         with tempfile.TemporaryDirectory(dir='build') as check:
             reference=Path(check)/'reference.tar.gz'
+            notices(Path(check,'THIRD-PARTY-NOTICES.txt'))
+            if digest(folder/'THIRD-PARTY-NOTICES.txt')!=digest(Path(check,'THIRD-PARTY-NOTICES.txt')):
+                raise ValueError('Missing or altered copyright notice')
             source(commit,reference)
             if digest(reference)!=digest(folder/'MallOS-source.tar.gz'):
                 raise ValueError('Source differs from local Git revision')
@@ -95,8 +101,21 @@ def verify(archive,boot=False):
             tar.extractall(folder,filter='data')
         src=folder/'MallOS'
         for path in ('scripts/network.py','scripts/simulator.py','scripts/launcher.py','windows/MallOS.cs',
-                     '.vscode/launch.json','.vscode/tasks.json'):
+                     '.vscode/launch.json','.vscode/tasks.json','.github/workflows/boot.yml'):
             if digest(src/path)!=digest(Path(path)):raise ValueError('Missing or altered '+path)
+        for name in ('DEMO.md','VIVA.md','RELEASE.md','M7_REPORT.md','M71_PERFORMANCE.md',
+                     'M72_REPORT.md','WINDOWS.md'):
+            if digest(folder/name)!=digest(src/'docs'/name):
+                raise ValueError('Changed guide '+name)
+        for name in ('idle','standard','complete'):
+            if digest(folder/('Launcher-'+name+'.png'))!=digest(src/'docs/evidence/m72'/(name+'.png')):
+                raise ValueError('Changed screenshot '+name)
+        for path in ('academic/MallOS-report.docx','academic/MallOS-presentation.pptx',
+                     'recording/MallOS.mp4','recording/recording.json'):
+            if digest(folder/Path(path).name)!=digest(Path('build',path)):
+                raise ValueError('Changed presentation material '+path)
+        for path in ("MallOS-report.docx", "MallOS-presentation.pptx"):
+            verify_office(folder/path)
         if boot:
             # Use a separate installation. No build products can leak into the clean rebuild.
             install=folder/'install'
@@ -115,7 +134,7 @@ def verify(archive,boot=False):
 
 def package():
     commit=git('rev-parse','HEAD').decode().strip()
-    directory=Path('build',f'MallOS-M7.1-{commit[:7]}')
+    directory=Path('build',f'MallOS-M7.2-RC-{commit[:7]}')
     archive=Path(str(directory)+'.zip')
     if archive.exists() or directory.exists():raise FileExistsError(directory)
     if git('status','--porcelain'):raise RuntimeError('Resolve working tree before packaging')
@@ -125,10 +144,10 @@ def package():
     release(True,directory)
     for name in ('MallOS.exe','MallOS.ini'):
         shutil.copyfile(Path('build/windows',name),directory/name)
-    for name in ('WINDOWS.md','M71_PERFORMANCE.md'):
+    for name in ('WINDOWS.md','M71_PERFORMANCE.md','M72_REPORT.md'):
         shutil.copyfile(Path('docs',name),directory/name)
     for name in ('idle','standard','complete'):
-        shutil.copyfile(Path('docs/evidence/m71',name+'.png'),directory/('Launcher-'+name+'.png'))
+        shutil.copyfile(Path('docs/evidence/m72',name+'.png'),directory/('Launcher-'+name+'.png'))
     files=sorted(p for p in directory.iterdir() if p.name!='SHA256SUMS')
     (directory/'SHA256SUMS').write_text(''.join(f'{digest(f)}  {f.name}\n' for f in files))
     with ZipFile(archive,'x',compression=ZIP_DEFLATED,compresslevel=6) as z:

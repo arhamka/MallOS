@@ -17,17 +17,18 @@ from pptx.enum.text import MSO_ANCHOR, PP_ALIGN
 from pptx.util import Inches, Pt
 
 from soak_report import summarize
+from office_privacy import scrub
 
 DOCS=Path("docs")
-E=DOCS/"evidence/m7"
-LATEST=DOCS/"evidence/m71"
+E=DOCS/"evidence/m72"
+LATEST=E
 OUT=Path("build/academic")
-TEAL="5EEAD4"
-WHITE="EDF4FF"
-MUTED="ADBED6"
-NAVY="0B1322"
-PANEL="17263C"
-BLUE="89BCFF"
+SILVER="D6D6DF"
+WHITE="F5F5F7"
+MUTED="B4B4BB"
+GRAPHITE="141416"
+PANEL="28282B"
+BLUE="60AFFF"
 GOLD="FFC773"
 W,H=13+1/3,7.5
 TEAM="MallOS project team"
@@ -38,7 +39,6 @@ def report():
     subprocess.run(["pandoc","--from=markdown","--resource-path=docs",
                     str(DOCS/"ACADEMIC_REPORT.md"),"-o",str(path)],check=True)
     doc=Document(path)
-    doc.core_properties.author=TEAM
     doc.core_properties.title="MallOS | Unified Smart Shopping Mall Operating System"
     section=doc.sections[0]
     section.page_width=Inch(8.27)
@@ -56,20 +56,20 @@ def report():
         heading=style.startswith("Heading")
         s.font.size=Point({"Heading 1":24,"Heading 2":15,"Title":40,
                             "Subtitle":19,"Image Caption":10,"Caption":10}.get(style,11))
-        s.font.color.rgb=Ink.from_string("08756F" if style in ("Heading 2","Subtitle","Image Caption")
-                                        else "112541" if heading or style=="Title" else "203551")
+        s.font.color.rgb=Ink.from_string("595574" if style in ("Heading 2","Subtitle","Image Caption")
+                                        else "222226" if heading or style=="Title" else "303035")
         s.paragraph_format.space_after=Point(7)
         s.paragraph_format.space_before=Point(9 if heading else 0)
         s.paragraph_format.line_spacing=1.07
         if style=="Heading 1":
             s.paragraph_format.page_break_before=True
     for part,text in ((section.header,"M A L L O S     /     OPERATING SYSTEMS LAB"),
-                      (section.footer,"MallOS      •      OS lab                                        PROJECT REPORT       /       ")):
+                      (section.footer,"MallOS      •      M7.2                                        PROJECT REPORT       /       ")):
         p=part.paragraphs[0]
         r=p.add_run(text)
         r.font.size=Point(9)
         r.font.bold=True
-        r.font.color.rgb=Ink.from_string("08756F")
+        r.font.color.rgb=Ink.from_string("595574")
     field=OxmlElement("w:fldSimple")
     field.set(qn("w:instr"),"PAGE")
     p._p.append(field)
@@ -83,14 +83,14 @@ def report():
         for index,row in enumerate(table.rows):
             for cell in row.cells:
                 shading=OxmlElement("w:shd")
-                shading.set(qn("w:fill"),"132943" if not index else "EAF4F5" if index%2 else "F4F7FB")
+                shading.set(qn("w:fill"),"343437" if not index else "EFEFF2" if index%2 else "FAFAFC")
                 cell._tc.get_or_add_tcPr().append(shading)
                 for para in cell.paragraphs:
                     para.paragraph_format.space_before=Point(2)
                     para.paragraph_format.space_after=Point(2)
                     for run in para.runs:
                         run.font.size=Point(10)
-                        run.font.color.rgb=Ink.from_string("FFFFFF" if not index else "19334F")
+                        run.font.color.rgb=Ink.from_string("FFFFFF" if not index else "29292C")
     for shape in doc.inline_shapes:
         ratio=shape.height/shape.width
         shape.width=Inch(5.86)
@@ -100,6 +100,7 @@ def report():
             p.alignment=WD_ALIGN_PARAGRAPH.CENTER
             p.paragraph_format.keep_with_next=True
     doc.save(path)
+    scrub(path)
     saved=Document(path)
     assert len(saved.inline_shapes)==8 and len(saved.tables)==6 and len(saved.paragraphs)>85
     headings=[p for p in saved.paragraphs if p.style.name=="Heading 1"]
@@ -113,7 +114,6 @@ class Deck:
         self.p=Presentation()
         self.p.slide_width=Inches(W)
         self.p.slide_height=Inches(H)
-        self.p.core_properties.author=TEAM
         self.p.core_properties.title="MallOS | Operating Systems Lab"
         self.n=0
 
@@ -148,9 +148,9 @@ class Deck:
         self.n+=1
         bg=self.s.background.fill
         bg.solid()
-        bg.fore_color.rgb=RGBColor.from_string(NAVY)
-        self.block(.55,.42,.34,.07,TEAL)
-        self.text(1,.26,10,.36,"M A L L O S     /     "+section.upper(),12,TEAL,True)
+        bg.fore_color.rgb=RGBColor.from_string(GRAPHITE)
+        self.block(.55,.42,.34,.07,SILVER)
+        self.text(1,.26,10,.36,"M A L L O S     /     "+section.upper(),12,SILVER,True)
         self.text(12.12,.26,.7,.36,f"{self.n:02d}",13,MUTED,True,True)
         self.text(.55,.77,12.3,.68,title,31,WHITE,True)
 
@@ -162,7 +162,7 @@ class Deck:
         self.image(name,.53,1.89,8.76)
         for i,(label,body) in enumerate(points):
             y=1.87+1.75*i
-            self.text(9.56,y,3.33,.42,label,18,TEAL if i!=1 else BLUE,True)
+            self.text(9.56,y,3.33,.42,label,18,SILVER if i!=1 else BLUE,True)
             self.text(9.56,y+.47,3.27,1.05,body,15.5)
 
     def columns(self,section,title,items,note):
@@ -170,10 +170,10 @@ class Deck:
         for i,(label,body) in enumerate(items):
             x=.55+4.16*i
             self.block(x,1.89,3.9,3.99,PANEL,True)
-            self.text(x+.25,2.14,3.37,.51,f"0{i+1}",14,[TEAL,BLUE,GOLD][i],True)
+            self.text(x+.25,2.14,3.37,.51,f"0{i+1}",14,[SILVER,BLUE,GOLD][i],True)
             self.text(x+.25,2.83,3.37,.63,label,22,WHITE,True)
             self.text(x+.25,3.58,3.36,1.94,body,17,MUTED)
-        self.text(.58,6.24,12.15,.72,note,17,TEAL,True)
+        self.text(.58,6.24,12.15,.72,note,17,SILVER,True)
 
     def bars(self,section,title,rows,note):
         self.slide(section,title)
@@ -182,16 +182,16 @@ class Deck:
             y=1.94+4.07*i/len(rows)
             self.text(.62,y,2.73,.5,name,17,WHITE,True)
             self.block(3.42,y+.11,7.2,.27,PANEL)
-            self.block(3.42,y+.11,scale*value,.27,(BLUE,TEAL,GOLD,TEAL)[i%4])
+            self.block(3.42,y+.11,scale*value,.27,(BLUE,SILVER,GOLD,SILVER)[i%4])
             self.text(10.94,y,2,.5,f"{value:g} {unit}",17,WHITE,True)
         self.text(.6,6.08,12.15,.9,note,17,MUTED)
 
 
 def deck():
     a=Deck()
-    a.slide("Operating Systems Lab   /   MallOS","MallOS")
+    a.slide("Operating Systems Lab   /   M7.2","MallOS")
     a.text(.55,1.93,5.1,1.9,"A bootable operating system for a simulated shopping mall",29,WHITE,True)
-    a.text(.55,4.15,4.85,1.1,"One Core server, five workstations and a live 3D view of Tideway Arcade.",18,TEAL)
+    a.text(.55,4.15,4.85,1.1,"One Core server, five stations and a live 3D view of Tideway Arcade.",18,SILVER)
     a.image("twin/exploded",5.7,1.74,7.12)
     a.text(.55,6.37,12.3,.56,TEAM,14,MUTED)
     a.columns("Problem","A camera goes dark. Who needs to know?",[
@@ -206,11 +206,11 @@ def deck():
         ("03   /   Field","76 endpoints","An isolated host simulator supplies fictional reports and outcomes.")]):
         x=.55+4.25*i
         a.block(x,1.96,3.74,3.4,PANEL,True)
-        a.text(x+.25,2.17,3.25,.5,label,15,TEAL,True)
+        a.text(x+.25,2.17,3.25,.5,label,15,SILVER,True)
         a.text(x+.25,2.82,3.3,.54,caption,22,WHITE,True)
         a.text(x+.25,3.48,3.2,1.62,body,16,MUTED)
         if i!=2:
-            a.text(x+3.73,3.18,.52,.7,"↔",25,TEAL,True,True)
+            a.text(x+3.73,3.18,.52,.7,"↔",25,SILVER,True,True)
     a.text(.65,5.86,5.98,.63,"Station NIC   /   MallProto over mutual TLS",16,BLUE,True)
     a.text(6.88,5.86,5.96,.63,"Field NIC   /   authenticated device reports",16,GOLD,True)
     a.screen("Kernel","Where the operating system starts","boot",[
@@ -227,11 +227,11 @@ def deck():
         ("Person","Core verifies a salted Argon2id value and throttles failures."),
         ("Session","The connection owns a token. A reboot requires a new login.")])
     a.slide("MallUI","One native framebuffer, a new visual hierarchy")
-    for i,(label,file) in enumerate((("M6   /   Baseline","before/display-page-0"),
-                                      ("M7   /   Administrator","m6-dashboard-admin"))):
+    for i,(label,file) in enumerate((("M7.1   /   Midnight","before/dashboard"),
+                                      ("M7.2   /   Graphite","m6-dashboard-admin"))):
         x=.55+6.25*i
         a.image(file,x,2.12,5.98)
-        a.text(x,5.62,5.98,.46,label,17,TEAL,True)
+        a.text(x,5.62,5.98,.46,label,17,SILVER,True)
     a.text(.55,6.35,12.2,.56,"The guest draws cached type, vector-derived icons and time-based feedback.",17,MUTED)
     a.screen("Operations","Five roles share a plan with different permissions","m6-dashboard-manager",[
         ("Admin and Manager","Audit and enrollment belong to Admin. Manager follows operations."),
@@ -273,24 +273,28 @@ def deck():
         ("Reproduction","An 8.8-second Core pause crossed the old seven-second cutoff. M7 lost five users before the 12-second lease ended."),
         ("Recovery","Mark the view stale. Block commands. Verify a fresh reply and refresh state. All five users stayed signed in on M7.1.")],
         "A lost TLS stream or an expired session still requires sign-in. Uncertain commands never replay automatically.")
+    pair=json.loads((LATEST/"controls.json").read_text())
+    old,new=pair["memory71"],pair["memory72"]
+    def compare(key):
+        return f'{old[key]} and {new[key]}'
     a.columns("Performance","Two moving views on the Windows desktop",[
-        ("Throughput","28.32 to 29.88 FPS per view. Mean guest paint time fell from 24.16 to 19.12 ms."),
-        ("Host cost","Active WSL CPU fell from 17.02% to 15.17%. Summed QEMU resident memory fell from 2,081 to 1,379 MiB."),
-        ("Trade-off","Median sign-in took 2.40 s versus 2.07 s. Median heartbeat latency held at 12 ms.")],
-        "Instrumented M7 and M7.1 Balanced on KVM, WSLg and memory-backed copies with the same five roles and 76 devices.")
-    a.columns("Desktop acceptance","Five users on the live WSLg desktop",[
-        ("Issued policy","TCG held all five sessions for 1,800.064 host seconds. All 64 door and lighting commands completed."),
-        ("Expiry","KVM reached the 30-minute guest lifetime before the host deadline. All five TLS links remained up."),
-        ("Separate control","Fresh KVM identities with a one-hour lifetime stayed signed in for 1,800.049 seconds. The idle limit stayed at five minutes.")],
-        "Each completed half hour included 32 cycles with two orbits, CCTV, private inventory, reports and a signal fault.")
+        ("Throughput",f"Each scene averaged {compare('Two views mean FPS per host second')} FPS. Mean paint time was {compare('Mean paint guest ms')} guest ms."),
+        ("Host cost",f"CPU use reached {compare('active host CPU %')} percent. QEMU used {compare('active QEMU summed RSS MiB')} MiB of summed RSS."),
+        ("Response",f"Median sign-in took {compare('Login median s')} s. Median heartbeat RTT was {compare('Heartbeat median RTT guest ms')} guest ms.")],
+        "M7.1 then M7.2, Balanced on WSLg and KVM. Copies ran in memory. Disk trials varied with host I/O pressure.")
+    a.columns("Desktop acceptance","Guarded recovery on M7.2",[
+        ("Stall","Core paused for 8.8 seconds. The stations marked data stale. The test tried to confirm a command."),
+        ("Resume","All five sessions recovered. The blocked command was never issued. Three authorized viewers received the new event."),
+        ("Restart","In a separate five-role run, WS-06 closed independently. Its replacement reused the station identity and needed a fresh sign-in.")],
+        "Default time limits still apply. The separate hour-long exercises used longer limits on disposable accounts.")
     a.slide("Windows","The launcher controls the deployment")
-    a.image("../m71/complete",.55,1.73,6.45)
+    a.image("complete",.55,1.73,6.45)
     for i,(label,body) in enumerate([
         ("Choose a group","The native Windows program asks WSL to start four or six independent QEMU guests."),
-        ("Check live status","The controller reports the accelerator, rendering mode and active VM numbers."),
+        ("Check live status","The launcher shows the accelerator, rendering mode and active VM IDs."),
         ("Keep sessions separate","Reopen one workstation with the same identity. Closing the launcher leaves the group running.")]):
         y=1.92+1.64*i
-        a.text(7.35,y,5.25,.4,label,19,TEAL if i!=1 else BLUE,True)
+        a.text(7.35,y,5.25,.4,label,19,SILVER if i!=1 else BLUE,True)
         a.text(7.35,y+.48,5.25,1.04,body,17)
     a.screen("Reliability","The server stays up when one station closes","operations/soak-recovered",[
         ("Disconnect","Only WS-06 goes stale and then offline during the planned restart."),
@@ -301,7 +305,7 @@ def deck():
         (mode.upper(),f'{r["Monotonic seconds"]} seconds\n{r["New field reports"]:,} new reports\n{r["Orbits and camera loss/restore cycles"]} orbits\n{r["Commands / outcomes"]} requests / results')
         for mode,r in runs]+[("Audit","Both independent replays retained the original record prefix. The only planned outage was WS-06.")],
         "The host monotonic clock starts after five logins and 76 online devices.")
-    a.screen("Verification","Failures must stay inside their boundary","../m71/soak-core",[
+    a.screen("Verification","Failures must stay inside their boundary","soak-core",[
         ("Storage","Power cuts exercise journal replay. Corruption disables unsafe startup."),
         ("Network","Wrong-interface traffic and malformed device reports are refused."),
         ("Graphics","Invalid geometry is rejected. A failed allocation leaves the 2D plan usable.")])
@@ -317,6 +321,7 @@ def deck():
         "The reproducible disks, editable report, test records and recorded tour accompany this presentation.")
     path=OUT/"MallOS-presentation.pptx"
     a.p.save(path)
+    scrub(path)
     saved=Presentation(path)
     assert len(saved.slides)==a.n
     for slide in saved.slides:

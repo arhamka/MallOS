@@ -14,11 +14,12 @@ def git(*args):
 
 
 def public(path):
-    # Do not import working copies, dot directories, symlinks or launch data.
+    # Include reviewed editor and CI files. Reject other dot paths and launch data.
     if path.as_posix() in {"README.md","ENVIRONMENT.md","AGENTS.md","Makefile",".gitignore",
-                           ".vscode/tasks.json",".vscode/launch.json","windows/MallOS.cs",
+                           ".github/workflows/boot.yml",".vscode/tasks.json",".vscode/launch.json",
+                           "windows/MallOS.cs",
                            "windows/Smoke.cs","windows/MallOS.ini",
-                           "docs/evidence/m5/synchronization.txt","docs/MallOS_Project_Proposal.docx",
+                           "docs/evidence/m5/synchronization.txt",
                            "assets/atlas","assets/font-license","assets/station"}:
         return True
     if any(p.startswith(".") or p.startswith("private") for p in path.parts):
@@ -40,8 +41,6 @@ def source(commit, archive):
         if not entry:
             continue
         meta,name = entry.decode().split("\t",1)
-        if name.startswith(".github/"):
-            continue
         if not meta.startswith(("100644 blob ","100755 blob ")) or not public(Path(name)):
             raise ValueError(f"Review unrecognized release input {name}")
         files.append(name)
@@ -58,6 +57,12 @@ def source(commit, archive):
 def digest(file):
     with file.open("rb") as f:
         return hashlib.file_digest(f,"sha256").hexdigest()
+
+
+def notices(output):
+    files=("vendor/limine/LICENSE","vendor/lwip/COPYING","vendor/crypto/BearSSL-LICENSE",
+           "vendor/crypto/Monocypher-LICENSE","assets/font-license")
+    output.write_bytes(b"".join(name.encode()+b"\n\n"+Path(name).read_bytes()+b"\n\n" for name in files))
 
 
 def release(submission,destination=None):
@@ -79,6 +84,7 @@ def release(submission,destination=None):
                 shutil.copyfile(artifact,stage/name)
         (stage/"REVISION").write_text(commit+"\n")
         shutil.copyfile(clean/"docs/RELEASE.md",stage/"RELEASE.md")
+        notices(stage/"THIRD-PARTY-NOTICES.txt")
         if submission:
             for name in ("MallOS-report.docx","MallOS-presentation.pptx"):
                 shutil.copyfile(build/"academic"/name,stage/name)

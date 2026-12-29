@@ -341,11 +341,16 @@ startup, including the audit row after shutdown and reboot.
 
 ## Academic outputs and packaging
 
+Run `python3 scripts/media_test.py` to exercise the Office privacy
+checks. Review the final screenshots, every frame, slide text and Office
+parts before distribution. The capture tool compares decoded frames
+before and after removing encoder metadata. See docs/PUBLICATION.md.
+
 Use Pandoc 3.1.3 and Python 3.12 with the following host-only packages.
 Run from the source root after the evidence is available. The report
 source is docs/ACADEMIC_REPORT.md. The editable deck is composed from
 the slide text in scripts/academic.py and the measured evidence under
-docs/evidence/m7. The script checks both finished Office archives and
+docs/evidence/m72. The script checks both finished Office archives and
 the positions of slide shapes. Local formatting can vary with font
 substitution in the reader's office software.
 
@@ -402,13 +407,14 @@ python3 scripts/windows_test.py run
 sha256sum windows/MallOS.cs windows/MallOS.ini build/windows/MallOS.exe build/windows/MallOS.ini >build/windows/tested.sha256
 ```
 
-The M7.1 academic generator takes current timing and endurance rows
-from docs/evidence/m71 alongside the original M7 scene captures.
+The M7.2 academic generator uses the M7.2 captures and test evidence
+in docs/evidence/m72. The M7.1 comparison frames are labelled separately.
 After the two full regression runs, scripts/m7_results.py collects
 the stage times, orbit samples, title latency and scheduler trials.
 Run scripts/soak_report.py with both new JSONL paths before updating
 the academic materials. Use `python3 scripts/portable.py` from a
-clean checkout to package and independently rebuild the M7.1 ZIP.
+clean checkout to package and independently rebuild the M7.2 RC ZIP.
+Add --boot for both fresh deployment sizes on a WSLg desktop.
 
 For a higher frequency run, append `--busy` to the stress command with
 a new label. This requires at least 100 cycles. The additional KVM
@@ -422,3 +428,18 @@ python3 scripts/interactive_report.py --lab build/m71/lab-retest/data.jsonl
 This keeps the normal five-minute idle policy and uses new keys, fresh
 volumes and the five credentials read from a locked copy. The lab
 flag never edits an existing group or extends a running session.
+
+## Reproducing the M7.2 comparison
+
+Use the same installed toolchain, five-role snapshots and WSLg desktop
+for both revisions. On each, build the guest pair, select KVM and run
+`python3 scripts/interactive.py LABEL --guard --delay` with a distinct
+label. Use the current benchmark reader on both builds. Repeat in
+reverse order. For the memory-backed control, set TMPDIR to a writable,
+executable tmpfs with space for the sparse copies. Check that the
+temporary directory actually resolves there. Restore TMPDIR afterward.
+Keep all console logs local. `python3 scripts/perf_report.py` takes the
+result directories under build/m71 as arguments. These are still named
+m71 for compatibility. Use `python3 scripts/interactive_test.py` to
+check fragmented serial records, then `--trial --sequential` with the
+interactive driver for the five-role exercise and station restart.
