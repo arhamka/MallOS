@@ -1105,3 +1105,23 @@ The planned [WS-06 replacement](evidence/m72/operations/soak-recovered.png)
 required a fresh login. Both independent Core boots validated the audit
 prefix. See the [Core counters](evidence/m72/soak-core.png). Endurance
 accounts used longer session limits than the default operator policy.
+
+### WSLg and measured workload controls
+
+The M7.1 and M7.2 comparison used a matched disk pair, a reverse-order
+disk pair and a memory-backed pair. See M72_REPORT.md for all runs.
+In memory they averaged 30.571 and 30.501 FPS per moving view, 12.543 and 13.937
+guest ms per paint, 1381 and 1380 MiB summed RSS and 11.67 and 12.23 percent
+host CPU. The first disk-backed M7.2 run recorded high host I/O pressure,
+a long journal operation and slow login. Reverse order did not reproduce
+that delay. All six paused Core runs retained the five sessions and
+blocked replay. A separate 65.002-second role exercise verified WS-06
+replacement with a fresh login and the prior station identity.
+
+### Instrumentation correction
+
+A partial serial line interrupted one measurement. The in-flight
+number was excluded. Checked every split of one-, three- and four-digit
+records with LF and CRLF and rejected damaged fields. Repeated both
+memory-backed workloads and the live five-role restart exercise using
+the complete-line parser. No guest or permission code changed.

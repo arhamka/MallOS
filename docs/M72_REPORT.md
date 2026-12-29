@@ -124,3 +124,71 @@ The planned [WS-06 replacement](evidence/m72/operations/soak-recovered.png)
 required a fresh login. Both independent Core boots validated the audit
 prefix. See the [Core counters](evidence/m72/soak-core.png). Endurance
 accounts used longer session limits than the default operator policy.
+
+## Recovering a live scene
+
+| Core paused | Authenticated updates restored |
+|---|---|
+| ![Cached data and commands disabled](evidence/m72/operations/delayed.png) | ![Live values return](evidence/m72/operations/after.png) |
+
+The cached building stays visible. The station labels cached data and
+disables commands. A fresh reply allows the live readings to return.
+
+## Windows desktop comparison
+
+Six KVM guests ran sequential M7.1 and M7.2 Balanced workloads on
+WSLg. Each used disk-backed copies of the same stopped profile.
+Two stations moved the 3D scene, a third opened CCTV and the
+simulator injected a camera fault. CPU is host-wide. Summed RSS
+counts shared pages repeatedly. Guest time and host time differ.
+
+| Measured quantity | M7.1 | M7.2 |
+|---|---:|---:|
+| Two views mean FPS per host second | 30.14 | 29.485 |
+| Mean paint guest ms | 12.621 | 15.937 |
+| active host CPU % | 12.89 | 17.54 |
+| active QEMU summed RSS MiB | 1379 | 1380 |
+| idle host CPU % | 4.04 | 3.63 |
+| Login median s | 1.506 | 4.464 |
+| Heartbeat median RTT guest ms | 8 | 8 |
+| Heartbeat max RTT guest ms | 72 | 2318 |
+| Camera loss to authorized event s | 0.91 | 0.957 |
+| active dropped input | 0 | 0 |
+| Unexpected drops before pause | 0 | 0 |
+| Drops in 8.8 s pause | 0 | 0 |
+
+The forced pause triggered stale status. All five sessions recovered
+after fresh replies. The blocked operation did not replay. Three
+authorized subscriptions received the next fault. The separate
+M7.2 five-role trial observed 65.002 seconds and then replaced WS-06.
+Its identity survived and it required a fresh login. These short
+desktop measurements supplement the continuous runs above.
+
+[Baseline observations](evidence/m72/paired71.jsonl) · [Graphite observations](evidence/m72/paired72.jsonl) · [Five roles](evidence/m72/roles72.jsonl) · [Numeric comparison](evidence/m72/paired.json)
+
+### Check for host load effects
+
+The first disk-backed comparison included high I/O pressure. The
+same two workloads then ran in reverse order. The third pair used
+temporary storage in memory for the writable copies, matching the
+M7.1 graphics study. Each test repeated the recovery guard. Host I/O
+wait here is the pressure counter delta during the active interval.
+
+| Six-guest run | Start s | Median login s | FPS per view | Paint ms | Host CPU % | Summed RSS MiB | I/O wait µs |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| [Disk M7.1](evidence/m72/paired71.jsonl) | 10.55 | 1.506 | 30.14 | 12.621 | 12.89 | 1379 | 2656 |
+| [Disk M7.2](evidence/m72/paired72.jsonl) | 29.95 | 4.464 | 29.485 | 15.937 | 17.54 | 1380 | 1562145 |
+| [Reverse M7.2](evidence/m72/reverse72.jsonl) | 11.256 | 1.504 | 30.429 | 14.409 | 13.75 | 1380 | 3080 |
+| [Reverse M7.1](evidence/m72/reverse71.jsonl) | 10.984 | 1.532 | 30.566 | 14.035 | 12.31 | 1380 | 1037 |
+| [Memory M7.1](evidence/m72/memory71.jsonl) | 9.529 | 1.258 | 30.571 | 12.543 | 11.67 | 1381 | 17795 |
+| [Memory M7.2](evidence/m72/memory72.jsonl) | 10.367 | 1.469 | 30.501 | 13.937 | 12.23 | 1380 | 167 |
+
+[Full numeric comparison](evidence/m72/controls.json)
+
+The first M7.2 run had 1.56 seconds of host I/O pressure during the
+active sample. The journal logged a peak of 12,038 million cycles.
+On the reverse-order repeat that peak fell to 55 million cycles.
+The startup delay did not recur. Disk load is a plausible contributor.
+A paired observation cannot establish the cause. CPU, paint and
+latency vary with the host. All six pauses recovered without replay
+or forced sign-in. Never turn off durable writes to improve a score.

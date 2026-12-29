@@ -30,6 +30,11 @@ def counters():
                    for k in ('memory','io')})
 
 
+def completed_orbit(text):
+    """Serial writes can split the marker, digits or line terminator."""
+    return re.search(r'Orbit end frames=(\d+) elapsed=\d+ render=\d+ max=\d+ performance=\d+\r?\n',text)
+
+
 class Bench(Deployment):
     def __init__(self,root,args):
         super().__init__(root,args.stations)
@@ -231,8 +236,9 @@ os.execv(exe,[exe,*args])
             self.record('fault',seconds=round(time.monotonic()-start,3))
             send(self.media,'restore',10)
             for i in (2,3):
-                self.marker(i,'Orbit end',offsets[i])
-                frames=int(re.search(r'Orbit end frames=(\d+)',self.log(i)[offsets[i]:])[1])
+                self.wait(lambda:completed_orbit(self.log(i)[offsets[i]:]))
+                frames=int(completed_orbit(self.log(i)[offsets[i]:])[1])
+                assert frames>0
                 self.record('orbit',node=i,frames=frames,seconds=round(time.monotonic()-orbit_start[i],3))
             self.stats('active')
             if self.args.delay:
@@ -308,7 +314,7 @@ os.execv(exe,[exe,*args])
                 self.click(i,673,106)
                 self.marker(i,'Orbit begin',starts[i])
             self.exercise_roles(cycle)
-            for i in (2,3):self.marker(i,'Orbit end',starts[i])
+            for i in (2,3):self.wait(lambda:completed_orbit(self.log(i)[starts[i]:]))
             start=time.monotonic()
             send(self.media,'loss',10)
             self.wait(lambda:re.search('device=10 event=(20|21) health=1 bits=1',self.log(1)[starts[1]:]),10)

@@ -100,13 +100,19 @@ synchronization and protection. Each entry identifies code and a test.
 
 See the [M7.2 comparison and gallery](docs/M72_REPORT.md), [scheduler
 experiments](docs/SCHEDULER.md), [continuous exercises](docs/RELIABILITY.md)
-and [regression record](docs/TEST_REPORT.md). The M7.1 reference
-measured 29.88 FPS per view with two moving scenes on WSLg and KVM.
+and [regression record](docs/TEST_REPORT.md). Both accelerators
+passed 23 stages and separate uninterrupted hours. Each confirmed
+26 commands and replayed the audit prefix. In the paired WSLg test
+with two moving scenes, M7.1 and M7.2 averaged 30.571 and 30.501 FPS per
+view on KVM with memory-backed copies. The disk-backed comparisons
+include a slower start during high I/O pressure.
 Timing depends on the host and storage load. Each guest uses one virtual
 CPU. Operator sessions still expire under Core policy. A disk stall can
 temporarily interrupt service. Read the [known issues](docs/KNOWN_ISSUES.md).
 
 [Release and verification](docs/RELEASE.md) · [Academic report](docs/ACADEMIC_REPORT.md) · [Viva](docs/VIVA.md) · [Publication review](docs/PUBLICATION.md)
+
+[Private prerelease](https://github.com/arhamka/MallOS/releases/tag/v0.7.2-rc.1) · [Source and build checks](docs/RELEASE.md)
 
 This is a release candidate on `feature/final-release`. The owner
 retains the rights to the original code. Third-party licenses are

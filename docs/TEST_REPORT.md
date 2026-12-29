@@ -1986,3 +1986,15 @@ Separate negative archives with an unexpected member, a traversal
 path, a missing image or a bad inner manifest were rejected.
 The build host's two original profiles passed read-only diagnostics
 and were stopped. No test QEMU remained.
+
+## M7.2 desktop follow-up
+
+A measurement attempt read the prefix of an in-flight serial line.
+The final log contained a complete 249-frame record but the benchmark
+had already aborted before the second workstation completed. The
+reader now waits for the entire line, including the terminator and all
+counters. scripts/interactive_test.py rejects truncated and malformed
+lines. Both memory-backed comparisons were repeated with the same
+corrected reader. The [additional five-role exercise](evidence/m72/trial-final.jsonl)
+ran 65.003 seconds and completed a separate WS-06 restart and sign-in.
+See [all paired results](M72_REPORT.md) including storage variation.
