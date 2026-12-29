@@ -120,3 +120,10 @@ Superseding run status: sustained71 exposed a lost safe click while
 stale. The new controlled navigation test passed after the UI change.
 Use build/m7-interactive-final-kvm.log and build/m71/interactive-final
 for the fresh attempt. Do not combine intervals with earlier runs.
+
+The interactive-final KVM attempt reached normal absolute expiration
+before the host deadline. It does not count as a complete timed test.
+The TCG firmware allocation correction is in scripts/qemu.py. Check
+build/m7-balanced-tcg-tcg.log and build/m71/balanced-tcg for a fresh
+six-guest run using the unchanged issued policy and --accel tcg in
+scripts/interactive_report.py. No Windows test deployment is active.

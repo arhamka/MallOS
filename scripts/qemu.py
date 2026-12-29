@@ -61,7 +61,10 @@ def command(image, variables, absolute=False):
     profile=os.getenv("PROFILE","balanced")
     if profile not in PROFILES:
         raise ValueError("PROFILE must be quality, balanced or performance")
-    ram={"server":192,"workstation":128}.get(image.stem,256)
+    # With the extra PCI devices and TCG's firmware layout, 128 MiB
+    # can leave insufficient contiguous boot space for the initrd.
+    station_ram=160 if accel=="tcg" else 128
+    ram={"server":192,"workstation":station_ram}.get(image.stem,256)
     print(f"Booting {image} with {accel} {ram} MiB {profile}", flush=True)
     return [
         "qemu-system-x86_64", "-machine", "q35,vmport="+("on" if absolute else "off"), "-m", f"{ram}M",

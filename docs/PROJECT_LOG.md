@@ -968,3 +968,13 @@ The new guard-nav-before test reproduced the missed click during a
 controlled pause. center_draw cleared the captured press every frame.
 Cancel in-flight gestures at a stale-state boundary and retain the
 ability to navigate locally. Keep confirmation disabled throughout.
+
+The interactive-final KVM attempt at 4843e3f completed 32 cycles,
+64 confirmed commands and 32 private stock additions. The last
+[complete sample](evidence/m71/kvm-before-expiry.jsonl) was at 1750.009 s
+from launch. All five sessions then reached their 1,800 guest second
+absolute limit before the final host monotonic check. No offline,
+stale or forced reauthentication event occurred. Correct expiry is
+not counted as a successful half-hour trace. Retain the failed exit.
+TCG with the same policy exposed a networked Limine allocation failure.
+Measured 128, 160 and 192 MiB and changed only TCG workstation RAM.

@@ -1808,3 +1808,16 @@ reached the three authorized subscribers and the prefix check passed.
 See [guard-nav-final](evidence/m71/guard-nav-final.jsonl) and the local
 serial files under build/m71/guard-nav-final. The interrupted sustained71
 exercise is excluded.
+
+### TCG firmware memory
+
+On a networked GTK guest at 128 MiB, the serial trace ended after
+OVMF started the EFI application. The [actual boot screen](evidence/m71/tcg-boot-128.png)
+showed a Limine high-memory allocation failure loading initrd.tar.
+The monitor showed a halted CPU at RIP 0x5d1b091 with CR3 0x7801000.
+An isolated no-NIC control reached userspace at that size. Holding
+the network devices fixed, the 160 and 192 MiB probes both reached
+MallShell. The live TCG workstation allocation is now 160 MiB. KVM
+workstations keep 128 MiB. Both use one vCPU. The launcher argument
+test passed and all five actual TCG workstations subsequently booted
+and authenticated in WSLg. See build/m71/node*.txt for register dumps.

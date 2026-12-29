@@ -38,9 +38,12 @@ def run():
                 except ValueError:continue
                 raise AssertionError('Invalid profile accepted')
         with patch.dict(os.environ,ACCEL='tcg',PROFILE='balanced'):
-            for file,ram in (('workstation.img','128M'),('server.img','192M')):
+            for file,ram in (('workstation.img','160M'),('server.img','192M')):
                 cmd=qemu.command(Path(file),root/'vars')
                 assert cmd[cmd.index('-m')+1]==ram and '-smp' not in cmd
+        with patch.dict(os.environ,ACCEL='kvm'),patch.object(qemu,'kvm_available',return_value=True):
+            cmd=qemu.command(Path('workstation.img'),root/'vars')
+            assert cmd[cmd.index('-m')+1]=='128M' and '-smp' not in cmd
     print('PASS VS Code tasks, launch targets, profile validation, RAM and software fallback selection')
 
 
