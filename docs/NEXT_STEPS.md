@@ -135,3 +135,27 @@ The Windows driver must explicitly click Complete after Standard and
 check the real diagnostics dialog in each run. The remaining gates are
 the Windows checks, graphical regressions and recording, both full
 22-stage drivers, both fresh hours, final academic outputs and ZIP.
+
+Windows acceptance on 6e18a44 passed ShellExecute with WSL running.
+Both local diagnostics, restart, stop, reattach, duplicate, missing
+project and dependency checks passed. The exact PE is pinned in ignored
+build/windows/tested.sha256. Preserve that file and the PE. The KVM
+sequential route, independent WS-06 restart and KVM/TCG WSLg mapping
+checks passed. The current video in build/recording decoded 501 frames.
+The 22-stage drivers launched on 29 December around 10:37 PKT, one in
+the main tree and one via build/m7-resume/tcg-run.py. Inspect
+build/m7-final71-{kvm,tcg}.log before running anything that rebuilds
+images. After both pass, collect M7.1 results with scripts/m7_results.py,
+then run fresh KVM and TCG hours with scripts/reliability.py. The old
+M7 results are historical only. Complete academic outputs and portable
+verification before handover. No global WSL changes, merge or publication.
+
+The first regression attempts exposed a control test client missing
+its own heartbeat during an intentional controller timeout. See
+TEST_REPORT.md. The corrected user/check.c matches the one copied
+into the new TCG test tree by build/m71/tcg-recheck.py. Both targeted
+control tests passed. Follow build/m7-control-recheck-{kvm,tcg}.log,
+then check both progress.txt files and all four unchanged hashes.
+The updated initrd is c042c6c1acc42a0a356681ec0fef8e2f9013ffb8db75777da1ed78169c9fd039.
+Complete fresh hours after regression, recheck Windows on those images,
+update evidence and academic outputs and run portable.py.

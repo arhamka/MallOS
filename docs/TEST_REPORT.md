@@ -1852,3 +1852,31 @@ the missing-installation, missing-script and full Windows group tests
 including the live log text. See WINDOWS.md for screenshots and limits.
 The SHA-256 of the tested 64-bit PE is
 `0a1873226a229ae91ce3714e3506a6d3f4470c670c69666ffdc4af08514b584e`.
+
+The [sequential KVM check](evidence/m71/role-final.jsonl) also passed.
+WS-06 exited independently, returned with the same node file and
+required a fresh login. Both accelerators passed the mapped WSLg window
+and framebuffer check. The updated KVM capture decoded 501 frames
+including 185 distinct inputs. See build/m7-role-restart-kvm.log.
+
+### M7.1 regression recovery
+
+A parallel KVM registry run ended in check.elf exit 59 on WS-04.
+The new administrator guest was still between the thread and MLFQ
+boot checks. Both waiting clients reached their lease limits. The
+standalone three-phase test and its full-suite repeat passed unchanged.
+The original cause of the unusually slow boot is unknown. Diagnostic
+serial and CPU files are under build/m71/slow-registry.
+
+Both TCG and KVM reproduced check.elf exit 44 after a simulated
+unresponsive light. The test client did not send heartbeats during
+command waits. Core logged stale node 2 beside the uncertain device
+126 result, so the next malformed schedule got the stale-connection
+denial before reaching the schedule validator. See the saved
+control-stale and kvm-control-stale logs under build/m71. The driver
+now sends an authenticated keepalive on entry and every 750 ticks
+while polling. It cannot renew idle time. The control timeout,
+duplicate, malformed-input, denial and exact audit expectations are
+unchanged. Both accelerators passed the targeted test with 11 audited
+commands and reboot replay. Only the check guest changed. It shares
+the initrd with the applications, so both full suites were rebuilt.

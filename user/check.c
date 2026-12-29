@@ -232,8 +232,14 @@ static struct state command_check(struct body q,unsigned id,unsigned op,unsigned
     CHECK(exchange(COMMAND,command,RESULT).op==op);
     struct body duplicate=exchange(COMMAND,command,ERROR_MSG);
     CHECK(duplicate.status==REPEATED);
-    long limit=now()+3000;
+    // Like MallShell, maintain liveness while an unresponsive device
+    // consumes its own deadline. This keepalive carries no user activity.
+    long limit=now()+3000,beat=now();
     do {
+        if (now()>=beat) {
+            CHECK(exchange(HEARTBEAT,q,HEARTBEAT).timestamp>0);
+            beat=now()+750;
+        }
         delay(35);
         s=read_device(q,id);
     } while (s.outcome==PENDING && now()<limit);
