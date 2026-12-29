@@ -960,3 +960,11 @@ with its matching observation. Kept the pending write separate, preserved
 both event IDs, and verified reboot replay on temporary volumes. The
 guarded delay test passed on WSLg. Keep the 1,253 s failed run apart
 from the fresh sustained exercise.
+
+The next real run (sustained71) encountered a single stock journal
+write of 19,821,102 thousand cycles in one PIT tick. All five users
+recovered, but a safe Reports click during the delay disappeared.
+The new guard-nav-before test reproduced the missed click during a
+controlled pause. center_draw cleared the captured press every frame.
+Cancel in-flight gestures at a stale-state boundary and retain the
+ability to navigate locally. Keep confirmation disabled throughout.

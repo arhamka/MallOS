@@ -8,7 +8,7 @@
 enum { RAIL=1200, OPTIONS, ALERTS, CLOSE_DRAWER, MOTION, QUALITY, START3, ORTHO_PREF, QUIET, SAVE_PREFS, CASE_LINK=1300 };
 static bool compact,moving;
 static long hover_start=-500,chart_start=-500,dialog_start=-500,alert_start=-500;
-static bool dialog_open;
+static bool dialog_open,stale_view;
 static unsigned prior_alerts;
 #include "preferences.h"
 static unsigned drawer;
@@ -173,7 +173,7 @@ void center_reset(void) {
     }
     crypto_wipe(controls,sizeof(controls));
     confirm_op=held=view.count=view.buttons=prior_alerts=0;
-    dialog_open=false;
+    dialog_open=stale_view=false;
     hover_start=dialog_start=alert_start=-500;
     route(HOME,0);
 }
@@ -647,10 +647,15 @@ bool center_tick(long t) {
 void center_draw(void) {
     frame_time=now();
     next_paint=frame_time+16;
-    if (client.stale) {
-        confirm_op=held=0;
+    // Cancel gestures crossing the trust boundary in either direction.
+    // Clearing every repaint would also swallow a new, local page click.
+    if (client.stale!=stale_view) {
+        stale_view=client.stale;
+        held=0;
         view.pressed=-1;
+        view.focus=-1;
     }
+    if (client.stale) confirm_op=0;
     if (!!confirm_op!=dialog_open) {
         dialog_open=!!confirm_op;
         dialog_start=frame_time;

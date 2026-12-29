@@ -352,6 +352,12 @@ os.execv(exe,[exe,*args])
                 time.sleep(6)
                 assert 'MallShell stale' in self.log(4)[offsets[4]:]
                 self.click(4,768,400)
+                # Local browsing should still accept complete pointer gestures.
+                page_start=len(self.log(4))
+                self.click(4,90,260)
+                self.wait(lambda:'Center page=2 ' in self.log(4)[page_start:],until-time.monotonic())
+                assert time.monotonic()<until
+                assert 'MallShell recovered' not in self.log(4)[offsets[4]:]
             time.sleep(max(0,until-time.monotonic()))
             self.shot(2,'delayed')
         finally:

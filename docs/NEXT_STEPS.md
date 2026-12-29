@@ -115,3 +115,8 @@ The earlier M7 logs, recording and academic outputs have copies under
 build/m71/orig-*. Keep the M7 ZIP and original evidence. Both full
 suites and hours, current report, slides, video and portable archive
 are still pending. See ENVIRONMENT.md for tools. Do not release.
+
+Superseding run status: sustained71 exposed a lost safe click while
+stale. The new controlled navigation test passed after the UI change.
+Use build/m7-interactive-final-kvm.log and build/m71/interactive-final
+for the fresh attempt. Do not combine intervals with earlier runs.

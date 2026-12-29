@@ -1799,3 +1799,12 @@ authenticated. No new request for the door appeared. A fresh camera 10
 event reached exactly the three subscribed observers checked by the
 driver. Neither Facilities nor Tenant received that event during the
 check. Shutdown and audit-prefix checks passed.
+
+The stronger test failed on b0a0116 while trying to switch from staff
+doors to CCTV during the pause. On the rebuilt image the same pointer
+gesture succeeded before Core resumed. All five reconnected without
+a login. The prior door confirmation remained canceled, the new event
+reached the three authorized subscribers and the prefix check passed.
+See [guard-nav-final](evidence/m71/guard-nav-final.jsonl) and the local
+serial files under build/m71/guard-nav-final. The interrupted sustained71
+exercise is excluded.
