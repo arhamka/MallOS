@@ -25,9 +25,9 @@ which state a workstation receives and which actions it can request.
 The evaluation combined controlled failures, 18 kernel scheduler boots,
 repeated user sessions, graphical interaction and separate continuous
 exercises under hardware virtualization and software emulation.
-A single full-detail orbit averaged 30.82 frames per second under KVM
-and 19.32 under TCG. The six-guest deployments ran for 3,614.560 and
-3,616.422 monotonic seconds. Each completed 26 confirmed commands
+A single Balanced orbit averaged 31.88 frames per second under KVM
+and 30.07 under TCG. The six-guest deployments ran for 3,614.855 and
+3,615.003 monotonic seconds. Each completed 26 confirmed commands
 and independently replayed its previous audit history. These results
 apply to the tested virtual machines and synthetic site.
 
@@ -87,6 +87,13 @@ The project pins lwIP 2.2.1, BearSSL 0.6 and Monocypher 4.0.2 [6–8].
 MallUI draws its own widgets and graphics. Standard operation uses a
 1280 × 720 framebuffer. A separate 1920 × 1080 configuration exercises
 scaling and pointer conversion.
+
+For the interactive deployment Core receives 192 MiB and each
+workstation 128 MiB on KVM or 160 MiB on TCG. Each guest uses one virtual CPU. A Windows Forms
+launcher checks the Ubuntu installation and boot images, then requests
+a group launch through WSL. A Linux controller holds the profile lock.
+Closing the Windows window leaves Core and its peers running. This
+boundary keeps the OS, authentication and rendering in the guests.
 
 ## One server, two segments
 
@@ -230,7 +237,19 @@ checks the submitted password using Argon2id with a 16-byte per-account
 salt, 19,456 KiB of memory, two passes and one lane. Failed attempts
 are recorded. The third failure initiates a 30-second lockout. A
 successful login creates a 256-bit token bound to the connection.
-Normal idle and absolute limits are 300 and 1,800 seconds.
+Normal idle and absolute limits are 300 and 1,800 guest seconds.
+A heartbeat can report a real button or keyboard action. A background
+refresh alone cannot keep the user's idle timer alive.
+
+Previously, a workstation could discard a valid session after seven
+seconds without reading its queued reply. Core allowed a twelve-second
+gap. A controlled 8.8-second pause of Core caused five logouts on M7.
+The corrected client drains replies first. At four seconds it labels
+the screen stale and cancels pending confirmations. At seven seconds
+it reports reconnection. Resumption requires a fresh correlated probe
+on the same authenticated connection and a state refresh. All five
+stations recovered in the repeat trial. The client never automatically
+replays an uncertain command. A broken stream requires sign-in.
 
 MallProto uses a 24-byte header with length, version, type, stream
 sequence and correlation identifier. Exact length and ordering checks
@@ -328,6 +347,11 @@ camera. A pick cannot directly operate equipment.
 The 726 × 410 viewport reserves 3,575,808 page-rounded bytes for
 colour, depth and identifiers. It reuses the buffer and skips unchanged
 geometry. Failure to reserve the whole region leaves the 2D map usable.
+During motion, Balanced can halve both dimensions when raster work
+overruns its budget. Performance starts with this reduction and omits
+fine trim. The renderer scales picking coordinates with the viewport,
+returns to native resolution at rest and updates only the moving
+region during an ordinary orbit. Quality favors full resolution.
 
 # 10  Operational workflows
 
@@ -372,7 +396,10 @@ tests verified actual execution, including negative and exhausted
 resource cases. QEMU framebuffer captures and serial markers checked
 visible behavior and the underlying event. The active WSLg check
 identified each mapped GTK window by PID and title. Automated pointer
-and keyboard input used isolated Xvfb displays.
+and keyboard tests used isolated Xvfb displays. The separate interactive
+study launched all six real GTK guests on WSLg and directed input to
+their QEMU monitor sockets. This exercised the guest input paths while
+leaving the user's Windows pointer alone.
 
 Each accelerator completed 22 stages. These included the M1–M6
 regressions, scheduler stress, profile copies, typed login denials,
@@ -380,6 +407,30 @@ network isolation, fault recovery, graphical control checks, measured
 orbits and repeated sessions. After stress the runner compared the
 normal artifacts against the pre-stress hashes. Two additional clean
 builds and an archive rebuild matched after the endurance run.
+
+## Live desktop acceptance
+
+A separate TCG desktop trial kept five issued roles signed in for
+1,800.064 host seconds on stopped-profile copies. All 32 cycles and
+64 commands completed without a stale login or dropped input.
+A KVM trial reached normal absolute expiry just before the final
+host-clock check. All five TLS links remained online. The policy
+uses guest ticks. A second KVM workload completed 236 commands in
+118 cycles before the same expiry. In a separate control, fresh KVM
+test identities with a one-hour absolute limit and five-minute idle
+limit stayed signed in for 1,800.049 host seconds. The full desktop
+result with the issued policy is from TCG.
+
+## I/O and connection latency
+
+The manual failure left a gap of roughly 39.5 billion cycles in the
+Core serial trace, followed by 15 records of lag. The original host
+trigger remains unknown. In a separate trial a single audit write
+consumed 1.72 billion cycles while only one timer tick was counted.
+Storage operations can mask interrupts. The host also showed slow disk
+flushes. Core now places up to 16 disjoint transitions in one atomic
+journal transaction. Each record retains its order and hash. Publication
+waits for durable storage. Prolonged storage faults can still stop service.
 
 ## Corrections during evaluation
 
@@ -402,17 +453,17 @@ bursts. The mixed batch combined long and short CPU work, delayed I/O-like
 work and priority-sensitive requests. Timed sleeps model waiting and do
 not measure a disk transfer.
 
-## Mixed batch means
+## Mixed batch means under KVM
 
 | Metric | FCFS | RR | MLFQ |
 |---|---:|---:|---:|
-| Ready wait, ms | 377.3 | 164.3 | 122.3 |
-| Turnaround, ms | 537.0 | 324.0 | 282.0 |
+| Ready wait, ms | 377.3 | 164.8 | 122.3 |
+| Turnaround, ms | 537.0 | 324.4 | 282.0 |
 | First response, ms | 375.7 | 17.7 | 10.3 |
 | Jobs per second | 9.1 | 10.7 | 10.7 |
 | Busy CPU, percent | 85.1 | 100 | 100 |
 | Context switches | 48 | 80 | 95 |
-| Normalized Jain index | 0.572 | 0.927 | 0.863 |
+| Normalized Jain index | 0.572 | 0.928 | 0.863 |
 | Maximum ready gap, ms | 498 | 30 | 28 |
 
 FCFS finishes ready work in arrival order until it blocks. In this
@@ -425,7 +476,8 @@ identical mean turnaround for RR and FCFS.
 
 All workers completed. No mixed RR or MLFQ worker waited continuously
 for more than 128 ticks. This finite sample cannot prove starvation
-freedom. Both accelerators reproduced the guest-tick tables exactly.
+freedom. TCG reproduced the first-response means. Its mixed RR wait was
+164.3 ms and its normalized Jain index was 0.927.
 The full workload definitions, fairness formula, charts and trial
 files are in SCHEDULER.md [4].
 
@@ -437,25 +489,37 @@ files are in SCHEDULER.md [4].
 
 | Workload | KVM FPS | TCG FPS |
 |---|---:|---:|
-| One workstation | 30.82 | 19.32 |
-| Two, full detail | 30.90–30.97 | 17.57–17.73 |
-| Two, Performance | 30.76–30.91 | 21.67–21.85 |
+| One workstation | 31.88 | 30.07 |
+| Two, Balanced | 31.72–31.78 | 29.99–30.07 |
+| Two, Performance | 31.63–31.87 | 30.22–30.31 |
 
-The single-station costs were 32.4 and 51.8 host ms per frame.
-Serial markers delimit dynamic redraws. Full detail met the approximate
-30 FPS target on KVM. Emulated execution benefited from omitting trim
-and furnishings. These rates measure redraw throughput. The demonstration
+The single-station costs were 31.4 and 33.3 host ms per frame.
+Serial markers delimit dynamic redraws. Balanced met the approximate
+30 FPS target on KVM. TCG also approached that rate with adaptive
+motion resolution. These rates measure redraw throughput. The demonstration
 capture samples at 10 Hz independently.
 
 The median interval from input injection to a matching page title was
-37.7 ms on KVM and 59.1 ms on TCG. M6 measured 38.8 and 59.2 ms. The
-small differences do not establish a speedup. Six sessions and eighteen
+37.0 ms on KVM and 98.5 ms on TCG. M7 measured 37.7 and 59.1 ms.
+The TCG title test took longer despite higher orbit throughput. The
+cause remains uncertain under concurrent host workloads. Six sessions and eighteen
 3D cycles per accelerator reused the same allocation, with no drift
 in the sampled heap, free pages, sockets or descriptors.
 
+## Simultaneous WSLg views
+
+A paired experiment on a 20-thread host with 7,749 MiB available to WSL
+used the same five roles, device history and memory-backed copies.
+Two moving views averaged 28.32 FPS each on instrumented M7 and 29.88
+on Balanced. Mean guest paint time fell from 24.16 to 19.12 ms.
+Active WSL CPU fell from 17.02% to 15.17% and summed QEMU resident
+memory from 2,081 to 1,379 MiB. The median heartbeat round trip stayed
+at 12 ms. Median login rose from 2.065 to 2.399 seconds in this pair.
+The results describe these runs. Different host loads can change them.
+
 # 14  Continuous reliability and security
 
-![Core counters after the KVM exercise](evidence/m7/diagnostics.png)
+![Core counters after the KVM exercise](evidence/m71/soak-core.png)
 
 Each deployment began its timer with five signed-in workstations and
 76 live devices. Operations included inventory changes, reports, scheduled
@@ -466,15 +530,15 @@ experiment. Normal expiration was tested separately.
 
 | Measurement | KVM | TCG |
 |---|---:|---:|
-| Continuous host seconds | 3614.560 | 3616.422 |
-| New field reports | 545630 | 545782 |
+| Continuous host seconds | 3614.855 | 3615.003 |
+| New field reports | 546162 | 546162 |
 | Camera loss and orbit cycles | 61 | 61 |
 | Confirmed commands | 26 | 26 |
-| Median delivery, ms | 33.89 | 54.41 |
-| Replay prefix, records | 888 | 879 |
+| Median delivery, ms | 28.91 | 99.24 |
+| Replay prefix, records | 888 | 881 |
 
 The live counters include startup. The table reports field deltas.
-The host UTC interval exceeded the monotonic interval by about 115
+The host UTC interval exceeded the monotonic interval by about 145
 seconds. The shorter monotonic measurement governs the result.
 Neither run recorded a failed command, dropped input, unexpected
 outage or service crash. A new Core boot validated both audit prefixes.
@@ -534,7 +598,7 @@ of the demonstration.
    user/raster.c, docs/MALLPROTO.md and docs/RENDERER.md.
 4. MallOS scheduler experiments. See scripts/scheduler_lab.py,
    docs/SCHEDULER.md and the JSON and SVG files under docs/evidence/m7.
-5. MallOS verification, 28 December 2026. See docs/TEST_REPORT.md,
+5. MallOS verification, 29 December 2026. See docs/TEST_REPORT.md,
    docs/SECURITY.md, docs/RELIABILITY.md, the two JSONL traces and
    performance.json. All figures are captured QEMU guest output.
 6. Limine Bootloader, version 8.7.0. Project pin, header and license

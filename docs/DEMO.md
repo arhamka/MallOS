@@ -5,7 +5,25 @@ Keep the original deployments offline. All operations below concern
 fictional equipment. Allow time for UEFI, kernel checks and five logins.
 The normal idle timeout is five minutes, so sign back in as needed.
 
-## Before opening the projector
+## Windows introduction
+
+Use a disposable installation configured as in WINDOWS.md. Double-click
+the local MallOS.exe with MallOS.ini beside it. Choose Complete and
+Balanced. Open Diagnostics and confirm the image checks, available
+memory and accelerator. Launch and wait for Running with IDs 1–6.
+Show the six QEMU windows. Close the controller, reopen it and show
+that the guests stayed up. Use the Ubuntu terminal only for simulator
+events during this route. Set `export MALL_DIR=private-five` there.
+Use Restart with WS-06 selected at step 5 and Stop group at the end.
+
+A delayed connection leaves a cached screen with commands disabled.
+Point out the reconnecting indicator and wait for a fresh view. Never
+repeat a command on speculation. Review the result first. An expired
+session or a replacement connection requires a new sign-in. To compare
+profiles, stop the deployment before changing the selection. Performance
+reduces motion detail while preserving the same controls and access.
+
+## Terminal preparation
 
 Check the package as described in RELEASE.md. In the source directory
 run `make -j8 images`. For a new six-guest deployment run

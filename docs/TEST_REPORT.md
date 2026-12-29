@@ -1914,3 +1914,24 @@ Both tests began after the complete regression and the repeat Windows
 group check. KVM ran 3,614.855 monotonic seconds and TCG 3,615.003.
 Each process exited zero after independent audit replay. The separate
 trace validator also passed. See [fresh counters and traces](RELIABILITY.md).
+
+### KVM expiry boundary on the final images
+
+The [higher-activity repeat](evidence/m71/kvm-busy-before-expiry.jsonl)
+used `--stress --busy` with the same issued settings and a 15-second
+period. The last successful sample at 1,798.302 seconds from launch
+was about 1,786.25 s after all five logins. Core confirmed 236
+commands over 118 cycles, with zero failed commands and zero journal
+errors. All five users then saw expiration and Core showed five secure
+connections with zero sessions. The final host-duration assertion
+failed. This is a normal policy boundary, distinct from a transport
+timeout. Preserve the issued expiry settings.
+
+The first separate KVM lab run saw a 15.7 billion cycle gap in Core
+output during an I/O pressure spike. Core retained all five sessions
+and saw all five peers recover. The no-stale assertion failed and that
+interval is excluded. A new run on freshly issued temporary identities
+passed with zero stale transitions, authentication losses or input
+drops over 1,800.049 host seconds. The reader requires the explicit
+`--lab` option to accept its [one-hour-policy trace](evidence/m71/interactive-kvm-lab.jsonl).
+The issued-profile duration result remains the TCG run.

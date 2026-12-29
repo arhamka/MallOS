@@ -16,6 +16,8 @@ def git(*args):
 def public(path):
     # Do not import working copies, dot directories, symlinks or launch data.
     if path.as_posix() in {"README.md","ENVIRONMENT.md","AGENTS.md","Makefile",".gitignore",
+                           ".vscode/tasks.json",".vscode/launch.json","windows/MallOS.cs",
+                           "windows/Smoke.cs","windows/MallOS.ini",
                            "docs/evidence/m5/synchronization.txt","docs/MallOS_Project_Proposal.docx",
                            "assets/atlas","assets/font-license","assets/station"}:
         return True
@@ -58,12 +60,12 @@ def digest(file):
         return hashlib.file_digest(f,"sha256").hexdigest()
 
 
-def release(submission):
+def release(submission,destination=None):
     commit=git("rev-parse","HEAD").decode().strip()
     if git("status","--porcelain","--untracked-files=no"):
         raise RuntimeError("Commit or resolve tracked changes before packaging")
     build=Path("build")
-    target=build/("submission" if submission else "release")
+    target=destination or build/("submission" if submission else "release")
     build.mkdir(exist_ok=True)
     with tempfile.TemporaryDirectory(dir=build) as tmp:
         stage=Path(tmp)

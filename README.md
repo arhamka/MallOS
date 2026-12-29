@@ -16,7 +16,7 @@ profile. The native Windows controller uses verified prebuilt images.
 Build it with `bash scripts/windows.sh`. Keep the resulting MallOS.exe
 and MallOS.ini together. No global WSL changes are required on the lab host.
 
-[M7 handover and screenshots](docs/M7_REPORT.md) ·
+[M7.1 handover and screenshots](docs/M7_REPORT.md) ·
 [Build and release](docs/RELEASE.md) ·
 [Live demo](docs/DEMO.md) ·
 [Academic report](docs/ACADEMIC_REPORT.md) ·
@@ -31,12 +31,16 @@ tilt, right-drag to pan and scroll to zoom. Use **Explode** and
 shop or camera. The arrow beside the layer name opens a scoped menu.
 Escape closes the menu. Use **2D floor plan** to return at any time.
 
-Both KVM and TCG passed the [22-stage verification](docs/TEST_REPORT.md#m7-final-regression-on-b4be6f2),
+Both KVM and TCG passed the [22-stage verification](docs/TEST_REPORT.md#m71-full-regression-at-206ddd9),
 [native scheduler comparison](docs/SCHEDULER.md) and
 [continuous six-guest hour](docs/RELIABILITY.md). Run
 `python3 scripts/release.py` after the build to assemble local images
 and sources. Follow [the academic build](ENVIRONMENT.md#academic-outputs-and-packaging)
-to recreate the editable DOCX and PPTX in build/academic.
+to recreate the editable DOCX and PPTX in build/academic. For the
+complete Windows package follow [the ZIP checks](docs/RELEASE.md#checking-the-windows-zip-on-the-build-host).
+The local EXE requires the adjacent ini, WSLg, Ubuntu, QEMU and OVMF.
+The [actual launcher screen](docs/evidence/m71/complete.png) shows
+a group running on a disposable installation.
 
 ### Earlier milestones
 

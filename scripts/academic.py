@@ -20,6 +20,7 @@ from soak_report import summarize
 
 DOCS=Path("docs")
 E=DOCS/"evidence/m7"
+LATEST=DOCS/"evidence/m71"
 OUT=Path("build/academic")
 TEAL="5EEAD4"
 WHITE="EDF4FF"
@@ -256,27 +257,51 @@ def deck():
         ("Update","Core checks unit ownership and product version."),
         ("Alert","A quantity at the threshold changes the visible status."),
         ("Review","The tenant can inspect movements. Other shops cannot read them.")])
-    trials=json.loads((E/"scheduler-kvm.json").read_text())
+    trials=json.loads((LATEST/"scheduler-kvm.json").read_text())
     mixed=[(key.upper(),round(mean(2*j["response"] for run in runs for j in run[1]["jobs"]),1),"ms")
            for key,runs in trials.items()]
     a.bars("Scheduling","Mixed workload   /   time to first service",mixed,
            "Three KVM boots per policy, six workers per batch. MLFQ favored early service. RR achieved a higher fairness index in this workload.")
-    performance=json.loads((E/"performance.json").read_text())
-    a.bars("Performance","Full-detail orbit   /   guest frames per second",[
+    performance=json.loads((LATEST/"performance.json").read_text())
+    a.bars("Performance","Balanced orbit   /   frames per host second",[
         (label,performance[mode]["fps"][index],"FPS") for label,mode,index in
         (("KVM   /   single","kvm",0),("TCG   /   single","tcg",0),
          ("KVM   /   dual WS-02","kvm",1),("TCG   /   dual WS-02","tcg",1))],
-        "Host time between serial markers measures dynamic redraws. The Performance setting removes fine trim and furnishings on slower guests.")
+        "Serial markers count moving frames. Balanced can reduce resolution in motion. The scene returns to native resolution at rest.")
+    a.columns("Field investigation","Why five live sessions disappeared",[
+        ("Observation","Core stopped reporting. Five clients lost contact before the idle limit. Disk flushes also stalled in later trials."),
+        ("Reproduction","An 8.8-second Core pause crossed the old seven-second cutoff. M7 lost five users before the 12-second lease ended."),
+        ("Recovery","Mark the view stale. Block commands. Verify a fresh reply and refresh state. All five users stayed signed in on M7.1.")],
+        "A lost TLS stream or an expired session still requires sign-in. Uncertain commands never replay automatically.")
+    a.columns("Performance","Two moving views on the Windows desktop",[
+        ("Throughput","28.32 to 29.88 FPS per view. Mean guest paint time fell from 24.16 to 19.12 ms."),
+        ("Host cost","Active WSL CPU fell from 17.02% to 15.17%. Summed QEMU resident memory fell from 2,081 to 1,379 MiB."),
+        ("Trade-off","Median sign-in took 2.40 s versus 2.07 s. Median heartbeat latency held at 12 ms.")],
+        "Instrumented M7 and M7.1 Balanced on KVM, WSLg and memory-backed copies with the same five roles and 76 devices.")
+    a.columns("Desktop acceptance","Five users on the live WSLg desktop",[
+        ("Issued policy","TCG held all five sessions for 1,800.064 host seconds. All 64 door and lighting commands completed."),
+        ("Expiry","KVM reached the 30-minute guest lifetime before the host deadline. All five TLS links remained up."),
+        ("Separate control","Fresh KVM identities with a one-hour lifetime stayed signed in for 1,800.049 seconds. The idle limit stayed at five minutes.")],
+        "Each completed half hour included 32 cycles with two orbits, CCTV, private inventory, reports and a signal fault.")
+    a.slide("Windows","The launcher controls the deployment")
+    a.image("../m71/complete",.55,1.73,6.45)
+    for i,(label,body) in enumerate([
+        ("Choose a group","The native Windows program asks WSL to start four or six independent QEMU guests."),
+        ("Check live status","The controller reports the accelerator, rendering mode and active VM numbers."),
+        ("Keep sessions separate","Reopen one workstation with the same identity. Closing the launcher leaves the group running.")]):
+        y=1.92+1.64*i
+        a.text(7.35,y,5.25,.4,label,19,TEAL if i!=1 else BLUE,True)
+        a.text(7.35,y+.48,5.25,1.04,body,17)
     a.screen("Reliability","The server stays up when one station closes","operations/soak-recovered",[
         ("Disconnect","Only WS-06 goes stale and then offline during the planned restart."),
         ("Reopen","The same disk and certificate return. The tenant signs in again."),
         ("Replay","After the run, a new Core process verifies the prior record prefix.")])
-    runs=[summarize(E/f"soak-{mode}.jsonl") for mode in ("kvm","tcg")]
+    runs=[summarize(LATEST/f"soak-{mode}.jsonl") for mode in ("kvm","tcg")]
     a.columns("Reliability","Two continuous six-guest exercises",[
         (mode.upper(),f'{r["Monotonic seconds"]} seconds\n{r["New field reports"]:,} new reports\n{r["Orbits and camera loss/restore cycles"]} orbits\n{r["Commands / outcomes"]} requests / results')
         for mode,r in runs]+[("Audit","Both independent replays retained the original record prefix. The only planned outage was WS-06.")],
         "The host monotonic clock starts after five logins and 76 online devices.")
-    a.screen("Verification","Failures must stay inside their boundary","diagnostics",[
+    a.screen("Verification","Failures must stay inside their boundary","../m71/soak-core",[
         ("Storage","Power cuts exercise journal replay. Corruption disables unsafe startup."),
         ("Network","Wrong-interface traffic and malformed device reports are refused."),
         ("Graphics","Invalid geometry is rejected. A failed allocation leaves the 2D plan usable.")])

@@ -1,4 +1,22 @@
-# M7 operating limits
+# M7.1 operating limits
+
+- Guest PIT ticks and host time differ. Normal sessions expire after
+  five idle or thirty absolute guest minutes. Plan to sign in again
+  for a long demonstration. A lost TLS stream also requires sign-in.
+- A physical disk stall can still delay Core, and a failed durable
+  flush can disable service. Check host I/O pressure. Keep the entire
+  stopped group together for recovery. Never disable flush barriers.
+- TCG requires 160 MiB per workstation in the tested networked boot.
+  Its final median title latency was 98.5 ms despite higher orbit
+  throughput. WSLg responsiveness varies with the host and other VMs.
+- The launcher is an unsigned 64-bit Windows Forms application. WSLg
+  and a configured Linux project remain necessary. Windows shell open
+  was exercised with the distro running. A physical Explorer gesture,
+  separate folder windows and a stopped-distro start need the manual
+  checks in WINDOWS.md. Boot images are reproducible. Windows compiler
+  metadata, presentation files, live measurements and footage may vary.
+
+## M7 operating limits
 
 - Only isolated, fictional devices are supported. Field v1 authenticates
   the simulator. There is no external Modbus adapter. PA sends one

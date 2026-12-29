@@ -13,6 +13,7 @@ import time
 
 from desktop import desktop
 from lifecycle import Deployment
+from provision import issue,read_handout
 from incident_test import fault_event
 from scenario import send
 from resource_test import sample
@@ -32,6 +33,16 @@ def counters():
 class Bench(Deployment):
     def __init__(self,root,args):
         super().__init__(root,args.stations)
+        if args.lab:
+            # Separate test issuance only. Never alter the stopped-profile
+            # copy, a sealed DB, or any session that has already started.
+            credentials=read_handout(self.media/'accounts.txt')
+            self.media=root/'lab'
+            self.media.mkdir(mode=0o700)
+            issue(self.media,5,idle=300,lifetime=3600,credentials=credentials)
+            self.disk=self.media/'1.raw'
+            self.prefix=b''
+            self.make=['make','-s','FIVE_DIR='+str(self.media)]
         self.args=args
         self.nodes=list(range(2,self.n+2))
         self.pipes={}
@@ -166,7 +177,8 @@ os.execv(exe,[exe,*args])
                 self.wait(lambda:f'Ready with {self.n+1} guests' in self.output.read_text(),115)
                 enabled=[self.attach(i) for i in [1,*self.nodes]]
                 assert len(set(enabled))==1
-                self.record('ready',kvm=enabled[0],display=self.args.display,profile=self.args.profile,host=counters())
+                self.record('ready',kvm=enabled[0],display=self.args.display,profile=self.args.profile,
+                            fixture='fresh-lab-3600' if self.args.lab else 'deployment',host=counters())
                 if self.args.display!='none':
                     from desktop import mouse
                     for i,pid in self.pids.items():
@@ -286,6 +298,7 @@ os.execv(exe,[exe,*args])
     def stress(self,duration):
         self.last_frames=0
         deadline=self.window_start+duration
+        period=15 if self.args.busy else 55
         cycle=0
         self.begin()
         while time.monotonic()<deadline-22:
@@ -309,13 +322,14 @@ os.execv(exe,[exe,*args])
             self.stats('sample')
             self.begin()
             cycle+=1
-            time.sleep(max(0,min(t+55,deadline)-time.monotonic()))
+            time.sleep(max(0,min(t+period,deadline)-time.monotonic()))
         time.sleep(max(0,deadline-time.monotonic()))
         self.stable()
         elapsed=time.monotonic()-self.window_start
         assert cycle and elapsed>=duration and elapsed<duration+25
+        if self.args.busy:assert cycle>=100
         self.stats('last')
-        self.record('stress-end',seconds=elapsed,cycles=cycle)
+        self.record('stress-end',seconds=elapsed,cycles=cycle,period=period)
         self.shot(1,'end')
         if self.args.trial:self.restart_one()
 
@@ -399,8 +413,12 @@ if __name__=='__main__':
     p.add_argument('--display',choices=['wslg','xvfb','none'],default='wslg')
     p.add_argument('--profile',choices=['quality','balanced','performance'],default='balanced')
     p.add_argument('--stations',type=int,choices=(3,5),default=5)
+    p.add_argument('--busy',action='store_true',help='Drive a full stress cycle every 15 seconds')
+    p.add_argument('--lab',action='store_true',help='Separate fresh one-hour-policy test group')
     for opt in ('sequential','delay','baseline','trial','stress','guard'):p.add_argument('--'+opt,action='store_true')
     args=p.parse_args()
+    if args.busy:assert args.stress
+    if args.lab:assert args.stress and args.stations==5
     if args.guard:assert args.delay and not args.baseline
     if args.stress or args.trial:
         assert args.stations==5 and not args.delay and args.display!='none'

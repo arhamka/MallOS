@@ -167,3 +167,18 @@ expiry near the end, before the final host-clock assertion. The
 result separately. The guest PIT and WSL monotonic clock can disagree.
 Never promise uninterrupted use beyond the configured session limit.
 The hour-long tests use their own purpose-issued test accounts.
+
+A [busier KVM repeat](evidence/m71/kvm-busy-before-expiry.jsonl) used
+the same issued policy and a 15-second period. All 236 commands in 118
+cycles completed, followed by absolute expiry before the host deadline.
+It also fails the strict half-hour gate.
+
+To isolate the lease boundary, the [KVM control](evidence/m71/interactive-kvm-lab.jsonl)
+used fresh identities and volumes, the five role credentials from a
+locked copy, the normal 300-second idle limit and a 3,600-second
+absolute lifetime set before first boot. All five users stayed signed
+in for 1,800.049 host seconds on WSLg with 32 cycles, 64 confirmations,
+136,104 new reports and 42,927 new frames. Median three-observer delivery
+was 0.542 s with a 1.031 s maximum. Summed QEMU RSS was 1,378–1,380
+MiB. The original deployments retain their normal limits. The control
+demonstrates transport stability separately from the default-policy run.

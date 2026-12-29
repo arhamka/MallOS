@@ -181,3 +181,17 @@ Check build/m7-kvm-busy-kvm.log and build/m71/kvm-busy/data.jsonl.
 Keep the earlier normal-expiry KVM result and successful TCG half hour
 separate. Remaining work is final academic generation, artifact and
 archive verification and local handover.
+
+The additional busy KVM desktop test completed 118 cycles before
+normal expiry. It is excluded from successful duration evidence.
+A separate test on entirely fresh identities with a one-hour absolute
+limit and the ordinary five-minute idle limit uses build/m71/kvm-lab.
+Read build/m7-kvm-lab-kvm.log and run the numeric reader with --lab
+only for that fixture. Neither original profile was modified. The two
+required uninterrupted one-hour tests already passed at b226978.
+
+The lab-retest run passed with zero exit at 1,800.049 seconds and its
+evidence is explicitly labeled under docs/evidence/m71. The 24-slide
+deck and updated DOCX passed structural and text-fit checks. Run
+scripts/portable.py --boot from a clean checkout. Check the sidecar
+and original M7 checksum and retain the final package separately.

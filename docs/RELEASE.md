@@ -1,9 +1,22 @@
-# MallOS M7 local release
+# MallOS M7.1 local release
 
 This is an isolated QEMU teaching deployment. Run it from a Linux
 filesystem with private Unix permissions. Never connect a device LAN,
 a real camera or an actuator. The simulator provides every endpoint.
 The two raw UEFI disk images meet proposal section 20.1.
+
+## Windows package
+
+See [the launcher and installation guide](WINDOWS.md) for the existing
+WSL installation, fresh setup and Windows acceptance steps. The verified
+images, simulator sources, editable academic files, video and native
+Windows controller are bundled by `python3 scripts/portable.py` after
+the executable has passed the Windows checks. The output directory and
+ZIP include M7.1 and the short Git revision in their names. The earlier
+M7 ZIP remains separate. The SHA-256 sidecar checks the ZIP. SHA256SUMS
+covers its payload. PE compiler timestamps, Office documents, footage
+and measurements are run-dependent. Reproducibility covers the guest
+kernel, initrd and both boot images.
 
 ## Check and build
 
@@ -92,3 +105,18 @@ and per-stage logs under build/m7-final-$ACCEL and then run
 `python3 scripts/reliability.py`. A rehearsal is a separate diagnostic.
 Wait for the final audit replay and PASS line. Avoid concurrent builds
 in that tree. The stress target temporarily changes the kernel.
+
+## Checking the Windows ZIP on the build host
+
+Use `python3 scripts/portable.py --boot` for a new local package or
+`python3 scripts/portable.py --check build/MallOS-M7.1-REV.zip --boot`
+to verify an existing ZIP for the checked-out revision. Replace REV with
+the seven-character revision printed at packaging. The optional boot
+test needs WSLg and the Windows guide's Linux prerequisites. It creates
+a temporary Linux installation, copies only the two prebuilt images into
+its build directory, generates fresh test identities and starts and stops
+both groups through the deployment controller. No credentials enter
+the ZIP. The verifier also compares the extracted source with Git,
+checks the exact payload and rebuilds the images in a second clean tree.
+The ZIP sidecar is a consistency check. Keep a trusted copy of the
+expected digest on the local handover record.

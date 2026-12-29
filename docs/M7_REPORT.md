@@ -1,8 +1,24 @@
-# MallOS M7 verification and handover
+# MallOS M7.1 verification and handover
 
 **Target**  •  feature/final-release  •  x86-64 UEFI guests  •  fictional Tideway Arcade
 
-The implementation baseline is M6 at 972703a. The final guest source is
+## Current handover
+
+The M7.1 guest build is 206ddd9. The [measurements](M71_PERFORMANCE.md)
+explain the interactive timeout and the verified fixes. The [new
+regression record](TEST_REPORT.md#m71-full-regression-at-206ddd9)
+covers both accelerators. Each ran 22 stages on matching artifacts.
+The [new continuous hours](RELIABILITY.md) completed 61 orbits and 26
+confirmed commands each. The normal-policy WSLg exercise and the
+separate guarded-delay test used stopped copies of issued profiles.
+See [Windows acceptance](WINDOWS.md) for the executable, its dependencies,
+the real screenshots and the remaining manual checks. The local ZIP
+contains the controller, Linux sources, UEFI images, editable report,
+presentation, footage and guides. Its REVISION identifies the exact tree.
+
+## Original M7 baseline
+
+The implementation baseline is M6 at 972703a. The M7 guest source is
 b4be6f2. Subsequent checkpoints contain evidence, documentation and
 host delivery tools. The package's REVISION file identifies its complete
 source commit. No merge, release tag or publication is part of this handover.
@@ -66,7 +82,7 @@ framebuffer dumps, including the test cursor and simulation state.
 | System | [Settings](evidence/m7/operations/m6-settings.png), [notifications](evidence/m7/operations/m6-notifications.png), [endurance diagnostics](evidence/m7/diagnostics.png) |
 | Workstation recovery | [Offline](evidence/m7/operations/lifecycle-5-offline.png), [group recovered](evidence/m7/operations/lifecycle-5-recovered.png), [WS-06 reauthenticated](evidence/m7/operations/soak-recovered.png) |
 
-## Acceptance record
+## Original M7 acceptance record
 
 | Gate | Outcome and supporting record |
 |---|---|
@@ -78,7 +94,7 @@ framebuffer dumps, including the test cursor and simulation state.
 | Reliability | [KVM 3614.560 s and TCG 3616.422 s](RELIABILITY.md) passed. Both replayed the complete audit prefix after 61 orbits and 26 confirmed commands. |
 | Repeatability | The post-exercise clean builds and an independent archive rebuild matched the kernel, initrd and both boot images. |
 
-## Handover
+## Original M7 package
 
 Read [release and launch instructions](RELEASE.md), [environment](../ENVIRONMENT.md),
 [demo](DEMO.md), [viva](VIVA.md), [academic report](ACADEMIC_REPORT.md)

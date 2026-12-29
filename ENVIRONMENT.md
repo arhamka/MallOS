@@ -409,3 +409,16 @@ the stage times, orbit samples, title latency and scheduler trials.
 Run scripts/soak_report.py with both new JSONL paths before updating
 the academic materials. Use `python3 scripts/portable.py` from a
 clean checkout to package and independently rebuild the M7.1 ZIP.
+
+For a higher frequency run, append `--busy` to the stress command with
+a new label. This requires at least 100 cycles. The additional KVM
+control uses a separately issued group under its own one-hour policy.
+
+```sh
+ACCEL=kvm python3 scripts/interactive.py lab-retest --stress --lab
+python3 scripts/interactive_report.py --lab build/m71/lab-retest/data.jsonl
+```
+
+This keeps the normal five-minute idle policy and uses new keys, fresh
+volumes and the five credentials read from a locked copy. The lab
+flag never edits an existing group or extends a running session.

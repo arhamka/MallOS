@@ -172,3 +172,45 @@ daily or monthly summaries. Introduce account-private export storage
 before CSV. Evaluate other physical display sizes and multicore safety
 independently. The current system assumes virtual hardware, a trusted
 host and an isolated fictional site.
+
+## M7.1 interactive reliability
+
+**Why did the hour-long tests miss the logout?** The earlier tests used
+private X servers and an extended test policy. A live WSLg desktop,
+five issued identities and a slow physical disk create different
+conditions. In M7 a seven-second gap could clear the station before
+it read a queued response. Core allowed a twelve-second heartbeat gap.
+An 8.8-second Core pause reproduced the logout on all five stations.
+The original host stall has no synchronized Windows trace.
+
+**Can the workstation trust cached data?** The operator may keep the
+screen for orientation. MallShell marks it stale, clears confirmations
+and blocks commands. Recovery requires a fresh reply on the original
+authenticated connection and a state refresh. Core still checks expiry
+and revocation. A broken stream requires sign-in. Review the audit
+before issuing another command if an earlier outcome is uncertain.
+
+**Does batching lose history?** One journal transaction can hold up
+to sixteen distinct 256-byte transitions. Each keeps its own sequence
+and record hash. Publication waits for a durable write. The command commits
+before dispatch. A positive result can share a transaction with the
+matching device observation. Both history rows survive replay. A failed flush remains a storage fault.
+
+**Why measure host and guest time?** The kernel masks interrupts during
+some storage operations. One observed write took 1.72 billion cycles
+while the guest counted one timer tick. Compare host elapsed time,
+guest ticks and the host's I/O pressure. Cycle counts alone have no
+fixed conversion to wall time across machines.
+
+**What does Balanced buy?** The paired WSLg tests used two moving
+views and all 76 devices. Mean draw plus copy fell from 24.156 to
+19.118 guest ms. The summed QEMU resident set fell from 2,081 to
+1,379 MiB. The median login rose from 2.065 to 2.399 seconds in those
+runs. Performance can reduce moving raster work further. Picking uses
+the corresponding ID buffer. Check M71_PERFORMANCE.md for controls.
+
+**Where does Windows stop?** MallOS.exe reads the adjacent ini and
+calls a restricted set of operations in Ubuntu. The controller owns
+the deployment lock and the isolated LAN. Linux and Windows are trusted
+hosts. Guest application permissions still come from Core. A new PC
+needs WSLg, QEMU, OVMF and an independently provisioned installation.

@@ -296,3 +296,24 @@ only public demonstration views after authentication.
 The [test record](TEST_REPORT.md) lists executions. These checks cover
 the stated examples and service boundaries. They do not certify this
 system for production, real surveillance, physical actuation or safety use.
+
+## M7.1 session and launcher boundary
+
+MallShell reports keyboard and button activity over its authenticated
+connection. A bare heartbeat cannot renew idle time. The guest trusts
+its enrolled peer to report activity honestly, and Core still enforces
+absolute expiry. During a gap, cached navigation remains available.
+MallShell cancels pending confirmation gestures, suppresses privileged
+requests and waits for a fresh correlated heartbeat and state refresh.
+New TLS connections require a new user login. The paired field write
+keeps the durable pre-dispatch record separate and verifies that the
+confirmation refers to exactly the same request and state.
+
+The Windows controller is trusted local operator software. Its ini
+selects code under the configured Ubuntu home, so protect both files
+and the project from untrusted writes. The controller checks image
+hashes against a local manifest and verifies profile ownership and
+completeness. Local hashes cannot defend against a malicious host that
+can replace the manifest. Use independently retained artifact digests.
+Rebuild and first provisioning are explicit operations. Operational
+launches use the existing profile and its exclusive lock.

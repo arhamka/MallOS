@@ -10,7 +10,7 @@ def require(condition,message):
         raise ValueError(message)
 
 
-def summarize(rows,accel='kvm'):
+def summarize(rows,accel='kvm',lab=False):
     expected=['ready']+['login']*5+['auth','idle','fault','orbit','orbit','active']
     turn=['command','command','stock','delivery','sample']
     require(rows and rows[-1]['event']=='stress-end','No completed run')
@@ -20,6 +20,8 @@ def summarize(rows,accel='kvm'):
             [r['event'] for r in rows]==expected+turn*n+['last','stress-end'],'Missing activity')
     require(all(a['t']<=b['t'] for a,b in zip(rows,rows[1:])), 'Time moved backwards')
     ready=rows[0]
+    fixture=ready.get('fixture','deployment')
+    require(fixture==('fresh-lab-3600' if lab else 'deployment'),'Wrong session policy fixture')
     require(ready['kvm'] is (accel=='kvm') and ready['display']=='wslg' and ready['profile']=='balanced',
             'Wrong environment')
     require(sorted(r['node'] for r in rows[1:6])==[2,3,4,5,6],'Missing user')
@@ -48,7 +50,7 @@ def summarize(rows,accel='kvm'):
         require(all(a['field'][k]<b['field'][k] for k in ('reports','frames')),'Stalled telemetry')
     def span(values):
         return [min(values),max(values)]
-    return dict(accelerator=accel,seconds=round(end['seconds'],3),cycles=n,commands=2*n,
+    return dict(accelerator=accel,fixture=fixture,seconds=round(end['seconds'],3),cycles=n,commands=2*n,
                 delivery_median_s=median(delivery),delivery_max_s=max(delivery),
                 qemu_rss_mib=span([sum(r['rss']) for r in points]),
                 wsl_used_mib=span([r['used_mib'] for r in points]),
@@ -61,6 +63,7 @@ if __name__=='__main__':
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('trace',type=Path)
     parser.add_argument('--accel',choices=('kvm','tcg'),default='kvm')
+    parser.add_argument('--lab',action='store_true',help='Require the separate lab fixture')
     args=parser.parse_args()
     rows=[json.loads(line) for line in args.trace.read_text().splitlines()]
-    print(json.dumps(summarize(rows,args.accel),indent=2))
+    print(json.dumps(summarize(rows,args.accel,args.lab),indent=2))

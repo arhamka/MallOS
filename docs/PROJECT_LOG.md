@@ -988,3 +988,15 @@ workstation digests matched across the two trees. The same Windows
 executable passed a second complete four- and six-guest run on these
 images, including shutdown, audit prefix, duplicate rejection and restart.
 The two independent uninterrupted exercises started after these gates.
+
+### 29 December • endurance and academic files
+
+Checkpoint b226978 records both uninterrupted hours including audit
+replay. Two KVM WSLg trials hit absolute expiry before the host timer.
+A separately issued lab group passed 1,800.049 host seconds with
+32 cycles. The TCG issued-profile result remains 1,800.064 seconds.
+The numeric reader rejects interchanged policy labels. Regenerated the
+report with 141 paragraphs, eight figures and six tables, and the
+24-slide editable presentation. Both archives, document structure
+and slide bounds passed. A secondary Ubuntu-font line-fit estimate
+reported no overflowing text boxes. No release action is authorized.
