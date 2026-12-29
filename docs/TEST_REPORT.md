@@ -1935,3 +1935,15 @@ passed with zero stale transitions, authentication losses or input
 drops over 1,800.049 host seconds. The reader requires the explicit
 `--lab` option to accept its [one-hour-policy trace](evidence/m71/interactive-kvm-lab.jsonl).
 The issued-profile duration result remains the TCG run.
+
+### M7.1 local distribution
+
+The candidate at c66c328 passed payload and ZIP integrity checks,
+source comparison with the local Git revision, clean rebuild and
+both prebuilt startup checks from a fresh Linux installation.
+The bridge reported four and six guests respectively on KVM. Both
+groups reached secure station readiness and stopped cleanly.
+Separate negative archives with an unexpected member, a traversal
+path, a missing image or a bad inner manifest were rejected.
+The build host's two original profiles passed read-only diagnostics
+and were stopped. No test QEMU remained.

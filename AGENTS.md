@@ -384,3 +384,12 @@ profiles and all previous boundaries. Use snapshots for real WSLg
 acceptance. No global Windows or WSL configuration changes. Require
 full regression and new continuous hours after the final guest changes.
 No merge, tag or publication.
+
+## 29. M7.1 local handover
+
+Keep the original M7 release and issued profiles intact. Guest sources
+at 206ddd9 passed both 22-stage runs (bdbe612) and both new continuous
+hours (b226978). See docs/NEXT_STEPS.md for the desktop policy boundary
+and remaining Windows checks. Use docs/WINDOWS.md for the unsigned local
+controller and docs/RELEASE.md for independent package verification.
+No external publication, merge, tag or further milestone is authorized.

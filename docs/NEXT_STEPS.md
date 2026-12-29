@@ -1,4 +1,35 @@
-# M7 recovery record
+# MallOS M7.1 handover • 29 December 2026
+
+Use the most recent verified release on feature/final-release. The
+revision in each package identifies its sources. For this checkout
+the archive path is `build/MallOS-M7.1-$(git rev-parse --short=7 HEAD).zip`.
+Verify its adjacent SHA-256 sidecar from build and see the local
+build/m71/final.log. The earlier candidate is c66c328. Preserve
+build/MallOS-M7-58dba33.zip. Do not merge, tag or publish.
+
+- Guest build 206ddd9 passed both [22-stage runs](TEST_REPORT.md#m71-full-regression-at-206ddd9)
+  and both [continuous hours](RELIABILITY.md) with independent replay.
+- The [live desktop runs](M71_PERFORMANCE.md) distinguish ordinary
+  expiration from transport failure. TCG passed the full 30 minutes
+  with the issued policy. KVM passed with separate lab issuance. Its
+  issued accounts reached the mandatory guest lifetime just before
+  the host deadline. Preserve those limits.
+- [The Windows controller](WINDOWS.md) passed ShellExecute on running
+  Ubuntu, both group sizes, diagnostics, reattach, restart and cleanup.
+  Physical Explorer input, folder window behavior and starting a stopped
+  distribution remain manual checks on a suitable Windows desktop.
+  Do not shut down an active WSL environment to force a cold test.
+- The candidate ZIP passed fresh four- and six-VM KVM boots, shutdown,
+  independent extraction, payload validation and a second source rebuild.
+  The archive includes the editable report, 24 slides, video, guides and
+  both UEFI images. Preserve the exact tested EXE and ini together.
+- The next acceptance steps are the remaining Windows checks and
+  owner review. Keep issued disks offline for tests and use locked copies.
+
+All notes below are chronological recovery history. The current results
+above supersede older task queues and interrupted runs.
+
+## Original M7 recovery record
 
 Work on feature/final-release, from verified M6 at 972703a. The
 original M6 branch, main and v0.6.0-m6 all resolved to that revision.

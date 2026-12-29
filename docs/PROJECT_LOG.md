@@ -1000,3 +1000,14 @@ report with 141 paragraphs, eight figures and six tables, and the
 24-slide editable presentation. Both archives, document structure
 and slide bounds passed. A secondary Ubuntu-font line-fit estimate
 reported no overflowing text boxes. No release action is authorized.
+
+### 29 December • local release checks
+
+The candidate c66c328 independently rebuilt from the ZIP and booted
+both groups from prebuilt images with new local test identities. The
+original M7 ZIP still hashed to
+`e87214319fbd32d1267dbda6438f4d334a212ab08576776bc2cc1053d497e198`.
+No credentials, private keys, handouts or writable media entered the
+release. The handover checkpoint changes only recovery documentation.
+Use its REVISION, adjacent sidecar, internal SHA256SUMS and local
+build/m71/final.log to identify and recheck the delivered files.
