@@ -1,4 +1,11 @@
-# M7.1 operating limits
+# Operating limits
+
+M7.2 retains the session policy, trusted-host requirement and Windows
+manual checks below. Graphite is the default. Midnight changes only
+the workstation. The Core console, splash and Windows launcher stay
+Graphite. Fractional scaling can soften type. The framebuffer uses
+printable ASCII and the simulated feeds are synthetic. Earlier timing
+rows describe prior images. See [M7.2 measurements](M72_REPORT.md).
 
 - Guest PIT ticks and host time differ. Normal sessions expire after
   five idle or thirty absolute guest minutes. Plan to sign in again
@@ -7,7 +14,7 @@
   flush can disable service. Check host I/O pressure. Keep the entire
   stopped group together for recovery. Never disable flush barriers.
 - TCG requires 160 MiB per workstation in the tested networked boot.
-  Its final median title latency was 98.5 ms despite higher orbit
+  The M7.1 median title latency was 98.5 ms despite higher orbit
   throughput. WSLg responsiveness varies with the host and other VMs.
 - The launcher is an unsigned 64-bit Windows Forms application. WSLg
   and a configured Linux project remain necessary. Windows shell open

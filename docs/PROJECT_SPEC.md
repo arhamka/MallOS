@@ -1,5 +1,9 @@
 # MallOS project specification
 
+This is the technical proposal with identifying details removed.
+For implementation status, review the [M7.2 gallery and measurements](M72_REPORT.md)
+and [test report](TEST_REPORT.md). The original proposal remains local.
+
 # Contents
 
 The sections below follow the structure requested for the Operating

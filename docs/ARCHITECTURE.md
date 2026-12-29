@@ -1,5 +1,15 @@
 # MallOS kernel architecture
 
+## M7.2 loading and appearance
+
+The host retains symbolized application ELFs. The USTAR builder uses
+llvm-objcopy to remove debug sections on separate copies before boot.
+This keeps the archive within the tested low-memory launch budget.
+The kernel splash and Core console start in Graphite. MallShell can
+switch colour tables independently using a checked station preference.
+See [MallUI](MALLUI.md) for the flags and [the renderer](RENDERER.md)
+for repaint and picking.
+
 Both UEFI images still boot the same ELF. After the M1 role banner, the
 kernel runs the dependency-ordered checks in [boot.c](../kernel/boot.c).
 The boot thread supervises the demonstrations. After collection it supervises the shell or reports server state.

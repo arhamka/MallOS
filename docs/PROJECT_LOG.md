@@ -1064,3 +1064,25 @@ a75998f, the KVM post-login recording yielded 505 frames at 10 Hz, with
 frame hash before and after metadata removal and reproduced the reviewed
 file byte for byte. Original hand-ins and credentials remain local.
 The final refs and finished package require their own pre-upload check.
+
+### M7.2 regression and pointer delivery
+
+The first concurrent KVM role attempt reported a stale operation during
+host pressure. An isolated role repeat and the complete KVM regression
+passed at the original limits. Another host runner ended on SIGTERM and
+was rerun from the beginning. Only the completed run counts.
+
+In the TCG six-guest profile test, the Security guest remained online
+at page 0 with zero dropped events. Its pointer count went from 9 to 11
+while the previous foreground guest went from 9 to 10. A normal click
+sequence delivered all three events to Security. Changed the X11 driver
+to activate the intended window, check focus and verify two actual
+cursor pixels before each click. The bound remains 180 seconds and the
+test still sends each click once. Fresh four- and six-guest checks on
+both accelerators passed. The ten-VM isolation tests passed as well.
+
+The KVM run passed all 23 stages on the same image pair, including
+resolution and theme changes, independent rebuilds and 18 3D cycles.
+Two Balanced orbits ran at 31.92 and 31.71 FPS. The 12 title updates
+had a 36.0 ms median. The graphical review includes five dashboards,
+energy, inventory, reports, confirmations, settings and a 1080p pick.

@@ -1,46 +1,119 @@
+<div align="center">
+
 # MallOS
+**A bootable x86-64 operating system for a simulated shopping mall**
 
-MallOS is a bootable x86-64 teaching OS. **M7.1** runs the fictional
-Tideway Arcade in QEMU. Core and MallShell are Ring 3 applications.
-A separate Python simulator supplies 24 synthetic cameras, 28 ordinary
-staff doors and eight groups of power, lighting and announcement devices
-over a restricted second VirtIO network.
-Only isolated simulation is supported.
+[Explore the screens](docs/M72_REPORT.md) · [Build](#boot-a-fresh-installation) · [Windows](docs/WINDOWS.md) · [Demo](docs/DEMO.md) · [Evidence](docs/TEST_REPORT.md)
 
-## Windows and interactive deployment
+![Four floors separated in the guest software renderer](docs/evidence/m72/twin/exploded.png)
 
-See [Windows setup, controls and VS Code tasks](docs/WINDOWS.md) and
-[the six-guest performance report](docs/M71_PERFORMANCE.md). The default
-is Balanced. From WSL use `make mall-five PROFILE=balanced` with an issued
-profile. The native Windows controller uses verified prebuilt images.
-Build it with `bash scripts/windows.sh`. Keep the resulting MallOS.exe
-and MallOS.ini together. No global WSL changes are required on the lab host.
+</div>
 
-[M7.1 handover and screenshots](docs/M7_REPORT.md) ·
-[Build and release](docs/RELEASE.md) ·
-[Live demo](docs/DEMO.md) ·
-[Academic report](docs/ACADEMIC_REPORT.md) ·
-[Viva](docs/VIVA.md)
+A camera in Tideway Arcade stops reporting. Security can find it on the
+floor plan, pick the marker in the 3D building and acknowledge the case.
+A manager sees the change on a different computer. A tenant sees only
+the inventory and events allowed for their unit.
 
-![Tideway Arcade in the native interactive 3D viewer](docs/evidence/m7/twin/exploded.png)
+MallOS uses this fictional site to study how a kernel schedules work,
+protects private data and keeps several operators in sync. It boots
+under UEFI, installs its own interrupt handlers and page tables, starts
+Ring 3 programs and draws into a guest framebuffer. Each Core Server
+and workstation is a separate virtual machine. Windows launches the
+group. A Python simulator supplies the 76 fictional devices.
 
-The 2D plan and native 3D view share the same authorized locations.
-In **Floor map**, select **3D digital twin**. Left-drag to orbit and
-tilt, right-drag to pan and scroll to zoom. Use **Explode** and
-**Orbit 360** to inspect all floors, then select **Ground** and click a
-shop or camera. The arrow beside the layer name opens a scoped menu.
-Escape closes the menu. Use **2D floor plan** to return at any time.
+**Educational simulation only.** Keep both networks isolated. Never
+connect real cameras, doors, public address or life-safety equipment.
 
-Both KVM and TCG passed the [22-stage verification](docs/TEST_REPORT.md#m71-full-regression-at-206ddd9),
-[native scheduler comparison](docs/SCHEDULER.md) and
-[continuous six-guest hour](docs/RELIABILITY.md). Run
-`python3 scripts/release.py` after the build to assemble local images
-and sources. Follow [the academic build](ENVIRONMENT.md#academic-outputs-and-packaging)
-to recreate the editable DOCX and PPTX in build/academic. For the
-complete Windows package follow [the ZIP checks](docs/RELEASE.md#checking-the-windows-zip-on-the-build-host).
-The local EXE requires the adjacent ini, WSLg, Ubuntu, QEMU and OVMF.
-The [actual launcher screen](docs/evidence/m71/complete.png) shows
-a group running on a disposable installation.
+| Graphite · workstation | Graphite · deployment |
+|---|---|
+| ![Administrator overview](docs/evidence/m72/m6-dashboard-admin.png) | ![Windows controller running a six-guest group](docs/evidence/m72/complete.png) |
+
+## Boot a fresh installation
+
+Use Ubuntu 24.04 or Ubuntu in WSL2 with WSLg. Start in an unused
+directory on a Linux filesystem. See [dependencies](ENVIRONMENT.md)
+for private display testing and [the Windows guide](docs/WINDOWS.md)
+for prebuilt images. KVM is selected when usable. TCG is the software
+fallback.
+
+```sh
+sudo apt-get install make clang lld llvm nasm mtools python3 python3-cryptography libargon2-1 ovmf qemu-system-x86 qemu-system-gui
+make -j8 images
+make test
+python3 scripts/launcher.py manifest
+```
+
+For a **new profile only**, run the matching provisioning command once.
+Keep the generated account handout and all writable data private.
+Back up existing stopped groups before an upgrade.
+
+| Deployment | New profile | Launch | Stop from a second terminal |
+|---|---|---|---|
+| Core and three workstations | `make provision` | `make mall` | `make stop` |
+| Core and five workstations | `make provision-five` | `make mall-five PROFILE=balanced` | `make stop-five` |
+
+- **Windows** — Keep `MallOS.exe` and `MallOS.ini` together in a local
+  folder. The template selects Ubuntu-24.04 and `~/Projects/MallOS-M72`.
+  Double-click the unsigned launcher, choose Complete and Balanced,
+  check Diagnostics and click **Launch MallOS**.
+- **VS Code** — Open the project in WSL. Choose **Tasks → Run Task →
+  MallOS · Launch complete** or a MallOS configuration in Run and Debug.
+- **Inside the guest** — Open **Floor map → 3D digital twin**. Drag
+  to orbit, right-drag to pan and scroll to zoom. Try **Explode**,
+  isolate Ground, then pick a shop or camera. Use **2D floor plan**
+  to switch back. The gear opens **Settings**. Select Graphite or
+  Midnight and save the preference on that workstation.
+
+## How the system fits together
+
+```text
+ MallShell × 3 or 5        Core Server               Field simulator
+ MallUI · 2D · 3D          Accounts · grants         24 CCTV · 28 doors
+           <── mutual TLS ──>  MallProto             8 meters · 8 lights
+                           Audit · gateway <──────>  8 PA zones
+                             MallFS + MallDB         isolated network
+```
+
+Core checks permissions and unit scope on requests and on outgoing
+events. The five roles are Administrator, Mall Manager, Security
+Operator, Facilities Operator and Tenant. Workstations share a catalog
+of 30 shops across four floors. The native software renderer writes
+colour, depth and object ID together. A pick finds the visible object.
+A separate confirmation is required for a device command. Delayed
+data disables operations until authenticated synchronization succeeds.
+
+| Directory | Implementation and reading |
+|---|---|
+| [boot](boot) · [kernel](kernel) | Limine, C11, NASM, x86-64 exceptions, VirtIO, scheduling and [syscalls](docs/SYSCALLS.md) |
+| [user](user) | Core, MallShell, [MallUI](docs/MALLUI.md), [rasterization](docs/RENDERER.md), [MallDB](docs/DATABASE.md) and reports |
+| [scripts](scripts) · [tests](tests) | Python provisioning, simulator, QEMU automation, negative cases and host probes |
+| [windows](windows) · [.vscode](.vscode) | C# Windows Forms controller and editor tasks |
+| [assets](assets) · [vendor](vendor) | Raster fonts and pinned third-party inputs with their notices |
+| [docs](docs) | [Architecture](docs/ARCHITECTURE.md), [network](docs/NETWORK.md), [MallProto](docs/MALLPROTO.md), [security](docs/SECURITY.md) and [project log](docs/PROJECT_LOG.md) |
+
+The [thirteen OS concepts](docs/OS_CONCEPTS.md) cover boot, kernel
+architecture, processes, threads, scheduling, memory, interrupts,
+devices and I/O, filesystems, networking, interprocess communication,
+synchronization and protection. Each entry identifies code and a test.
+
+## Evaluation and limits
+
+See the [M7.2 comparison and gallery](docs/M72_REPORT.md), [scheduler
+experiments](docs/SCHEDULER.md), [continuous exercises](docs/RELIABILITY.md)
+and [regression record](docs/TEST_REPORT.md). The M7.1 reference
+measured 29.88 FPS per view with two moving scenes on WSLg and KVM.
+Timing depends on the host and storage load. Each guest uses one virtual
+CPU. Operator sessions still expire under Core policy. A disk stall can
+temporarily interrupt service. Read the [known issues](docs/KNOWN_ISSUES.md).
+
+[Release and verification](docs/RELEASE.md) · [Academic report](docs/ACADEMIC_REPORT.md) · [Viva](docs/VIVA.md) · [Publication review](docs/PUBLICATION.md)
+
+This is a release candidate on `feature/final-release`. The owner
+retains the rights to the original code. Third-party licenses are
+listed in the [publication review](docs/PUBLICATION.md).
+
+<details>
+<summary>Operational walkthroughs and earlier milestone commands</summary>
 
 ### Earlier milestones
 
@@ -315,3 +388,5 @@ Repeat with ACCEL=kvm on a KVM host. `make reproducible` compares
 the local build with two independent clean builds. Run the longer
 scheduler stress separately. For the full M7 driver and continuous exercise
 see [M7 verification](ENVIRONMENT.md#m7-verification).
+
+</details>

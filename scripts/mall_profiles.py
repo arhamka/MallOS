@@ -8,7 +8,7 @@ from accounttest import snapshot,submit
 from database import inspect
 from incident_test import fault_event
 from desktop import desktop,mouse
-from gui import LAN,shot,count,pause,region
+from gui import LAN,shot,count,pause,region,color
 from provision import issue
 from qemu import GTK
 from segment import prepare
@@ -55,10 +55,15 @@ def run(root,source,n):
             lan.until(f"online={n} sessions={n} stale=0",[server])
             security=nodes[2]
             win=window(security)
-            mouse("windowraise",win,"windowfocus","--sync",win)
+            # Keyboard focus alone can precede the window manager's restack.
+            # Verify the actual guest cursor before sending a single click.
+            mouse("windowactivate","--sync",win)
+            assert mouse("getwindowfocus")==win
             def click(x,y):
                 mouse("mousemove","--window",win,x,y)
-                pause(lan,.1)
+                image=shot(lan,security,f"m5-target-{n}-{x}-{y}")
+                color(image,x,y,"f5f5f7")
+                color(image,x+2,y+8,"ffffff")
                 mouse("click",1)
 
             click(92,205)

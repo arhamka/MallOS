@@ -42,4 +42,5 @@ for suite in shell_test twin_test orbit_test hd_test resource_test display_laten
 done
 verify_stage reproducible make -s reproducible
 verify_stage unchanged sha256sum -c "$directory/before.sha256"
+verify_stage theme_test python3 scripts/theme_test.py
 echo "PASS full regression on $ACCEL"

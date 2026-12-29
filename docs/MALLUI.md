@@ -1,12 +1,30 @@
 # MallUI for M7
 
-## Design brief
+## Graphite in M7.2
 
-A dark, quiet workstation with a folded ribbon mark. Use a midnight
-canvas, a charcoal rail, cool blue highlights and a single mint action
-colour. Reserve amber and red for conditions demanding attention.
-Every state also has a label, shape or symbol. Keep high contrast
-when disabled controls appear next to active ones.
+The canvas is #141416. Use #1E1E20 for the rail, #28282B for cards,
+#343437 for raised controls and #454548 for their edges. Body text
+uses #F5F5F7 and secondary text #B4B4BB. The folded ribbon combines
+silver with lavender. Sky blue #60AFFF marks focus and selection. A
+#0A84FF switch also changes thumb position. Healthy, warning and
+critical use #30D158, #FFB340 and #FF756C with labels. An unavailable
+device uses #9999A3. The brighter amber and red keep status text
+legible on graphite cards.
+
+Settings switches palettes in place. Save workstation preferences
+writes a four-byte versioned record with a complemented flags byte.
+The seventh bit selects Midnight. Invalid records retain Graphite.
+The first six bits keep their original meanings. The kernel splash
+and Core use Graphite independently of a workstation's disk. Switching
+palettes rebuilds cached scene materials and invalidates viewport
+pixels. Corner coverage and font masks remain shared. The simulator
+palette is data shared with the audited still export. It is identical
+in both appearances.
+
+Run `ACCEL=kvm python3 scripts/theme_test.py` on a private X display
+toolchain. It checks colour contrast, the first frame after a reboot,
+live scene changes and the round trip to the original material pixels.
+See [screens and test scope](M72_REPORT.md).
 
 | Element | Rule |
 |---|---|
@@ -102,9 +120,9 @@ loss of sharpness at fractional scale. It does not add working area.
 The upper bar shows the authenticated role, node, UTC sample and
 connection state. Open the bell for cases or recent activity and the
 gear for station preferences. Use Tab or arrows, Enter or Space and
-Escape. Save explicitly to apply the six local bits across logins.
+Escape. Save explicitly to apply the seven local bits across logins.
 These bits control sidebar width, reduced motion, geometry detail,
-initial map mode, initial projection and quiet badge. None changes
+initial map mode, initial projection, quiet badge and appearance. None changes
 permissions, event scope or alarms. Quiet mode keeps the amber indicator
 and suppresses its size pulse.
 

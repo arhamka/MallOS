@@ -1,5 +1,15 @@
 # Native software renderer
 
+## Graphite and Midnight
+
+The material pass shades silver structural faces and muted shop
+facades against a charcoal background. Labels, the selected outline
+and the incident, power and lighting layers share [MallUI](MALLUI.md)
+colours. A palette change invalidates the material and image caches.
+The same catalog coordinates, depth test, object IDs and permission
+filters serve both themes. Motion still uses the selected render
+profile. The [screens](M72_REPORT.md) include both appearances.
+
 user/raster.c is a freestanding geometry unit. Its only target is an
 RGB surface in the caller. It receives dimensions, a rectangular
 viewport and capacity in samples. A sample stores 32-bit depth and

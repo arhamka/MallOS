@@ -1,5 +1,15 @@
 # Running the MallOS demonstration
 
+## Appearance and fallback
+
+Show the [M7.1 and M7.2 comparison](M72_REPORT.md) before starting.
+On a test station open the gear, change Graphite to Midnight and save.
+Reopen just that station. Show the sign-in palette, authenticate off
+camera, change back to Graphite and save again. Compare a selected
+shop in the 2D plan and the 3D view. A tenant has a narrower view.
+The packaged silent video starts after sign-in. Keep all handouts,
+desktop paths and real identities off the projected screen.
+
 Use a fresh, private extraction of the package for classroom changes.
 Keep the original deployments offline. All operations below concern
 fictional equipment. Allow time for UEFI, kernel checks and five logins.

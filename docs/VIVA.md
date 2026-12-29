@@ -1,5 +1,22 @@
 # MallOS viva guide
 
+## M7.2 design review
+
+**What is the cost of a theme switch?** It changes the palette and
+invalidates cached scene colours. Geometry, depth tests and picking
+remain the same. Rounded masks and glyphs are reusable. Show the
+[paired measurements](M72_REPORT.md) and distinguish guest paint time
+from elapsed host seconds.
+
+**Can a bad preference grant a role?** The checked display record
+controls presentation. Invalid records fall back to defaults. Core
+checks the authenticated session and unit scope on each operation.
+
+**Why reduce the boot archive?** The low-memory loader ran out of
+space before entering the kernel. Removing debug sections from copies
+of user programs reduced the USTAR while retaining host symbols.
+A clean rebuild and a real 128 MiB boot test different properties.
+
 Open the [OS matrix](OS_CONCEPTS.md), [scheduler trials](SCHEDULER.md),
 [renderer notes](RENDERER.md) and [test record](TEST_REPORT.md).
 Begin with one observation, explain the mechanism, then name its limit.

@@ -961,7 +961,7 @@ arrived. Device 12 also went stale and recovered. The original test
 misread this old transition as the injected outage. The final test
 requires a new transition and the same version at Security. In each
 final group only the two injected incidents opened. The effect of
-host contention remains a [timing limit](KNOWN_ISSUES.md#m5-operating-limits).
+host contention remains a [timing limit](KNOWN_ISSUES.md#historical-m5-operating-limits).
 
 The local aggregate logs are build/m5-full-{tcg,kvm}.log,
 build/m5-final-integration-tcg.log, build/m5-final-kvm.log,

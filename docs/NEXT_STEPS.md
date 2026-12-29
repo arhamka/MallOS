@@ -1,11 +1,13 @@
 # M7.2 verification in the separate checkout
 
 The review branch is feature/final-release. The filtered counterpart
-of 7973773 is c5022fe. Use the M7.2 checkout only. Finish both isolated
-verify_m7.sh suites, repeat the continuous reliability hours, collect
-new GTK and desktop evidence, rebuild and verify the RC and check the
-private remote after audit. See PROJECT_LOG.md and AGENTS.md §30.
-All M7 and M7.1 references below are historical.
+of 7973773 is c5022fe. Use the M7.2 checkout only. KVM passed all
+23 stages. The corrected graphical profile test passed on KVM and TCG.
+Finish the repeated TCG M6 integration stage and subsequent checks,
+collect both continuous hours and a paired WSLg comparison, regenerate
+the media and build the RC. Verify the private upload after audit.
+See PROJECT_LOG.md and AGENTS.md §30. Earlier M7 and M7.1 references
+below are historical.
 
 # MallOS M7.1 handover • 29 December 2026
 
