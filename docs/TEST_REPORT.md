@@ -2,10 +2,16 @@
 
 ## Stage 1 · 30 December 2026
 
-The [preparation report](FINAL_STAGE_1_REPORT.md) records checks on
-the extracted 26bc536 candidate. The owner confirmed 05.80 in Explorer.
-The [recovery checklist](FINAL_RELEASE_CHECKLIST.md) keeps cold WSL
-startup 05.81 open. The original verification matrix remains intact.
+**Complete · 299 passed, 0 failed, 0 open.** The unchanged independent
+audit of `26bc536` accounts for 297 passes. The owner confirmed physical
+Explorer launch (05.80) and performed the cold WSL check (05.81).
+PowerShell showed Ubuntu-24.04 Stopped and then Running. The new
+17:50:25 Complete Balanced KVM launch reached six guests. The desktop
+showed Core and five sign-in screens. All five station logs recorded
+`MallShell secure` and Core reported five secure stations online.
+Both disposable sizes subsequently reported Stopped with no guest PIDs.
+See the [Windows evidence](FINAL_STAGE_1_REPORT.md#windows-acceptance)
+and [release checklist](FINAL_RELEASE_CHECKLIST.md).
 
 The Core concurrency test had a race under uneven boot load. In the
 failed run, the first of three healthy clients disconnected before the

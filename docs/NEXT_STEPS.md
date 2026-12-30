@@ -1,16 +1,16 @@
-# Stage 1 recovery · 30 December 2026
+# Stage 1 complete · 30 December 2026
 
-On feature/final-release read the [Stage 1 record](FINAL_STAGE_1_REPORT.md)
-and [checklist](FINAL_RELEASE_CHECKLIST.md) first. Only 05.81 needs
-operator acceptance. The owner confirmed Explorer 05.80 with Ubuntu
-running. Verify the initial distro state from Windows before opening
-any WSL path. Keep the Windows copy, its ini and build/s1/manual
-together. Do not clean build, reissue existing groups, stop an active
-workspace or upload the evidence. After the cold test, check the owner's
-observations and disposable logs, confirm shutdown and checkpoint the
-result locally. Leave Stage 2 for explicit instruction. Use the
-[inventory](FINAL_DOCUMENTATION_INVENTORY.md) in the next two sessions.
-The M7.2 handover below describes the original candidate.
+All 299 checks passed. The [Stage 1 report](FINAL_STAGE_1_REPORT.md)
+and [checklist](FINAL_RELEASE_CHECKLIST.md) record both manual Windows
+checks, including the cold launch after `da6fc72`. No retest is pending.
+Keep the EXE and ini together, retain `build/s1/manual` and preserve
+`build/s1/evidence/cold-05.81/` locally. Do not clean build, reissue
+existing groups, stop an active workspace or upload the evidence.
+
+Wait for explicit owner instructions before starting Stage 2. The
+[inventory](FINAL_DOCUMENTATION_INVENTORY.md) remains available for
+that work. Keep `feature/final-release` local. No merge, tag, release
+or publication is authorized. The handovers below are historical.
 
 # M7.2 private candidate
 
@@ -27,11 +27,10 @@ the full ID in REVISION and the target of the private prerelease tag.
 - Reproduce the [package checks](RELEASE.md) with the exact candidate
   sources. Verify the candidate sidecar, all SHA256SUMS entries and
   the [private upload](PUBLICATION.md) before relying on a copy.
-- During personal review, use the launcher and ini together in the new
+- For personal review, use the launcher and ini together in the new
   Windows folder. Select Complete and Balanced, open Diagnostics, launch
-  and inspect [the demo route](DEMO.md). Verify Explorer input and
-  folder buttons manually. Try cold WSL startup only after other work
-  in that distribution has ended. Do not shut down an active workspace.
+  and inspect [the demo route](DEMO.md). The optional Explorer folder
+  buttons are separate from the completed Windows acceptance checks.
 - Keep access private. The owner must approve a merge, official release
   or public visibility separately. No v1.0.0 tag is authorized.
 

@@ -17,10 +17,10 @@ rows describe prior images. See [M7.2 measurements](M72_REPORT.md).
   The M7.1 median title latency was 98.5 ms despite higher orbit
   throughput. WSLg responsiveness varies with the host and other VMs.
 - The launcher is an unsigned 64-bit Windows Forms application. WSLg
-  and a configured Linux project remain necessary. Windows shell open
-  was exercised with the distro running. The owner confirmed physical
-  Explorer opening and Diagnostics during Stage 1. A stopped-distro start
-  and separate folder windows await [desktop verification](FINAL_RELEASE_CHECKLIST.md).
+  and a configured Linux project remain necessary. Physical Explorer
+  launch and cold startup of Ubuntu-24.04 passed [Stage 1 acceptance](FINAL_STAGE_1_REPORT.md#windows-acceptance).
+  The optional folder buttons still lack visual confirmation of their
+  Explorer windows.
   Boot images are reproducible. Windows compiler metadata, presentation
   files, live measurements and footage may vary.
 

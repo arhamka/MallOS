@@ -93,7 +93,7 @@ wsl.exe -l -v
 Get-Content .\MallOS.ini
 ```
 
-For an ordinary launch use `.\MallOS.exe` or double-click in Explorer. Only a human Explorer gesture counts toward 05.80. Use the [manual procedure](FINAL_RELEASE_CHECKLIST.md) for the designated disposable installation. Do not point a test at an issued profile.
+For an ordinary launch use `.\MallOS.exe` or double-click in Explorer. The [Windows acceptance record](FINAL_STAGE_1_REPORT.md#windows-acceptance) covers the physical Explorer gesture (05.80) and cold WSL startup (05.81). Both passed on 30 December 2026. The [manual procedure](FINAL_RELEASE_CHECKLIST.md) uses a designated disposable installation. Do not point a test at an issued profile.
 
 | Control | Action or observation |
 |---|---|

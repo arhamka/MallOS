@@ -1,6 +1,6 @@
 # Graphite release checklist
 
-Stage 1 concerns the private candidate at `26bc536`. This is a local handover. Only the cold WSL acceptance check remains open. [Test record](FINAL_STAGE_1_REPORT.md) · [Documentation inventory](FINAL_DOCUMENTATION_INVENTORY.md)
+**Stage 1 complete · 30 December 2026** — All 299 acceptance checks passed for the private candidate at `26bc536`. This closes local preparation only. [Test record](FINAL_STAGE_1_REPORT.md) · [Documentation inventory](FINAL_DOCUMENTATION_INVENTORY.md)
 
 ## Completed for preparation
 
@@ -14,9 +14,9 @@ Stage 1 concerns the private candidate at `26bc536`. This is a local handover. O
 ## Windows acceptance
 
 - [x] **05.80** On 30 December 2026 the owner confirmed a physical Explorer double-click in the prepared folder, the disposable path, Stopped status and Diagnostics. Ubuntu was already running.
-- [ ] **05.81** The configured Ubuntu distribution was demonstrably Stopped before opening the EXE and the application started the distribution and a working MallOS group.
+- [x] **05.81** On 30 December 2026 the owner performed the cold launch. PowerShell showed Ubuntu-24.04 Stopped, then Running. The disposable Complete launch at 17:50:25 used Balanced and KVM. The controller showed IDs 1–6, with Core and five secure sign-in screens visible in QEMU. Both disposable groups subsequently reported Stopped with no guest PIDs.
 
-An automated shell launch, a running distro with no terminals, or a Stopped label *inside MallOS* cannot establish that WSL was stopped. Do not edit the archived matrix. Record new results separately.
+The [Windows evidence](FINAL_STAGE_1_REPORT.md#windows-acceptance) supplements the 297 archived passes. Keep the original matrix unchanged. The procedure below is for reproduction only. Use the Windows distribution listing to establish the cold condition. The controller's Stopped label describes only the MallOS group.
 
 ### Manual procedure for the prepared machine
 
@@ -45,7 +45,7 @@ Project=~/Projects/MallOS-M72/build/s1/manual
 7. Select **Standard**, **Quality** and **Launch MallOS**. Require IDs 1–4, Core and three sign-in screens. Close Core deliberately. Verify all four windows disappear and the controller returns to Stopped. Select Complete and confirm Stopped there too. Close the controller. The first launch is the cold observation. The second size is a warm check.
 8. Record the physical gesture, date/time, distribution before and after, path, Diagnostics, VM IDs, final state and any exact error. If you did the optional checks, include the folder results and what happened when closing the workstation and Core. Keep evidence local. Never capture a handout, password or private key. On failure use Refresh and check Logs. If a deployment remains, reopen the same controller and use Stop group for its size. Do not keep launching or delete locks.
 
-### Resume after testing
+### Verify shutdown after a repeat test
 
 Open Ubuntu-24.04 normally or run `wsl.exe -d Ubuntu-24.04` from Windows PowerShell. In Ubuntu use the following to confirm the repository and inspect only the disposable installation.
 
@@ -61,7 +61,7 @@ cat docs/FINAL_RELEASE_CHECKLIST.md
 )
 ```
 
-If necessary run `make stop` or `make stop-five` **inside build/s1/manual only**, and confirm both states again. Reopen the MallOS-M72 project in Codex on feature/final-release. Supply the observations and ask to resume Stage 1, verify the test-only logs, record 05.81 alongside the owner-confirmed 05.80, and checkpoint. Keep any unobserved item open. If the test files are missing, recreate a separate disposable extraction from the verified RC before trying again. Do not substitute the main installation.
+If necessary run `make stop` or `make stop-five` **inside build/s1/manual only**, and confirm both states again. Preserve any repeat observations separately from the completed check. If the test files are missing, recreate a separate disposable extraction from the verified RC before trying again. Do not substitute the main installation.
 
 ## Known limitations
 

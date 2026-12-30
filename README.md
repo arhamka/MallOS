@@ -5,7 +5,7 @@
 
 [Explore the screens](docs/M72_REPORT.md) · [Build](#boot-a-fresh-installation) · [Windows](docs/WINDOWS.md) · [Demo](docs/DEMO.md) · [Evidence](docs/TEST_REPORT.md)
 
-[Documentation inventory](docs/FINAL_DOCUMENTATION_INVENTORY.md) · [Release checklist](docs/FINAL_RELEASE_CHECKLIST.md)
+[Stage 1 completion report](docs/FINAL_STAGE_1_REPORT.md) · [Documentation inventory](docs/FINAL_DOCUMENTATION_INVENTORY.md) · [Release checklist](docs/FINAL_RELEASE_CHECKLIST.md)
 
 ![Four floors separated in the guest software renderer](docs/evidence/m72/twin/exploded.png)
 

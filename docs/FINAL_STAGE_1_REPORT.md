@@ -1,8 +1,27 @@
 # Graphite final preparation · Stage 1
 
-**Status on 30 December 2026** — 298 of 299 checks supported, one open. The immutable independent review records 297 passes and two unverified. The owner subsequently confirmed **05.80**, a physical Explorer double-click in the prepared test folder, the correct project path, Stopped state and Diagnostics. **05.81 remains unverified**. The active Codex workspace runs in Ubuntu-24.04, the only installed WSL distribution. It was never stopped by this work.
+**Stage 1 complete · 30 December 2026** — **299 of 299 checks passed**, zero failed and zero open. The original independent review records 297 passes. The two Windows checks below complete the same 299-row matrix. Its archived results and the private prerelease remain unchanged.
 
-Use the [cold-start instructions and recovery record](FINAL_RELEASE_CHECKLIST.md) and [documentation inventory](FINAL_DOCUMENTATION_INVENTORY.md). Resume Stage 1 after the operator observation. Stage 2 material is indexed, with no work started on the manual.
+This completes local preparation only. Stage 2 has not started. See the [release checklist](FINAL_RELEASE_CHECKLIST.md) and [documentation inventory](FINAL_DOCUMENTATION_INVENTORY.md).
+
+## Windows acceptance
+
+**05.80 passed · Explorer launch.** With Ubuntu already running, the owner confirmed a physical double-click in the prepared Windows folder, the disposable project path, the controller's Stopped state and Diagnostics.
+
+**05.81 passed · Cold WSL startup.** The owner performed the manual check after the handover at `da6fc72`. The Windows screenshot and the disposable installation agree on the following sequence on 30 December, local time (UTC+05:00).
+
+| Evidence | Observation |
+|---|---|
+| Windows PowerShell | Two `wsl -l -v` results show Ubuntu-24.04 (WSL 2) first **Stopped**, then **Running**. The kernel boot time from `/proc/stat` places WSL startup around 17:50, before the guest launch. |
+| Prepared installation | The controller shows Ubuntu-24.04 and `~/Projects/MallOS-M72/build/s1/manual`. The Windows ini matches. The adjacent EXE and both guest images match the RC byte for byte. |
+| Launcher log | The **17:50:25** entry follows the earlier 17:25:27 warm run. It records one server and five workstations using Balanced under KVM, then `Ready with 6 guests`. |
+| Windows desktop at 17:51 | Complete, Balanced, Running, KVM and VM IDs 1–6 are visible. The six QEMU previews show one Core console and five station sign-in screens. |
+| Guest serial logs | Core logged `Core listening`. WS-02 through WS-06 each logged `MallShell secure`. The final Core sample showed five secure stations online, zero stale and zero signed-in sessions. All six logs were last written at 17:51:32. |
+| Follow-up | Launcher status and diagnostics passed for both disposable sizes. Both reported Stopped with empty PID maps and no station sockets. No Windows controller remained. Ubuntu stayed running for review. |
+
+The owner supplied the cold-start observation. The screenshot shows the distribution states and the running group. The guest logs independently establish readiness. The cold run did not require a login. Diagnostics were rechecked after shutdown. Separate Explorer folder windows were optional and remain unverified.
+
+The original audit ZIP still matches the digest below. All 482 payload files, the extracted copies and both sets of 23 regression records were rechecked. The only two rows marked unverified in the archive are 05.80 and 05.81. No new guest build, regression suite or endurance run was needed for this documentation checkpoint.
 
 ## Identity and preservation
 
@@ -19,7 +38,7 @@ Use the [cold-start instructions and recovery record](FINAL_RELEASE_CHECKLIST.md
 | Local review archive | `build/MallOS-Final-Verification.zip` |
 | SHA-256 | `859280c6d59d9954ad6d9550ce831b92b7c84b5a3be67755a8c4e767e6215f6c` |
 
-The release source remains the tagged revision. The local Stage 1 checkpoint adds a host test correction, ignore rules and documentation. Obtain its hash with `git log -1 --format='%H' -- docs/FINAL_STAGE_1_REPORT.md`. The historical package still requires a checkout of its own revision for the verifier. No push, merge, visibility change, upload, release change or tag was made.
+The release source remains the tagged revision. The Stage 1 handover at `da6fc72` added a host test correction, ignore rules and documentation. Its documentation-only successor records final acceptance. Locate it with `git log -1 --format='%H' --grep='^Complete Stage 1'`. The historical package still requires a checkout of its own revision for the verifier. No push, merge, visibility change, upload, release change or tag was made.
 
 ## New checks
 
@@ -89,6 +108,6 @@ The hour fixtures used 1 h idle and 4 h absolute lifetimes. The half-hour lab fi
 
 Local logs under `build/s1/` include `windows-run.log`, `balanced.log`, `negative_launcher.log`, `full_close.log`, `editor.log` (first attempt), `regression-final.log`, `trial.log`, `delay.log`, `repro.log` and the per-test `kvm-*.log` and `tcg-*.log`. Keep them private.
 
-After regression, all eight profile status reads across the four extracted installations showed Stopped with no guest PIDs. The Windows controller count and the QEMU process count were both zero. Saved the new logs and captures under `build/s1/evidence/` and disposed of the four temporary working and payload copies. The dedicated cold-test installation is retained. Its Complete log already contains a warm launch at 17:25:27 local time on 30 December. Check for a **new** entry after the owner's cold test. Only the Windows-side observation can establish the initial distribution state.
+After regression, all eight profile status reads across the four extracted installations showed Stopped with no guest PIDs. The Windows controller count and the QEMU process count were both zero. Saved the new logs and captures under `build/s1/evidence/` and disposed of the four temporary working and payload copies.
 
-Local-only Stage 1 material is under `build/s1/`. The Windows test folder is `Downloads\MallOS-Stage1-26bc536`. Its ini selects only `~/Projects/MallOS-M72/build/s1/manual`. Leave this pair and the disposable installation available for 05.81. Do not use `make clean` in the candidate checkout. The retained release, manual test installation, verification records and unrelated evidence live under build. Keep raw evidence and private materials out of Git.
+The Windows test folder `Downloads\MallOS-Stage1-26bc536` and disposable installation `build/s1/manual` remain local. The offline instructions describe the earlier handover. The launcher log and six serial logs are preserved separately under `build/s1/evidence/cold-05.81/` because another launch can overwrite live logs. Run `sha256sum -c SHA256SUMS` there. The manifest digest is `0e9f02fc5ba23165200c729364be7e9eb4685fe25b00e3e11fd3c6a417037931`. Keep the desktop capture and raw evidence private. Do not use `make clean` in the candidate checkout.

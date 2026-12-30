@@ -427,3 +427,14 @@ testing. Keep build/s1/manual and the offline Windows instructions
 available until the cold test is recorded. Respect the boundaries in
 docs/FINAL_STAGE_1_REPORT.md. Wait for the owner's next-stage request.
 No merge, tag, publication, upload or history rewrite is authorized.
+
+## 33. Stage 1 completion boundary
+
+Stage 1 closed locally after the handover at da6fc72. Both Windows
+checks passed. See docs/FINAL_STAGE_1_REPORT.md for the 299 results
+and the private cold-start evidence location. Preserve the original
+audit, the disposable installation and the earlier boundaries. The
+offline instructions describe the pre-test handover. Wait for
+explicit owner authorization before starting Stage 2. Keep
+feature/final-release separate from main. No push, merge, tag,
+release, upload or publication is authorized.

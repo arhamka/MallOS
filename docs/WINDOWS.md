@@ -115,7 +115,8 @@ the launcher, reopen it and confirm that the other windows persist. Stop
 the selected deployment. For the cold-start check use a machine on which
 the configured Ubuntu distribution is already stopped, for example before
 opening Ubuntu after a normal Windows restart. Double-click the local EXE,
-wait for status, launch and stop both groups. Do not stop an active WSL
+wait for status, launch Complete Balanced and stop it after verifying
+all six guests. A subsequent Standard launch is a warm check. Do not stop an active WSL
 session to simulate this condition. The Windows test driver uses the shell
 open operation and controls its own process only. It cannot verify a physical
 double-click or a cold start of its hosting distribution.
@@ -163,8 +164,11 @@ script](evidence/m72/dependency.png) produced visible setup errors.
 A failed automatic status read gets one retry. The controller never
 retries a launch, restart or stop on its own.
 
-The owner confirmed the physical Explorer double-click, test path,
-Stopped state and Diagnostics on 30 December during Stage 1. Separate
-folder windows and launching with the distro stopped still require
-desktop observation. See the [cold-start procedure](FINAL_RELEASE_CHECKLIST.md).
-The active development session runs inside that distribution.
+On 30 December 2026 the owner confirmed the physical Explorer double-click,
+test path, Stopped state and Diagnostics (05.80). A separate cold launch
+passed 05.81. PowerShell showed Ubuntu-24.04 change from Stopped to
+Running. Complete Balanced reached Core and five secure sign-in screens
+under KVM. Both disposable groups were stopped after testing. The
+optional Explorer folder windows remain unverified. See the
+[Stage 1 evidence](FINAL_STAGE_1_REPORT.md#windows-acceptance) and
+[cold-start procedure](FINAL_RELEASE_CHECKLIST.md).

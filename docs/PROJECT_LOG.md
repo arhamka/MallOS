@@ -1156,3 +1156,13 @@ The owner confirmed physical Explorer opening. Startup from a stopped
 Ubuntu-24.04 distribution still requires the [Windows procedure](FINAL_RELEASE_CHECKLIST.md).
 Keep the manual test installation separate and resume Stage 1 there.
 No subsequent stage or publication was started.
+
+## 2026-12-30 · Stage 1 complete
+
+Resumed from `da6fc72`. The owner's Windows screenshot shows Ubuntu-24.04
+Stopped and then Running. The new 17:50:25 Complete Balanced KVM launch
+reached Core and five secure stations on the disposable installation.
+Both sizes were stopped at follow-up. Preserved the seven logs privately
+and verified the RC files and original review archive. [Check 05.81](FINAL_STAGE_1_REPORT.md#windows-acceptance)
+joins 05.80 and the 297 archived passes for a total of 299. The local
+documentation checkpoint closes Stage 1. Stage 2 remains unstarted.
