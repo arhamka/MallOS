@@ -245,8 +245,9 @@ fixture under Clang address and undefined behaviour sanitizers. GUI
 scenes can be run separately via `python3 scripts/m6_gui.py controls`
 or with energy, inventory, reports, layers or dashboards. The mixed
 test samples child CPU and RSS using Linux /proc. The two-group test
-briefly needs ten guests. Each guest still has one virtual CPU and
-256 MiB RAM. For disposable test copies only, a local temporary
+briefly needs ten guests. Each guest has one virtual CPU. For the
+current RAM settings see [network profiles](docs/NETWORK.md#choose-a-group).
+For disposable test copies only, a local temporary
 filesystem with adequate space can be selected with TMPDIR. Account
 tests can hold two complete profiles, over 1.25 GiB of raw volumes.
 Never put a persistent deployment or its backup on volatile storage.
@@ -443,3 +444,29 @@ result directories under build/m71 as arguments. These are still named
 m71 for compatibility. Use `python3 scripts/interactive_test.py` to
 check fragmented serial records, then `--trial --sequential` with the
 interactive driver for the five-role exercise and station restart.
+
+## Stage 1 reproduction versions
+
+These Ubuntu 24.04 amd64 package revisions identify the tested build and
+runtime. Use the install commands in the [inventory](docs/FINAL_DOCUMENTATION_INVENTORY.md#install-and-build).
+Keep distribution updates enabled. For exact reproduction use a matching
+isolated environment and compare the four digests in the [report](docs/FINAL_STAGE_1_REPORT.md).
+The build consumes the pinned, checksum-verified vendor files offline.
+No global APT, Windows or WSL settings need changing for these checks.
+
+| Package | Tested revision |
+|---|---|
+| clang, lld, llvm | 1:18.0-59~exp2 |
+| clang-18, lld-18, llvm-18, libclang-rt-18-dev | 1:18.1.3-1ubuntu1 |
+| make, nasm, mtools | 4.3-4.1build2, 2.16.01-1build1, 4.0.43-1build1 |
+| python3, python3.12 | 3.12.3-0ubuntu2.1, 3.12.3-1ubuntu0.19 |
+| python3-cryptography, libargon2-1 | 41.0.7-4ubuntu0.4, 0~20190702+dfsg-4build1 |
+| qemu-system-x86, qemu-system-gui | 1:8.2.2+ds-0ubuntu1.20 |
+| ovmf, libslirp0 | 2024.02-2ubuntu0.10, 4.7.0-1ubuntu3.1 |
+| git, coreutils, tar, gzip | 1:2.43.0-1ubuntu7.5, 9.4-3ubuntu6.3, 1.35+dfsg-3ubuntu0.5, 1.12-1ubuntu3.2 |
+| xauth, xkb-data, libx11-6, libxfixes3 | 1:1.1.2-1build1, 2.41-2ubuntu1.1, 2:1.8.7-1ubuntu0.1, 1:6.0.0-2build1 |
+| xvfb, openbox, xdotool, x11-xkb-utils (local test bundle) | 2:21.1.12-1ubuntu1.9, 3.6.1-12build5, 1:3.20160805.1-5build1, 7.7+8build2 |
+
+Windows checks used PowerShell 5.1.26100.10248 and the Framework64
+v4.0.30319 C# compiler (file version 14.8.10001.0). The GUI executable
+from the RC is preserved separately from the fresh compilation.

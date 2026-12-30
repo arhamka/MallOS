@@ -5,6 +5,8 @@
 
 [Explore the screens](docs/M72_REPORT.md) · [Build](#boot-a-fresh-installation) · [Windows](docs/WINDOWS.md) · [Demo](docs/DEMO.md) · [Evidence](docs/TEST_REPORT.md)
 
+[Documentation inventory](docs/FINAL_DOCUMENTATION_INVENTORY.md) · [Release checklist](docs/FINAL_RELEASE_CHECKLIST.md)
+
 ![Four floors separated in the guest software renderer](docs/evidence/m72/twin/exploded.png)
 
 </div>
@@ -293,7 +295,8 @@ Click once to capture the pointer and use Ctrl+Alt+G to release it.
 1. [The image builder](scripts/image.py) creates a raw disk containing
    a 64 MiB FAT32 EFI System Partition (MBR type 0xEF, LBA 2048). No
    mounts or privileged disk access are needed.
-2. [The launcher](scripts/qemu.py) starts a Q35 VM with 256 MiB RAM, a
+2. [The launcher](scripts/qemu.py) starts a Q35 VM with 192 MiB for
+   Core or 128 MiB (KVM) / 160 MiB (TCG) for a workstation, a
    read-only VirtIO boot disk, separate 4 MiB data disk and no network. OVMF uses read-only
    `/usr/share/OVMF/OVMF_CODE_4M.fd` and a private writable copy of
    `OVMF_VARS_4M.fd` for each VM.

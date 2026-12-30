@@ -1,3 +1,17 @@
+# Stage 1 recovery · 30 December 2026
+
+On feature/final-release read the [Stage 1 record](FINAL_STAGE_1_REPORT.md)
+and [checklist](FINAL_RELEASE_CHECKLIST.md) first. Only 05.81 needs
+operator acceptance. The owner confirmed Explorer 05.80 with Ubuntu
+running. Verify the initial distro state from Windows before opening
+any WSL path. Keep the Windows copy, its ini and build/s1/manual
+together. Do not clean build, reissue existing groups, stop an active
+workspace or upload the evidence. After the cold test, check the owner's
+observations and disposable logs, confirm shutdown and checkpoint the
+result locally. Leave Stage 2 for explicit instruction. Use the
+[inventory](FINAL_DOCUMENTATION_INVENTORY.md) in the next two sessions.
+The M7.2 handover below describes the original candidate.
+
 # M7.2 private candidate
 
 Use the separate M7.2 checkout on `feature/final-release`. The

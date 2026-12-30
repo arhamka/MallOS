@@ -161,6 +161,10 @@ and that processes, locks and controller sockets were released. The
 [missing project](evidence/m72/missing.png) and [absent deployment
 script](evidence/m72/dependency.png) produced visible setup errors.
 A failed automatic status read gets one retry. The controller never
-retries a launch, restart or stop on its own. Physical Explorer input,
-separate Explorer folder windows and starting a stopped WSL distro
-remain manual checks. This workspace was running inside that distro.
+retries a launch, restart or stop on its own.
+
+The owner confirmed the physical Explorer double-click, test path,
+Stopped state and Diagnostics on 30 December during Stage 1. Separate
+folder windows and launching with the distro stopped still require
+desktop observation. See the [cold-start procedure](FINAL_RELEASE_CHECKLIST.md).
+The active development session runs inside that distribution.

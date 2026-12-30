@@ -5,7 +5,14 @@ __pycache__/
 /disks/
 /private/
 /private-five/
-/.demo-accounts
+.demo-accounts
+.pending-accounts/
+ca.der
+*.exe
+*.zip.sha256
+MallOS-source.tar.gz
+MallOS-Final-Verification/
+MallOS-M7.2-RC-*/
 *.node
 *.pem
 *.key

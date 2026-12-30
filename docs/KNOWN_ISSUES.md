@@ -1,9 +1,9 @@
 # Operating limits
 
-M7.2 retains the session policy, trusted-host requirement and Windows
-manual checks below. Graphite is the default. Midnight changes only
-the workstation. The Core console, splash and Windows launcher stay
-Graphite. Fractional scaling can soften type. The framebuffer uses
+M7.2 retains the session policy and trusted-host requirement.
+Graphite is the default. Midnight changes only the workstation.
+The Core console, splash and Windows launcher stay Graphite.
+Fractional scaling can soften type. The framebuffer uses
 printable ASCII and the simulated feeds are synthetic. Earlier timing
 rows describe prior images. See [M7.2 measurements](M72_REPORT.md).
 
@@ -18,10 +18,11 @@ rows describe prior images. See [M7.2 measurements](M72_REPORT.md).
   throughput. WSLg responsiveness varies with the host and other VMs.
 - The launcher is an unsigned 64-bit Windows Forms application. WSLg
   and a configured Linux project remain necessary. Windows shell open
-  was exercised with the distro running. A physical Explorer gesture,
-  separate folder windows and a stopped-distro start need the manual
-  checks in WINDOWS.md. Boot images are reproducible. Windows compiler
-  metadata, presentation files, live measurements and footage may vary.
+  was exercised with the distro running. The owner confirmed physical
+  Explorer opening and Diagnostics during Stage 1. A stopped-distro start
+  and separate folder windows await [desktop verification](FINAL_RELEASE_CHECKLIST.md).
+  Boot images are reproducible. Windows compiler metadata, presentation
+  files, live measurements and footage may vary.
 
 ## M7 operating limits
 

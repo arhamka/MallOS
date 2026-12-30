@@ -31,8 +31,8 @@ The original three-station default was chosen for a lighter launch.
 Each profile uses its own authority, handout, registration records and
 per-node volumes. To keep an existing three-station deployment intact,
 run `make provision-five` in the same checkout. Leave private/ alone.
-The six guests request 1,536 MiB of guest memory in total, plus host
-overhead. Use private-five/accounts.txt for that profile only.
+The six guests request 832 MiB of guest RAM on KVM or 992 MiB on
+TCG, plus host overhead. Use private-five/accounts.txt for that profile only.
 
 | Node | IPv4 | Example account |
 |---|---|---|
@@ -45,8 +45,9 @@ overhead. Use private-five/accounts.txt for that profile only.
 
 These are demonstration assignments. Authentication determines the role.
 Sign in as admin first to see the four subsequent sign-ins. Press Escape
-or click Log out to end a session. A network interruption clears access
-and requires a new login after the server is reachable.
+or click Log out to end a session from the main view. A brief Core
+delay blocks writes until a fresh probe and synchronization succeed.
+A lost TLS connection requires a new login.
 
 For a separately provisioned default directory, `WORKSTATIONS=N` still
 selects the issuance and launch count. Increasing the launch count
@@ -71,7 +72,8 @@ that were in progress.
 | `ACCEL=tcg python3 scripts/launchtest.py --gtk` | Launch six actual GTK windows on Xvfb, sign in all five roles and stop the temporary profile |
 
 Set ACCEL=tcg or ACCEL=kvm on a launch or test command. Auto uses
-accessible KVM, otherwise TCG. Each instance requests 256 MiB. Avoid
+accessible KVM, otherwise TCG. Core requests 192 MiB and each
+workstation requests 128 MiB on KVM or 160 MiB on TCG. Avoid
 running multiple complete suites together, particularly on slow disks.
 The launcher supports 1–12 active workstations within the server slot
 limit. At issuance the registry can provision additional offline

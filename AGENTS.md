@@ -415,3 +415,15 @@ presentation and post-login recording for the private prerelease.
 Retain the audit and visibility boundaries in docs/PUBLICATION.md.
 Never include the original private materials. No merge, public access
 or official release until owner acceptance.
+
+## 32. Final preparation and manual recovery
+
+Stage 1 stays local on feature/final-release. Preserve the private
+v0.7.2-rc.1 at 26bc536 and the sibling original at 7973773. The
+owner confirmed Explorer check 05.80. For 05.81 use the disposable
+installation and recovery instructions in docs/FINAL_RELEASE_CHECKLIST.md.
+Do not stop the active WSL distribution or use issued profiles for
+testing. Keep build/s1/manual and the offline Windows instructions
+available until the cold test is recorded. Respect the boundaries in
+docs/FINAL_STAGE_1_REPORT.md. Wait for the owner's next-stage request.
+No merge, tag, publication, upload or history rewrite is authorized.

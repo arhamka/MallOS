@@ -1,5 +1,20 @@
 # MallOS verification record
 
+## Stage 1 · 30 December 2026
+
+The [preparation report](FINAL_STAGE_1_REPORT.md) records checks on
+the extracted 26bc536 candidate. The owner confirmed 05.80 in Explorer.
+The [recovery checklist](FINAL_RELEASE_CHECKLIST.md) keeps cold WSL
+startup 05.81 open. The original verification matrix remains intact.
+
+The Core concurrency test had a race under uneven boot load. In the
+failed run, the first of three healthy clients disconnected before the
+third reached Core. The corrected host test holds the clients at network
+initialization until all three are ready. Both KVM and TCG reached
+three simultaneous authenticated peers even with delayed WS-04 startup.
+The timeout, heartbeat, disconnect and identity checks are unchanged.
+The release images and session policies are unchanged.
+
 ## M7.2 regression at a75998f
 
 [Recorded completions, samples and latencies](evidence/m72/performance.json)

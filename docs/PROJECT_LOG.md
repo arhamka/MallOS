@@ -1142,3 +1142,17 @@ Use the short ID from REVISION for the new M7.2-RC directory. The
 assembled ZIP must pass exact payload, source and notice checks, clean
 rebuilds and both fresh group boots. Require audit and private remote
 verification before handover. No merge or official tag.
+
+## 2026-12-30 · Graphite Stage 1 handover
+
+Verified the private 26bc536 prerelease, extracted it independently
+and tested both deployment sizes with fresh local issuance. Corrected
+the Core test's sensitivity to guest boot order. The [Stage 1 report](FINAL_STAGE_1_REPORT.md)
+separates the new checks from archived endurance evidence. The
+[inventory](FINAL_DOCUMENTATION_INVENTORY.md) identifies commands,
+source and evidence for later documentation.
+
+The owner confirmed physical Explorer opening. Startup from a stopped
+Ubuntu-24.04 distribution still requires the [Windows procedure](FINAL_RELEASE_CHECKLIST.md).
+Keep the manual test installation separate and resume Stage 1 there.
+No subsequent stage or publication was started.
