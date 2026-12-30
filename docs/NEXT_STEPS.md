@@ -1,4 +1,12 @@
-# Stage 1 complete · 30 December 2026
+# Stage 2 complete · 30 December 2026
+
+Wait for explicit authorization before Stage 3. The [user manual](USER_MANUAL.md),
+[quick start](QUICK_START.md) and [Stage 2 report](FINAL_STAGE_2_REPORT.md)
+record the documentation handover. Keep the matching Windows files,
+`build/s2/out/` and `build/s2/SHA256SUMS` for later packaging. Do not
+run clean in this checkout. No push, merge, release, tag or upload.
+
+## Stage 1 complete · 30 December 2026
 
 All 299 checks passed. The [Stage 1 report](FINAL_STAGE_1_REPORT.md)
 and [checklist](FINAL_RELEASE_CHECKLIST.md) record both manual Windows
@@ -7,10 +15,9 @@ Keep the EXE and ini together, retain `build/s1/manual` and preserve
 `build/s1/evidence/cold-05.81/` locally. Do not clean build, reissue
 existing groups, stop an active workspace or upload the evidence.
 
-Wait for explicit owner instructions before starting Stage 2. The
-[inventory](FINAL_DOCUMENTATION_INVENTORY.md) remains available for
-that work. Keep `feature/final-release` local. No merge, tag, release
-or publication is authorized. The handovers below are historical.
+The [inventory](FINAL_DOCUMENTATION_INVENTORY.md) remains available
+for reference. Keep `feature/final-release` local. The handovers below
+are historical.
 
 # M7.2 private candidate
 

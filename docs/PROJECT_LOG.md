@@ -1166,3 +1166,13 @@ Both sizes were stopped at follow-up. Preserved the seven logs privately
 and verified the RC files and original review archive. [Check 05.81](FINAL_STAGE_1_REPORT.md#windows-acceptance)
 joins 05.80 and the 297 archived passes for a total of 299. The local
 documentation checkpoint closes Stage 1. Stage 2 remains unstarted.
+
+## 2026-12-30 · Stage 2 user documentation
+
+Started from `aa1f72a`. Added the [complete manual](USER_MANUAL.md)
+and [quick start](QUICK_START.md). Delivered and verified the editable
+Word document and both PDFs locally. The [Stage 2 report](FINAL_STAGE_2_REPORT.md)
+records measured page counts, checksums, command coverage, disposable
+deployments and the successful retests after storage and status timeouts.
+No guest source, issued deployment or remote was changed. Await Stage 3
+authorization.

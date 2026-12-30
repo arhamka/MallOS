@@ -1,5 +1,7 @@
 # Graphite release checklist
 
+**Stage 2 complete · 30 December 2026** — [Quick start](QUICK_START.md) · [Complete user manual](USER_MANUAL.md) · [Delivery and checksums](FINAL_STAGE_2_REPORT.md)
+
 **Stage 1 complete · 30 December 2026** — All 299 acceptance checks passed for the private candidate at `26bc536`. This closes local preparation only. [Test record](FINAL_STAGE_1_REPORT.md) · [Documentation inventory](FINAL_DOCUMENTATION_INVENTORY.md)
 
 ## Completed for preparation
@@ -69,8 +71,13 @@ If necessary run `make stop` or `make stop-five` **inside build/s1/manual only**
 - Finite storage, bounded I/O deadlines, no external audit rollback anchor, one vCPU per guest, ASCII interface and software-rendered schematic model. Timings vary by host.
 - Fictional isolated endpoints only. No physical actuation, life-safety control, surveillance recording, audible PA or tenant billing. See [operating limits](KNOWN_ISSUES.md).
 
+## Stage 2 documentation
+
+- [x] Delivered the editable 64-page Word manual, matching searchable A4 PDF and two-page quick start to `%USERPROFILE%\Downloads\MallOS-v1.0.0-Final\Documentation`. Verified the three Windows hashes against `build/s2/out/`. Keep the local copies and `build/s2/SHA256SUMS` for later packaging.
+- [x] Checked all 18 chapters, 29 genuine screenshots, three diagrams, 100 phony targets, 26 simulator controls, 11 editor tasks and three debug configurations. See the [Stage 2 report](FINAL_STAGE_2_REPORT.md) for the five SHA-256 digests, fixture scope, print QA, timeout recovery and limitations.
+- [x] Retested fresh extraction and issuance, source builds, disposable TCG and KVM groups, Windows controller, individual restart, synchronization, shutdown, backup and restoration. Preserved the Stage 1 evidence and existing deployments.
+
 ## Assigned to later stages
 
-- [ ] Stage 2 — Write the comprehensive user manual when requested. Use the inventory and the latest Windows evidence.
 - [ ] Stage 3 — Prepare the personal learning and viva guide when requested. Keep personal material private.
 - [ ] Stage 4 — Perform a fresh final audit of candidate history, privacy, artifacts, notices and access, and obtain explicit owner decisions on any merge, official tag, release or public visibility. No such action is authorized here.

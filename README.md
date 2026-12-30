@@ -3,6 +3,8 @@
 # MallOS
 **A bootable x86-64 operating system for a simulated shopping mall**
 
+[Quick start](docs/QUICK_START.md) · [Complete user manual](docs/USER_MANUAL.md) · [Stage 2 verification](docs/FINAL_STAGE_2_REPORT.md)
+
 [Explore the screens](docs/M72_REPORT.md) · [Build](#boot-a-fresh-installation) · [Windows](docs/WINDOWS.md) · [Demo](docs/DEMO.md) · [Evidence](docs/TEST_REPORT.md)
 
 [Stage 1 completion report](docs/FINAL_STAGE_1_REPORT.md) · [Documentation inventory](docs/FINAL_DOCUMENTATION_INVENTORY.md) · [Release checklist](docs/FINAL_RELEASE_CHECKLIST.md)

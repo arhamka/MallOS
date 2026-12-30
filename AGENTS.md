@@ -438,3 +438,12 @@ offline instructions describe the pre-test handover. Wait for
 explicit owner authorization before starting Stage 2. Keep
 feature/final-release separate from main. No push, merge, tag,
 release, upload or publication is authorized.
+
+## 34. Stage 2 user documentation
+
+The owner authorized Stage 2 only from aa1f72a. Preserve the local
+Word and PDF deliveries, build/s2/out, build/s2/SHA256SUMS and the
+earlier audit and Windows handover. See docs/FINAL_STAGE_2_REPORT.md
+for verification and limitations. Keep personal editions, private
+evidence and issued data out of Git. Wait for explicit authorization
+before Stage 3 or 4. No push, merge, tag, release or publication.
