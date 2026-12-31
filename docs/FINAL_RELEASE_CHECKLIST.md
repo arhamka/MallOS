@@ -83,6 +83,7 @@ If necessary run `make stop` or `make stop-five` **inside build/s1/manual only**
 
 - [x] Delivered five private files to `%USERPROFILE%\Downloads\MallOS-v1.0.0-Final\Viva-Preparation`. Verified Windows and Linux hashes, the 148-page editable guide and PDF, 15-page revision set, 48-page speaking notes and Markdown source roadmap.
 - [x] Checked 14 chapters, all 13 OS concepts, 28 scenarios, 200 questions, 71 source locations, 32 explained extracts, three scheduling examples and all 24 actual slides. Rebuilt the guest images and checked boot, scheduling, security, persistence and rendering in the disposable lab. See the [Stage 3 report](FINAL_STAGE_3_REPORT.md) for scope and limits.
+- [x] Added the [short editions](FINAL_STAGE_3_REPORT.md#short-editions) in editable Word and searchable PDF. The five-minute demo is two pages, the quick guide is three and the 25-question viva set is three. Rehearsed the camera case on six disposable KVM guests and verified all 11 Windows files. Keep the extra manifest in `build/s3/short/SHA256SUMS`.
 - [x] Preserve the local files and verification evidence under `build/s3/`. Exclude the personalized study materials from Git and all distribution packages. Keep the earlier deliveries, audit and disposable Windows installation intact.
 
 ## Awaiting separate owner authorization

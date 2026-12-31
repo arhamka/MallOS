@@ -4,7 +4,7 @@
 
 ## Local delivery
 
-The project lead's Windows folder is `%USERPROFILE%\Downloads\MallOS-v1.0.0-Final\Viva-Preparation`. It contains exactly the five files below. Personal editions, source extracts, rehearsal scripts and local evidence stay outside Git and release payloads. Preserve the ignored directory `build/s3/` for the source tour and the matching local copies in `build/s3/out/`. The following are SHA-256 digests.
+The project lead's Windows folder is `%USERPROFILE%\Downloads\MallOS-v1.0.0-Final\Viva-Preparation`. It contains the five original files below and the six [short editions](#short-editions) in the same folder. Personal editions, source extracts, rehearsal scripts and local evidence stay outside Git and release payloads. Preserve the ignored directory `build/s3/` for the source tour and the matching local copies in `build/s3/out/`. The following are SHA-256 digests.
 
 | File | A4 pages | Bytes | SHA-256 |
 |---|---:|---:|---|
@@ -51,6 +51,25 @@ The following tests used an independent archive of the starting revision in `bui
 | Print and navigation | Microsoft Word opened and paginated the editable DOCX and exported the PDFs locally. All 211 PDF pages were rasterized. Page previews and selected full-size pages were inspected. Checked page text, A4 size, numbers, margins, image bounds, fonts, tables, code line integrity and all 20 contents links. Resized a controller screenshot to keep a demo table together and refitted three long code lines before repeating the checks. The Word archive passed CRC and XML parsing, had no edit lock or external relationships and matched all 20 screenshot originals. |
 
 Local evidence under `build/s3/` includes `lab.log` (including the initial KVM failure), `kvm.log`, `tcg.log`, `proof.log`, `soak-read.log`, `verify.log`, `qa-final.log` and `windows-hashes.txt`. Earlier [Stage 1](FINAL_STAGE_1_REPORT.md) cold evidence and the [Stage 2](FINAL_STAGE_2_REPORT.md) manifest were rechecked. The demonstrations deliberately use the prepared disposable installation. Never substitute issued media.
+
+## Short editions
+
+The owner requested three additional private handouts after checkpoint `799e0a3`. Each has an editable Word edition and a searchable A4 PDF. All six are in the same Windows folder as the original five. The following SHA-256 digests match the copies in `build/s3/short/out/`.
+
+| File | A4 pages | Bytes | SHA-256 |
+|---|---:|---:|---|
+| `MallOS_5_Minute_Live_Demo.docx` | 2 | 41,009 | `db27a9066ef361bf8f7c4f079c270158a4b732d1b478f9fcd27a2ace92e16691` |
+| `MallOS_5_Minute_Live_Demo.pdf` | 2 | 188,363 | `24af18e58cc055d951dc6411b12bafb16fbfeb3e80c77b8963e177790e60fab3` |
+| `MallOS_Essential_Viva_Questions.docx` | 3 | 41,247 | `7deff7815f6900e6425c98533090fa89ea8ee3da6081b248caeaaecce00178e3` |
+| `MallOS_Essential_Viva_Questions.pdf` | 3 | 160,255 | `151c565027e1db8435f0a12962fd41cf2fc8f5342afa05bdeee89a7026e9bc21` |
+| `MallOS_Quick_Understanding_Guide.docx` | 3 | 42,352 | `e2621bad282ff8e3bdc4a8874e77fe94dee70ed736b1faf324a9342f462067d9` |
+| `MallOS_Quick_Understanding_Guide.pdf` | 3 | 171,804 | `8035910a13ffc1f37f8e4d2f829a583d530af025d7ce8085cdab55e924be07af` |
+
+- The two-page demo separates preparation and recovery from five one-minute speaking blocks. The three-page quick guide covers all 13 concepts, one network diagram, 12 source files and project limits. The three-page viva set contains 25 numbered questions with short spoken answers. The original main guide still has 200 questions.
+- An independent build from `799e0a3` produced byte-identical server and workstation images to the prepared Stage 1 installation. Checked the controller binary, configuration, GUI labels, backup paths and both simulator command expansions. The six-VM launcher diagnostics passed on the prepared installation, which remained stopped.
+- The first rehearsal could not find Xvfb. Loading the existing local test tools enabled a private display. The fresh KVM run used six QEMU guests, Balanced rendering, temporary identities and disposable disks. Verified five role logins, five connections and sessions, 76 connected simulated devices, the Energy and Inventory views, 3D separation, drag, zoom, reset, Ground search and selection of Camera 14 (plan ID 41). The live loss command produced a red marker and an online camera reporting signal loss. The Administrator, Manager and Security clients agreed on incident 284 through open, acknowledgement, restoration and resolution. The incident number varies. Core context switches increased between captures. All guests exited and the launcher cleaned up. Evidence is in `build/s3/short/exercise.log` and `build/s3/short/lab/build/evidence/kvm/`.
+- This exercise used the Linux launcher and automated GTK input. Windows button behavior also relies on controller source and earlier Windows acceptance. The five-minute timing is a rehearsal plan. No human presentation was timed.
+- Microsoft Word opened, paginated and exported all three handouts. Checked all eight rendered pages for text, page numbers, A4 size, margins, intact commands and embedded fonts. The editable archives passed CRC and XML checks and contain no edit lock or external relationships. Local byte comparisons and independent PowerShell SHA-256 checks matched all eleven Windows files. Keep `build/s3/short/SHA256SUMS`, `qa.log`, `final.log` and `windows-hashes.txt` under the ignored short-edition directory. The earlier manifest remains unchanged.
 
 ## Evidence limits and next boundary
 
