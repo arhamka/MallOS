@@ -7,8 +7,9 @@ The target builds bench-fcfs.img, bench-rr.img and bench-mlfq.img with
 the corresponding Limine role selector. The same ELF first runs the
 normal scheduler checks. Only the three lab roles enter scheduler_lab
 in kernel/task.c. The boot thread blocks until the last worker wakes it.
-Each lab halts before starting services. No NIC or existing volume is
-attached. The ordinary Core and workstation roles always use MLFQ.
+Each lab halts before starting services. The driver attaches a fresh
+temporary data disk for the boot checks and no NIC. The ordinary Core
+and workstation roles always use MLFQ.
 
 Each policy gets three fresh QEMU boots, each with three batches of
 six real kernel threads on one vCPU. Workers execute a pause loop to

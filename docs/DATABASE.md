@@ -3,10 +3,12 @@
 The server owns /data/core on a MallFS v2 volume. VFS denies other
 processes even read access, reserves creation for CAP_SERVER, denies
 unlink and accepts writes only at EOF. A single writer publishes in
-memory only after one successful SAVE. Each operation appends one
-256-byte record, including both its mutation and audit envelope. A
-record never crosses a filesystem block. The filesystem journal covers
-the entire operation. Database open scans 16 records per read and
+memory only after one successful SAVE. Each 256-byte record includes
+its mutation and audit envelope. In addition to single records,
+`commit_records` accepts batches of up to 16 distinct device transitions
+or a validated state change and its matching outcome. A record never
+crosses a filesystem block. A batch can span two blocks within one
+journaled write. Database open scans 16 records per read and
 validates schema, sequence, previous hash and current hash before use.
 A failed mount or validation leaves the listener disabled.
 

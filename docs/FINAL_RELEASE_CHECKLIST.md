@@ -1,5 +1,7 @@
 # Graphite release checklist
 
+**Stage 3 complete · 31 December 2026** — [Local viva preparation, verification and checksums](FINAL_STAGE_3_REPORT.md)
+
 **Stage 2 complete · 30 December 2026** — [Quick start](QUICK_START.md) · [Complete user manual](USER_MANUAL.md) · [Delivery and checksums](FINAL_STAGE_2_REPORT.md)
 
 **Stage 1 complete · 30 December 2026** — All 299 acceptance checks passed for the private candidate at `26bc536`. This closes local preparation only. [Test record](FINAL_STAGE_1_REPORT.md) · [Documentation inventory](FINAL_DOCUMENTATION_INVENTORY.md)
@@ -77,7 +79,12 @@ If necessary run `make stop` or `make stop-five` **inside build/s1/manual only**
 - [x] Checked all 18 chapters, 29 genuine screenshots, three diagrams, 100 phony targets, 26 simulator controls, 11 editor tasks and three debug configurations. See the [Stage 2 report](FINAL_STAGE_2_REPORT.md) for the five SHA-256 digests, fixture scope, print QA, timeout recovery and limitations.
 - [x] Retested fresh extraction and issuance, source builds, disposable TCG and KVM groups, Windows controller, individual restart, synchronization, shutdown, backup and restoration. Preserved the Stage 1 evidence and existing deployments.
 
-## Assigned to later stages
+## Stage 3 personal study materials
 
-- [ ] Stage 3 — Prepare the personal learning and viva guide when requested. Keep personal material private.
+- [x] Delivered five private files to `%USERPROFILE%\Downloads\MallOS-v1.0.0-Final\Viva-Preparation`. Verified Windows and Linux hashes, the 148-page editable guide and PDF, 15-page revision set, 48-page speaking notes and Markdown source roadmap.
+- [x] Checked 14 chapters, all 13 OS concepts, 28 scenarios, 200 questions, 71 source locations, 32 explained extracts, three scheduling examples and all 24 actual slides. Rebuilt the guest images and checked boot, scheduling, security, persistence and rendering in the disposable lab. See the [Stage 3 report](FINAL_STAGE_3_REPORT.md) for scope and limits.
+- [x] Preserve the local files and verification evidence under `build/s3/`. Exclude the personalized study materials from Git and all distribution packages. Keep the earlier deliveries, audit and disposable Windows installation intact.
+
+## Awaiting separate owner authorization
+
 - [ ] Stage 4 — Perform a fresh final audit of candidate history, privacy, artifacts, notices and access, and obtain explicit owner decisions on any merge, official tag, release or public visibility. No such action is authorized here.

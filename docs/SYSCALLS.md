@@ -15,7 +15,7 @@ uses memory and condition-code clobbers. See [the shared numbers](../kernel/incl
 | 3 | YIELD | | | 0 after rejoining the current queue |
 | 4 | SLEEP | Ticks | | 0 after at least 1–30,000 requested ticks |
 | 5 | EXIT | Status 0–127 | | Terminates all threads in this process |
-| 6 | GROW | 4096 | | Base VA of one new zeroed RW/NX page. Limit 256 pages, 4096 with CAP_VIDEO |
+| 6 | GROW | 4096 | | Base VA of one new zeroed RW/NX page. Limit 256 pages by default, 4096 with CAP_VIDEO or 8192 with CAP_SERVER. The server limit takes precedence. |
 | 7 | THREAD | Executable user VA | Argument | New TID. The entry receives the argument in RDI on its own stack |
 | 8 | THREAD_EXIT | | | Terminates this thread. The last live thread exits the process with status zero |
 | 9 | CLOCK | | | Delivered timer ticks since PIT setup, nominally 500 Hz |
