@@ -2,7 +2,7 @@
 
 **v1.0.0 Graphite · First installation and camera exercise**
 
-Use the checked private candidate v0.7.2-rc.1 on an x64 Windows 11 PC with virtualization enabled. This guide creates a new Standard installation and a separate Complete profile. Work only with simulated equipment.
+Project led by Muhammad Arham Kashif. Use an x64 Windows 11 PC with virtualization enabled. This sets up Standard and Complete for simulation only.
 
 ### 1 · Install Ubuntu and the graphical tools
 
@@ -20,14 +20,11 @@ test -S /tmp/.X11-unix/X0 && echo "X0 present"
 
 ### 2 · Verify and extract the kit
 
-With authorized access, download `MallOS-M7.2-RC-26bc536.zip` from [MallOS](https://github.com/arhamka/MallOS) → Releases → v0.7.2-rc.1. In **PowerShell in Downloads**, run the command below. Compare the full digest. Stop on a mismatch.
+Download `MallOS-v1.0.0-Graphite.zip` and `SHA256SUMS` from [MallOS v1.0.0 — Graphite](https://github.com/arhamka/MallOS/releases/tag/v1.0.0). In **PowerShell in Downloads**, compare the hash with the ZIP entry. Stop unless all 64 digits match, ignoring case.
 
 ```powershell
-(Get-FileHash .\MallOS-M7.2-RC-26bc536.zip -Algorithm SHA256).Hash
-```
-
-```text
-b0c90f9306dc11f4abd9ebd9e4608a5b80c66edda78bb553988cc9ebe2ff0d5b
+(Get-FileHash .\MallOS-v1.0.0-Graphite.zip -Algorithm SHA256).Hash
+Select-String -SimpleMatch 'MallOS-v1.0.0-Graphite.zip' .\SHA256SUMS
 ```
 
 Use Explorer → Extract All into a new local folder. In the extracted folder containing SHA256SUMS, type `powershell` in Explorer's address bar. In that PowerShell window run `wsl.exe -d Ubuntu-24.04`. In Ubuntu run `pwd` and `ls SHA256SUMS` to confirm you are in the kit. If necessary use `cd "/mnt/c/Users/NAME/Downloads/MallOS-Kit"` with your real folder names.
@@ -61,7 +58,7 @@ Use Explorer → Extract All into a new local folder. In the extracted folder co
 
 ### 4 · Start Standard and sign in
 
-**Windows**. Edit MallOS.ini beside MallOS.exe to contain these lines with no leading spaces. Double-click the EXE. Choose Standard → Balanced → Diagnostics → Launch MallOS. Expect Running with IDs 1–4. Use Performance on a slow host. If the distribution has another name, match it in the INI.
+**Windows**. Check MallOS.ini beside MallOS.exe contains these lines with no leading spaces. Double-click the EXE. Choose Standard → Balanced → Diagnostics → Launch MallOS. Expect Running with IDs 1–4. Use Performance on a slow host. If the distribution has another name, match it in the INI.
 
 ```ini
 Distro=Ubuntu-24.04

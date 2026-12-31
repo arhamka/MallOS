@@ -1176,3 +1176,10 @@ records measured page counts, checksums, command coverage, disposable
 deployments and the successful retests after storage and status timeouts.
 No guest source, issued deployment or remote was changed. Await Stage 3
 authorization.
+
+## Graphite v1.0.0 · Stage 4
+
+Prepared the [release](FINAL_RELEASE_REPORT.md) from 5d4234e with the
+approved MIT license, portable configuration and revised operator guides.
+Preserved the original guest binaries, historical tests and attribution.
+The distribution manifest and CI record are tied to the tagged revision.

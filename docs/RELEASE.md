@@ -1,22 +1,32 @@
-# MallOS M7.2 private release candidate
+# MallOS v1.0.0 — Graphite
 
-This is an isolated QEMU teaching deployment. Run it from a Linux
-filesystem with private Unix permissions. Never connect a device LAN,
-a real camera or an actuator. The simulator provides every endpoint.
-The two raw UEFI disk images meet proposal section 20.1.
+**Initial public release · Project led by Muhammad Arham Kashif**
 
-## Windows package
+[Release and checksums](https://github.com/arhamka/MallOS/releases/tag/v1.0.0) · [Quick start](QUICK_START.md) · [Windows](WINDOWS.md) · [Full manual](USER_MANUAL.md) · [Demo](DEMO.md)
 
-See [the launcher and installation guide](WINDOWS.md) for the existing
-WSL installation, fresh setup and Windows acceptance steps. The verified
-images, simulator sources, editable academic files, video and native
-Windows controller are bundled by `python3 scripts/portable.py` after
-the executable has passed the Windows checks. The output directory and
-ZIP include M7.2-RC and the short Git revision. Earlier M7 and M7.1
-archives stay separate. The SHA-256 sidecar checks the ZIP. SHA256SUMS
-covers its payload. PE compiler timestamps, Office documents, footage
-and measurements are run-dependent. Reproducibility covers the guest
-kernel, initrd and both boot images.
+## Verify the distribution
+
+Download `MallOS-v1.0.0-Graphite.zip` and the separate `SHA256SUMS`.
+In Ubuntu, from the download directory, run the following. Require one
+matching ZIP and an OK result. The outer list also covers standalone
+downloads. The inner list covers the extracted files. Neither list
+authenticates its own origin. Obtain both from the owner's release.
+
+```sh
+grep '  MallOS-v1[.]0[.]0-Graphite[.]zip$' SHA256SUMS | sha256sum -c -
+```
+
+Extract the ZIP in a new directory. Use [Quick Start](QUICK_START.md)
+for a new installation. The unsigned Windows controller needs WSL 2,
+Ubuntu 24.04, WSLg, QEMU, OVMF and a provisioned Linux installation.
+No accounts, station identities or data disks ship with the kit.
+The controller and workstation retain M7.2 build labels. The package
+version is v1.0.0. Compare REVISION with the commit behind the
+annotated tag using `git rev-parse 'v1.0.0^{commit}'` in a clone.
+The [manual](USER_MANUAL.md#17-backup-recovery-and-maintenance) lists
+both expected boot image hashes. The kit includes the complete tracked
+source, historical technical records, license and applicable notices.
+Personal editions and private academic submissions stay outside it.
 
 ## Check and build
 
@@ -41,14 +51,10 @@ initial archive. The local release command from a clean
 Git checkout is `python3 scripts/release.py`. It packages approved
 tracked paths from HEAD, extracts the archive, performs an independent
 build and compares the ELF, initrd and both images. Inspect build/release.
-Use `python3 scripts/release.py --submission` after generating the
-academic files and footage to write build/submission. The handwritten
-guides also reside in the source archive under docs, with relative
-links to the rest of the project. The binary build is deterministic
-for the documented toolchain. The video and live measurements depend
-on the run. The manifest checks consistency with local files. It is
-unsigned. The private GitHub prerelease carries the reviewed assets. See
-[the publication record](PUBLICATION.md) inside the source archive.
+The developer package is a source and image check. Keep legacy academic
+packaging and presentation tools for private use only. For the official
+distribution use the [tagged assets](https://github.com/arhamka/MallOS/releases/tag/v1.0.0).
+See [redistribution terms](PUBLICATION.md).
 
 ## Issue or reuse
 
@@ -107,29 +113,3 @@ and per-stage logs under build/m7-final-$ACCEL and then run
 `python3 scripts/reliability.py`. A rehearsal is a separate diagnostic.
 Wait for the final audit replay and PASS line. Avoid concurrent builds
 in that tree. The stress target temporarily changes the kernel.
-
-## Checking the Windows ZIP on the build host
-
-Use `python3 scripts/portable.py --boot` for a new local package or
-`python3 scripts/portable.py --check build/MallOS-M7.2-RC-REV.zip --boot`
-to verify an existing ZIP for the checked-out revision. Replace REV with
-the seven-character revision printed at packaging. The optional boot
-test needs WSLg and the Windows guide's Linux prerequisites. It creates
-a temporary Linux installation, copies only the two prebuilt images into
-its build directory, generates fresh test identities and starts and stops
-both groups through the deployment controller. No credentials enter
-the ZIP. The verifier also compares the extracted source with Git,
-checks the exact payload and rebuilds the images in a second clean tree.
-The ZIP sidecar is a consistency check. Keep a trusted copy of the
-expected digest on the local handover record.
-
-## Private review assets
-
-Use the complete M7.2-RC ZIP with its matching SHA-256 sidecar.
-The separate report, slides and post-login MP4 are identical to
-the copies inside the ZIP. The manifest covers all payload files,
-including the third-party notices. A fresh checkout or the automatic
-GitHub source download alone requires a build and private provisioning.
-For the supplied installation, keep the ini pointing to MallOS-M72.
-Do not provision it again. Prior installations and the M7 and M7.1
-archives remain separate.

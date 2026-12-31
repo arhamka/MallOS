@@ -1,4 +1,4 @@
-# MallOS M7.2 on Windows
+# MallOS v1.0.0 — Graphite on Windows
 
 ## Everyday use
 
@@ -50,11 +50,11 @@ hyphens, underscores, dots and slashes. Do not point the file at an untrusted
 directory. The controller invokes the configured installation with the
 current account's rights. The ini contains no account passwords.
 
-The M7.2 template ships with these settings
+The Graphite ZIP uses these settings. The original development template in windows/ uses a different directory. Check your copy before launch.
 
 ```ini
 Distro=Ubuntu-24.04
-Project=~/Projects/MallOS-M72
+Project=~/Projects/MallOS
 ```
 
 For another Windows machine, install the WSL and Ubuntu prerequisites
@@ -76,11 +76,11 @@ if a project already exists or an integrity check fails.
   umask 077
   sha256sum --check SHA256SUMS
   mkdir -p "$HOME/Projects"
-  mkdir "$HOME/Projects/MallOS-M72"
-  tar xzf MallOS-source.tar.gz --strip-components=1 -C "$HOME/Projects/MallOS-M72"
-  mkdir "$HOME/Projects/MallOS-M72/build"
-  cp server.img workstation.img "$HOME/Projects/MallOS-M72/build/"
-  cd "$HOME/Projects/MallOS-M72"
+  mkdir "$HOME/Projects/MallOS"
+  tar xzf MallOS-source.tar.gz --strip-components=1 -C "$HOME/Projects/MallOS"
+  mkdir "$HOME/Projects/MallOS/build"
+  cp server.img workstation.img "$HOME/Projects/MallOS/build/"
+  cd "$HOME/Projects/MallOS"
   python3 scripts/launcher.py manifest
   make provision
   make provision-five

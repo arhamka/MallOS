@@ -1,11 +1,16 @@
-# Review copy and redistribution
+# MallOS v1.0.0 — Graphite distribution
 
-This private candidate contains the development line on
-`feature/final-release`. The separate `main` tip still represents M6.
-The six annotated milestone tags run from v0.1.0-m1 to v0.6.0-m6.
-Only these two branches, the six milestone tags and an explicitly
-labelled candidate are in scope. Owner review is required before a
-merge, official release or visibility change.
+Muhammad Arham Kashif leads the project and owns the
+[repository](https://github.com/arhamka/MallOS). The [MIT license](../LICENSE)
+applies to original MallOS code and documentation. The project group and
+recorded contributors retain their credits. Development included AI
+assistance with OpenAI Codex. No upstream component is relicensed.
+
+The [release](https://github.com/arhamka/MallOS/releases/tag/v1.0.0)
+provides a portable simulation kit. The M7.2 prerelease retains the
+reviewed silent tour and dependency notices. The original review ZIP,
+report, slides and superseded checksum lists are archived privately.
+Earlier stage reports describe historical checks and asset availability.
 
 ## How to read the history
 
@@ -48,9 +53,8 @@ M7.1 baseline matched both original M7.1 boot images byte for byte.
 
 ## Included software
 
-No open-source license has been assigned to original MallOS code.
-The package includes THIRD-PARTY-NOTICES.txt. Source files retain
-their notices. Read the individual terms before redistribution.
+The kit includes THIRD-PARTY-NOTICES.txt. Preserve the individual
+notices and terms, including those inside the source archives.
 
 | Component | Use | Notice |
 |---|---|---|
@@ -64,3 +68,9 @@ QEMU, OVMF, the Windows runtime, Office fonts, the host encoder and
 build tools are separate prerequisites. The classroom simulator uses
 fictional data and software-generated camera patterns. The MallOS
 artwork and interface are original.
+
+The lwIP source distribution also includes unused PPP sources.
+This product includes software developed by the NetBSD Foundation, Inc.
+and its contributors. The VJ compression software was developed by
+the University of California, Berkeley. Neither PPP nor VJ compression
+is linked into the MallOS images. No endorsement is implied.

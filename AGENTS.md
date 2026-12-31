@@ -447,3 +447,12 @@ earlier audit and Windows handover. See docs/FINAL_STAGE_2_REPORT.md
 for verification and limitations. Keep personal editions, private
 evidence and issued data out of Git. Wait for explicit authorization
 before Stage 3 or 4. No push, merge, tag, release or publication.
+
+## 35. Stage 4 · Graphite
+
+The owner authorized v1.0.0 from 5d4234e, MIT for original code and
+documentation, integration, the annotated tag and publication after
+verification. Only sanitized history and reviewed assets may be public.
+Preserve the private backups, personal editions, credentials and original
+checkout. Use disposable media and keep both LANs isolated. See
+docs/FINAL_RELEASE_REPORT.md for the evidence boundary. No M8.

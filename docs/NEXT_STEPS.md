@@ -1,4 +1,12 @@
-# Stage 2 complete · 30 December 2026
+# Graphite v1.0.0
+
+Use the [release report](FINAL_RELEASE_REPORT.md) and
+[checklist](FINAL_RELEASE_CHECKLIST.md) for the release procedure.
+Retain the verified guest binaries, historical archives and original
+deployments. Keep personal handouts and test evidence private. No
+further milestone is authorized. The following entries are historical.
+
+## Stage 2 complete · 30 December 2026
 
 Wait for explicit authorization before Stage 3. The [user manual](USER_MANUAL.md),
 [quick start](QUICK_START.md) and [Stage 2 report](FINAL_STAGE_2_REPORT.md)
@@ -113,7 +121,7 @@ The [M6 report](M6_REPORT.md) maps the other checkpoints and evidence.
 2. Before first launch of either existing profile, make a verified
    offline backup. Follow [the database procedure](DATABASE.md#m6-backup-and-migration-procedure).
    Keep each profile's keys, node IDs, volumes and audit prefix together.
-3. Run the [demonstration](../README.md#start-m7) on a separate copy.
+3. Run the [demonstration](DEMO.md) on a separate copy.
    The first mall launch seals the extended plan. Reopening a station
    uses its current identity. Do not provision again. See the
    [account procedure](NETWORK.md#development-passwords) for changes.

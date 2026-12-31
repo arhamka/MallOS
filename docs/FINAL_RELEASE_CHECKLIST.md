@@ -86,6 +86,21 @@ If necessary run `make stop` or `make stop-five` **inside build/s1/manual only**
 - [x] Added the [short editions](FINAL_STAGE_3_REPORT.md#short-editions) in editable Word and searchable PDF. The five-minute demo is two pages, the quick guide is three and the 25-question viva set is three. Rehearsed the camera case on six disposable KVM guests and verified all 11 Windows files. Keep the extra manifest in `build/s3/short/SHA256SUMS`.
 - [x] Preserve the local files and verification evidence under `build/s3/`. Exclude the personalized study materials from Git and all distribution packages. Keep the earlier deliveries, audit and disposable Windows installation intact.
 
-## Awaiting separate owner authorization
+## Stage 4 · Graphite v1.0.0
 
-- [ ] Stage 4 — Perform a fresh final audit of candidate history, privacy, artifacts, notices and access, and obtain explicit owner decisions on any merge, official tag, release or public visibility. No such action is authorized here.
+- [x] Verify owner, initial refs, historic deliveries and private backup.
+- [x] Obtain MIT approval for original work. Preserve dependency terms.
+- [x] Archive the private prerelease assets and remove the academic downloads, kit and obsolete checksum lists. Preserve sanitized history.
+- [x] Prepare Graphite guides, release notes, credits, gallery and installation instructions.
+- [x] Check the rendered manuals against their editable sources.
+
+### Checks tied to the immutable revision
+
+Record these results in the handover receipt after packaging so that
+the digest of the ZIP never has to appear inside that same ZIP.
+
+1. Compare extracted source against Git and verify every payload hash.
+2. Rebuild, reproduce both images, provision separately, boot both sizes, check GUI, security, restart and shutdown.
+3. Review all refs, generated media, archives and Actions logs. Check the integrated main revision and tag and require passing CI.
+4. Verify attached digests and private handover. Change visibility last.
+5. Check the public repository, tag, Actions, documentation and stable downloads independently. See the [release report](FINAL_RELEASE_REPORT.md).

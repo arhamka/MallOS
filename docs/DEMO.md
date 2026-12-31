@@ -1,4 +1,6 @@
-# Running the MallOS demonstration
+# MallOS v1.0.0 — Graphite demonstration
+
+Project led by Muhammad Arham Kashif. Start with the [installation guide](QUICK_START.md). The retained [silent tour](https://github.com/arhamka/MallOS/releases/download/v1.0.0/MallOS.mp4) shows the post-login workflow.
 
 ## Appearance and fallback
 

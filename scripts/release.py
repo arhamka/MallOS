@@ -15,7 +15,7 @@ def git(*args):
 
 def public(path):
     # Include reviewed editor and CI files. Reject other dot paths and launch data.
-    if path.as_posix() in {"README.md","ENVIRONMENT.md","AGENTS.md","Makefile",".gitignore",
+    if path.as_posix() in {"LICENSE","README.md","ENVIRONMENT.md","AGENTS.md","Makefile",".gitignore",
                            ".github/workflows/boot.yml",".vscode/tasks.json",".vscode/launch.json",
                            "windows/MallOS.cs",
                            "windows/Smoke.cs","windows/MallOS.ini",

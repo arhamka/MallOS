@@ -2,9 +2,9 @@
 
 **v1.0.0 Graphite · Operator and installation guide**
 
-This edition covers the verified private candidate v0.7.2-rc.1, revision `26bc536`. The version on the cover is the intended release. The Windows controller still identifies itself as M7.2.
+This edition covers MallOS v1.0.0 — Graphite. The tested Windows controller and guest retain their M7.2 build labels. Use the kit’s REVISION file to identify the release source.
 
-**Project lead** · @arhamka
+**Project lead** · Muhammad Arham Kashif (@arhamka)
 
 With thanks to the maintainers of Limine, lwIP, BearSSL, Monocypher, the Ubuntu fonts, LLVM and QEMU. See `THIRD-PARTY-NOTICES.txt` in the package for the distributed components and their terms.
 
@@ -168,16 +168,13 @@ Save work and start a fresh login session. If necessary use a normal Windows res
 
 ### 3.3 Obtain the verified package
 
-1. With authorized access, open [MallOS on GitHub](https://github.com/arhamka/MallOS) → Releases → **v0.7.2-rc.1**. Download `MallOS-M7.2-RC-26bc536.zip`, not the automatic source ZIP. If access is denied, obtain the checked archive and digest from the owner. Never borrow an installed profile.
+1. Open [MallOS v1.0.0 — Graphite](https://github.com/arhamka/MallOS/releases/tag/v1.0.0). Download `MallOS-v1.0.0-Graphite.zip` and the separate `SHA256SUMS` from Assets. The automatic source ZIP lacks the prebuilt components. Never borrow an installed profile.
 2. Save to Downloads. Open Windows PowerShell in Downloads using Explorer's address bar by typing `powershell` and pressing Enter. Check the archive before extraction.
-3. For this specific prerelease the expected digest is the line below the command. Compare all 64 digits. A different version needs its own trusted digest.
+3. Compare the first result with the ZIP row printed by the second command. All 64 digits must agree, ignoring case. Stop on a mismatch.
 
 ```powershell
-(Get-FileHash .\MallOS-M7.2-RC-26bc536.zip -Algorithm SHA256).Hash
-```
-
-```text
-b0c90f9306dc11f4abd9ebd9e4608a5b80c66edda78bb553988cc9ebe2ff0d5b
+(Get-FileHash .\MallOS-v1.0.0-Graphite.zip -Algorithm SHA256).Hash
+Select-String -SimpleMatch 'MallOS-v1.0.0-Graphite.zip' .\SHA256SUMS
 ```
 
 4. Right-click the ZIP → **Extract All**. Choose a new folder named `MallOS-Kit` under Downloads. Open the directory containing `SHA256SUMS`, `MallOS.exe` and `MallOS-source.tar.gz`. Open PowerShell there. Run the following commands separately. The first command prints the EXE hash. Compare it with the digest below before continuing. The second opens Ubuntu in this Windows folder.
@@ -247,7 +244,7 @@ If the source rebuilt, verify it and refresh the manifest while stopped before u
 
 ### 4.1 Set the destination once
 
-Keep the verified `MallOS.exe` and `MallOS.ini` beside one another in a trusted local Windows folder, such as the extracted kit. In Explorer enable file name extensions. Open the INI with Notepad, replace the template project path, then save as plain text under its original name. Avoid a hidden `.txt` ending.
+Keep the verified `MallOS.exe` and `MallOS.ini` beside one another in a trusted local Windows folder, such as the extracted kit. In Explorer enable file name extensions. Open the INI with Notepad, check the project path, then save as plain text under its original name. Avoid a hidden `.txt` ending.
 
 ```ini
 Distro=Ubuntu-24.04
@@ -326,19 +323,19 @@ A failed automatic status read can retry once. Refresh before issuing another ac
 
 ### 5.1 Choose the source or installed route
 
-For an installed kit, skip cloning and use `cd ~/Projects/MallOS`. For a fresh **source-only** installation, install Chapter 3 packages first. Run this in Ubuntu from your home. Git access requires an authorized account. Use the platform's sign-in flow and keep authentication material out of commands.
+For an installed kit, skip cloning and use `cd ~/Projects/MallOS`. For a fresh **source-only** installation, install Chapter 3 packages first. Run this in Ubuntu from your home. Choose an unused destination. The release tag selects the published source.
 
 ```sh
 mkdir -p ~/Projects
 cd ~/Projects
-git clone --branch feature/final-release \
+git clone --branch v1.0.0 \
   https://github.com/arhamka/MallOS.git MallOS
 cd MallOS
 git status --short --branch
 git rev-parse --short HEAD
 ```
 
-Check the branch and revision before building. The remote branch may advance. To reproduce this particular candidate in a **fresh clean clone**, use `git switch --detach v0.7.2-rc.1` and verify `26bc536`. For branch work use Chapter 17. If Git says the destination exists, leave it intact. Use the existing tree or a new directory.
+The tag checkout opens with a detached HEAD. Check `git describe --tags --exact-match` prints `v1.0.0`. For branch work use Chapter 17. If Git says the destination exists, stop and choose a new directory.
 
 ### 5.2 Build in the project root
 
@@ -1274,9 +1271,9 @@ These are developer operations. Work in a clean disposable Git checkout with Cha
 | `bash scripts/windows.sh` | Windows interop and the Framework64 compiler. Writes the unsigned EXE under build/windows and preserves an existing output INI. |
 | `python3 scripts/release.py` | Clean tracked files and current build. Creates a local source and image set in build/release and checks its hashes. |
 | `python3 scripts/release.py --submission` | Also needs the approved report, presentation, video and recording index. Writes build/submission. |
-| `python3 scripts/portable.py` | Requires a clean tree, the submission inputs, verified Windows pair, test digest record and template INI. Builds a new local candidate ZIP and sidecar. |
-| `python3 scripts/portable.py --check build/MallOS-M7.2-RC-26bc536.zip` | For that specific archive use a matching 26bc536 checkout with corresponding builds, EXE, template and sidecar. The verifier compares HEAD. |
-| `python3 scripts/portable.py --check build/MallOS-M7.2-RC-26bc536.zip --boot` | Also starts both sizes on WSLg with new temporary identities. Allow time for clean builds. |
+| `python3 scripts/portable.py` | Legacy private hand-in tool. Includes academic materials. Keep its output private. |
+| `sha256sum -c SHA256SUMS` | Check the extracted Graphite kit in the folder containing both images. |
+| `cat REVISION` | Compare with the commit behind v1.0.0. See Chapter 17 for both image digests. |
 
 Do not use an assembly command just to inspect a download. A revision mismatch needs the matching source, not a changed digest. These local operations do not upload anything. See `docs/RELEASE.md` and `docs/PUBLICATION.md` before any distribution decision.
 
@@ -1418,7 +1415,7 @@ sha256sum -c build/launcher-images.sha256
 sha256sum build/server.img build/workstation.img
 ```
 
-For revision 26bc536 compare these values in server, workstation order.
+For v1.0.0 compare these values in server, workstation order.
 
 ```text
 d3b2792a007f685987b6b2b03d673122cccc6cdd6a5bc9b0bb9245adf2e1fb1e
@@ -1452,18 +1449,18 @@ Stop on unexpected staged content. If the branch exists choose a new unused name
 From a Git checkout containing the checked tag, create a separate worktree. These commands leave the active project and its data in place. Use an unused sibling directory.
 
 ```sh
-git worktree add --detach ../MallOS-verified v0.7.2-rc.1
+git worktree add --detach ../MallOS-verified v1.0.0
 cd ../MallOS-verified
 git rev-parse --short HEAD
 make -j4 all
 make reproducible
 ```
 
-Expect 26bc536 for this kit. Provision fresh test groups or use a separate offline recovery copy. Do not use both methods on one directory.
+Compare the revision prefix with REVISION in the kit. Provision fresh test groups or use a separate offline recovery copy. Do not use both methods on one directory.
 
 ### Check GitHub for a newer version
 
-In the original authorized checkout use `git fetch origin` and `git log -5 --oneline origin/feature/final-release`. Fetch updates the remote references. Check the approved revision and its migration notes. Create a separate worktree as above using that verified revision and a new destination. Test fresh data first and upgrade only a second backup copy. Keep a known-good source and matching data pair for recovery. Never overwrite newer audit history or run two copies of one identity together.
+In the Git checkout use `git fetch origin` and `git log -5 --oneline origin/main`. Fetch updates the remote references. Check the approved revision and its migration notes. Create a separate worktree as above using that verified revision and a new destination. Test fresh data first and upgrade only a second backup copy. Keep a known-good source and matching data pair for recovery. Never overwrite newer audit history or run two copies of one identity together.
 
 ## 18. Quick reference and FAQ
 

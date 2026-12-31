@@ -305,11 +305,7 @@ field devices directly. All device access passes through the Core
 Server's Gateway Manager, which applies role-based access control,
 safety rules and audit logging.
 
-<img src="media/image1.png" title="architecture.png"
-style="width:5.83333in;height:5.1875in" alt="architecture.png" />
-
-*Figure 8.1 MallOS distributed architecture (workstations, Core Server,
-device gateway layer)*
+[Deployed network topology](NETWORK.md)
 
 ## 8.2 Node roles
 
@@ -323,10 +319,7 @@ device gateway layer)*
 
 ## 8.3 Layered software architecture of a MallOS node
 
-<img src="media/image2.png" title="layers.png"
-style="width:5.41667in;height:4.03125in" alt="layers.png" />
-
-*Figure 8.2 Layered architecture of a single MallOS node*
+[Kernel and user services](ARCHITECTURE.md)
 
 Applications and services run in user space (ring 3) as separate
 processes with their own address spaces. They reach the kernel only
@@ -338,10 +331,7 @@ provided by a user-space library.
 
 ## 8.4 Boot and initialisation
 
-<img src="media/image3.png" title="boot.png"
-style="width:5.83333in;height:2.76042in" alt="boot.png" />
-
-*Figure 8.3 Boot sequence from firmware to role-specific shell*
+[Boot and initialization](OS_CONCEPTS.md)
 
 The machine firmware (UEFI; OVMF in QEMU) loads the Limine bootloader
 from the EFI System Partition. Limine presents a boot menu, loads the
@@ -428,10 +418,7 @@ reconnect.
 
 ## 8.9 Privileged command path
 
-<img src="media/image4.png" title="cmdflow.png"
-style="width:5.83333in;height:2.1875in" alt="cmdflow.png" />
-
-*Figure 8.4 Command path from operator action to audited device command*
+[Authorized requests](MALLPROTO.md)
 
 A command is first checked locally for responsiveness and then
 re-checked by the server, which is the authoritative policy decision
@@ -1075,11 +1062,7 @@ entirely inside MallOS: a user-space process (MallShell) renders into a
 back buffer using the MallUI toolkit and copies dirty regions to the
 framebuffer.
 
-<img src="media/image5.png" title="gui.png"
-style="width:5.625in;height:3.35417in" alt="gui.png" />
-
-*Figure 12.1 Conceptual mock-up of the Command Center (design concept,
-not an implemented screen)*
+[Implemented Command Center](evidence/m72/m6-dashboard-admin.png)
 
 ## 12.2 Visual style
 
@@ -1425,10 +1408,7 @@ will be kept in the repository.
 The plan assumes a 16-week semester and will be adjusted to the actual
 academic calendar.
 
-<img src="media/image6.png" title="gantt.png"
-style="width:6.25in;height:3.375in" alt="gantt.png" />
-
-*Figure 19.1 Development timeline (W = week) with milestones M1 to M7*
+[Milestone record](PROJECT_LOG.md)
 
 **Table 19.1 Milestones**
 
